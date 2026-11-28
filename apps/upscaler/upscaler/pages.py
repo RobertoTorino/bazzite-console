@@ -121,7 +121,7 @@ class OverviewPage(QWidget):
         buttons.addWidget(self.import_folder)
         import_zip = QPushButton("Import release zip…")
         import_zip.setToolTip(("The release zip as downloaded; the network files still have to be built and imported "
-                               "from the extracted folder afterwards."))
+                               "from the extracted folder afterward."))
         import_zip.clicked.connect(self.import_zip_requested)
         buttons.addWidget(import_zip)
         open_payload = QPushButton("Open payload folder")
@@ -358,7 +358,7 @@ class DeployPage(QWidget):
         self.second_label = QLabel("Second upscaler:")
         second_row.addWidget(self.second_label)
         self.second_path = QLineEdit()
-        self.second_path.setPlaceholderText("Optional: AMD's amd_fidelityfx_upscaler_dx12.dll, e.g. with FSR 4")
+        self.second_path.setPlaceholderText("Optional: AMD's amd_fidelityfx_upscaler_dx12.dll, e.g., with FSR 4")
         self.second_path.setToolTip(
             "Copied into the folder as {0}, with UpscalerDll in helixsr.ini pointing at it: OptiScaler's FFX Upscaler "
             "menu then lists its upscalers after HelixSR, and the one you pick runs in that DLL. Empty: HelixSR only.".format(SECOND_UPSCALER_DLL))
@@ -419,7 +419,7 @@ class DeployPage(QWidget):
         ini_column.addWidget(self.write_ini)
         self.write_ini_hint = hint_label(
             "<b>helixsr.ini</b> is HelixSR's own settings file, next to its DLL in the game: sharpening, the log and "
-            "the other options of the helixsr.ini page. Ticked, Deploy writes that page's values there. Unticked, "
+            "the other options of the helixsr.ini page. Checked, Deploy writes that page's values there. Unchecked, "
             "the payload's helixsr.ini is copied if it has one; without one HelixSR uses its defaults (no "
             "sharpening, as DLSS).")
         ini_column.addWidget(self.write_ini_hint)
@@ -640,7 +640,7 @@ class IniPage(QWidget):
         layout.addLayout(header)
         layout.addWidget(hint_label(
             "Optional settings HelixSR reads from a helixsr.ini next to its DLL; every key has a default. These "
-            "values are written on Deploy (when ticked there), can be saved as the payload's default, or pushed to a "
+            "values are written on Deploy (when checked there), can be saved as the payload's default, or pushed to a "
             "game that already has HelixSR."))
         self.ignored_hint = QLabel()
         self.ignored_hint.setWordWrap(True)
@@ -713,7 +713,7 @@ class IniPage(QWidget):
         self.upscaler_dll = QLineEdit()
         self.upscaler_dll.setPlaceholderText("empty: HelixSR only")
         self.upscaler_dll.setToolTip(
-            "A second FidelityFX upscaler DLL (e.g. AMD's with FSR 4) listed after HelixSR in "
+            "A second FidelityFX upscaler DLL (e.g., AMD's with FSR 4) listed after HelixSR in "
             "OptiScaler's menu. A bare name is looked up next to HelixSR.")
         form.addRow("UpscalerDll", self.upscaler_dll)
         right.addWidget(forward)
@@ -735,7 +735,7 @@ class IniPage(QWidget):
         actions = QHBoxLayout()
         self.save_default = QPushButton("Save as payload default")
         self.save_default.setToolTip(("Write this file into the payload folder: it is what Deploy copies when the "
-                                      "helixsr.ini tick box there is off, and what this page starts from."))
+                                      "helixsr.ini checkbox there is off, and what this page starts from."))
         self.save_default.clicked.connect(lambda: self.save_default_requested.emit(self.text()))
         actions.addWidget(self.save_default)
         actions.addStretch(1)

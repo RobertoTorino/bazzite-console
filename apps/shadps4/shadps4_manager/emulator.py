@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The shadPS4 Linux build this version of the app pins from a tagged GitHub release (an AppImage in a zip), checked
-against its SHA-256. A newer stable comes with a new version of the app; the app reports when one is available.
-Another build, a stable release or the pre-release (a nightly), is downloaded beside it in the version manager
-(owner, 20-11-2026: as shadPS4's own launcher; core's builds), checked against the SHA-256 GitHub publishes; it was
-not tried on the board.
+"""The shadPS4 this app installs: the newest nightly on GitHub (the pre-release, named after its date and commit; an
+AppImage in a zip), checked against the SHA-256 GitHub publishes for it (owner, 28-11-2026: the nightly builds).
+shadPS4 keeps only one nightly on GitHub and deletes it when the next one comes, so no nightly can be pinned: Install
+asks GitHub which one is the newest and puts that in. VERSION and the rest below are the nightly this version of the
+app was made with, for the window's texts and Nexus Dependencies. The app says when a newer nightly is out. Another
+build, a stable release or the nightly, is downloaded beside it in the version manager (owner, 20-11-2026: as
+shadPS4's own launcher has one; core's builds); it was not tried on the board.
 
 Each build goes to ~/.local/share/ps5-shadps4-manager/emulator/<version>/, with "current" pointing to the one in
 use. The run wrapper (~/.local/bin/ps5-shadps4-run) starts "current", so the Steam shortcuts keep working when the
@@ -23,17 +25,17 @@ from pathlib import Path
 from bazzite_console_core import builds
 from bazzite_console_core.builds import Build
 from bazzite_console_core.platform import data_home
-from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch, latest_release, version_tuple
+from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-VERSION = "0.21.0"
-TAG = "v.0.21.0"                        # shadPS4 tags its releases "v.0.21.0"
-ASSET = "shadps4-linux-sdl-0.21.0.zip"
-SHA256 = "7c41c58254461d742b5edf564e23795697b63e9e46de11d0e1ed67bd2cbaae68"
+VERSION = "2026-11-28-86aad15"          # the nightly this version of the app was made with (its folder name)
+TAG = "Pre-release-shadPS4-2026-11-28-86aad15dbcdb58756effc507d4142f5996e5f348"
+ASSET = "shadps4-linux-sdl-2026-11-28-86aad15.zip"
+SHA256 = "8748e0413a08ddef45bdc30dc6feef7929d7a6d85c5798ceda2356d2ec87a04f"
 SIZE_MB = 32                            # the zip, for the question before downloading
-NAME = "shadps4 v0.21.0 - codename Until Mavethee Dawn"     # the release's name on GitHub
-PUBLISHED = "2026-10-30"
+NAME = "Pre-release-shadPS4-2026-11-28-86aad15"                 # the release's name on GitHub
+PUBLISHED = "2026-11-28"
 MEMBER = "Shadps4-sdl.AppImage"         # the only file in the zip
 REPO = "shadps4-emu/shadPS4"
 URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"
@@ -59,7 +61,7 @@ def appimage(home: Path) -> Path:
 
 
 def installed_version(home: Path) -> str:
-    """The installed shadPS4 version ("0.21.0"), "" when none is."""
+    """The installed shadPS4 version ("2026-11-28-86aad15", "0.21.0"), "" when none is."""
     current = home / "current"
     if not (current / MEMBER).is_file():
         return ""
@@ -99,22 +101,37 @@ def unpack(archive: Path, member: Path) -> None:
 
 
 def tested() -> Build:
-    """The release this version of the app was tried with."""
-    return Build(VERSION, NAME, PUBLISHED, builds.RELEASE, URL, ASSET, SHA256, SIZE_MB << 20, RELEASE_PAGE)
+    """The nightly this version of the app was made with. GitHub deletes it once the next nightly is out."""
+    return Build(VERSION, NAME, PUBLISHED, builds.PRERELEASE, URL, ASSET, SHA256, SIZE_MB << 20, RELEASE_PAGE)
 
 
-def install(home: Path, fetch: Download = download, progress: Progress | None = None) -> str:
-    """Puts the pinned stable release in use: from its folder when it is there, else downloaded, checked against
-    its SHA-256 and unpacked. Other builds stay. Returns what was done. Nothing changes when a step fails
-    (EmulatorError)."""
+def newest(fetch: Fetch | None = None) -> Build:
+    """The newest nightly on GitHub, with the SHA-256 GitHub publishes for it (EmulatorError when GitHub cannot be
+    asked or has none)."""
     try:
-        if (home / VERSION / MEMBER).is_file() and (home / VERSION / builds.INFO).is_file():
-            builds.use(home, VERSION, MEMBER)
-            return f"shadPS4 {VERSION} is in use."
-        builds.install(home, tested(), MEMBER, fetch, progress, unpack, refused="pinned by this app")
+        found = available(fetch)
     except builds.BuildError as error:
         raise EmulatorError(str(error)) from error
-    return f"shadPS4 {VERSION} is installed."
+    nightly = next((build for build in found if build.kind == builds.PRERELEASE), None)
+    if nightly is None:
+        raise EmulatorError("GitHub has no shadPS4 nightly for Linux.")
+    return nightly
+
+
+def install(home: Path, fetch: Download = download, progress: Progress | None = None,
+            find: Callable[[], Build] | None = None) -> str:
+    """Puts the newest nightly in use (*find*: newest): from its folder when it is there, else downloaded, checked
+    against GitHub's SHA-256 and unpacked. Other builds stay. Returns what was done. Nothing changes when a step
+    fails (EmulatorError)."""
+    build = (find or newest)()
+    try:
+        if (home / build.folder / MEMBER).is_file() and (home / build.folder / builds.INFO).is_file():
+            builds.use(home, build.folder, MEMBER)
+            return f"shadPS4 {build.version}, the newest nightly, is in use."
+        builds.install(home, build, MEMBER, fetch, progress, unpack)
+    except builds.BuildError as error:
+        raise EmulatorError(str(error)) from error
+    return f"shadPS4 {build.version}, the newest nightly, is installed."
 
 
 _ASSET = re.compile(r"shadps4-linux-sdl-(.+)\.zip")
@@ -142,9 +159,10 @@ def remove(home: Path) -> None:
 
 
 def newer_release(fetch: Fetch | None = None) -> ReleaseInfo | None:
-    """shadPS4's newest stable release when it is newer than the one this app brings; None when it is not, or when
-    GitHub cannot be asked (nothing to say then)."""
-    latest = latest_release(REPO, fetch=fetch, user_agent=f"{APP_ID}/{__version__}")
-    if latest.error or version_tuple(latest.version) <= version_tuple(VERSION):
+    """shadPS4's newest nightly, which the window compares with the build in use; None when GitHub cannot be asked
+    (nothing to say then)."""
+    try:
+        build = newest(fetch or github_fetch(f"{APP_ID}/{__version__}"))
+    except EmulatorError:
         return None
-    return latest
+    return ReleaseInfo(build.version, build.name, build.page, build.published, build.asset, build.url, build.size)

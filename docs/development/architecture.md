@@ -26,7 +26,7 @@ in place.
 
 The repository is the suite, with `core/` and its tools in `tools/`; paths here are written from the root of the
 repository. The folder name is the app's key: the same name is used in `portal/apps.toml`, the release tag
-(`ps5-<name>-v<x.y.z>`), the installer test and the manual chapter.
+(`ps5-<name>-v<x.y.z>`), the installer test and the wiki chapter.
 
 ```
 apps/<name>/
@@ -59,7 +59,7 @@ apps/<name>/
   folder. Never one folder up from where the installer copies the app.
 - An app with a shell script as its engine keeps that script in the app folder too (`apps/board/test-board.sh`,
   and the emulator managers' start scripts, such as `apps/shadps4/ps5-shadps4-run`).
-- **No placeholder folders** for future work. Plans and status stay out of the app and the manual.
+- **No placeholder folders** for future work. Plans and status stay out of the app and the wiki.
 - **A native core** (only Remote Play so far) is a Rust crate in `native/`, with PyO3 for Python. Its protocol code
   builds and tests without Python (`cargo test`); maturin builds the Python module from `native/pyproject.toml` as a
   wheel for Python 3.10 and newer. Its version equals the app's VERSION (`tools/check_versions.py` reads
@@ -447,7 +447,7 @@ for an app that does not fit the template (the owner's decision):
 7. Add the app to Nexus Dependencies' catalog of the suite (`[app.<name>]` with its launchers), its Python packages and
    the external tools it runs, with the Homebrew formula (`brew`) or Fedora package (`rpm`) that installs a tool
    (`dev/deps/nexus_deps/catalogs/bazzite-console.toml`).
-8. Write its manual chapter, `docs/apps/<name>.md`, add it to `mkdocs.yml`, and give it a row in the apps overview,
+8. Write its wiki chapter, `docs/apps/<name>.md`, add it to `mkdocs.yml`, and give it a row in the apps overview,
    `docs/apps/index.md`, a link on the home page (`docs/index.md`) and an option in the bug report's App
    dropdown (`.github/ISSUE_TEMPLATE/bug_report.yml`, in the manifest's order). An app that changes the board
    opens its chapter, right after the title, with
@@ -473,4 +473,4 @@ for a package or tool beyond PyQt6, and the portal bump the new entry asks for.
 | Copies of `instance.py`, `theme.py`, `exit_keys.py` and `upstream.py` equal core's | `tools/tests/test_instance_copies.py` |
 | Nexus Dependencies' catalog matches the requirements files, the portal's apps, and the tools the apps, core and the portal use | `dev/deps/tests/test_dependencies.py` |
 | `portal/apps.toml` rules and version bumps | `tools/check_manifest.py` |
-| The manual builds with no broken link | `mkdocs build --strict` |
+| The wiki builds with no broken link | `mkdocs build --strict` |

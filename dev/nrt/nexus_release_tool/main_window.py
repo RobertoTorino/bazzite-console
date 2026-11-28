@@ -105,7 +105,7 @@ class WithdrawPage(QWidget):
         lay.addLayout(info_row(
             "Retract marks a pinned release withdrawn, with the reason the boards show; test it, then release the "
             "portal.",
-            "For a release that must not be used any more (privacy, security, any reason):<br>"
+            "For a release that must not be used anymore (privacy, security, any reason):<br>"
             "<b>1.</b> Retract: apps.toml marks the pinned release withdrawn, with the reason the boards show.<br>"
             "<b>2.</b> <b>Test withdrawal</b> on a PS5 that has the app installed: the portal from this checkout "
             "shows it as \"App not available\" and removes it. Take back undoes the mark.<br>"
@@ -182,7 +182,7 @@ class WithdrawPage(QWidget):
             self.output.set_text(str(exc))
             return
         self.output.set_text("A terminal installs the portal from this checkout and starts it. With the app "
-                             "installed, the portal says it is not available any more and removes it; its tile then "
+                             "installed, the portal says it is not available anymore and removes it; its tile then "
                              "shows \"App not available\". Close the portal there to finish.")
 
 

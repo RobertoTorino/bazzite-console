@@ -39,7 +39,7 @@ needs no root: run it as your own user. Xenia itself is not part of the install:
 **Install**.
 
 Removing the app takes out the app and the Xenia it installed; Xenia's own folder (your settings, saves and
-installed content) and your games stay. The games in Steam then no longer start: take them out first by unticking
+installed content) and your games stay. The games in Steam then no longer start: take them out first by unchecking
 them and pressing **Update Steam**. With `--uninstall --purge` the app's settings, the pictures found on SteamGridDB
 and the log go too.
 
@@ -55,7 +55,7 @@ and red when not. Hold the pointer over a state to read it in full.
 - **Steam**: green while Steam runs and is signed in, red when it is not
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
-controller on or press its PS button.
+controller on or wake it.
 
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
@@ -116,7 +116,7 @@ The **Title ID** column shows the game's ID (4D5307E6), from the `.xex` or the p
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the game's file or folder; for a Games on Demand or Arcade title in the console's layout a row per part of its
 title ID folder (the game, its title updates, its add-ons), so the add-ons can stay; and its Steam shortcut when it
-is in Steam. Every row is ticked; untick what you want to keep, then **Delete marked**; **Cancel** deletes nothing.
+is in Steam. Every row is checked; uncheck what you want to keep, then **Delete marked**; **Cancel** deletes nothing.
 Xenia's content folder, with the saves, stays. A game the app will not delete (one at the top of a drive, or in a
 folder that holds another game) is said so under the tabs: delete it by hand.
 
@@ -125,8 +125,8 @@ from Steam: [**Start game**](#start-game) starts the chosen one there.
 
 #### Steam
 
-Tick the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games and
-takes out the games you unticked and games it no longer finds. Steam keeps these files in memory, so it closes for
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games and
+takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it closes for
 the change and starts again in the background. The pictures on the tiles are drawn from the app's icon, with the
 game's title, and the icon is the logo on the banner. Xenia has to be installed first: the games in Steam start it. The info symbol under the list
 says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
@@ -168,7 +168,7 @@ as its shortcut in Steam starts it. When Steam does not run, the app starts Stea
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until Xenia runs, and
 says so when Steam did not start the game. While Xenia runs already, no second game is started. The tab you were
 on stays open. A
-game that is not in Steam yet is not started: the line under the tabs says to tick it and press **Update Steam**
+game that is not in Steam yet is not started: the line under the tabs says to check it and press **Update Steam**
 first.
 
 #### Exit Xenia
@@ -272,7 +272,7 @@ View logs tab shows it.
 ## New Xenia builds
 
 Xenia has no stable releases: Xenia Canary publishes a build for almost every change, named after the change
-(`54386cb`). Each version of the app pins one build, the one **Install** puts in. When the window opens, the app asks
+(`078898c`). Each version of the app pins one build, the one **Install** puts in. When the window opens, the app asks
 GitHub for the newest build; when one was published after the app's, the Xenia line's tooltip and the log say so, with
 a link to what changed. The app does not install it by itself, but the [version manager](#versions) can. A newer build
 comes with a newer version of the app, from the [portal](../portal.md): after updating the app, the tooltip and the
@@ -301,7 +301,7 @@ virtual controller, the wrapper leaves Steam's choice as it is.
 ### A game renamed, moved or gone
 
 A game renamed or moved after it was put in Steam keeps its mark: the app knows each game in Steam by its code (or,
-without one, its file's size), so on **Refresh** it finds the game again under its new name, ticked, and says so
+without one, its file's size), so on **Refresh** it finds the game again under its new name, checked, and says so
 under the tabs; **Update Steam** then takes the old shortcut out and puts the game in under its new name. A
 shortcut to a game that is no longer there (deleted, or on a drive that is not in) does not start Xenia: a
 window says which file is missing and what to do, and closes by itself, so Steam sees the game end.

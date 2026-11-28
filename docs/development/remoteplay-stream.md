@@ -6,7 +6,7 @@
 
 How Remote Play keeps picture, sound and controller in step during a stream, why Python's global
 interpreter lock (the GIL) matters for it, and how to measure it. For the app itself, see its
-[manual](../apps/remoteplay.md).
+[chapter in the wiki](../apps/remoteplay.md).
 
 ## The threads
 
@@ -59,7 +59,7 @@ log as it happens and the statistics file has the recovery per second.
 ## Measuring it
 
 Each stream writes a statistics file, one line per second, in `~/.local/state/ps5-remoteplay/streams/`
-(`stream_stats.py`; the [manual](../apps/remoteplay.md#when-it-does-not-work) explains it for users). What to look
+(`stream_stats.py`; the [wiki](../apps/remoteplay.md#when-it-does-not-work) explains it for users). What to look
 for:
 
 | Field | Healthy | What a bad value points to |

@@ -51,11 +51,11 @@ Usage: sudo ./test-board.sh [options]
                        installed. Read-only, nothing is written.
   --disk-write=GiB     Also write GiB (1-256) to a temporary file in /var/tmp
                        to measure write speed and the SLC cache size; the file
-                       is removed afterwards. Implies --disk-bench.
+                       is removed afterward. Implies --disk-bench.
   --speedtest          Run the internet speed test (test 44): download, upload,
                        idle and loaded latency, packet loss (Ookla speedtest or
                        speedtest-cli). Uses about 1 GB of data.
-  --only=LIST          Run only the listed tests, e.g. --only=04,05,17.
+  --only=LIST          Run only the listed tests, e.g., --only=04,05,17.
                        Test 41 additionally needs --stress, test 42 --bench,
                        test 43 --disk-bench, test 44 --speedtest.
   --no-desktop         Do not copy the report to the user's Desktop.
@@ -112,7 +112,7 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 if [ -n "$ONLY" ]; then
     if ! [[ "$ONLY" =~ ^[0-9]{1,2}(,[0-9]{1,2})*$ ]]; then
-        echo "--only must be a comma-separated list of test numbers, e.g. --only=04,17."
+        echo "--only must be a comma-separated list of test numbers, e.g., --only=04,17."
         exit 1
     fi
     # Normalize to two digits (10# avoids 08/09 being read as octal).
@@ -1001,7 +1001,7 @@ elif [ "$ZRAM_ACTIVE" = true ] && [ "$DISK_SWAP_ACTIVE" = true ]; then
             log_result "SUCCESS: zram (priority $ZRAM_PRIO) is used before disk swap (priority $DISK_PRIO)."
         else
             log_result "WARNING: Disk swap (priority $DISK_PRIO) is not below zram (priority $ZRAM_PRIO), so the NVMe is used before zram."
-            log_result "HINT: Give the swapfile a lower priority, e.g. pri=10 in its /etc/fstab line (zram defaults to 100)."
+            log_result "HINT: Give the swapfile a lower priority, e.g., pri=10 in its /etc/fstab line (zram defaults to 100)."
             WARN_FOUND=true
         fi
     fi
@@ -1922,7 +1922,7 @@ if [ -n "$PINFAIL" ]; then
     log_result "ERROR: Framebuffer pin failures detected - the VRAM carve is too small for your games:"
     echo "$PINFAIL" | tee -a "$LOG_FILE"
     log_result "HINT: ttm.pages_limit does NOT fix this; only a larger minimum split does."
-    log_result "HINT: Set a larger VRAM split in /boot/efi/vram.txt (the loader reads it; e.g. 0x80000000 for 2 GiB), then reboot."
+    log_result "HINT: Set a larger VRAM split in /boot/efi/vram.txt (the loader reads it; e.g., 0x80000000 for 2 GiB), then reboot."
     ERROR_FOUND=true
 else
     log_result "SUCCESS: No framebuffer pin failures in the retained boots."
@@ -2450,7 +2450,7 @@ if [ "$SAMPLES" -gt 0 ]; then
         log_result "HINT: frame-capped by vsync. Start it by hand in the desktop session and re-run."
         case "$GPU_WORKER" in memtest_vulkan|vkpeak) ;; *)
             log_result "HINT: $GPU_WORKER renders one light frame at a time and can't keep this GPU busy."
-            log_result "HINT: Put memtest_vulkan (github.com/GpuZelenograd/memtest_vulkan) on PATH, e.g. in ~/.local/bin;"
+            log_result "HINT: Put memtest_vulkan (github.com/GpuZelenograd/memtest_vulkan) on PATH, e.g., in ~/.local/bin;"
             log_result "HINT: it is preferred automatically and also checks the VRAM for errors." ;;
         esac
         log_result "HINT: The CPU results above are still valid; the GPU verdict is not."
@@ -2729,7 +2729,7 @@ if [ "$BENCH_SAVE_BASELINE" != true ] && [ -r "$BENCH_BASELINE" ]; then
 elif [ "$BENCH_SAVE_BASELINE" != true ]; then
     log_result "INFO: No baseline yet ($BENCH_BASELINE), so no scores; the raw results are saved."
     log_howto "NOTE: Run the benchmark once with --save-baseline on this PS5 with its usual settings" \
-              "NOTE: Tick 'Save as baseline' and run the benchmark once on this PS5 with its usual settings"
+              "NOTE: Check 'Save as baseline' and run the benchmark once on this PS5 with its usual settings"
     log_result "NOTE: (boost as you use it, nothing else running). Every later run is then scored against it (= 100)."
 fi
 
@@ -2871,7 +2871,7 @@ if want 43; then
 log_result "[TEST 43] Disk Speed Test (read, write, SLC cache)"
 if [ "$DISK_MODE" != true ]; then
     log_howto "INFO: Skipped. Re-run with --disk-bench to measure read speed (nothing is written), or with" \
-              "INFO: Skipped. Start test 43 (Storage and memory page) to measure read speed (nothing is written); tick"
+              "INFO: Skipped. Start test 43 (Storage and memory page) to measure read speed (nothing is written); check"
     log_howto "INFO: --disk-write=GiB to also write GiB to a temporary file and measure write speed and the SLC cache." \
               "INFO: 'also test writes' to also write a temporary file and measure write speed and the SLC cache."
     echo
@@ -3064,7 +3064,7 @@ if [ "${DISK_WRITE_GIB:-0}" -gt 0 ]; then
     fi
 else
     log_howto "INFO: Write test not requested (--disk-write=GiB); nothing was written." \
-              "INFO: Write test not requested ('also test writes' not ticked); nothing was written."
+              "INFO: Write test not requested ('also test writes' not checked); nothing was written."
 fi
 echo
 fi
@@ -3656,7 +3656,7 @@ else
 fi
 BOOT_LABELS=$(blkid -t LABEL=boot -o device 2>/dev/null | sort)
 if [ "$(echo "$BOOT_LABELS" | grep -c .)" -gt 1 ]; then
-    log_result "WARNING: More than one partition is labelled boot ($(echo $BOOT_LABELS)): fstab mounts LABEL=boot, so /boot/efi"
+    log_result "WARNING: More than one partition is labeled boot ($(echo $BOOT_LABELS)): fstab mounts LABEL=boot, so /boot/efi"
     log_result "WARNING: may be the wrong one, and kernel updates then go to a drive the loader does not read."
     log_result "HINT: Relabel the one that is not used: sudo fatlabel /dev/sdXN OTHERNAME (with it unmounted)."
     WARN_FOUND=true
@@ -3727,7 +3727,7 @@ if [ -r "$HP/recovery_status" ]; then
     [ -r "$HP/allm_active" ] && log_result "INFO: ALLM (game mode on the TV): active=$(cat "$HP/allm_active")"
     if [ -r "$HP/extended_modes" ]; then
         case "$(cat "$HP/extended_modes")" in
-            0) EXT_TXT="only the stock modes" ;; 1) EXT_TXT="extended modes offered (e.g. 100 Hz)" ;;
+            0) EXT_TXT="only the stock modes" ;; 1) EXT_TXT="extended modes offered (e.g., 100 Hz)" ;;
             2) EXT_TXT="extended modes preferred" ;; *) EXT_TXT="value $(cat "$HP/extended_modes")" ;;
         esac
         log_result "INFO: extended_modes=$(cat "$HP/extended_modes") ($EXT_TXT)"

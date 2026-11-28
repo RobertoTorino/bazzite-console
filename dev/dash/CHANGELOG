@@ -1,3 +1,10 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The window text was corrected to American English (owner, 28-11-2026): the Close issues dialog, the tiles'
+tooltips, the Apps video tour dialog and the window's information say check and checked where they said tick and
+ticked, a tile is grayed out where it said greyed, and e.g. gets its comma. The launcher says anymore. No fact was
+wrong.
+
 Changelog: 28-11-2026 12:11:39
 
 Added. A tile for Nexus Text Check for PS5, which the dashboard finds by itself, and its name in the About text.

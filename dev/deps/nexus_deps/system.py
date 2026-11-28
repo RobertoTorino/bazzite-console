@@ -82,6 +82,7 @@ class Source:
     detail: str = ""                    # a line beside the updates (the latest versions known)
     checked: bool = True                # False: nothing a program can ask; the card says how (about)
     known: tuple[tuple[str, str], ...] = ()  # the versions just read, remembered for the next look (Sony's)
+    links: tuple[tuple[str, str], ...] = ()  # (text, URL) shown on the card, clickable (owner, 28-11-2026)
 
     @property
     def outdated(self) -> bool:
@@ -99,7 +100,7 @@ def majors(updates: tuple[Update, ...]) -> str:
     if not names:
         return ""
     return (f"New major version{'s' if len(names) > 1 else ''}: {', '.join(names)}. A major version can change how "
-            "it behaves or drop what was deprecated; try what uses it afterwards.")
+            "it behaves or drop what was deprecated; try what uses it afterward.")
 
 
 def _notes(*notes: str) -> str:
@@ -314,7 +315,7 @@ def parse_rustup(text: str) -> tuple[Update, ...]:
 
 RUST_ABOUT = ("<p>The Rust toolchains and rustup itself, for Remote Play's native core (<code>cargo test</code>, "
               "<code>maturin build</code>). <b>Update</b> runs <code>rustup update</code>; nothing needs a restart. "
-              "A new Rust can warn where the old did not: run clippy afterwards. <code>rustup default "
+              "A new Rust can warn where the old did not: run clippy afterward. <code>rustup default "
               "&lt;version&gt;</code> goes back to an older toolchain.</p>")
 
 

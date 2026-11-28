@@ -151,9 +151,9 @@ CATEGORIES: list[Category] = [
     Category("ps5", "PS5", [
         TestDef("54", "Loader and Boot Partition",
                 "Where the loader's FAT partition is (USB stick or SSD) and that it is /boot/efi, cmdline.txt and "
-                "vram.txt, a second partition labelled boot (the wrong one may be mounted), free space."),
+                "vram.txt, a second partition labeled boot (the wrong one may be mounted), free space."),
         TestDef("55", "HDMI Output (ps5-linux)",
-                "The HDMI bridge's state: recovery status, mode, colour depth, HDCP mode and failures, FRL."),
+                "The HDMI bridge's state: recovery status, mode, color depth, HDCP mode and failures, FRL."),
         TestDef("56", "Bluetooth (IW620 / MediaTek)",
                 "Whether the IW620's Bluetooth half runs its firmware (480 Mbit/s) or fell back to ROM mode, the "
                 "controller, and the sleep hook that keeps it across suspend; a MediaTek combo on other boards."),

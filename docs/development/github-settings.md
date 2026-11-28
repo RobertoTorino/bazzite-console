@@ -18,13 +18,13 @@ and releases come from a release commit or a tag. Use them as a starting point f
 | Discussions | Off | Issues cover it. Turn it on for questions and reports that are not bugs. |
 | Projects | Off | Not used. |
 
-Also under **Settings → General**, in **Pull Requests**: tick **Automatically delete head branches**.
+Also under **Settings → General**, in **Pull Requests**: check **Automatically delete head branches**.
 
 ## The About box
 
 The ⚙ next to **About** on the repository's front page, not in Settings.
 
-- **Website:** tick **Use your GitHub Pages website**, so the address of the wiki shows on the front page.
+- **Website:** check **Use your GitHub Pages website**, so the address of the wiki shows on the front page.
 - **Topics:** the keywords people search and browse by, such as `bazzite`, `ps5`, `playstation-5`, `linux-gaming`,
   `fedora-atomic`, `universal-blue` and `pyqt6`. Only topics that really describe the project.
 
@@ -71,7 +71,7 @@ and the release workflow builds only a commit that CI passed.
 **Settings → Actions → General.**
 
 - **Actions permissions:** **Allow RobertoTorino, and select non-RobertoTorino, actions and reusable workflows**,
-  with only **Allow actions created by GitHub** ticked. The workflows use only `actions/*`, so they keep working;
+  with only **Allow actions created by GitHub** checked. The workflows use only `actions/*`, so they keep working;
   a third-party action fails until it is allowed on purpose.
 - **Require actions to be pinned to a full-length commit SHA:** off. The workflows refer to actions by version
   (`actions/checkout@v7`); this setting would fail every run until each `uses:` line names a commit hash.

@@ -184,7 +184,7 @@ withdrawal, [below](#withdrawing-a-release)), **Remove suite** and **Commands**.
   `check-release` script, which asks for the sudo password and keeps the portal running, is handed to a terminal
   by itself when it is run from the line, and the output says so. After each command that changed the checkout (a
   commit, a push, a tag) the window reads it again, as **Refresh** does. Every command, its whole output and how it ended (its exit code) are also kept in a file of the day,
-  `~/.cache/nexus-release-tool/commands/commands-<YYYY-MM-DD>.log`, so what a step said can be read again afterwards, or sent along when one
+  `~/.cache/nexus-release-tool/commands/commands-<YYYY-MM-DD>.log`, so what a step said can be read again afterward, or sent along when one
   went wrong.
 
 **GitHub** in the header shows whether GitHub built your last push: every workflow run (CI, Release, Wiki) on its
@@ -243,14 +243,14 @@ commit CI did not pass gives no release. It then builds and publishes the releas
 
 ## Withdrawing a release
 
-A release that must not be used any more, because of a privacy, security or any other problem, is withdrawn.
-The release stays on GitHub, so its history is kept, but nothing installs it any more:
+A release that must not be used anymore, because of a privacy, security or any other problem, is withdrawn.
+The release stays on GitHub, so its history is kept, but nothing installs it anymore:
 
 1. In Nexus Release Tool, tab **Retract app**: choose the app's pinned release, write why, and press
    **Retract**. This adds `withdrawn = "<reason>"` to its entry in `portal/apps.toml` and a CHANGELOG entry to the
    app. **Take back** removes it again.
 2. **Test withdrawal** on the same tab with the app installed, on a PS5. It installs the portal from the
-   checkout and starts it (`check-release.sh local`): the portal must say the app is not available any more,
+   checkout and starts it (`check-release.sh local`): the portal must say the app is not available anymore,
    remove it, and then show **App not available** on its tile.
 3. Mark the release on GitHub with the command the tab shows: `gh release edit <tag> --prerelease --title
    "Withdrawn: <tag>" --notes "..."`. A pre-release is skipped by every update check, so no app offers it.

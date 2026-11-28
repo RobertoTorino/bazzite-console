@@ -419,7 +419,7 @@ class MainWindow(QMainWindow):
 
     def _browse_second(self) -> None:
         start = self.deploy_page.second_path.text() or self.deploy_page.game_path.text() or str(Path.home())
-        path, _ = QFileDialog.getOpenFileName(self, "Second FidelityFX upscaler DLL (e.g. AMD's with FSR 4)", start,
+        path, _ = QFileDialog.getOpenFileName(self, "Second FidelityFX upscaler DLL (e.g., AMD's with FSR 4)", start,
                                               "DLL files (*.dll)")
         if path:
             self.deploy_page.set_second_upscaler(Path(path))
@@ -452,7 +452,7 @@ class MainWindow(QMainWindow):
     def _deploy(self, info: GameDll | None, mode: str, folder: Path | None, write_ini: bool,
                 second: Path | None = None, exe_dir: Path | None = None) -> None:
         if write_ini and not self.ini_page.valid():
-            QMessageBox.warning(self, "helixsr.ini", ("The helixsr.ini page has invalid values; fix them or untick "
+            QMessageBox.warning(self, "helixsr.ini", ("The helixsr.ini page has invalid values; fix them or uncheck "
                                                       "writing the ini."))
             return
         ini_text = self.ini_page.text() if write_ini else None
@@ -623,7 +623,7 @@ class MainWindow(QMainWindow):
         if steam.steam_running() and QMessageBox.question(
                 self, "Steam launch options",
                 ("{0}\n\nSteam is running and writes its settings again when it closes, so it has to close for this. "
-                 "Close Steam now and start it again afterwards?").format(why)) != QMessageBox.StandardButton.Yes:
+                 "Close Steam now and start it again afterward?").format(why)) != QMessageBox.StandardButton.Yes:
             return "Steam stayed open."
 
         def change() -> None:
@@ -692,7 +692,7 @@ class MainWindow(QMainWindow):
     def _write_ini_to(self, dep: Deployment, text: str) -> None:
         target = dep.folder / backend.INI
         if not dep.folder.is_dir():
-            QMessageBox.warning(self, "Folder gone", "{0} does not exist any more.".format(dep.folder))
+            QMessageBox.warning(self, "Folder gone", "{0} does not exist anymore.".format(dep.folder))
             return
         try:
             target.write_text(text, encoding="utf-8")
@@ -789,7 +789,7 @@ class MainWindow(QMainWindow):
     def _cancel_setup(self) -> None:
         if self._setup_worker is not None:
             self._setup_worker.cancel()
-            self.setup_page.set_stage("Cancelling…")
+            self.setup_page.set_stage("Canceling…")
 
     def _setup_finished(self, outcome: SetupOutcome) -> None:
         worker, self._setup_worker = self._setup_worker, None
@@ -802,7 +802,7 @@ class MainWindow(QMainWindow):
         if not outcome.ok:
             self.statusBar().showMessage("HelixSR setup failed: {0}".format(outcome.message.splitlines()[0]),
                                          10000)
-            if outcome.message != "Cancelled.":
+            if outcome.message != "Canceled.":
                 QMessageBox.critical(self, "HelixSR setup failed", outcome.message)
             return
         self.statusBar().showMessage("{message} ({seconds:.0f} s)".format(

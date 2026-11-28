@@ -4,9 +4,9 @@
 
 # PS5 SSD Check
 
-How a drive is doing: its **health**, **power cycles** and **power-on hours**, the drive's specs, and whether the
-port it is in lets it run at its full speed. SSD Check is an optional utility for a PlayStation 5 running Bazzite.
-It only reads the drive (the speed test writes a test file and deletes it): nothing on the drive changes, it
+How a drive is doing: its **health**, **free space**, **power cycles** and **power-on hours**, the drive's specs, and
+whether the port it is in lets it run at its full speed. SSD Check is an optional utility for a PlayStation 5 running
+Bazzite. It only reads the drive (the speed test writes a test file and deletes it): nothing on the drive changes, it
 installs no firmware, and it needs no root.
 
 | Value | What it shows | NVMe | SATA SSD |
@@ -30,9 +30,12 @@ no storage, and a missing value is not evidence of a healthy drive. Check import
   | Pill | What it does |
   |---|---|
   | Health | the drive's health, see above |
-  | Serial | the drive's serial number, hidden: click the pill to see it in a small window below it, where you can select it to copy. A click anywhere else closes it, and it closes when you choose another drive or Refresh. |
+  | Free space | the space left on the drive's mounted file systems, each counted once, also when Bazzite mounts it in several folders. Hover it for the total size and how many file systems it counts; a drive with nothing mounted shows a dash. |
+  | Serial | the drive's serial number, hidden: click the pill to see it in a small window below it, where you can select it to copy. A click anywhere else closes it, and it closes when you choose another drive or refresh. |
   | Measured R / W MB/s | **Test**: click it to measure the drive's read and write speed on this board, see below |
-  | Refresh | reads the drives again |
+
+- **The refresh symbol**, at the right end of the title's line, reads the drives again; the **i** beside it says
+  what the values mean.
 
 - **Drive:** with more than one drive, choose it by its number (Drive 1, Drive 2) in the list under the top row.
   Under the list are the drive's model and size, and a line with its bus and when udisks last read it.
@@ -64,7 +67,7 @@ no storage, and a missing value is not evidence of a healthy drive. Check import
   | No problems reported | the drive flags nothing |
   | The drive reports a problem | the drive itself flags a problem; hover the state to see which (little spare space left, too hot or too cold, less reliable, read-only, its backup power failed, or SMART says it is failing). Back up what you want to keep. |
   | Health not reported | the drive gives its hours and cycles, but no health value SSD Check knows |
-  | Partly read | the drive's SMART attributes could not be read this time; the boxes show what udisks had. Refresh tries again. |
+  | Partly read | the drive's SMART attributes could not be read this time; the boxes show what udisks had. The refresh symbol tries again. |
   | No SMART over USB | the drive is on USB and its adapter does not pass its SMART values on; the specs still show |
   | No drive found | udisks exposed no NVMe drive, no SATA drive with SMART values and no drive on USB. This does not mean the board has no storage. |
   | udisks does not answer | the udisks service is not running; the line under the list says what it answered |
@@ -77,7 +80,7 @@ no storage, and a missing value is not evidence of a healthy drive. Check import
 
 udisks, the service that mounts drives on the desktop, reads each drive's SMART values now and then and answers
 any user over D-Bus; SSD Check asks it with `busctl`. The line under the list says when udisks last read the
-drive. Refresh shows what udisks read last; it does not make the drive read again.
+drive. A refresh shows what udisks read last; it does not make the drive read again.
 
 An NVMe drive reports all three values in the same way on every make. A SATA SSD reports its health in an attribute
 its maker chose. SSD Check reads the first of these it finds, as the life left in percent:

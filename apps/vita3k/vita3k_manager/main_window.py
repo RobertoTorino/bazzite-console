@@ -54,7 +54,7 @@ MANUAL_URL = f"{SUITE_MANUAL_URL}apps/vita3k/"
 INSTALL_WATCH_MS = 2000
 INSTALL_WATCH_LIMIT = 300               # checks, so 10 minutes: Vita3K's own window does the installing
 INSTALL_TIMEOUT = 900                   # seconds for Vita3K to install a firmware file or a package without a window
-STEAM_TIP = "Add the ticked games to Steam and take out the others; Steam closes for it and starts again"
+STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
 START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 EXIT_TIP = "End Vita3K at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, with the older ones kept beside it, and the View logs tab"
@@ -74,7 +74,7 @@ VERSIONS_TIP = "Put another installed Vita3K build in use, or download one in th
 RUNNING_REMOVE = "Vita3K is running: close it first, then remove the game."
 RUNNING_START = "Vita3K is running: close it first, then start the game."
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk: a window lists what would go, and you "
-                      "untick what to keep; nothing is deleted before you confirm")
+                      "uncheck what to keep; nothing is deleted before you confirm")
 
 
 class Vita3kSettings(SettingsStore):
@@ -266,7 +266,7 @@ class MainWindow(QMainWindow):
         columns.addLayout(second, 1)
 
         self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "Id", "Version", "Folder"])
+        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -460,12 +460,11 @@ class MainWindow(QMainWindow):
                                        "reads it.")
         else:
             self.controller.set_status("No controller", "warn",
-                                       "No controller is connected: switch it on, or press its PS button to wake "
-                                       "it, before starting a game from Steam.")
+                                       "No controller is connected: switch it on, or wake it, before starting a game "
+                                       "from Steam.")
             if first:           # said on the desktop too, as the run wrappers do (owner, 28-11-2026)
                 self.notify_desktop(APP_NAME, "No controller connected",
-                                    "Switch your controller on, or press its PS button to wake it, before you "
-                                    "start a game.")
+                                    "Switch your controller on, or wake it, before you start a game.")
                 self.log.warning("No controller was connected when the window opened.")
 
     def say(self, text: str, ok: bool = True) -> None:
@@ -776,7 +775,7 @@ class MainWindow(QMainWindow):
         path = Path(name)
         if path.suffix.lower() == ".pkg":
             zrif, ok = QInputDialog.getText(self, window_title("The game's license"),
-                                            f"The zRIF licence key of {path.name} (it starts with KO5i):",
+                                            f"The zRIF license key of {path.name} (it starts with KO5i):",
                                             QLineEdit.EchoMode.Normal)
             if ok and zrif.strip():
                 self.install_package(path, zrif.strip())
@@ -910,7 +909,7 @@ class MainWindow(QMainWindow):
         number = (steam.shortcut_number(self.steam_dir, shortcuts.for_game(game))
                   if self.steam_dir is not None and game.name in self.in_steam else None)
         if number is None:
-            self.say(f"{game.title} is not in Steam yet: tick it and press Update Steam first.", ok=False)
+            self.say(f"{game.title} is not in Steam yet: check it and press Update Steam first.", ok=False)
             return
         if self.vita3k_running():
             self.say(RUNNING_START, ok=False)

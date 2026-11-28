@@ -1,3 +1,8 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The tooltip of ramp-rates.normal says "toward its target", where it said towards (owner, 28-11-2026). No fact
+was wrong.
+
 Changelog: 27-11-2026 19:59:41
 
 Release 0.1.2.

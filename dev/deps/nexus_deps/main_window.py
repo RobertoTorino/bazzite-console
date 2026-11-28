@@ -334,11 +334,11 @@ class ExternalToolCard(_Card):
         elif need == "required":
             how = ("Fix installs it with Homebrew" if self.tool.brew else
                    "Fix layers it into the Bazzite image" if self.tool.rpm else
-                   "The app's manual (linked below) says how to install it")
+                   "The app's wiki chapter (linked below) says how to install it")
             self.status.set_status("Missing", "bad", f"An installed app needs it. {how}.")
         elif need == "optional":
             self.status.set_status("Not installed", "info", "Optional: the apps work without it and use it when "
-                                   "it is there. The app's manual (linked below) says how to install it.")
+                                   "it is there. The app's wiki chapter (linked below) says how to install it.")
         else:
             self.status.set_status("Not needed", "neutral", "No installed app uses it.")
         found = _short_path(result.path) if result.path else "not found"
@@ -370,7 +370,8 @@ class BazziteCard(QFrame):
         layout.addLayout(title_row)
         self.text = QLabel("Reading Bazzite's update state…")
         self.text.setWordWrap(True)
-        self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        self.text.setOpenExternalLinks(True)
         layout.addWidget(self.text)
 
     def show_state(self, state: BazziteState) -> None:
@@ -420,8 +421,17 @@ class SystemCard(QFrame):
         self.text = QLabel()
         self.text.setWordWrap(True)
         self.text.setTextFormat(Qt.TextFormat.RichText)
-        self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        self.text.setOpenExternalLinks(True)
         layout.addWidget(self.text)
+        self.links = QLabel(" · ".join(f"<a href='{escape(url, quote=True)}'>{escape(text)}</a>"
+                                       for text, url in source.links))
+        self.links.setTextFormat(Qt.TextFormat.RichText)
+        self.links.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        self.links.setOpenExternalLinks(True)          # every link opens in the browser (owner, 28-11-2026)
+        self.links.setWordWrap(True)
+        self.links.setVisible(bool(source.links))
+        layout.addWidget(self.links)
         self.held = hint_label("")
         layout.addWidget(self.held)
         self.note = QLabel()
@@ -536,7 +546,7 @@ def confirm_text(plan: Plan) -> str:
                      f"does by itself (<code>{RESTART}</code>).")
         text += "</p>"
     if plan.manual:
-        text += f"<p>Not by Fix: {escape(_names(plan.manual))}. Each app's manual says how to install them.</p>"
+        text += f"<p>Not by Fix: {escape(_names(plan.manual))}. Each app's wiki chapter says how to install them.</p>"
     return text + "<p>Run them now?</p>"
 
 
@@ -794,7 +804,7 @@ class DependencyWindow(QMainWindow):
             "environment, a missing tool an installed app needs with Homebrew, else layered into the Bazzite image "
             "with rpm-ostree, and the machine's updates (a new image and layered tools are there after a restart, "
             f"<code>{RESTART}</code>, which this app never does by itself). It shows every command first and asks. "
-            "Optional tools are left out; each app's manual says how to install them. Click the information button "
+            "Optional tools are left out; each app's wiki chapter says how to install them. Click the information button "
             "beside a name for what it is.", "What Nexus Dependencies checks and fixes"))
         root.addLayout(about)
 

@@ -46,7 +46,7 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="5722", TAG+="uacce
 
 ## What it shows
 
-Each value is a tile; tick the ones you want on the **Values** tab. The tiles fill the screen in one column standing
+Each value is a tile; check the ones you want on the **Values** tab. The tiles fill the screen in one column standing
 up and two lying down. The header shows your own text (the **Look** tab) and the time, with the time zone and the
 date if you want them (the **Clock** tab). Hover a value on the Values tab to see what it shows.
 

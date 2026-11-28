@@ -1,3 +1,36 @@
+Changelog: 28-11-2026 18:26:29
+
+Fixed. The upstream check's reports (tools/check_upstream.py), which become the weekly GitHub issue, say "anymore"
+instead of "any more", in American English (owner, 28-11-2026). Its tests follow.
+
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The text check's word list (tools/text_check/words.txt) has 58 more program and kernel names that are right but
+unknown to LanguageTool, such as ensurepip, dmesg, smartctl and pstore (owner, 28-11-2026). They came up in the
+spelling pass on the window text and the scripts' messages.
+
+Changelog: 28-11-2026 18:04:57
+
+Fixed. The text check (tools/text_check.py) skips ALL-TESTS.md and DESIGN.md (owner, 28-11-2026). Tools write both
+from the code, so a correction there was written over at the next run. Nexus Text Check lists them no more.
+
+Changelog: 28-11-2026 17:47:28
+
+Fixed. The text check's spelling and language findings in the wiki, the READMEs and the portal texts were corrected to
+American English (owner, 28-11-2026): 50 findings in 27 files. Afterwards became afterward, any more became anymore,
+tick and untick a box became check and uncheck, and a tick box became a checkbox (the sound preset Tick stays). Eight
+app READMEs and the Development chapters said the manual where the wiki is meant. PS5 Webcam's README said "the It"
+where it meant the app, and the Upscaler chapter's e.g. got its comma. 31 words that are right but unknown to
+LanguageTool went into tools/text_check/words.txt. No fact was wrong. Code, comments in code, DatStation, SSD Check,
+the CHANGELOGs and the generated ALL-TESTS.md and DESIGN.md stay out.
+
+Changelog: 28-11-2026 17:30:51
+
+Fixed. The upstream check (tools/check_upstream.py) no longer checks a shadPS4 pin, since shadPS4 Manager now installs
+the newest nightly (owner, 28-11-2026). It reports drift only when GitHub's newest nightly has no Linux SDL zip with a
+SHA-256, which Install needs. A nightly newer than the one the app was made with is an ok line, with its link to look
+at what changed. Its tests follow.
+
 Changelog: 28-11-2026 16:17:39
 
 Fixed. tools/ci-local.sh names each job when it ends (owner, 28-11-2026). Before, the lines came in the list's order, so a long job held back the lines of the jobs after it.

@@ -73,7 +73,7 @@ read it before you post it. Security problems: see [Security](../SECURITY.md).
 ## Using the app
 
 * **Run all tests** runs the passive diagnostics, plus the stress test when *Include stress test (41) in run* is
-  ticked. Or open a category on the left and run one test, or all tests of that category.
+  checked. Or open a category on the left and run one test, or all tests of that category.
 * A test button turns **yellow** while it runs, then **green** (passed), **orange** (warning), **red** (failure)
   or **blue** (information only).
 * The output appears in the terminal of the page, fix suggestions in the **Hints** panel next to it.
@@ -199,7 +199,7 @@ On the **History** page, **From** / **to** pick the dates and **All dates** show
   its log and full report; click a test name to open its page.
 * **Two runs selected** (Ctrl-click or Shift-click): side by side, the older run on the left, with the tests
   whose result changed and every measurement with the difference. Green is better, red is worse; differences
-  under 2% count as the same (measurement noise). Untick *Only differences* to see every test.
+  under 2% count as the same (measurement noise). Uncheck *Only differences* to see every test.
 
 Typical use: run everything and the benchmark, change something (a kernel update, the CPU boost, the cooling),
 run them again, and compare the two runs.
@@ -388,8 +388,8 @@ the end reports the overall verdict. In the app these become the button colors, 
 * **Random 4K read** at queue depth 1 and 32: `fio --readonly` over the whole partition, 10 s each. This part is
   skipped without a system-wide `fio` (a fio in Homebrew or `~/.local/bin` is not run as root). A high latency
   at queue depth 1 is typical of a DRAM-less drive without a host memory buffer.
-* **Sequential write and SLC cache**, only with *Disk speed test (43): also test writes* ticked:
-    * Writes a temporary file in `/var/tmp` in 256 MiB chunks (direct I/O, flushed) and deletes it afterwards.
+* **Sequential write and SLC cache**, only with *Disk speed test (43): also test writes* checked:
+    * Writes a temporary file in `/var/tmp` in 256 MiB chunks (direct I/O, flushed) and deletes it afterward.
       Btrfs compression is switched off for the file (`chattr +C`), as compression would fake the result.
     * Each chunk's speed and the drive temperature go to `ps5-disk-<timestamp>.csv`; **Show graph** plots it.
     * The point where the speed falls below 60% of the starting speed is reported as the SLC cache size. If the
@@ -521,7 +521,7 @@ vkpeak's `copy-d2d` memory bandwidth is recorded too. The log names the configur
 threads, CUs, the GPU's top clock, whether the CPU boost is on, mitigations and the kernel. It warns when the
 system is not idle, as background load lowers the scores.
 
-1. With the PS5 in its usual settings (the boost as you use it, nothing else running), tick *Save as baseline
+1. With the PS5 in its usual settings (the boost as you use it, nothing else running), check *Save as baseline
    (this PS5, usual settings)* on the Performance page and run test 42 once. This writes
    `/var/log/ps5-board-test/bench-baseline.json`, the 100 mark.
 2. Change something and run test 42 again. The CPU and GPU score boxes at the top show the result; *Benchmark

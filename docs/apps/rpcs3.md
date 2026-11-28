@@ -30,7 +30,7 @@ apps/rpcs3/install.sh --uninstall --purge     # also remove its settings, covers
 The launcher is `~/.local/bin/ps5-rpcs3-manager`; the app runs on the suite's shared Python environment.
 
 Removing the app takes out the app and the RPCS3 it installed; RPCS3's own folder (the firmware, your saves) and
-your games stay. The games in Steam then no longer start: take them out first by unticking them and pressing
+your games stay. The games in Steam then no longer start: take them out first by unchecking them and pressing
 **Update Steam**.
 
 ## What you need
@@ -59,10 +59,10 @@ and red when not. Hold the pointer over a state to read it in full.
 - **Steam**: green while Steam runs and is signed in, red when it is not
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
-controller on or press its PS button.
+controller on or wake it.
 
 A game started from Steam reads the controller that is connected when it starts. So switch yours on before you
-start a game, or press its PS button to wake it. When Steam starts a game without a controller, the app also says
+start a game, or wake it. When Steam starts a game without a controller, the app also says
 so in a desktop notification. A game in Steam starts only while Steam is signed in. So start Steam and sign in
 before you start a game.
 
@@ -128,7 +128,7 @@ Install**; its window opens in `~/Games/PS3`.
 
 ### Your games
 
-The table lists every game found: its title and **Id** (BLUS…, NPUB…) from the game's own files, its version and
+The table lists every game found: its title and **ID** (BLUS…, NPUB…) from the game's own files, its version and
 its **Folder** (the folder's name; the path is in the tooltip), and its **Screen setting**. It has three kinds of
 games:
 
@@ -146,7 +146,7 @@ games:
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: a disc game's folder and its update in RPCS3's games folder, or a package game's folder there, and its Steam
-shortcut when it is in Steam. Every row is ticked; untick what you want to keep, then **Delete marked**; **Cancel**
+shortcut when it is in Steam. Every row is checked; uncheck what you want to keep, then **Delete marked**; **Cancel**
 deletes nothing. The saves and the licenses stay. A game the app will not delete (one at the top of a drive, or in a
 folder that holds another game) is said so under the tabs: delete it by hand.
 
@@ -165,9 +165,9 @@ closes, over any change made meanwhile). A game is started full screen from Stea
 
 #### Steam
 
-Tick the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
 the game's own icon and background as their pictures and its icon (`ICON0.PNG`) as the logo on the banner, and
-takes out the games you unticked and games it no longer finds. Steam keeps these files in memory, so it closes for
+takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it closes for
 the change and starts again in the background. The info symbol under the list
 says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
 
@@ -213,7 +213,7 @@ as its shortcut in Steam starts it. When Steam does not run, the app starts Stea
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until RPCS3 runs, and
 says so when Steam did not start the game. While RPCS3 runs already, no second game is started. The tab you were
 on stays open. A
-game that is not in Steam yet is not started: the line under the tabs says to tick it and press **Update Steam**
+game that is not in Steam yet is not started: the line under the tabs says to check it and press **Update Steam**
 first.
 
 #### Exit RPCS3
@@ -254,7 +254,7 @@ window (**RPCS3 settings**).
 
 **RPCS3 settings** opens RPCS3's own window for what the app does not set: its other settings, its controllers
 beyond player 1 and 2 (**Pads**) and its online service (RPCN). What the app sets by itself, before RPCS3's
-window first opens: RPCS3's welcome dialog off (it would wait for a tick in "I have read the Quickstart guide"
+window first opens: RPCS3's welcome dialog off (it would wait for a check mark in "I have read the Quickstart guide"
 first), RPCS3's question before a game's window closes off ("Exit Game?": a game closed from Steam would stop at
 it), RPCS3's own update check off (see [New RPCS3 builds](#new-rpcs3-builds)), RPCS3's dark style when the
 suite's theme is dark (the welcome dialog would have offered it) and player 1 on your controller (see
@@ -333,7 +333,7 @@ by itself when a game starts, once it knows your account. **RPCN Account** opens
 **Create account** makes a new account on the server with that name, password and email; the server mails the
 token. **Try sign-in** signs in once and out again, to check the name, password and token. **Resend token** has the server
 mail the token again, which it does once every 24 hours. **Save** keeps it all in
-RPCS3's own files, with **Sign in to RPCN when a game starts** ticked to use it, or unticked to stop. Close RPCS3
+RPCS3's own files, with **Sign in to RPCN when a game starts** checked to use it, or unchecked to stop. Close RPCS3
 before you save.
 
 The **RPCN** line under the pills names the account that signs in, or says **Off**. Beside the title, **RPCN** has a
@@ -411,7 +411,7 @@ On a system without SDL3 the app writes the kernel's name, which RPCS3 may not m
 ### A game renamed, moved or gone
 
 A game renamed or moved after it was put in Steam keeps its mark: the app knows each game in Steam by its code (or,
-without one, its file's size), so on **Refresh** it finds the game again under its new name, ticked, and says so
+without one, its file's size), so on **Refresh** it finds the game again under its new name, checked, and says so
 under the tabs; **Update Steam** then takes the old shortcut out and puts the game in under its new name. A
 shortcut to a game that is no longer there (deleted, or on a drive that is not in) does not start RPCS3: a
 window says which file is missing and what to do, and closes by itself, so Steam sees the game end.

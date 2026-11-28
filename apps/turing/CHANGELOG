@@ -1,3 +1,8 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The window text was corrected to American English (owner, 28-11-2026): the color buttons' tooltip, the color
+dialog's title and the note on a picture that cannot be read say color, where they said colour. No fact was wrong.
+
 Changelog: 28-11-2026 16:24:23
 
 Release 0.5.0.

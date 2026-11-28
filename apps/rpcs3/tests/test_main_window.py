@@ -177,7 +177,7 @@ def test_installed_with_firmware_and_games(qapp, folders):
     assert not window.install_pill.isEnabled() and window.remove_pill.isEnabled() and window.package_pill.isEnabled()
     head = window.table.horizontalHeader().model()
     assert [head.headerData(c, Qt.Orientation.Horizontal) for c in range(6)] == [
-        "In Steam", "Game title", "Id", "Version", "Folder", "Screen setting"]
+        "In Steam", "Game title", "ID", "Version", "Folder", "Screen setting"]
     assert window.table.item(1, 2).text() == "NPUB00002" and window.table.item(1, 4).text() == "NPUB00002"
     assert window.table.item(1, 4).toolTip() == str(folders["rpcs3_home"] / "dev_hdd0" / "game" / "NPUB00002")
     assert window.table.item(0, 2).text() == "BLUS00001"                        # the disc game in Games/PS3 first
@@ -414,7 +414,7 @@ def test_the_controller_state(qapp, folders, tmp_path):
     devices.write_text(STEAM_ONLY)
     window = _window(folders, devices=devices)
     assert window.controller.text() == "No controller" and window.controller.kind == "warn"
-    assert "PS button" in window.controller.toolTip() and window.controller_timer.isActive()
+    assert "wake it" in window.controller.toolTip() and window.controller_timer.isActive()
     assert window.controller_timer.interval() == window.CONTROLLER_POLL
     devices.write_text(DS4_AND_STEAM)
     window.show_controller()                                                    # as the timer does
@@ -1036,7 +1036,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     window.table.selectRow(0)
     title = window.chosen().title
     tabs.tabBarClicked.emit(start)                                           # chosen, but not in Steam yet
-    assert opened == [] and window.running.text() == (f"{title} is not in Steam yet: tick it and press Update Steam "
+    assert opened == [] and window.running.text() == (f"{title} is not in Steam yet: check it and press Update Steam "
                                                       "first.")
     window.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
     window.on_update_steam()
@@ -1261,5 +1261,5 @@ def test_a_window_without_a_controller_says_so_on_the_desktop_once(qapp, folders
     window = _window(folders, devices=devices)
     window.show_controller()
     assert [args[1] for args in notifications] == ["No controller connected"]
-    assert "PS button" in notifications[0][2]
+    assert "wake it" in notifications[0][2] and "PS button" not in notifications[0][2]
     window.close()

@@ -467,10 +467,13 @@ it back in use. In the manager's version manager (core's `builds`), you can down
 any other build the emulator publishes on GitHub, a stable release or a nightly. The app checks it against the
 SHA-256 GitHub publishes. So the pin says which build was tried on the board, not which builds users may run.
 
-The PS5 shadPS4 Manager was tried with one shadPS4 release, pinned in `apps/shadps4/shadps4_manager/emulator.py`
-(`VERSION`, `TAG`, `ASSET`, `SHA256`). The tool checks it: a newer stable release, with the Linux zip and the
-SHA-256 GitHub publishes for it that a new pin needs, and the SHA-256 of the pinned zip. A new shadPS4 can change
-what the app relies on (its `config.json`, the shadNet protocol), so a new pin also needs a look at what changed.
+The PS5 shadPS4 Manager pins no build: it installs shadPS4's newest nightly. shadPS4 keeps only one nightly on GitHub
+(a pre-release named after its date and commit) and deletes it when the next one comes, so **Install** asks GitHub
+for it and checks it against the SHA-256 GitHub publishes. `VERSION`, `TAG`, `ASSET`, `SHA256` and `PUBLISHED` in
+`apps/shadps4/shadps4_manager/emulator.py` are the nightly that version of the app was made with, for the window's
+texts and the version manager's **Tested** mark; the tool compares the newest nightly's date with `PUBLISHED`. A new
+shadPS4 can change what the app relies on (its `config.json`, the shadNet protocol), so a newer nightly also needs a
+look at what changed.
 
 PS5 KytyPS5 Manager was tried with one KytyPS5-Native release. It is pinned in
 `apps/kytyps5/kytyps5_manager/emulator.py` as `VERSION`, `PUBLISHED`, `SIZE_MB` and `SHA256`. KytyPS5-Native names
@@ -482,10 +485,10 @@ a release after its date and commit, so the tool compares the dates. It checks t
 A new KytyPS5-Native can change its options, the files in its archive or its GPU helper. So a new pin also needs a
 look at what changed, and a try on the board.
 
-The PPSSPP, PCSX2 (its stable channel) and RPCS3 Managers each pin one release: `VERSION` or `LANDMARK` in the app's
-`emulator.py`. RPCS3's `emulator.py` also holds the size of the pinned AppImage (`SIZE`), by which the app sees that
-RPCS3 replaced itself with another build, so a new pin moves it too. The same tool reports a newer stable release
-than the pin; the apps check the checksum of what they download themselves.
+The PPSSPP, PCSX2 (a nightly; PCSX2 keeps them on GitHub) and RPCS3 Managers each pin one release: `VERSION` or
+`LANDMARK` in the app's `emulator.py`. RPCS3's `emulator.py` also holds the size of the pinned AppImage (`SIZE`), by
+which the app sees that RPCS3 replaced itself with another build, so a new pin moves it too. The same tool reports a
+newer release than the pin (for PCSX2, a newer nightly); the apps check the checksum of what they download themselves.
 
 The PS5 Upscaler Manager pins no HelixSR release: it gets the latest of one major version (`SUPPORTED_MAJOR`), or
 the fallback HelixSR's developer names. Its `apps/upscaler/upscaler/acquire.py` holds `SUPPORTED_MAJOR`,
@@ -516,7 +519,7 @@ the new build:
   newest continuous build unless `DISABLE_AUTO_UPDATES=1`, which the run wrapper sets. `vita3k --version` on the new
   AppImage confirms the build and commit.
 
-The tests hold the `config.yml` a Vita3K build writes on its first start (`tests/fixtures/config-4377.yml`); a new
+The tests hold the `config.yml` a Vita3K build writes on its first start (`tests/fixtures/config-4464.yml`); a new
 pin replaces it with the new build's, renamed for it.
 
 The PS5 Xenia Manager was tried with one Xenia Canary build, pinned in `apps/xenia/xenia_manager/emulator.py` (`BUILD`,

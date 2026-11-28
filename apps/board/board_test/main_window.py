@@ -536,7 +536,7 @@ class MainWindow(QMainWindow):
                 "fio is installed). Reading changes nothing. Close games and downloads first, they skew the result.")
         if d.write:
             text += (f"\n\nIt then WRITES {d.write_gib} GiB to a temporary file in /var/tmp to measure write speed "
-                     f"and the SLC cache; the file is deleted afterwards. This needs {d.write_gib + 5} GiB free and "
+                     f"and the SLC cache; the file is deleted afterward. This needs {d.write_gib + 5} GiB free and "
                      f"adds {d.write_gib} GiB of wear to the drive (a tiny share of its rated endurance).")
         answer = QMessageBox.question(self, "Disk speed test", text + "\n\nContinue?")
         return answer == QMessageBox.StandardButton.Yes

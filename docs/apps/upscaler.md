@@ -33,7 +33,7 @@ HLX DLSS (see below).
   (NVIDIA's DLSS 310.7.0 DLL, 59 MB; Microsoft's DirectX Shader Compiler, 25 MB; on Bazzite a portable Python,
   67 MB), runs `helixsr-setup.sh --yes` with live output and imports the result as the payload. The DLSS DLL comes
   from NVIDIA's GitHub, under NVIDIA's license. The portable Python comes with numpy, on read-only systems such as
-  Bazzite. The DLSS DLL is deleted afterwards. The downloads go into `~/.local/share/ps5-upscaler/work` and
+  Bazzite. The DLSS DLL is deleted afterward. The downloads go into `~/.local/share/ps5-upscaler/work` and
   `~/.local/share/HelixSR`. The second folder is the script's own cache, and the setup uses it again next time.
   You can use a DLSS 310.7.0 DLL from a game you own instead. Check **Use a nvngx_dlss.dll already on this PC**
   and let *Find in Steam* find it. It compares checksums and offers only the exact build HelixSR pins. That skips
@@ -65,7 +65,7 @@ HLX DLSS (see below).
   an issue at [HelixSR](https://github.com/lonewolf0622/HelixSR/issues) with the game's `helixsr.log`). You find
   that file in the game folder.
   Switching builds the network files for that version and replaces the payload; deploy again per game
-  afterwards.
+  afterward.
 - **Update checks** – at start (can be turned off) or with **Check now**: the payload against the latest HelixSR release
   on GitHub. The check at start is one small request. The app itself is updated through the Bazzite Console Suite portal. A newer HelixSR is flagged on the Overview; building again
   updates the payload and deployed games show *Older build* (*Newer build* after switching back to 1.8.1). After
@@ -278,7 +278,7 @@ tests/              pytest suite (offscreen Qt, temporary payload and game folde
 ```
 
 Tests: `./test.sh` in the suite's root runs every test suite, this one included (extra arguments go to pytest,
-e.g. `./test.sh -k ini`). For this app alone: `pip install -r requirements-dev.txt` then
+e.g., `./test.sh -k ini`). For this app alone: `pip install -r requirements-dev.txt` then
 `QT_QPA_PLATFORM=offscreen python -m pytest -q tests`. They cover the `helixsr.ini` round-trip against the
 upstream file, payload import from folders and zips, DLL discovery, deploy/remove in both modes (including
 re-deploy over an older build and refusing foreign DLLs), the deployment store, Steam library parsing, the

@@ -101,7 +101,7 @@ class MainWindow(QMainWindow):
             "warning the fan goes back as it was; the boost stays off until you turn it on or reboot. The kernel "
             "already slows the GPU from 85 °C, runs the fan at full duty from 87 °C on its curve and forces it to "
             "maximum from 90 °C; the guard adds the warning, the boost and the shutdown. Sony publishes no limits; "
-            f"the defaults follow the kernel's. <a href='{MANUAL_URL}'>Manual</a>"))
+            f"the defaults follow the kernel's. <a href='{MANUAL_URL}'>Wiki</a>"))
 
         fans = QGroupBox("Fan")
         self.fans_label = QLabel()

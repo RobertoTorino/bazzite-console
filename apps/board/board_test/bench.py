@@ -63,7 +63,7 @@ def load_baseline(path: Path) -> dict | None:
 def describe_baseline(base: dict | None) -> str:
     if not base:
         return ("No baseline yet. With the PS5 in its usual settings (boost as you use it, nothing else running), "
-                "tick \"Save as baseline\" and run the benchmark once.")
+                "check \"Save as baseline\" and run the benchmark once.")
     return (f"Baseline (= 100): {base.get('cores', '?')}C/{base.get('threads', '?')}T, {base.get('cus', '?')} CUs, "
             f"~{base.get('gpu_mhz', '?')} MHz, measured {base.get('date', '?')}. "
             f"CPU {base.get('cpu_multi', '?')} ops/s, GPU {base.get('gpu_fp32', '?')} GFLOPS.")

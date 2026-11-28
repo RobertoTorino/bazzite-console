@@ -248,7 +248,7 @@ class MainWindow(QWidget):
         colours = QHBoxLayout()
         for key, name in COLOUR_NAMES.items():
             button = QPushButton(name)
-            button.setToolTip(f"Your own colour for the {name.lower()}, instead of the theme's. The preview shows "
+            button.setToolTip(f"Your own color for the {name.lower()}, instead of the theme's. The preview shows "
                               "each color you try; the screen changes when you choose OK.")
             button.clicked.connect(partial(self.choose_colour, key))
             colours.addWidget(button)
@@ -436,7 +436,7 @@ class MainWindow(QWidget):
     def choose_colour(self, key: str) -> None:
         setting = f"colour_{key}"
         dialog = QColorDialog(getattr(self.theme_of(), render.COLOURS[key]) or QColor(ACCENT), self)
-        dialog.setWindowTitle(window_title(f"{COLOUR_NAMES[key]} colour"))
+        dialog.setWindowTitle(window_title(f"{COLOUR_NAMES[key]} color"))
         dialog.currentColorChanged.connect(lambda colour: self.try_look(setting, colour.name()))
         if dialog.exec():
             self.set_colour(key, dialog.selectedColor().name())
@@ -494,7 +494,7 @@ class MainWindow(QWidget):
         if not path:
             self.picture_label.setText("None: the theme's color")
         elif self.picture is None:
-            self.picture_label.setText(f"{path} cannot be read (moved or removed?): the theme's colour for now")
+            self.picture_label.setText(f"{path} cannot be read (moved or removed?): the theme's color for now")
         else:
             self.picture_label.setText(path)
         self.picture_clear.setEnabled(bool(path))

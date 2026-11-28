@@ -1,3 +1,9 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The keep page's default line says "Uncheck what you want to keep.", where it said Untick (owner, 28-11-2026).
+The version manager's Add tooltip says "Add your own <emulator> AppImage as a build", where "an" stood before names
+such as PCSX2 and shadPS4. No fact was wrong.
+
 Changelog: 28-11-2026 16:24:23
 
 Version 4.10.0.

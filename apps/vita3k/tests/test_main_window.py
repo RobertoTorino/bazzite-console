@@ -152,7 +152,7 @@ def test_installed_with_firmware_and_games(qapp, folders, tmp_path):
     assert window.pill.text() == "Ready" and window.firmware_state.text() == "Installed."
     assert window.firmware_state.toolTip().splitlines()[:3] == ["System software: installed", "Font package: installed",
                                                                 "Preinstalled apps: not installed"]
-    assert window.emulator_box.value.text() == "4377"
+    assert window.emulator_box.value.text() == "4464"
     assert window.table.rowCount() == 1 and window.steam_box.value.text() == "0"
     assert window.emulator_state.text() == "Installed. Uninstall with the Uninstall button."
     assert window.emulator_state.toolTip() == (f"Vita3K build {emulator.VERSION} ({emulator.SEMVER}), the build this "
@@ -196,8 +196,8 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     window.on_install()
     assert not window.install_pill.isEnabled()                                  # busy
     _wait(window, qapp)
-    assert window.running.text() == "Vita3K build 4377 is installed."
-    assert window.version == "4377" and window.pill.text() == "No firmware"
+    assert window.running.text() == "Vita3K build 4464 is installed."
+    assert window.version == "4464" and window.pill.text() == "No firmware"
     window.close()
 
 
@@ -644,7 +644,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     window.table.selectRow(0)
     title = window.chosen().title
     tabs.tabBarClicked.emit(start)                                           # chosen, but not in Steam yet
-    assert opened == [] and window.running.text() == (f"{title} is not in Steam yet: tick it and press Update Steam "
+    assert opened == [] and window.running.text() == (f"{title} is not in Steam yet: check it and press Update Steam "
                                                       "first.")
     window.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
     window.on_update_steam()
@@ -892,5 +892,5 @@ def test_a_window_without_a_controller_says_so_on_the_desktop_once(qapp, folders
     window = _window(folders, devices=devices)
     window.show_controller()
     assert [args[1] for args in notifications] == ["No controller connected"]
-    assert "PS button" in notifications[0][2]
+    assert "wake it" in notifications[0][2] and "PS button" not in notifications[0][2]
     window.close()

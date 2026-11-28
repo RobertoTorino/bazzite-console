@@ -43,7 +43,7 @@ def test_compare_names_a_withdrawn_app():
     assert [(c.name, c.withdrawn) for c in changes] == [("Remote Play", "Privacy: shows the account ID.")]
     update = pu.PortalUpdate(RELEASE, changes)
     assert update.summary() == "withdraws Remote Play"
-    assert update.details() == ("Remote Play: not available any more (Privacy: shows the account ID.); "
+    assert update.details() == ("Remote Play: not available anymore (Privacy: shows the account ID.); "
                                 "removed from the system")
     assert pu.compare(new, new) == []                       # withdrawn already: nothing new
 

@@ -81,7 +81,7 @@ class BuildsDialog(QDialog):
         self.use_pill.clicked.connect(self.on_use)
         self.delete_pill = pill("Delete", "Remove build", "Delete the chosen build; the one in use stays")
         self.delete_pill.clicked.connect(self.on_delete)
-        self.custom_pill = pill("Add", "Custom build", f"Add an {emulator} AppImage of your own as a build; it is "
+        self.custom_pill = pill("Add", "Custom build", f"Add your own {emulator} AppImage as a build; it is "
                                                        "not checked")
         self.custom_pill.clicked.connect(self.on_custom)
         self.remote_table = _table(["Version", "Name", "Date", "Kind"])

@@ -5,10 +5,10 @@
 # PS5 shadPS4 Manager
 
 Plays **PS4 games** on the board with [shadPS4](https://github.com/shadps4-emu/shadPS4), an open-source PS4
-emulator. The app installs the shadPS4 release pinned for this version of the app, finds the games in your game
-folders and adds them to Steam, so a game starts straight away like any other, on the desktop, from Steam's **Big
-Picture Mode** or in Game Mode. It also unpacks package files (`.pkg`) into a game folder, with **Games Install**
-(Extract PKG), and sets up shadPS4's online service, shadNet. Use game files and keys that you are entitled to use.
+emulator. The app installs shadPS4's newest nightly build, finds the games in your game folders and adds them to
+Steam, so a game starts straight away like any other, on the desktop, from Steam's **Big Picture Mode** or in Game
+Mode. It also unpacks package files (`.pkg`) into a game folder, with **Games Install** (Extract PKG), and sets up
+shadPS4's online service, shadNet. Use game files and keys that you are entitled to use.
 
 Whether a game runs, and how well, is up to shadPS4. Its
 [compatibility list](https://github.com/shadps4-emu/shadps4-game-compatibility/issues) shows what others found.
@@ -30,7 +30,7 @@ The launcher is `~/.local/bin/ps5-shadps4-manager`. The app runs on a Python env
 cryptography, which the installer makes.
 
 Removing the app takes out the app and the shadPS4 it installed; shadPS4's own folder (your saves) and your games
-stay. The games in Steam then no longer start: take them out first by unticking them and pressing **Update Steam**.
+stay. The games in Steam then no longer start: take them out first by unchecking them and pressing **Update Steam**.
 
 ## What you need
 
@@ -58,10 +58,10 @@ and red when not. Hold the pointer over a state to read it in full.
 - **Steam**: green while Steam runs and is signed in, red when it is not
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
-controller on or press its PS button.
+controller on or wake it.
 
 A game started from Steam reads the controller that is connected when it starts. So switch yours on before you
-start a game, or press its PS button to wake it. When Steam starts a game without a controller, the app also says
+start a game, or wake it. When Steam starts a game without a controller, the app also says
 so in a desktop notification. A game in Steam starts only while Steam is signed in. So start Steam and sign in
 before you start a game.
 
@@ -76,12 +76,12 @@ games**, **Start game**, **Memory cards**, **Settings**, **View logs** and **Cle
 logs are buttons.
 
 - **shadPS4**: **Not installed.** or **Installed.**, with the button to use under it; the version box in the header
-  shows the version installed. The tooltip says which version is installed, or what Install takes, and when a newer
-  shadPS4 is out. When another version than the one pinned for this version of the app is in use, the tooltip says so,
-  and **Install** puts the pinned one back in use. Another version and a newer shadPS4 also go to the log, once.
-  **Install** downloads shadPS4 from its GitHub release (about 32 MB) and checks it against the pinned checksum before
-  unpacking it. **Uninstall** takes it out again; shadPS4's own folder, with your saves, settings and system modules,
-  stays.
+  shows the version installed (**nightly** for a nightly build). The tooltip says which version is installed, or what
+  Install takes, and when a newer nightly than the one in use is out; that also goes to the log. **Install** asks
+  GitHub for shadPS4's newest nightly, downloads it (about 32 MB) and checks it against the SHA-256 GitHub publishes
+  for it before unpacking it; no nightly was tried on the board. It is on when shadPS4 is not installed, or when
+  GitHub's newest nightly differs from the build in use. **Uninstall** takes it out again; shadPS4's own folder,
+  with your saves, settings and system modules, stays.
 - **Sys modules**: **Ok** in green when every module that shadPS4 cannot do without is in its module folder,
   **Missing sys modules** in red when one is not (how many there are, which are missing and the folder's path are in
   the tooltip). Many games run without them. Put the modules (`.sprx` files) you copied from your own PS4's
@@ -104,15 +104,16 @@ the one in use; pick another to put it in use. The games in Steam start whicheve
 shares shadPS4's own folder (saves, settings and system modules). **Manage versions…** under the list opens the
 version manager:
 
-- **Installed**: every build in the app's folder, the one in use with a check mark and the one pinned in this version
-  of the app marked **Tested**. **Use** puts the chosen build in use, **Delete** removes it (not the one in use), and
-  **Add** (**Custom build**) takes an AppImage of your own, which is not checked.
+- **Installed**: every build in the app's folder, the one in use with a check mark and the nightly this version of
+  the app was made with marked **Tested** (GitHub deletes it once the next nightly is out). **Use** puts the chosen
+  build in use, **Delete** removes it (not the one in use), and **Add** (**Custom build**) takes an AppImage of your
+  own, which is not checked.
 - **Download**: **Refresh** asks GitHub which builds there are (its stable releases and the pre-release, a nightly
   named after its date and commit). **Download** fetches the chosen one, checks it against the SHA-256 GitHub
   publishes for it and puts it beside the others; **Use** then puts it in use.
 
-Only the pinned build, marked **Tested**, was tried on the board. To go back to it, pick it in the version pill's list
-or press **shadPS4 Install**, which puts it back in use without a download when it is still there.
+No build was tried on the board; putting one in use from the version pill's list says so. To go back to an earlier
+build, pick it there. **shadPS4 Install** puts the newest nightly in, without a download when it is still there.
 
 ### Where your games go
 
@@ -126,14 +127,14 @@ The app has folders of its own, which it makes when it opens; you never choose o
 
 ### Your games
 
-The table lists every game found: its title and **Id** (CUSA…) from the game's own files, its version and its
+The table lists every game found: its title and **ID** (CUSA…) from the game's own files, its version and its
 **Folder** (the folder's name; the path is in the tooltip). Updates and mods are not listed as games: see
 [Game updates and mods](#game-updates-and-mods). A PS4 game draws its picture for a wide screen itself, so there is
 no screen setting per game as in the PS2 and PS3 managers.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the game's folder, and its update, patch and mods beside it, and its Steam shortcut when it is in Steam. Every
-row is ticked; untick what you want to keep, then **Delete marked**; **Cancel** deletes nothing. The saves, the play
+row is checked; uncheck what you want to keep, then **Delete marked**; **Cancel** deletes nothing. The saves, the play
 time and the package stay. A game the app will not delete (one at the top of a drive, or in a folder that holds
 another game) is said so under the tabs: delete it by hand.
 
@@ -156,9 +157,9 @@ has the update in it: it needs no `-UPDATE` folder and is listed with the update
 
 #### Steam
 
-Tick the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
 the game's own icon and background as their pictures and its icon (`sce_sys/icon0.png`) as the logo on the
-banner, and takes out the games you unticked and games it no longer finds. Steam keeps these files in memory, so it
+banner, and takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it
 closes for the change and starts again in the background. The info symbol under the list
 says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
 
@@ -203,7 +204,7 @@ as its shortcut in Steam starts it. When Steam does not run, the app starts Stea
 which takes a while, and then starts the game. The line under the tabs says that the game is starting until
 shadPS4 runs, and says so when Steam did not start the game. While shadPS4 runs already, no second game is started. The tab you were
 on stays open. A
-game that is not in Steam yet is not started: the line under the tabs says to tick it and press **Update Steam**
+game that is not in Steam yet is not started: the line under the tabs says to check it and press **Update Steam**
 first.
 
 #### Exit shadPS4
@@ -248,7 +249,7 @@ have. Hover over the row to see where it goes.
   An update whose game is still a package waits for it: **Unpack** on it says so, and **Unpack all** unpacks both. An
   update without its game is unpacked as a game of its own. Add-on content is not listed: use Extract PKG for it.
 - When the packages are unpacked, a window lists them, each with its size: a package takes as much room as its game
-  and is not needed to play. Untick what you want to keep, then **Delete marked**; **Cancel** keeps them all. A
+  and is not needed to play. Uncheck what you want to keep, then **Delete marked**; **Cancel** keeps them all. A
   package that was unpacked whole is no longer listed, kept or not; one with files that could not be written stays,
   with `extraction_errors.txt` naming them in its folder.
 - **Games Uninstall** on a package row deletes the package itself, after the same window: a package that cannot be
@@ -349,7 +350,7 @@ shadPS4 signs in by itself when a game starts, once it knows your account. **sha
 
 **Create account** makes a new account on the server with that name, password and email. **Try sign-in** signs in
 once and out again, to check the name and password. **Save** keeps it all in shadPS4's own files, with **Sign in to
-shadNet when a game starts** ticked to use it, or unticked to stop. Close shadPS4 before you save: it writes its own
+shadNet when a game starts** checked to use it, or unchecked to stop. Close shadPS4 before you save: it writes its own
 settings back when it ends.
 
 Beside the title, **shadNet** has a dot that shows its state. Its tooltip says the state in full:
@@ -469,7 +470,7 @@ and inflates each file block by block. It is a port of the C++ tool
 ## From a terminal
 
 `ps5-shadps4-run` starts the installed shadPS4 with the options you give it. The Steam shortcuts use it, so
-they keep working when a newer version of the app brings a newer shadPS4.
+they keep working when another shadPS4 build is put in use.
 
 ```bash
 ps5-shadps4-run -f true -g "/path/to/game/eboot.bin"   # a game, full screen
@@ -502,11 +503,11 @@ python -m shadps4_manager.pkgxtractor.compare_delta <before.json> <after.json> [
 
 ## New shadPS4 releases
 
-Each version of the app pins one shadPS4 release, the one **Install** puts in. When the window opens, the app asks
-GitHub for shadPS4's newest release (its stable releases, not the daily development builds). When that one is newer,
-the shadPS4 line's tooltip and the log say so, with a link to what is new; the app does not install it by itself, but
-the [version manager](#versions) can. A newer shadPS4 comes with a newer version of the app, from the
-[portal](../portal.md): after updating the app, the tooltip says so, and **Install** brings it.
+shadPS4 keeps only one nightly build on GitHub and deletes it when the next one comes, so the app cannot pin a
+nightly: **Install** puts in the newest one there is. When the window opens, the app asks GitHub for shadPS4's newest
+nightly. When it differs from the build in use, the shadPS4 line's tooltip and the log say so, with a link to what is
+new; the app does not install it by itself, but **Install** puts it in. The [version manager](#versions) also has
+shadPS4's stable releases.
 
 ## How it works
 
@@ -530,7 +531,7 @@ leaves Steam's choice as it is.
 ### A game renamed, moved or gone
 
 A game renamed or moved after it was put in Steam keeps its mark: the app knows each game in Steam by its code (or,
-without one, its file's size), so on **Refresh** it finds the game again under its new name, ticked, and says so
+without one, its file's size), so on **Refresh** it finds the game again under its new name, checked, and says so
 under the tabs; **Update Steam** then takes the old shortcut out and puts the game in under its new name. A
 shortcut to a game that is no longer there (deleted, or on a drive that is not in) does not start shadPS4: a
 window says which file is missing and what to do, and closes by itself, so Steam sees the game end.

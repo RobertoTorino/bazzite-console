@@ -76,7 +76,7 @@ class MainWindow(QMainWindow):
         intro = hint_label(
             "XBOX games on this PS5: stream your own XBOX (Remote Play) or a game from XBOX Cloud Gaming. Sign "
             "in with your Microsoft account; the app never sees your password. " + style.link(self, MANUAL_URL,
-                                                                                            "Manual"))
+                                                                                            "Wiki"))
 
         grid = QGridLayout()
         grid.setColumnStretch(2, 1)

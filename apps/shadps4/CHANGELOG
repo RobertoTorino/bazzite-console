@@ -1,3 +1,36 @@
+Changelog: 28-11-2026 18:26:29
+
+Fixed. tests/test_games.py's failing card no longer breaks the removal of the test's temporary folder on Python 3.15
+(owner, 28-11-2026). Its stand-in for os.scandir replaces the real one for all of Python while the test runs. Python
+3.15's shutil.rmtree, which pytest uses with ./test.sh's tmp_path_retention_policy=failed, hands os.scandir a folder's
+descriptor, and the stand-in made a path of that number. It now passes a descriptor to the real os.scandir.
+test_a_failing_card_ends_no_scan ended with an error in ./test.sh, though the test itself passed.
+
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The window text was corrected to American English (owner, 28-11-2026): the Update Steam tooltip says "the
+checked games", the Games Uninstall tooltip says "uncheck what to keep" and the message for a game not in Steam yet
+says "check it and press Update Steam first", where they said tick and untick. The table's column Id is now ID, and
+the wiki chapter says ID too. The Delete the packages question says "Uncheck what you want to keep". The extraction
+compare tool's help gets the comma after e.g. No fact was wrong.
+
+Changelog: 28-11-2026 17:23:00
+
+Added. Install puts in shadPS4's newest nightly in place of the stable 0.21.0 (owner, 28-11-2026: the nightly builds).
+shadPS4 keeps only one nightly on GitHub and deletes it when the next one comes, so no nightly can be pinned (owner's
+choice: Install always takes the newest). Install asks GitHub which nightly is the newest and checks it against the
+SHA-256 GitHub publishes. Already in the app's folder, it is put in use without a download. Install is on when shadPS4
+is not installed, or when GitHub's newest nightly is not the build in use. The tooltip and the log say when that is
+so. VERSION and the rest are now the nightly this version of the app was made with (2026-11-28-86aad15), marked Tested
+in the version manager. GitHub deletes it once the next nightly is out. No nightly was tried on a board. The tests
+never ask GitHub: the conftest's offline_newest answers for it. The wiki chapter says the same.
+
+Changelog: 28-11-2026 17:08:04
+
+Fixed. The window's tooltip and desktop notification without a controller no longer name a PS button, since any
+controller can be connected (owner, 28-11-2026). They now say to switch the controller on, or wake it. The wiki
+chapter says the same. The run wrapper's notification says the same.
+
 Changelog: 28-11-2026 16:24:23
 
 Release 1.10.0.

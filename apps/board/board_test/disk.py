@@ -31,7 +31,7 @@ class DiskControls(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
 
         self.write = QCheckBox("Disk speed test (43): also test writes")
-        self.write.setToolTip("Writes a temporary file to /var/tmp (removed afterwards) to measure write speed and "
+        self.write.setToolTip("Writes a temporary file to /var/tmp (removed afterward) to measure write speed and "
                               "find where the SLC cache runs out. Without it the test only reads.")
         self.write.toggled.connect(lambda v: settings.set(write=v))
         row.addWidget(self.write)

@@ -58,7 +58,7 @@ from .rpcn_dialog import RpcnDialog
 from .saves_page import SavesPage
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/rpcs3/"
-STEAM_TIP = "Add the ticked games to Steam and take out the others; Steam closes for it and starts again"
+STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
 START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 EXIT_TIP = "End RPCS3 at once, with no question. A game that is running ends without saving"
 RPCN_WATCH_MS = 5000
@@ -117,7 +117,7 @@ def install_message(report: userdata.InstallReport, new_games: int, new_licenses
 RUNNING_REMOVE = "RPCS3 is running: close it first, then remove the game."
 RUNNING_START = "RPCS3 is running: close it first, then start the game."
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk: a window lists what would go, and you "
-                      "untick what to keep; nothing is deleted before you confirm")
+                      "uncheck what to keep; nothing is deleted before you confirm")
 
 
 def _with_info(state: QLabel, info: InfoButton) -> QWidget:
@@ -339,7 +339,7 @@ class MainWindow(QMainWindow):
         columns.addLayout(second, 1)
 
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "Id", "Version", "Folder", "Screen setting"])
+        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -549,13 +549,12 @@ class MainWindow(QMainWindow):
             self.prepare_pads()
         else:
             self.controller.set_status("No controller", "warn",
-                                       "No controller is connected: switch it on, or press its PS button to wake "
-                                       "it, before starting a game from Steam. Without one, RPCS3 plays with the "
+                                       "No controller is connected: switch it on, or wake it, before starting a game "
+                                       "from Steam. Without one, RPCS3 plays with the "
                                        "keyboard only.")
             if first:           # said on the desktop too, as the run wrappers do (owner, 28-11-2026)
                 self.notify_desktop(APP_NAME, "No controller connected",
-                                    "Switch your controller on, or press its PS button to wake it, before you "
-                                    "start a game.")
+                                    "Switch your controller on, or wake it, before you start a game.")
                 self.log.warning("No controller was connected when the window opened.")
 
     def prepare_rpcs3(self) -> bool:
@@ -767,7 +766,7 @@ class MainWindow(QMainWindow):
             box.addItem(text, key)
         if not game.title_id:
             box.setEnabled(False)
-            box.setToolTip("Without an Id in its PARAM.SFO the game has no settings of its own in RPCS3")
+            box.setToolTip("Without an ID in its PARAM.SFO the game has no settings of its own in RPCS3")
             return box
         current = userdata.read_screen(userdata.game_config(self.rpcs3_home, game.title_id))
         box.setCurrentIndex(max(box.findData(current), 0))
@@ -1146,7 +1145,7 @@ class MainWindow(QMainWindow):
         number = (steam.shortcut_number(self.steam_dir, shortcuts.for_game(game))
                   if self.steam_dir is not None and str(game.eboot) in self.in_steam else None)
         if number is None:
-            self.say(f"{game.title} is not in Steam yet: tick it and press Update Steam first.", ok=False)
+            self.say(f"{game.title} is not in Steam yet: check it and press Update Steam first.", ok=False)
             return
         if self.rpcs3_running():
             self.say(RUNNING_START, ok=False)

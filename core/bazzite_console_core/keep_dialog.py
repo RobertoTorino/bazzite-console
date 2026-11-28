@@ -19,7 +19,7 @@ class KeepDialog(QDialog):
     for Delete marked (only with a row still marked), Rejected for Cancel."""
 
     def __init__(self, title: str, items: Sequence[keep.Item], parent: QWidget | None = None,
-                 lead: str = "Untick what you want to keep. Nothing is deleted before you press Delete marked."):
+                 lead: str = "Uncheck what you want to keep. Nothing is deleted before you press Delete marked."):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setMinimumWidth(520)

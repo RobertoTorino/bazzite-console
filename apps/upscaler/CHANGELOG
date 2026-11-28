@@ -1,3 +1,10 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The window text was corrected to American English (owner, 28-11-2026): the helixsr.ini hints and tooltips say
+checked, unchecked and checkbox where they said ticked, unticked and tick box, the invalid-values warning says
+"uncheck", afterwards became afterward (three places), any more became anymore, Cancelled and Cancelling became
+Canceled and Canceling, and e.g. gets its comma. No fact was wrong.
+
 Changelog: 28-11-2026 16:24:23
 
 Release 0.11.0.

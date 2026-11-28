@@ -37,7 +37,7 @@ overlay shows its duty (its share of full speed) and whether the kernel's curve 
 
 - **Move it:** drag it with the left mouse button. It opens where you left it.
 - **Options:** right-click it.
-    - **Rows:** tick the rows you want to see; the window resizes to fit. At least one row stays.
+    - **Rows:** check the rows you want to see; the window resizes to fit. At least one row stays.
     - **Background:** Solid, Light see-through, See-through or Very see-through. The text stays fully visible.
     - **Always on top:** on by default.
     - **Quit.**

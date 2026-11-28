@@ -49,7 +49,7 @@ ABOUT = ("One place for the tools for working on the suite. The first tiles are 
          "The other tiles work on this checkout: Portal video tour and Apps video tour record the suite's tours "
          "(tools/record-tour.sh and record-app-tour.sh), Convert icons makes a category's icons from your images "
          "(tools/sync_icons.py), Close issues lists the repository's open issues on GitHub and closes the ones you "
-         "tick. A tile is greyed out where it does not run here.\n\n"
+         "check. A tile is grayed out where it does not run here.\n\n"
          "Test local apps, below the tiles: the suite's portal and apps as they are in this checkout, to try them "
          "before their release, then the suite's wiki served from the checkout. A click on the icon in the header "
          "opens the suite's wiki.")
@@ -220,14 +220,14 @@ class MainWindow(QMainWindow):
             Tile("portal-tour", "Portal video tour", LOGO_ICON, "Record the portal's video tour from this checkout: "
                  "about three minutes, with a voice and music, at 1080p or 4K, and the copy on the wiki's Portal "
                  "Tour page if you like", off=off_tours),
-            Tile("apps-tour", "Apps video tour", LOGO_ICON, "Record a short video tour of each app you tick, from "
+            Tile("apps-tour", "Apps video tour", LOGO_ICON, "Record a short video tour of each app you check, from "
                  "this checkout: about 40 seconds each, with music, at 1080p or 4K", off=off_tours or (
                      "" if (root / RECORD_APP_TOUR).is_file() else
                      f"This checkout has no {RECORD_APP_TOUR.as_posix()}.")),
             Tile("icons", "Convert icons", LOGO_ICON, "Make a category's icons from new images, and their copies "
                  "in the suite's apps", off=off_icons),
             Tile("issues", "Close issues", LOGO_ICON, "The open issues on GitHub, such as the weekly Upstream "
-                 "review: tick the ones that are handled, and Run closes them (gh issue close)"),
+                 "review: check the ones that are handled, and Run closes them (gh issue close)"),
         ]
         return found
 
@@ -346,7 +346,7 @@ class MainWindow(QMainWindow):
         if not numbers:
             return
         if self.closer is not None:
-            self.output.appendPlainText("Close issues: the issues ticked before are still being closed.")
+            self.output.appendPlainText("Close issues: the issues checked before are still being closed.")
             return
         gh = gh_program()
         if not gh:

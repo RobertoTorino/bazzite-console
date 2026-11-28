@@ -40,7 +40,7 @@ needs no root: run it as your own user. PPSSPP itself is not part of the install
 press **Install**.
 
 Removing the app takes out the app and the PPSSPP it installed; PPSSPP's own folder (your saves, settings and memory
-stick games) and your games stay. The games in Steam then no longer start: take them out first by unticking them and
+stick games) and your games stay. The games in Steam then no longer start: take them out first by unchecking them and
 pressing **Update Steam**. With `--uninstall --purge` the app's settings, the covers found on SteamGridDB and the
 log go too.
 
@@ -56,7 +56,7 @@ and red when not. Hold the pointer over a state to read it in full.
 - **Steam**: green while Steam runs and is signed in, red when it is not
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
-controller on or press its PS button.
+controller on or wake it.
 
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
@@ -114,7 +114,7 @@ and its file. It has two kinds of games:
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the disc image, or a memory stick game's own folder, and its Steam shortcut when it is in Steam. Every row is
-ticked; untick what you want to keep, then **Delete marked**; **Cancel** deletes nothing. The saves on the memory
+checked; uncheck what you want to keep, then **Delete marked**; **Cancel** deletes nothing. The saves on the memory
 stick stay. A game the app will not delete (one at the top of a drive, or in a folder that holds another game) is
 said so under the tabs: delete it by hand. Close PPSSPP first: nothing is removed while it runs.
 
@@ -123,9 +123,9 @@ A game runs from Steam: [**Start game**](#start-game) starts the chosen one ther
 
 #### Steam
 
-Tick the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
 the game's own icon and background (from inside the image) as their pictures and its icon (`ICON0.PNG`) as the
-logo on the banner, and takes out the games you unticked and games it no longer finds. Steam keeps these files in
+logo on the banner, and takes out the games you unchecked and games it no longer finds. Steam keeps these files in
 memory, so it closes for the change and starts again in the background. PPSSPP has to be installed first: the games
 in Steam start it. The info symbol under the list
 says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
@@ -171,7 +171,7 @@ as its shortcut in Steam starts it. When Steam does not run, the app starts Stea
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until PPSSPP runs, and
 says so when Steam did not start the game. While PPSSPP runs already, no second game is started. The tab you were
 on stays open. A
-game that is not in Steam yet is not started: the line under the tabs says to tick it and press **Update Steam**
+game that is not in Steam yet is not started: the line under the tabs says to check it and press **Update Steam**
 first.
 
 #### Exit PPSSPP
@@ -273,13 +273,13 @@ template you chose.
 | ID Title | `ULJM05437 Ever17.iso` |
 | ID - Title - Version | `ULJM05437 - Ever17 - v1.01.iso` |
 | Title - ID | `Ever17 - ULJM05437.iso` |
-| Title Id | `Ever17 ULJM05437.iso` |
+| Title ID | `Ever17 ULJM05437.iso` |
 | Title only | `Ever17.iso` |
 | Title [ID] | `Ever17 [ULJM05437].iso` |
 | Title [ID] [Version] | `Ever17 [ULJM05437] [v1.01].iso` |
 
 A memory stick game is never renamed (its file must stay `EBOOT.PBP`), and a CHD is not read; with no ISO or CSO
-image found, **Games Rename** is off. A renamed game that is in Steam needs **Update Steam** afterwards: its
+image found, **Games Rename** is off. A renamed game that is in Steam needs **Update Steam** afterward: its
 shortcut names the file.
 
 ## From a terminal
@@ -335,7 +335,7 @@ PPSSPP's own window (**PPSSPP settings**, then **Settings > Controls**).
 ### A game renamed, moved or gone
 
 A game renamed or moved after it was put in Steam keeps its mark: the app knows each game in Steam by its code (or,
-without one, its file's size), so on **Refresh** it finds the game again under its new name, ticked, and says so
+without one, its file's size), so on **Refresh** it finds the game again under its new name, checked, and says so
 under the tabs; **Update Steam** then takes the old shortcut out and puts the game in under its new name. A
 shortcut to a game that is no longer there (deleted, or on a drive that is not in) does not start PPSSPP: a
 window says which file is missing and what to do, and closes by itself, so Steam sees the game end.

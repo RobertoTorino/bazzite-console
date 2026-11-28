@@ -8,7 +8,7 @@
 
 Webcam is an optional desktop utility for Sony USB cameras on Bazzite. Its code recognizes the PS5 HD Camera
 (CFI-ZEY1) and the PS4 Camera (CUH-ZEY1 or CUH-ZEY2) connected through Sony's PlayStation Camera Adapter
-(CFI-ZAA1). Recognition is based on the camera's USB identifiers; the It has not been validated on
+(CFI-ZAA1). Recognition is based on the camera's USB identifiers; the app has not been validated on
 PS5 hardware, so these identifiers do not guarantee compatibility with every system or adapter.
 
 The cameras start in a firmware-loading mode. The app can download a pinned firmware file with a checksum check or

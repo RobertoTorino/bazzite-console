@@ -246,7 +246,7 @@ class MainWindow(QMainWindow):
         lay_auto.addWidget(self.automatic_note)
         lay_auto.addWidget(hint_label(
             "Bazzite starts the daemon with your desktop session. These switches are its settings for your account, "
-            f"in ~/.config/cecd/config.d/{bazzite.FRAGMENT}. <a href='{MANUAL_URL}'>Manual</a>"))
+            f"in ~/.config/cecd/config.d/{bazzite.FRAGMENT}. <a href='{MANUAL_URL}'>Wiki</a>"))
 
         keys = QGroupBox("Remote control keys")
         self.keys = QListWidget()

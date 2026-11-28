@@ -74,7 +74,7 @@ if [ -n "$game" ] && [ "${game#-}" = "$game" ] && [ -z "$install" ]; then
         # starting, so the window is not where the eyes are.
         if [ -n "${SteamGameId:-}" ] && command -v notify-send >/dev/null 2>&1; then
             notify-send -a "PS5 RPCS3 Manager" -i input-gaming "No controller connected" \
-                "Switch your controller on, or press its PS button to wake it. RPCS3 plays with the keyboard only until then." \
+                "Switch your controller on, or wake it. RPCS3 plays with the keyboard only until then." \
                 2>/dev/null || true
         fi
     fi

@@ -5,7 +5,7 @@
 # PS5 PCSX2 Manager
 
 Plays **PS2 games** on the board with [PCSX2](https://pcsx2.net), an open-source PS2 emulator. The app installs
-the PCSX2 release pinned for this version of the app and sets it up, takes your PS2 BIOS, finds your games and adds
+the PCSX2 nightly pinned for this version of the app and sets it up, takes your PS2 BIOS, finds your games and adds
 them to Steam, so a game starts straight away, on the desktop, from Steam's **Big Picture Mode** or in Game Mode.
 Everything about PCSX2 is done in the app: its [settings](#settings), the [memory cards](#memory-cards), each
 game's [screen](#screen). PCSX2's own window is not needed for any of it, and a game runs from Steam:
@@ -29,7 +29,7 @@ apps/pcsx2/install.sh --uninstall --purge     # also remove its settings, covers
 The launcher is `~/.local/bin/ps5-pcsx2-manager`; the app runs on the suite's shared Python environment.
 
 Removing the app takes out the app and the PCSX2 it installed; PCSX2's own folder (the BIOS, your memory cards and
-saves) and your games stay. The games in Steam then no longer start: take them out first by unticking them and
+saves) and your games stay. The games in Steam then no longer start: take them out first by unchecking them and
 pressing **Update Steam**.
 
 ## What you need
@@ -40,7 +40,7 @@ pressing **Update Steam**.
   (the biosdrain homebrew). The app cannot ship it: put the dump (a `.bin` file) in `~/Games/PS2/BIOS`, and the app
   gives it to PCSX2. PCSX2 needs it to start any game.
 - **Steam**, started at least once: a game is started from Steam.
-- Room for PCSX2 itself, a download of about 57 MB. Its BIOS, memory cards, saves and settings go in
+- Room for PCSX2 itself, a download of about 58 MB. Its BIOS, memory cards, saves and settings go in
   `~/.config/PCSX2`.
 - **fusermount** (FUSE), which Bazzite has. PCSX2 comes as an AppImage, which mounts itself with it. Without it,
   it unpacks itself to a temporary folder on every start, which takes longer.
@@ -57,10 +57,10 @@ and red when not. Hold the pointer over a state to read it in full.
 - **Steam**: green while Steam runs and is signed in, red when it is not
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
-controller on or press its PS button.
+controller on or wake it.
 
 A game started from Steam reads the controller that is connected when it starts. So switch yours on before you
-start a game, or press its PS button to wake it. When Steam starts a game without a controller, the app also says
+start a game, or wake it. When Steam starts a game without a controller, the app also says
 so in a desktop notification. A game in Steam starts only while Steam is signed in. So start Steam and sign in
 before you start a game.
 
@@ -70,8 +70,8 @@ games go](#where-your-games-go)); nothing is chosen or browsed to. Below the pil
 - **PCSX2**: **Not installed.** or **Installed.**, with the button to use under it. The tooltip says which release
   is installed, or what Install takes, and when a newer PCSX2 is out. When another release than the one pinned for
   this version of the app is in use, or PCSX2 updated itself in its own window, the tooltip says so, and
-  **Install** puts the pinned release back. Another release and a newer PCSX2 also go to the log, once. **Install**
-  downloads PCSX2 from its GitHub release (about 57 MB): the pinned stable release, checked against its checksum
+  **Install** puts the pinned nightly back. Another release and a newer PCSX2 also go to the log, once. **Install**
+  downloads PCSX2 from its GitHub release (about 58 MB): the pinned nightly, checked against its checksum
   before it is installed. The app then sets PCSX2 up; see [PCSX2's settings](#pcsx2s-settings). **Uninstall** takes
   it out again; PCSX2's own folder, with the BIOS, your memory cards and settings, stays.
 - **BIOS**: the name of the BIOS dump PCSX2 uses and nothing else, or **Not installed.**; the **i** beside it says what PCSX2 needs it for
@@ -123,10 +123,10 @@ The app has folders of its own, which it makes when it opens; you never choose o
 
 The table lists every game found:
 
-- An **ISO** is read for its `SYSTEM.CNF`, which names the program the PS2 boots: that name is the game's **Id**
+- An **ISO** is read for its `SYSTEM.CNF`, which names the program the PS2 boots: that name is the game's **ID**
   (SLUS-12345), shown beside the title.
 - A **CHD, CSO, ZSO or GZ** (the **Type** column) holds the same disc compressed; the app does not look into
-  those formats, so the row has no Id. PCSX2 plays them the same.
+  those formats, so the row has no ID. PCSX2 plays them the same.
 - **File name** is the image's name; its folder is in the tooltip.
 
 A PS2 disc carries no title of its own. The app takes it from PCSX2's own catalog of PS2 games, by the serial,
@@ -137,7 +137,7 @@ and a game PCSX2 does not know gets its file's name, without a serial in it: `SL
 settings, the controllers and its game list.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
-size: the disc image, and its Steam shortcut when it is in Steam. Every row is ticked; untick what you want to keep,
+size: the disc image, and its Steam shortcut when it is in Steam. Every row is checked; uncheck what you want to keep,
 then **Delete marked**; **Cancel** deletes nothing. The memory cards stay. A game the app will not delete (one at
 the top of a drive, or in a folder that holds another game) is said so under the tabs: delete it by hand.
 
@@ -156,8 +156,8 @@ look into it, so it does not know the game's settings file.
 
 #### Steam
 
-Tick the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games
-and takes out the games you unticked and games it no longer finds. Steam keeps these files in memory, so it closes
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games
+and takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it closes
 for the change and starts again in the background. The pictures on the tiles are drawn from the app's icon, with the
 game's title, on a background in the icon's color, and the icon is the logo on the banner: a PS2 disc gives no
 pictures of its own.
@@ -202,7 +202,7 @@ as its shortcut in Steam starts it. When Steam does not run, the app starts Stea
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until PCSX2 runs, and
 says so when Steam did not start the game. While PCSX2 runs already, no second game is started. The tab you were
 on stays open. A
-game that is not in Steam yet is not started: the line under the tabs says to tick it and press **Update Steam**
+game that is not in Steam yet is not started: the line under the tabs says to check it and press **Update Steam**
 first.
 
 #### Exit PCSX2
@@ -345,14 +345,15 @@ View logs tab shows it.
 
 ## New PCSX2 releases
 
-PCSX2 publishes a nightly build for almost every change and, now and then, a stable release (2.8.2). Each version of
-the app pins one stable release, the one **Install** puts in. When the window opens, the app asks GitHub for PCSX2's
-newest stable. When that one is newer, the PCSX2 line's tooltip and the log say so, with a link to what is new; the
-app does not install it by itself, but the [version manager](#versions) can. A newer PCSX2 comes with a newer version
-of the app, from the [portal](../portal.md): after updating the app, the tooltip says so, and **Install** brings it.
+PCSX2 publishes a nightly build for almost every change and, now and then, a stable release; it keeps its nightlies
+on GitHub. Each version of the app pins one nightly, the one **Install** puts in. When the window opens, the app asks
+GitHub for PCSX2's newest build, a nightly or a stable release. When that one is newer, the PCSX2 line's tooltip
+and the log say so, with a link to what is new; the app does not install it by itself, but the
+[version manager](#versions) can. A newer PCSX2 comes with a newer version of the app, from the
+[portal](../portal.md): after updating the app, the tooltip says so, and **Install** brings it.
 
 The app turns PCSX2's own update check off. If PCSX2 is updated in its own window anyway, the PCSX2 line's tooltip
-says that PCSX2 updated itself, and **Install** puts the pinned release back.
+says that PCSX2 updated itself, and **Install** puts the pinned nightly back.
 
 ## How it works
 
@@ -383,7 +384,7 @@ running, it keeps these settings in PCSX2's own settings file (`~/.config/PCSX2/
 in it stays as it is:
 
 - PCSX2's setup wizard is marked done, so it does not open at the first start.
-- PCSX2 does not look for updates itself: an update would replace the release the app installed.
+- PCSX2 does not look for updates itself: an update would replace the build the app installed.
 - The mouse pointer is hidden over a full-screen game.
 - PCSX2 uses the BIOS the app gave it.
 - Player 1 is mapped to the first controller (see [Controllers](#controllers)).
@@ -398,7 +399,7 @@ closes.
 ### A game renamed, moved or gone
 
 A game renamed or moved after it was put in Steam keeps its mark: the app knows each game in Steam by its code (or,
-without one, its file's size), so on **Refresh** it finds the game again under its new name, ticked, and says so
+without one, its file's size), so on **Refresh** it finds the game again under its new name, checked, and says so
 under the tabs; **Update Steam** then takes the old shortcut out and puts the game in under its new name. A
 shortcut to a game that is no longer there (deleted, or on a drive that is not in) does not start PCSX2: a
 window says which file is missing and what to do, and closes by itself, so Steam sees the game end.

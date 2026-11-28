@@ -41,7 +41,7 @@ it empty to look nothing up.
 
 ## How a game is looked up
 
-The next **Update Steam** looks up each ticked game by its title, without tags such as `(USA)` or `[!]` from a file
+The next **Update Steam** looks up each checked game by its title, without tags such as `(USA)` or `[!]` from a file
 name. It takes the game with exactly that name, else the first one SteamGridDB finds, and of each picture the
 one with the most votes, leaving out pictures marked as adult, humor or epilepsy. A picture SteamGridDB does not
 have stays drawn.

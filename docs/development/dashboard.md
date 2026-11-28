@@ -63,9 +63,9 @@ The other tiles work on the suite:
 | Tile | What it opens |
 |---|---|
 | **Portal video tour** | Records the portal's tour ([below](#video-tours)). |
-| **Apps video tour** | Records a short tour of each app you tick ([below](#video-tours)). |
+| **Apps video tour** | Records a short tour of each app you check ([below](#video-tours)). |
 | **Convert icons** | Makes a category's icons from your images ([below](#convert-icons)). |
-| **Close issues** | Closes the open issues on GitHub you tick ([below](#close-issues)). |
+| **Close issues** | Closes the open issues on GitHub you check ([below](#close-issues)). |
 
 ## Test local apps
 
@@ -86,14 +86,14 @@ which has no button that stops it. A wiki started before the checkout changed (a
 `mkdocs.yml` or the design panel) can still show the old setup: stop it, then click its icon again.
 `pkill -f "mkdocs serve"` stops it.
 
-With **Wiki on the network** ticked, the icon serves the wiki on every address of the computer, at port 8795, so a
+With **Wiki on the network** checked, the icon serves the wiki on every address of the computer, at port 8795, so a
 handheld, a laptop or the TV opens it too: the addresses for those devices show below once the wiki started. The
 computer's firewall has to let them in.
 
 ## Close issues
 
-**Close issues** lists the open issues on GitHub, such as the weekly Upstream review, each with a tick box. **Run**
-closes the ticked ones with `gh issue close`, one after the other, with a comment when you write one; their output
+**Close issues** lists the open issues on GitHub, such as the weekly Upstream review, each with a checkbox. **Run**
+closes the checked ones with `gh issue close`, one after the other, with a comment when you write one; their output
 shows below, and when one fails the ones after it stay open. It needs the GitHub CLI with a login
 (`gh auth login`). A double click opens an issue on GitHub.
 
@@ -101,7 +101,7 @@ shows below, and when one fails the ones after it stay open. It needs the GitHub
 
 The tours are recorded from the checkout as it is now, from the real windows, offscreen: nothing shows on the
 screen while they record. They go to your Videos folder, with music under them that fades out over the last two
-seconds (untick **Music under the video, faded out over the last two seconds** for a video without sound).
+seconds (uncheck **Music under the video, faded out over the last two seconds** for a video without sound).
 **Size** is 1080p (1920 × 1080) by default, the wiki's; choose 2160p (4K, 3840 × 2160) for a video for YouTube,
 which shows a 4K upload far sharper than a 1080p one: the same tour, drawn at twice the scale so the text stays
 crisp, about four times the time, and `-2160p` before `.mp4` in its name (1440p is the step between). A recording runs in the background; its output shows in the dialog,
@@ -110,9 +110,9 @@ crisp, about four times the time, and `-2160p` before `.mp4` in its name (1440p 
 - **Portal video tour** records the portal's tour, about three minutes: `ps5-portal-tour-v<portal version>.mp4`.
   The dialog checks **A voice reads the captions out, with Nexus TTS's speech engine** at first. Uncheck it for a
   tour without the voice.
-  Tick **Also write the copy on the wiki's Portal Tour page** to write `docs/videos/portal-tour.mp4` and its poster
+  Check **Also write the copy on the wiki's Portal Tour page** to write `docs/videos/portal-tour.mp4` and its poster
   in the checkout too, for you to review and commit.
-- **Apps video tour** lists every app of the suite. Tick the apps (**All**, **None**), set the **Length** (40
+- **Apps video tour** lists every app of the suite. Check the apps (**All**, **None**), set the **Length** (40
   seconds by default) and choose **Record**: each tour takes a few seconds,
   `ps5-<app>-tour-v<version>.mp4`. Double-click an app to play its video. What an app reads from the board is
   real, so watch a video before you publish it.
@@ -172,7 +172,7 @@ Before you record, have:
 ## Installer tests
 
 **Nexus Installer Tests** (`dev/itests/`) runs the suite's installer tests, `tools/installer-tests/*.sh`, one at a
-time (bash, with fakeroot), with their live output on the right and each one's result at the end of its row. Tick
+time (bash, with fakeroot), with their live output on the right and each one's result at the end of its row. Check
 the tests and **Run selected**, or **Run all**; **Stop** ends the one that runs and skips the rest. Each test
 installs an app from the checkout as its installer does on a board and removes it again, in a temporary home:
 nothing of yours is touched. The tests use fixed temporary folders under `/tmp`, so the same test is never run

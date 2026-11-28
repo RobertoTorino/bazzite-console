@@ -1,3 +1,11 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The window text and test-board.sh's messages were corrected to American English (owner, 28-11-2026): the
+benchmark's baseline note (test 42 and the window) and test 43's notes say check and checked where they said tick and
+ticked, test 54's warning and description say labeled, test 55's description says color depth, afterwards became
+afterward (the disk write tooltip, the disk speed question and --help), Smoothness not judged says math where it said
+maths, and e.g. gets its comma in six messages. The lines Board Test parses keep their prefixes. No fact was wrong.
+
 Changelog: 28-11-2026 16:24:23
 
 Release 0.15.0.

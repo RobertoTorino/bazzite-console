@@ -50,7 +50,7 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(central)
         header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         header.add_action(InfoButton(ABOUT, "What this app does"))
-        header.add_second(hint_label("Tick the tests to run, or Run all; the output and each result show here."), 1)
+        header.add_second(hint_label("Check the tests to run, or Run all; the output and each result show here."), 1)
         layout.addLayout(header)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)

@@ -187,7 +187,7 @@ checkout, or give it a menu entry with its `install.sh`.
   into the new portal, which then shows the red dot on the apps it updates. While an app installs or uninstalls,
   the button waits for it to end.
 - **Installed apps**, on the right of the symbols: how many of the portal's apps are installed, for example
-  **12/19 installed**. An app that is not available any more is not counted.
+  **12/19 installed**. An app that is not available anymore is not counted.
 - **The status**, under it, in three lines. The first: the CPU's load and temperature and the GPU's load and
   temperature, read every two seconds. The second: the day, the date (month/day/year) and the time with its time
   zone, read every second; **Clock** on the Settings page sets how the time reads. The third, with a place chosen
@@ -289,7 +289,7 @@ checkout, or give it a menu entry with its `install.sh`.
   Browser. Brave Browser must be installed as a Flatpak. Without it, the portal says so.
   The weather comes again every 30 minutes while the portal is not minimized, and **Update the weather now** asks at
   once. When Open-Meteo cannot be reached, the last weather stays and its tooltip says why. **No weather** removes
-  it, and nothing goes to Open-Meteo any more. Until you choose a place nothing is sent; see
+  it, and nothing goes to Open-Meteo anymore. Until you choose a place nothing is sent; see
   [Privacy](privacy.md).
 - **Touchpad**, on the Settings page, showing the speed: how fast the touchpad of a DualShock 4 or a DualSense moves
   the mouse pointer. Click it for the next speed: 50, 75, 100 (the normal speed, at first), 125 and 150 %, then 50

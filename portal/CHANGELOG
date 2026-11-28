@@ -1,3 +1,9 @@
+Changelog: 28-11-2026 18:12:51
+
+Fixed. The portal's messages about a withdrawn app say "not available anymore", where they said any more (owner,
+28-11-2026). The tests changed with them. The messages do not show in the wiki's Portal Tour, so its stamp was
+renewed with tools/portal_tour.py --stamp. No fact was wrong.
+
 Changelog: 28-11-2026 16:24:23
 
 Release 5.7.0. Pins ps5-board-v0.15.0, ps5-quickfix-v0.11.0, ps5-upscaler-v0.11.0, ps5-rpcs3-v1.10.0, ps5-remoteplay-v1.10.0, ps5-clb-v1.10.0, ps5-shadps4-v1.10.0, ps5-datstation-v1.10.0, ps5-ppsspp-v1.10.0, ps5-pcsx2-v1.10.0, ps5-vita3k-v1.11.0, ps5-xenia-v1.11.0, ps5-sftp-v1.11.0, ps5-webcam-v1.11.0, ps5-controller-v1.11.0, ps5-ssd-v1.11.0, ps5-overlay-v1.10.0, ps5-fan-v2.10.0, ps5-cec-v2.11.0, ps5-bluetooth-v0.11.0, ps5-password-v0.9.0, ps5-turing-v0.5.0, ps5-kytyps5-v0.2.0.

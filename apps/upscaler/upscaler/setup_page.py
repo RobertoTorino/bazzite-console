@@ -81,7 +81,7 @@ class SetupPage(QWidget):
         self.version.addItem("Latest release", False)
         self.version.addItem("{0} (fallback)".format(FALLBACK_VERSION), True)
         self.version.setToolTip(("HelixSR's developer recommends {0} when the latest release does not work for you. "
-                                 "Switching builds the network files again; deploy again per game afterwards.")
+                                 "Switching builds the network files again; deploy again per game afterward.")
                                 .format(FALLBACK_VERSION))
         self.version.currentIndexChanged.connect(lambda _: self.fallback_changed.emit(self.fallback()))
         choice.addWidget(self.version)

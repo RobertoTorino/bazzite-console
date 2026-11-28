@@ -12,7 +12,7 @@ screen needs no driver on Linux; the app gives your user its port once and draws
 date and the weather if you want them, in six themes or your own colors. It saves what the screen shows as a picture,
 and every value as a report.
 
-How to install and use it: [PS5 Turing Screen in the manual](https://robertotorino.github.io/bazzite-console/apps/turing/).
+How to install and use it: [PS5 Turing Screen in the wiki](https://robertotorino.github.io/bazzite-console/apps/turing/).
 
 ## License
 

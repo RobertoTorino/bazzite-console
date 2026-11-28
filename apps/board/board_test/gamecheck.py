@@ -190,7 +190,7 @@ def _frametime_check(rows: list[dict[str, str]], summary: dict) -> Check:
         return Check("info", "Smoothness not judged",
                      "Only sampled FPS is in this log (one average per sample interval), which hides "
                      "single hitches. MangoHud's per-frame log was not found for this session; test 48 "
-                     "does the same maths over all logs it can find.")
+                     "does the same math over all logs it can find.")
     return Check("info", "No FPS recorded",
                  "Use the launch line with MangoHud and click \"Enable FPS logging\" once; without it "
                  "FPS, the 1% low and the stutter share stay empty.")

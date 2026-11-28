@@ -54,7 +54,7 @@ def load(save, f):
             or not ps2save.mode_is_dir(dotent[0])
             or not ps2save.mode_is_dir(dotdotent[0])
             or dirent[2] < 2):
-        raise ps2save.Corrupt("Not a EMS (.psu) save file.", f)
+        raise ps2save.Corrupt("Not an EMS (.psu) save file.", f)
 
     dirent[2] -= 2
     save.set_directory(dirent)

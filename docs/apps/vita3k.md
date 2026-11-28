@@ -49,7 +49,7 @@ needs no root: run it as your own user. Vita3K itself is not part of the install
 press **Install**.
 
 Removing the app takes out the app and the Vita3K it installed; Vita3K's own folders (the firmware, your games, your
-saves and settings) stay. The games in Steam then no longer start: take them out first by unticking them and
+saves and settings) stay. The games in Steam then no longer start: take them out first by unchecking them and
 pressing **Update Steam**. With `--uninstall --purge` the app's settings, the covers found on SteamGridDB and the
 log go too.
 
@@ -65,7 +65,7 @@ and red when not. Hold the pointer over a state to read it in full.
 - **Steam**: green while Steam runs and is signed in, red when it is not
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
-controller on or press its PS button.
+controller on or wake it.
 
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
@@ -122,7 +122,7 @@ version and its folder in Vita3K's storage (`ux0/app`).
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the game in Vita3K's storage, its update and extra content when they are there, and its Steam shortcut when
-it is in Steam. Every row is ticked; untick what you want to keep, then **Delete marked**; **Cancel** deletes
+it is in Steam. Every row is checked; uncheck what you want to keep, then **Delete marked**; **Cancel** deletes
 nothing. The saves stay. Close Vita3K first: nothing is removed while it runs.
 
 **Vita3K settings** opens Vita3K's own window, with its other settings, its controls and its game list. A game runs
@@ -136,9 +136,9 @@ game once.
 
 #### Steam
 
-Tick the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
+Check the games you want in Steam and press **Update Steam**. The app adds them to Steam as non-Steam games, with
 the game's own icon and LiveArea picture as their pictures and its icon (`icon0.png`) as the logo on the banner,
-and takes out the games you unticked and games no longer installed. Steam keeps these files in memory, so it closes
+and takes out the games you unchecked and games no longer installed. Steam keeps these files in memory, so it closes
 for the change and starts again in the background. Vita3K has to be installed first: the games in Steam start it. The info symbol under the list
 says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
 
@@ -183,7 +183,7 @@ as its shortcut in Steam starts it. When Steam does not run, the app starts Stea
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until Vita3K runs, and
 says so when Steam did not start the game. While Vita3K runs already, no second game is started. The tab you were
 on stays open. A
-game that is not in Steam yet is not started: the line under the tabs says to tick it and press **Update Steam**
+game that is not in Steam yet is not started: the line under the tabs says to check it and press **Update Steam**
 first.
 
 #### Exit Vita3K
@@ -208,9 +208,9 @@ you change it. A game's own settings in Vita3K come before these; everything els
   Resolution with Vulkan only), **Anisotropic filtering**, **Fill the screen** (the picture stretched to the whole
   screen; off, the PS Vita's shape with borders) and **VSync**.
 - **Speed**: **High accuracy** (draws more exactly, for a game that shows errors; slower), **Compile shaders in
-  the background** (the game goes on while Vita3K compiles, with a stutter less), the **FPS hack** (may double a
-  30 FPS game to 60, but makes some run twice as fast), the **Performance overlay** (the frames per second over the
-  game) and the **Shader compilation message**.
+  the background** (the game goes on while Vita3K compiles, with a stutter less), the **Refresh rate** (60 Hz,
+  the PS Vita's own, 120 Hz or the screen's; raised, a game tied to its frame rate runs too fast), the
+  **Performance overlay** (the frames per second over the game) and the **Shader compilation message**.
 - **Sound**: the **Volume**, the **Sound output** (SDL, Vita3K's own choice, or Cubeb when the sound crackles) and
   **NGS sound** (the PS Vita's sound engine; off, many games are silent, for one that hangs on it).
 - **System**: the **Confirm button** (Cross as on a PS Vita sold outside Japan, Circle as in Japan) and the
@@ -292,7 +292,7 @@ View logs tab shows it.
 ## New Vita3K builds
 
 Vita3K has no stable releases: it publishes a new build for almost every change, numbered over its whole history
-(4377). Each version of the app pins one build, the one **Install** puts in. When the window opens, the app asks
+(4464). Each version of the app pins one build, the one **Install** puts in. When the window opens, the app asks
 GitHub for Vita3K's newest build. When that one is newer, the Vita3K line's tooltip and the log say so, with a link to
 what is new; the app does not install it by itself, but the [version manager](#versions) can. A newer Vita3K comes
 with a newer version of the app, from the [portal](../portal.md): after updating the app, the tooltip and the log say
