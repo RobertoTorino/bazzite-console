@@ -57,6 +57,25 @@ def test_the_game_by_its_path_or_by_its_title(tmp_path):
     assert not any(line.startswith("INFO Game:") for line in _run(tmp_path, "--fullscreen"))   # an option
 
 
+def test_an_error_report_is_an_error_as_a_whole(tmp_path):
+    """KytyPS5-Native's error report: its "--- Error ---" line, the error and the source line that ends it are
+    ERROR; the build before it and the lines after it keep their own level."""
+    report = ("--- Build ---", "Fork build superkeka/KytyPS5-Native b4520f4", "--- Error ---",
+              "Unhandled host exception: type=1 code=11 pc=0x0000000910003a6e access=1 address=0x0000000000000000",
+              " in /home/runner/work/KytyPS5-Native/KytyPS5-Native/src/loader/runtimeLinker.cpp:815",
+              "native shadow: stop (exit): 17 KFD queues destroyed in 20 ms", "--- Error ---",
+              "vkAcquireNextImageKHR failed: ErrorOutOfDeviceMemory", "--- Guest fault context ---", "thread: Loader")
+    lines = _run(tmp_path, script="".join(f"echo '{line}'\n" for line in report) + "exit 65\n")
+    start = lines.index("INFO --- Build ---")
+    assert lines[start:start + len(report)] == [
+        "INFO --- Build ---", "INFO Fork build superkeka/KytyPS5-Native b4520f4", "ERROR --- Error ---",
+        "ERROR Unhandled host exception: type=1 code=11 pc=0x0000000910003a6e access=1 address=0x0000000000000000",
+        "ERROR  in /home/runner/work/KytyPS5-Native/KytyPS5-Native/src/loader/runtimeLinker.cpp:815",
+        "INFO native shadow: stop (exit): 17 KFD queues destroyed in 20 ms", "ERROR --- Error ---",
+        "ERROR vkAcquireNextImageKHR failed: ErrorOutOfDeviceMemory", "INFO --- Guest fault context ---",
+        "INFO thread: Loader"]
+
+
 def test_what_the_emulator_prints_gets_a_level(tmp_path):
     lines = _run(tmp_path, script='echo "Initialized: Config"\necho "WARNING: GPU not fully supported"\n'
                                   'echo "ERROR: ld.so: cannot preload"\necho "GEM_CREATE failed: no memory"\n'

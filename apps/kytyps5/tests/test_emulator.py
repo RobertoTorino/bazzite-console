@@ -89,6 +89,75 @@ def test_a_failed_download(tmp_path):
         emulator.install(tmp_path / "e", offline)
 
 
+def test_the_version_managers_list_has_the_releases_and_the_nightly_builds():
+    """GitHub's release list: a release's Linux archive by its date and commit, a nightly's with "nightly-" before
+    it; other files and a file without a SHA-256 are left out."""
+    def asset(name, digest="sha256:" + "a" * 64):
+        return {"name": name, "browser_download_url": f"https://x/{name}", "size": 1, "digest": digest}
+    releases = [
+        {"name": "KytyPS5-Native-2026-11-28-b4520f4", "tag_name": "KytyPS5-Native-2026-11-28-b4520f4",
+         "published_at": "2026-11-28T10:00:00Z", "prerelease": False,
+         "assets": [asset("KytyPS5-Native-2026-11-28-b4520f4-Linux-x86_64.tar.gz"),
+                    asset("KytyPS5-Native-2026-11-28-b4520f4-Windows-x64.zip")]},
+        {"name": "nightly-2026-11-28-0723aa0", "tag_name": "nightly-2026-11-28-0723aa0",
+         "published_at": "2026-11-28T09:00:00Z", "prerelease": True,
+         "assets": [asset("nightly-2026-11-28-0723aa0-Linux-x86_64.tar.gz")]},
+        {"name": "old", "tag_name": "old", "published_at": "2026-11-01T00:00:00Z", "prerelease": False,
+         "assets": [asset("KytyPS5-Native-2026-11-01-abc1234-Linux-x86_64.tar.gz", digest="")]},
+    ]
+    found = emulator.available(lambda url: releases)
+    assert [(b.version, b.kind) for b in found] == [("2026-11-28-b4520f4", "Release"),
+                                                     ("nightly-2026-11-28-0723aa0", "Pre-release")]
+
+
+def test_another_build_goes_beside_the_one_in_use(tmp_path, monkeypatch):
+    """The version manager's download: the whole archive checked and unpacked into its own folder, not in use; a
+    file that is not the one GitHub published is refused."""
+    payload = archive(RELEASE)
+    monkeypatch.setattr(emulator, "SHA256", hashlib.sha256(payload).hexdigest())
+    home = tmp_path / "emulator"
+    emulator.install(home, fetch_of(payload))
+    build = builds.Build("nightly-2026-11-28-0723aa0", asset="n.tar.gz", url="u",
+                         sha256=hashlib.sha256(payload).hexdigest())
+    emulator.install_build(home, build, fetch_of(payload))
+    assert (home / build.version / "lib" / "libQt6Core.so.6").is_file()
+    assert emulator.installed_version(home) == emulator.VERSION
+    with pytest.raises(emulator.EmulatorError, match="not the file GitHub published"):
+        emulator.install_build(home, builds.Build("x", asset="x.tar.gz", url="u", sha256="0" * 64), fetch_of(payload))
+    assert not (home / "x").exists()
+
+
+def test_a_custom_build_is_an_archive(tmp_path):
+    """Add custom: the user's own .tar.gz unpacked into custom-<name>, not in use; one without the emulator is
+    refused."""
+    home = tmp_path / "emulator"
+    own = tmp_path / "my-kyty.tar.gz"
+    own.write_bytes(archive(RELEASE))
+    build = emulator.add_custom(home, own)
+    assert build.version == "custom-my-kyty" and build.kind == builds.CUSTOM
+    assert (home / "custom-my-kyty" / "kyty_launcher").is_file()
+    assert [b.version for b in builds.installed(home, emulator.MEMBER)] == ["custom-my-kyty"]
+    bad = tmp_path / "bad.tar.gz"
+    bad.write_bytes(archive({"./readme": "x"}))
+    with pytest.raises(builds.BuildError, match="has no kyty_emulator"):
+        emulator.add_custom(home, bad)
+    assert not (home / "custom-bad").exists()
+
+
+def test_a_game_starts_in_a_scope_of_its_own_with_nothing_as_its_input(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(emulator.subprocess, "Popen", lambda command, **kw: calls.append((command, kw)))
+    monkeypatch.setattr(emulator.shutil, "which", lambda name: "/usr/bin/systemd-run")
+    emulator.start_game(tmp_path / "run", tmp_path / "game")
+    command, kw = calls[0]
+    assert command == ["systemd-run", "--user", "--scope", "--quiet", "--collect", str(tmp_path / "run"), "--game",
+                       str(tmp_path / "game")]
+    assert kw["stdin"] == emulator.subprocess.DEVNULL and kw["start_new_session"]
+    monkeypatch.setattr(emulator.shutil, "which", lambda name: None)
+    emulator.start_game(tmp_path / "run", tmp_path / "game")
+    assert calls[1][0] == [str(tmp_path / "run"), "--game", str(tmp_path / "game")]
+
+
 def test_the_pin_names_one_release():
     assert emulator.URL == (f"https://github.com/superkeka/KytyPS5-Native/releases/download/"
                             f"KytyPS5-Native-{emulator.VERSION}/KytyPS5-Native-{emulator.VERSION}-Linux-x86_64.tar.gz")

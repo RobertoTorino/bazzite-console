@@ -3,8 +3,9 @@
 are the emulator's (its version, Install, Uninstall) and Refresh; the row under them the games' Uninstall, Available
 in Steam, the emulator's optional GPU helper and what the board has of what the emulator asks; then two columns, the
 state of each (KytyPS5-Native, the board, the game folders, the GPU helper) in a short line and the installed version
-beside them; then the tabs: the games found, each with a box for Steam, Start game, and the app's log (View logs),
-with Clear logs beside it. The look is the gaming apps' blue (style.py).
+beside them; then the tabs: the games found, each with a box for Steam, Start game (directly, without Steam),
+Start in Steam, Memory cards (the save folder), and the app's log (View logs), with Clear logs beside it. The version
+is a pill: its menu puts another installed build in use or opens the version manager (core's builds_dialog). The look is the gaming apps' blue (style.py).
 
 The app only checks the board (board.py) and sets nothing on it.
 The GPU helper is an option, off unless you install it (owner, 27-11-2026)."""
@@ -21,12 +22,14 @@ from pathlib import Path
 from PyQt6.QtCore import QProcess, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QResizeEvent
 from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QMainWindow,
-                             QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem,
+                             QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem,
                              QVBoxLayout, QWidget)
 
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, keep, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
+from bazzite_console_core import builds
 from bazzite_console_core.action_tab import ActionTab
+from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
 from bazzite_console_core.keep_dialog import KeepDialog
 from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
@@ -41,7 +44,10 @@ from .games import MAX_DEPTH, Game, scan
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
 STEAM_TIP = "Add the checked games to Steam and take out the others. Steam closes for it and starts again"
-START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_TIP = "Start the game chosen under Your games directly, without Steam"
+START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+SAVES_TIP = "Open the folder with KytyPS5-Native's saves, a folder for each game by its ID"
+VERSIONS_TIP = "Put another installed KytyPS5-Native build in use, or download one in the version manager"
 EXIT_TIP = "End KytyPS5-Native at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, the older ones beside it and the View logs tab"
 STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
@@ -56,6 +62,7 @@ UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A 
                       "and you uncheck what to keep. Nothing is deleted before you confirm")
 RUNNING_REMOVE = "KytyPS5-Native is running. Close it first, then remove the game."
 RUNNING_START = "KytyPS5-Native is running. Close it first, then start the game."
+START_WAIT = 30                         # seconds Start game waits for KytyPS5-Native to run
 NOT_AUTHORISED = (126, 127)             # pkexec: the password dialog was canceled or refused
 HELPER_TIMEOUT = 300                    # s: the password dialog waits for the user
 HELPER_UNIT = Path("/etc/systemd/system/kyty-lodhw.service")    # where the emulator's install-helper.sh puts it
@@ -106,7 +113,7 @@ class MainWindow(QMainWindow):
                  log_path: Path | None = None, devices: Path = controllers.DEVICES, open_url=xdg_open,
                  user_home: Path | None = None, drives: Callable[[], list[Path]] = library.removable_drives,
                  steam_play=steam.play, sys_root: Path = board.SYS, helper_unit: Path = HELPER_UNIT,
-                 helper_run=run_helper):
+                 helper_run=run_helper, game_start=emulator.start_game):
         """*home*: where the app installs KytyPS5-Native; *steam_dir*: Steam's folder (None: looked up); *run*: the
         run wrapper the shortcuts start; *fetch*: the download; *steam_closed* and *steam_running*: closing Steam
         for a change and asking whether it runs; *newer_release*: asks GitHub for a newer KytyPS5-Native;
@@ -117,7 +124,8 @@ class MainWindow(QMainWindow):
         game folder, Games/PS5; *drives*: the removable drives looked at for one; *steam_play*: starts a game by
         its Steam address and waits until it runs; *sys_root*: the kernel's /sys, for the board's figures;
         *helper_unit*: the GPU helper's service file; *helper_run*: runs the emulator's install-helper.sh as root
-        (tests never touch the real ones)."""
+        (tests never touch the real ones); *game_start*: starts a game directly, without Steam (run wrapper, game
+        folder)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)
         self.resize(WIDTH, HEIGHT)
@@ -132,6 +140,7 @@ class MainWindow(QMainWindow):
         self.helper_unit = helper_unit
         self.helper_run = helper_run
         self.run_path = run or bin_home() / shortcuts.RUN_NAME
+        self.game_start = game_start
         self.fetch = fetch
         self.steam_closed = steam_closed
         self.steam_running = steam_running
@@ -149,6 +158,7 @@ class MainWindow(QMainWindow):
         self.worker.finished.connect(self._job_done)
         self.no_cover: set[str] = set()                 # games in Steam not yet looked up on SteamGridDB, with a key
         self.doubles: dict[str, int] = {}               # games in Steam more than once: how many shortcuts too many
+        self.old_lines: set[str] = set()                # games in Steam with an older launch line than this version's
         self.controllers: list[str] | None = None       # the controllers last seen; None before the first look
         self.log = applog.logger(APP_ID)
         self.settings = KytySettings(INFO, self)
@@ -178,7 +188,11 @@ class MainWindow(QMainWindow):
         self.controller_timer.start()
         self.refresh_pill = style.action_pill("Refresh", "Click to refresh", "Read the state again and look for games")
         self.refresh_pill.clicked.connect(self.refresh)
-        self.emulator_box = MetricBox("KytyPS5 version", style.BLUE)
+        # The version is a pill (owner, 28-11-2026, as PS5 shadPS4 Manager's): its menu puts another installed
+        # build in use, or opens the version manager (core's builds_dialog).
+        self.emulator_box = style.action_pill("—", "KytyPS5 version", VERSIONS_TIP)
+        self.versions_menu = QMenu(self)
+        self.emulator_box.clicked.connect(self.on_versions_menu)
         self.steam_box = MetricBox("Available in Steam", style.BLUE)
         self.intro = hint_label(style.caption_link(self, emulator.RELEASE_PAGE, "KytyPS5-Native's release notes")
                                 + " · " + style.caption_link(self, MANUAL_URL, "Wiki"), follow_height=True)
@@ -270,8 +284,9 @@ class MainWindow(QMainWindow):
         self.steam_button = style.primary_button("Update Steam", STEAM_TIP)
         self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When you click the Start "
-                                     f"game button, the game starts from {style.link(self, STEAM_URL, 'Steam')}.",
+        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When you click Start in "
+                                     f"Steam, the game starts from {style.link(self, STEAM_URL, 'Steam')}. Start "
+                                     "game starts it directly, without Steam.",
                                      "About the games and Steam")
         self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
         buttons.addWidget(self.steam_info)
@@ -293,7 +308,11 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
+        # Start game starts the chosen game directly, Start in Steam through Steam (owner, 28-11-2026: two ways);
+        # Memory cards opens the save folder (owner, 28-11-2026: as PS5 shadPS4 Manager's tab, a folder here).
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
+        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
+        self.saves_tab = ActionTab(self.tabs, "Memory cards", SAVES_TIP, self.on_memory_cards)
         self.tabs.addTab(self.log_page, "View logs")
         self.clear_tab = ActionTab(self.tabs, "Clear logs", CLEAR_TIP, self.on_clear_logs)
 
@@ -349,11 +368,12 @@ class MainWindow(QMainWindow):
         try:
             self.in_steam = shortcuts.in_steam(self.steam_dir) if self.steam_dir else {}
             self.doubles = shortcuts.doubles(self.steam_dir) if self.steam_dir else {}
+            self.old_lines = shortcuts.old_lines(self.steam_dir, self.games) if self.steam_dir else set()
             self.no_cover = ({str(g.eboot) for g in self.games if str(g.eboot) in self.in_steam
                               and not covers.known(self.covers_home, shortcuts.cover_name(g))}
                              if covers.read_key(self.covers_key) else set())
         except OSError:
-            self.in_steam, self.doubles, self.no_cover = {}, {}, set()
+            self.in_steam, self.doubles, self.no_cover, self.old_lines = {}, {}, set(), set()
         self._show_state()
         self._fill_table()
         self.show_controller()
@@ -434,8 +454,8 @@ class MainWindow(QMainWindow):
                     f"app brings it, once it has been tried on the board: {self.newer.url}")
         self.emulator_state.setToolTip(tip)
         self.version_state.setToolTip(tip)
-        self.emulator_box.set_value(self.version[:10] if self.version else "—",     # the date; the commit in the tip
-                                    f"KytyPS5-Native {self.version or emulator.VERSION}")
+        self.emulator_box.set_value(_short(self.version),                         # the build in full in the tip
+                                    f"KytyPS5-Native {self.version or emulator.VERSION}. {VERSIONS_TIP}")
         self.version_state.setText(escape(self.version) if self.version else "—")
         self._show_board()
         where = ", ".join(f"<b>{escape(private(f))}</b>" for f in self.folders)
@@ -505,7 +525,7 @@ class MainWindow(QMainWindow):
         self.covers_button.setEnabled(idle)
         self.remove_game_pill.setEnabled(idle and self.chosen() is not None)
         add, remove = self.steam_plan()
-        stale = self.no_cover | set(self.doubles)
+        stale = self.no_cover | set(self.doubles) | self.old_lines
         named = shortcuts.names(add)
         changed = bool(remove) or any(self.in_steam.get(str(g.eboot)) != named[g.eboot] or str(g.eboot) in stale
                                       for g in add)
@@ -700,12 +720,44 @@ class MainWindow(QMainWindow):
         self._start(f"Deleting {title}…", job)
 
     def on_start_game(self) -> None:
-        """The Start game tab, as PS5 shadPS4 Manager's: the chosen game started through Steam, as its shortcut there
-        starts it. Off the window's thread, with core's play(): a Steam that does not run is started and waited
-        for, and the line says the game runs only once KytyPS5-Native does."""
+        """The Start game tab: the chosen game started directly, without Steam (emulator.start_game). Off the
+        window's thread, the line says the game runs once KytyPS5-Native does."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one in Steam.", ok=False)
+            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            return
+        if self.worker.running:
+            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            return
+        if not self.version:
+            self.say("Install KytyPS5-Native first: Start game starts the game in it.", ok=False)
+            return
+        if self.kyty_running():
+            self.say(RUNNING_START, ok=False)
+            return
+        run = self.run_path if self.run_path.is_file() else ROOT / shortcuts.RUN_NAME
+        start, started, title, folder = self.game_start, self.kyty_running, game.title, game.folder
+
+        def job() -> tuple[bool, str]:
+            try:
+                start(run, folder)
+            except OSError as error:
+                return False, f"{title} was not started: {error}"
+            for _ in range(START_WAIT):
+                if started():
+                    return True, f"{title} runs, started directly."
+                time.sleep(1)
+            return False, (f"{title} did not start within {START_WAIT} seconds. The emulator log under View logs "
+                           "says why.")
+        self._start(f"Starting {title}…", job)
+
+    def on_start_in_steam(self) -> None:
+        """The Start in Steam tab, as PS5 shadPS4 Manager's Start game: the chosen game started through Steam, as
+        its shortcut there starts it. Off the window's thread, with core's play(): a Steam that does not run is
+        started and waited for, and the line says the game runs only once KytyPS5-Native does."""
+        game = self.chosen()
+        if game is None:
+            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
             return
         if self.worker.running:
             self.say("Wait until what runs now has finished, then start the game.", ok=False)
@@ -728,6 +780,47 @@ class MainWindow(QMainWindow):
                 return False, f"{title} was not started: {error}"
             return True, f"{title} runs, started through Steam."
         self._start(f"Starting {title} through Steam, which starts first when it does not run…", job)
+
+    def on_memory_cards(self) -> None:
+        """The Memory cards tab: the folder with KytyPS5-Native's saves, in the file manager."""
+        saves = emulator.kyty_data() / emulator.SAVES
+        if not saves.is_dir():
+            self.say(f"There are no saves yet. KytyPS5-Native keeps them in {private(saves)}.", ok=False)
+        elif self.open_url(str(saves)):
+            self.note(f"The save folder {private(saves)} was opened.")
+        else:
+            self.say("The save folder could not be opened, because xdg-open is missing.", ok=False)
+
+    def on_versions_menu(self) -> None:
+        """The version pill's menu: the builds installed, then Manage versions…."""
+        fill_menu(self.versions_menu, self.home, emulator.MEMBER, emulator.VERSION, self.use_build,
+                  self.on_versions)
+        self.versions_menu.popup(self.emulator_box.mapToGlobal(self.emulator_box.rect().bottomLeft()))
+
+    def use_build(self, folder: str) -> None:
+        if self.kyty_running():
+            self.say(RUNNING_START.replace("start the game", "change the version"), ok=False)
+            return
+        try:
+            builds.use(self.home, folder, emulator.MEMBER)
+        except (builds.BuildError, OSError) as error:
+            self.say(f"KytyPS5-Native {folder} was not put in use: {error}", ok=False)
+            return
+        self.refresh()
+        self.say(f"KytyPS5-Native {folder} is in use."
+                 + ("" if folder == emulator.VERSION else " It was not tried on the board."))
+
+    def on_versions(self) -> None:
+        """The version manager (core's BuildsDialog): every build installed and every build on GitHub."""
+        home, fetch = self.home, self.fetch
+        dialog = BuildsDialog("KytyPS5-Native", home, emulator.MEMBER, emulator.tested(), emulator.available,
+                              lambda build: emulator.install_build(home, build, fetch), self,
+                              pill=style.action_pill, running=self.kyty_running, custom=emulator.CUSTOM,
+                              custom_filter=emulator.CUSTOM_FILTER, add_custom=emulator.add_custom)
+        dialog.changed.connect(self.refresh)
+        style.apply(dialog)
+        dialog.exec()
+        self.refresh()
 
     def on_update_steam(self) -> None:
         if self.steam_dir is None:
@@ -811,3 +904,13 @@ class MainWindow(QMainWindow):
         self.settings.set_window_state("geometry", self.saveGeometry())
         self.settings.sync()
         super().closeEvent(event)
+
+
+def _short(version: str) -> str:
+    """The version pill's value: a release's date, "nightly" or "custom" (the pill is not wide enough for the
+    rest); the whole name is in its tip."""
+    if not version:
+        return "—"
+    if version.startswith(builds.CUSTOM_PREFIX):
+        return "custom"
+    return "nightly" if version.startswith("nightly-") else version[:10]

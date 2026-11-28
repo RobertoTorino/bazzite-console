@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Starts the KytyPS5-Native that PS5 KytyPS5 Manager installed, with the arguments given:
 #
-#   ps5-kytyps5-run --fullscreen --game /path/to/game   a game, full screen (the Steam shortcuts)
-#   ps5-kytyps5-run --game /path/to/game                a game, in a window
+#   ps5-kytyps5-run --game /path/to/game                a game, as KytyPS5-Native's settings say (the Steam shortcuts)
+#   ps5-kytyps5-run --fullscreen --game /path/to/game   a game, full screen
 #   ps5-kytyps5-run --launcher                          KytyPS5-Native's own window, for its settings
 #
 # The Steam shortcuts run this, not the emulator, so they keep working when the app brings another KytyPS5-Native.
@@ -63,6 +63,7 @@ LOG="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-kytyps5/ps5-kytyps5.log"
 game=""
 width=""
 height=""
+fullscreen=""
 previous=""
 for arg in "$@"; do
     case $previous in
@@ -70,8 +71,69 @@ for arg in "$@"; do
         --screen-width) width=$arg ;;
         --screen-height) height=$arg ;;
     esac
+    [ "$arg" = --fullscreen ] && fullscreen=1
     previous=$arg
 done
+# A game gets the size and full screen that KytyPS5-Native's own settings (its Kyty.ini) give a game started from its
+# own window: in a window at that size, or full screen. A size or --fullscreen on the line itself stands. Without the
+# settings (its window never opened) the game is full screen, as the Steam shortcuts started it before.
+KYTY_INI="${XDG_CONFIG_HOME:-$HOME/.config}/Kyty/Kyty.ini"
+kyty_setting() {
+    # A value in the settings' [GlobalConfiguration] section, "" when it is not there.
+    awk -v key="$1" '{ sub(/\r$/, "") }
+         /^\[/ { global = ($0 == "[GlobalConfiguration]"); next }
+         global && index($0, key "=") == 1 { print substr($0, length(key) + 2); exit }' "$KYTY_INI" 2>/dev/null
+}
+# The other settings KytyPS5-Native's own window gives a game it starts, from the same section, by the option the
+# window passes for each (read from its command line, 28-11-2026). A setting that is empty, or an option on the line
+# itself, is left out. Settings the window passes only when they are on (HDR, stretch and the like) are left out,
+# as their option has not been seen: only the shader cache's is known.
+KYTY_OPTIONS=(user_name=--user-name user_id=--user-id controller_speaker_volume=--controller-volume
+              controller_vibration_intensity=--controller-vibration controller_keyboard_player=--keyboard-player
+              present_mode=--present-mode flush_draws=--flush-draws trophy_duration_seconds=--trophy-duration
+              vblank_frequency=--vblank-frequency console_language=--console-language
+              shader_log_direction=--shader-log-direction shader_log_folder=--shader-log-folder
+              command_buffer_dump_folder=--command-buffer-dump-folder printf_direction=--printf-direction
+              printf_output_file=--printf-output-file)
+SETTINGS_TAKEN=""                                  # for the log: the options taken, without their values
+if [ -n "$game" ] && [ -z "$LAUNCHER" ]; then
+    for pair in "${KYTY_OPTIONS[@]}"; do
+        option=${pair#*=}
+        case " $* " in *" $option "*) continue ;; esac
+        value=$(kyty_setting "${pair%%=*}") || value=""
+        [ -n "$value" ] || continue
+        set -- "$@" "$option" "$value"
+        SETTINGS_TAKEN="$SETTINGS_TAKEN $option"
+    done
+    case " $* " in
+        *" --shader-cache "*) ;;
+        *) if [ "$(kyty_setting shader_cache_enabled)" = true ]; then
+               set -- "$@" --shader-cache
+               SETTINGS_TAKEN="$SETTINGS_TAKEN --shader-cache"
+           fi ;;
+    esac
+fi
+SETTINGS_SIZE=""                                   # for the log: what the settings gave the game
+if [ -n "$game" ] && [ -z "$LAUNCHER$fullscreen$width$height" ]; then
+    resolution=$(kyty_setting screen_resolution) || resolution=""
+    in_full=$(kyty_setting fullscreen_enabled) || in_full=""
+    if [[ $resolution =~ ^([0-9]+)x([0-9]+)$ ]]; then
+        width=${BASH_REMATCH[1]}
+        height=${BASH_REMATCH[2]}
+        set -- "$@" --screen-width "$width" --screen-height "$height"
+    fi
+    if [ "$in_full" = false ]; then
+        SETTINGS_SIZE="in a window"
+    else
+        SETTINGS_SIZE="full screen"
+        set -- "$@" --fullscreen
+    fi
+    if [ -f "$KYTY_INI" ]; then
+        SETTINGS_SIZE="$SETTINGS_SIZE, from KytyPS5-Native's settings: screen_resolution=${resolution:-not set}, fullscreen_enabled=${in_full:-not set}"
+    else
+        SETTINGS_SIZE="$SETTINGS_SIZE, as KytyPS5-Native's settings were never saved"
+    fi
+fi
 if [ -n "$game" ]; then
     name=${game%/}
     name=${name##*/}
@@ -135,15 +197,20 @@ print(" ".join(filter(None, [title_of(param), f"({code})" if code else "", f"ver
 fi
 gamelog_details() {
     # KytyPS5-Native's own lines: the size the game gets and its GPU helper.
-    local resolution fullscreen helper ini="${XDG_CONFIG_HOME:-$HOME/.config}/Kyty/Kyty.ini"
+    local resolution full helper
     if [ -n "$LAUNCHER" ]; then
-        resolution=$(sed -n 's/^screen_resolution=//p' "$ini" 2>/dev/null | head -n 1) || true
-        fullscreen=$(sed -n 's/^fullscreen_enabled=//p' "$ini" 2>/dev/null | head -n 1) || true
-        note INFO "Game size: set in KytyPS5-Native's own window, screen_resolution=${resolution:-not set}, fullscreen_enabled=${fullscreen:-not set}."
+        resolution=$(kyty_setting screen_resolution) || true
+        full=$(kyty_setting fullscreen_enabled) || true
+        note INFO "Game size: set in KytyPS5-Native's own window, screen_resolution=${resolution:-not set}, fullscreen_enabled=${full:-not set}."
+    elif [ -n "$SETTINGS_SIZE" ]; then
+        note INFO "Game size: ${width:+${width}x${height} }$SETTINGS_SIZE."
     elif [ -n "$width$height" ]; then
         note INFO "Game size: ${width:-not given}x${height:-not given}, from --screen-width and --screen-height."
     else
         note INFO "Game size: not given, so KytyPS5-Native's own default applies."
+    fi
+    if [ -n "$SETTINGS_TAKEN" ]; then
+        note INFO "Settings from KytyPS5-Native's own window:$SETTINGS_TAKEN."
     fi
     if command -v systemctl >/dev/null 2>&1; then
         helper=$(systemctl show kyty-lodhw.service -p LoadState -p ActiveState --value 2>/dev/null | paste -sd ' ') ||

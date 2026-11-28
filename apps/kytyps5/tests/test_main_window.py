@@ -167,6 +167,17 @@ def test_a_failed_install_is_said(qapp, folders, monkeypatch):
     window.close()
 
 
+def _launch_line(folder: Path, line: str) -> None:
+    """The app's shortcuts given another launch line, as an older version of the app wrote it."""
+    for config in steam.user_folders(folder):
+        path = config / "shortcuts.vdf"
+        values = steam.read_vdf(path.read_bytes())
+        for item in values["shortcuts"].values():
+            if shortcuts.ours(item):
+                item["LaunchOptions"] = line
+        path.write_bytes(steam.write_vdf(values))
+
+
 def test_steam_added_and_taken_out(qapp, folders, monkeypatch):
     _install(folders["home"])
     _yes(monkeypatch)
@@ -181,9 +192,17 @@ def test_steam_added_and_taken_out(qapp, folders, monkeypatch):
     assert closed == [1] and window.running.text().startswith("1 game(s) in Steam")
     assert list(shortcuts.in_steam(folders["steam_dir"]).values()) == ["[PS5] One"]
     item = next(i for i in steam.shortcuts(folders["steam_dir"]) if shortcuts.ours(i))
-    assert steam.field(item, "LaunchOptions") == f'--fullscreen --game "{folders["user_home"] / "Games/PS5/one"}"'
+    assert steam.field(item, "LaunchOptions") == f'--game "{folders["user_home"] / "Games/PS5/one"}"'
     assert window.steam_box.value.text() == "1" and window.table.item(0, 0).toolTip() == "In Steam"
     assert not window.steam_button.isEnabled()                              # nothing to change now
+    _launch_line(folders["steam_dir"], "--fullscreen " + steam.field(item, "LaunchOptions"))
+    window.refresh()
+    assert window.steam_button.isEnabled()                                  # the full screen line of before
+    window.on_update_steam()
+    _wait(window, qapp)
+    item = next(i for i in steam.shortcuts(folders["steam_dir"]) if shortcuts.ours(i))
+    assert steam.field(item, "LaunchOptions") == f'--game "{folders["user_home"] / "Games/PS5/one"}"'
+    assert not window.steam_button.isEnabled()
     window.table.item(0, 0).setCheckState(Qt.CheckState.Unchecked)
     window.on_update_steam()
     _wait(window, qapp)
@@ -263,27 +282,86 @@ def test_the_helper_script_runs_through_polkit_with_the_users_group(monkeypatch,
                      str(tmp_path / "install-helper.sh"), "--remove"]]
 
 
-def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
+def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
     _install(folders["home"])
     _yes(monkeypatch)
     opened: list[str] = []
     window = _window(folders, open_url=lambda url: (opened.append(url), True)[1])
-    window.on_start_game()
-    assert window.running.text().startswith("Choose a game under Your games first")
+    window.on_start_in_steam()
+    assert window.running.text() == ("Choose a game under Your games first: Start in Steam starts the chosen one in "
+                                     "Steam.")
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     assert window.running.text() == "One is not in Steam yet: check it and press Update Steam first."
     window.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
     window.on_update_steam()
     _wait(window, qapp)
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     number = steam.shortcut_number(folders["steam_dir"], shortcuts.for_game(window.games[0]))
     assert opened == [steam.play_url(number)] and window.running.text() == "One runs, started through Steam."
     window.kyty_running = lambda: True
+    window.on_start_in_steam()
+    assert window.running.text() == "KytyPS5-Native is running. Close it first, then start the game."
+    window.close()
+
+
+def test_start_game_starts_the_chosen_game_directly(qapp, folders):
+    """Start game runs the run wrapper with the game's folder, not through Steam, and waits until KytyPS5-Native
+    runs; a game need not be in Steam."""
+    started: list[tuple[Path, Path]] = []
+    window = _window(folders, game_start=lambda run, folder: started.append((run, folder)))
+    window.on_start_game()
+    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    window.table.selectRow(0)
+    window.on_start_game()
+    assert window.running.text() == "Install KytyPS5-Native first: Start game starts the game in it."
+    _install(folders["home"])
+    window.refresh()
+    window.table.selectRow(0)
+    window.kyty_running = lambda: bool(started)
+    window.on_start_game()
+    _wait(window, qapp)
+    assert started == [(folders["run"], window.games[0].folder)]
+    assert window.running.text() == "One runs, started directly."
     window.on_start_game()
     assert window.running.text() == "KytyPS5-Native is running. Close it first, then start the game."
+    assert len(started) == 1
+    window.close()
+
+
+def test_memory_cards_opens_the_save_folder(qapp, folders, monkeypatch, tmp_path):
+    monkeypatch.setattr(emulator, "kyty_data", lambda: tmp_path / "data")
+    opened: list[str] = []
+    window = _window(folders, open_url=lambda url: (opened.append(url), True)[1])
+    window.on_memory_cards()
+    assert window.running.text().startswith("There are no saves yet.") and opened == []
+    (tmp_path / "data" / "_SaveData").mkdir(parents=True)
+    window.on_memory_cards()
+    assert opened == [str(tmp_path / "data" / "_SaveData")]
+    window.close()
+
+
+def test_the_version_pill_puts_another_build_in_use(qapp, folders):
+    """The pill shows a release's date, nightly or custom; its menu lists the builds installed, a click puts one
+    in use; Manage versions… is last."""
+    _install(folders["home"])
+    other = folders["home"] / "nightly-2026-11-28-0723aa0"
+    other.mkdir()
+    (other / emulator.MEMBER).write_text("")
+    window = _window(folders)
+    assert window.emulator_box.value.text() == emulator.VERSION[:10]
+    from bazzite_console_core.builds_dialog import fill_menu
+    fill_menu(window.versions_menu, window.home, emulator.MEMBER, emulator.VERSION, window.use_build, lambda: None)
+    texts = [a.text() for a in window.versions_menu.actions() if a.text()]
+    assert any("nightly-2026-11-28-0723aa0" in t for t in texts) and texts[-1].startswith("Manage versions")
+    window.use_build("nightly-2026-11-28-0723aa0")
+    assert window.version == "nightly-2026-11-28-0723aa0" and window.emulator_box.value.text() == "nightly"
+    assert window.running.text().endswith("It was not tried on the board.")
+    window.kyty_running = lambda: True
+    window.use_build(emulator.VERSION)
+    assert window.version == "nightly-2026-11-28-0723aa0"                    # not while it runs
     window.close()
 
 
@@ -401,8 +479,9 @@ def test_the_layout_follows_shadps4_managers(qapp, folders):
         ("Games", "Uninstall"), ("0", "Available in Steam"), ("Ok", "Board settings"), ("GPU helper", "Install")]
     assert all(isinstance(p, Pill) for p in (window.install_pill, window.remove_pill, window.refresh_pill,
                                              window.remove_game_pill, window.helper_pill))    # actions are pills
-    assert [window.tabs.tabText(n) for n in range(window.tabs.count())] == ["Your games", "Start game", "View logs",
-                                                                           "Clear logs"]
+    assert [window.tabs.tabText(n) for n in range(window.tabs.count())] == [
+        "Your games", "Start game", "Start in Steam", "Memory cards", "View logs", "Clear logs"]
+    assert isinstance(window.emulator_box, Pill)                                    # the version manager's menu
     assert style.BLUE in window.styleSheet()
     window.close()
     window.close()

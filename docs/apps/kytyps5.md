@@ -111,15 +111,27 @@ Check the box before a game and click **Update Steam**. The app adds the game to
 **[PS5]** and its title. Uncheck a game and click **Update Steam** to take it out again. Steam closes for the change
 and starts again.
 
-The shortcut starts the game full screen. It gets the game's own pictures as its artwork in Steam.
+The shortcut starts the game in a window or full screen, as KytyPS5-Native's own settings say. It gets the game's
+own pictures as its artwork in Steam. A shortcut made by an earlier version of the app always starts full screen.
+**Update Steam** is then on and brings it up to date.
 
 **Steam artwork…** takes a SteamGridDB API key, one for the whole suite. With a key, **Update Steam** gives each
 game its cover from SteamGridDB.
 
 #### Start game
 
-Choose a game under **Your games** and click the **Start game** tab. The game starts through Steam, as its shortcut
-there does. The game must be in Steam first.
+Choose a game under **Your games** and click the **Start game** tab. The game starts directly, without Steam. It does
+not need to be in Steam, and Steam does not start for it. The line under the tabs says when KytyPS5-Native runs.
+
+#### Start in Steam
+
+Click the **Start in Steam** tab to start the chosen game through Steam, as its shortcut there does. The game must be
+in Steam first. Steam starts first when it does not run.
+
+#### Memory cards
+
+**Memory cards** opens the folder with KytyPS5-Native's saves in the file manager. That is
+`~/.local/share/KytyPS5-Native/data/_SaveData`, with a folder for each game by its ID, such as `PPSA01325`.
 
 #### Quit a game
 
@@ -129,6 +141,16 @@ there does. The game must be in Steam first.
 
 **KytyPS5 settings** opens KytyPS5-Native's own window. Set there what the app does not set. That is the
 controller, the screen and a game's own settings.
+
+Its settings also apply to a game started with **Start game**, **Start in Steam** or from Steam. That is the
+screen too:
+
+- With full screen off, the game opens in a window at the resolution set there.
+- With full screen on, the game fills the screen.
+- Until these settings are first saved, a game starts full screen.
+
+The game also gets the other settings of that window, such as the username, the present mode and the shader
+cache. Only the general settings count here, not a game's own settings.
 
 ### The GPU helper
 
@@ -151,6 +173,9 @@ Every line of the emulator log starts with its time and a level: INFO, WARNING o
 prints is an ERROR when it starts with error or tells of a crash. It is a WARNING when it starts with warning or
 tells of something that failed.
 
+KytyPS5-Native reports an error in a block that starts with `--- Error ---`. That line, the error and the source line
+after it, such as `in .../runtimeLinker.cpp:815`, are all ERROR.
+
 The emulator log also has lines of its own around each game. Before the game starts it gives:
 
 - the KytyPS5-Native build
@@ -165,8 +190,8 @@ The emulator log also has lines of its own around each game. Before the game sta
 - the memory and swap left
 - whether the GPU helper runs
 
-KytyPS5-Native's own window sets the game's size in its settings. The log then gives `screen_resolution` and
-`fullscreen_enabled` from its `Kyty.ini`.
+KytyPS5-Native's own settings set the game's size, unless the start line gives one. The log then gives
+`screen_resolution` and `fullscreen_enabled` from its `Kyty.ini`.
 
 After the game it gives:
 
@@ -182,22 +207,65 @@ log has from that start on.
 
 Each version of the app was tried with one KytyPS5-Native release, the one **Install** puts in. When the window
 opens, the app asks GitHub for the newest release. When that one is newer, the KytyPS5-Native line's tooltip and the
-log say so, with a link. The app does not install it. A newer release comes with a newer version of the app, from
-the [portal](../portal.md).
+log say so, with a link. **Install** does not install it. A newer release comes with a newer version of the app,
+from the [portal](../portal.md). The version manager can download it now.
+
+### The version manager
+
+Click the version pill, such as **2026-11-28**, for a menu of the builds installed. Choose one to put it in use.
+**Manage versions…** opens the version manager:
+
+- On the left, the builds installed, with **Use**, **Delete** and **Add**.
+- On the right, the builds on GitHub, the releases and the nightly builds, with **Refresh** and **Download**.
+
+The build the app was tried with is marked **Tested**. Every other build is not tried on the board, and the window
+says so before it downloads one. A download is checked against the SHA-256 GitHub publishes. **Add** takes your own
+KytyPS5-Native archive, a `.tar.gz` as the releases come. The app does not check it.
+
+The pill shows a release's date. A nightly build shows **nightly**, and your own build shows **custom**. Its tooltip
+gives the full name.
 
 ## How it works
 
 The Steam shortcuts start `ps5-kytyps5-run`, which starts KytyPS5-Native:
 
 ```bash
-ps5-kytyps5-run --fullscreen --game /path/to/game   # a game, full screen (the Steam shortcuts)
-ps5-kytyps5-run --game /path/to/game                # a game, in a window
+ps5-kytyps5-run --game /path/to/game                # a game, as KytyPS5-Native's settings say (the Steam shortcuts)
+ps5-kytyps5-run --fullscreen --game /path/to/game   # a game, full screen
 ps5-kytyps5-run --launcher                          # KytyPS5-Native's own window
 ```
 
+With `--game` alone, the wrapper reads the `[GlobalConfiguration]` part of `~/.config/Kyty/Kyty.ini`. It adds
+`--screen-width` and `--screen-height` from `screen_resolution`, such as `1280x720`. It adds `--fullscreen` unless
+`fullscreen_enabled` is `false`. A size or `--fullscreen` on the line stands.
+
+It also adds the other settings KytyPS5-Native's own window passes to a game, from the same part:
+
+| Setting | Option |
+|---|---|
+| `user_name`, `user_id` | `--user-name`, `--user-id` |
+| `controller_speaker_volume`, `controller_vibration_intensity` | `--controller-volume`, `--controller-vibration` |
+| `controller_keyboard_player` | `--keyboard-player` |
+| `present_mode`, `flush_draws`, `vblank_frequency` | `--present-mode`, `--flush-draws`, `--vblank-frequency` |
+| `trophy_duration_seconds`, `console_language` | `--trophy-duration`, `--console-language` |
+| `shader_log_direction`, `shader_log_folder` | `--shader-log-direction`, `--shader-log-folder` |
+| `command_buffer_dump_folder` | `--command-buffer-dump-folder` |
+| `printf_direction`, `printf_output_file` | `--printf-direction`, `--printf-output-file` |
+| `shader_cache_enabled=true` | `--shader-cache` |
+
+An empty setting, or an option already on the line, is left out. The emulator log names the options it added, not
+their values.
+
+**Start game** runs `ps5-kytyps5-run --game <folder>` in a session of its own, with `systemd-run --user --scope`.
+The game gets nothing as its input, as a game Steam starts.
+
 KytyPS5-Native keeps its saves in the folder it is started from. The run wrapper always starts it from
-`~/.local/share/KytyPS5-Native/data`. So your saves never sit in the emulator's own folder, and **Uninstall** never
-takes them.
+`~/.local/share/KytyPS5-Native/data`. A game started from Steam or from the app keeps its saves there. **Uninstall**
+never takes them.
+
+A game started inside KytyPS5-Native's own window keeps its saves in the emulator's own folder,
+`~/.local/share/ps5-kytyps5/emulator/current`. These saves are not the ones a game from Steam reads.
+**Uninstall** takes that folder with the emulator.
 
 ### Controllers
 

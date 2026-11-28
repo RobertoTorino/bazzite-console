@@ -485,6 +485,9 @@ a release after its date and commit, so the tool compares the dates. It checks t
 A new KytyPS5-Native can change its options, the files in its archive or its GPU helper. So a new pin also needs a
 look at what changed, and a try on the board.
 
+**Install** puts in the pinned release. The version manager also lists KytyPS5-Native's other releases and its
+nightly builds, each checked against the SHA-256 GitHub publishes. None of those is tried on the board.
+
 The PPSSPP, PCSX2 (a nightly; PCSX2 keeps them on GitHub) and RPCS3 Managers each pin one release: `VERSION` or
 `LANDMARK` in the app's `emulator.py`. RPCS3's `emulator.py` also holds the size of the pinned AppImage (`SIZE`), by
 which the app sees that RPCS3 replaced itself with another build, so a new pin moves it too. The same tool reports a
@@ -571,12 +574,12 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | `card` | `CardWindow`: the template of a small window, with the header's two symbols and rows of five even places |
 | `action_tab` | `ActionTab`: the last tab of a `QTabWidget` as a button (Start game in the game managers): a click acts and the open page stays open |
 | `log_page` | `LogPage`, the View logs tab of a game manager. Two radio buttons choose the app's log or `emulator.log` beside it, which the run wrapper writes. Clear logs empties the log shown |
-| `gamelog.sh` | The emulator log of a game manager's run wrapper. The wrapper sources it and ends with `gamelog_run`. It writes the game's build, board, game, controllers, displays and memory before the start. After the end it writes the exit code, the time the game ran and the system log's crashes. Every line has its time and a level |
+| `gamelog.sh` | The emulator log of a game manager's run wrapper. The wrapper sources it and ends with `gamelog_run`. It writes the game's build, board, game, controllers, displays and memory before the start. After the end it writes the exit code, the time the game ran and the system log's crashes. Every line has its time and a level. KytyPS5-Native's error report, from `--- Error ---` to its source line, is ERROR as a whole |
 | `settings` | `open_settings(info)` at each app's existing file, geometry helpers, `SettingsStore` (typed defaults) |
 | `help` | `HelpView` (the content stays in the app) |
 | `updates` | `latest_release()` (with a tag prefix for the per-app tags: GitHub's release pages, newest first, are followed until one holds the prefix, since other releases can fill the first page), `UpdateStatus`, `UpdateChecker` (any job, off the GUI thread) |
 | `builds` | Several builds of an emulator side by side (the game managers' version manager): each in a folder of its own with a `build.json`, `current` pointing to the one in use; `install()` (checked against its SHA-256, GitHub's digest or a pinned one), `use()`, `delete()`, `add_custom()`, `replaced()`, `github_builds()` and `github_latest()` (a repository's builds with GitHub's SHA-256) |
-| `builds_dialog` | `BuildsDialog`, the version manager's window (Installed: Use, Delete, Add; Download: Refresh, Download; the tested build marked Tested), and `fill_menu()`, the menu of a manager's version pill |
+| `builds_dialog` | `BuildsDialog`, the version manager's window (Installed: Use, Delete, Add; Download: Refresh, Download; the tested build marked Tested), and `fill_menu()`, the menu of a manager's version pill. A manager whose emulator is a folder of files passes `custom`, `custom_filter` and `add_custom`, as KytyPS5 Manager does for its `.tar.gz` |
 | `platform` | XDG folders, `xdg_open()`, `launch_in_terminal()` (with an exit file the caller can watch), `show_in_folder()`; `private()`, a path or a text with the home folder as `~`, never the user's name, which `applog.setup(private=True)` applies to every line of a log |
 | `processes` | `find()` gives a program's running processes in `/proc` by name, without zombies. `end()` ends them and everything they started, as the managers' **Exit** button does (standard library only) |
 | `steam` | Steam's folders and users, `installed()`, `with_steam_closed()`, `shortcuts.vdf` and the shortcuts' artwork in `grid/`, `shortcut_number()` and `play_url()` (a shortcut's number in Steam's file, and the address that starts it), `signed_in()` (whether Steam runs and is signed in, from its connection log), and `steam_environment()` (Steam started without the SDL values of our controller readers) (standard library only) |

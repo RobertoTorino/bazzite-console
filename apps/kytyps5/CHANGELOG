@@ -1,3 +1,39 @@
+Changelog: 28-11-2026 23:21:09
+
+Added. Start game starts the chosen game directly, without Steam (owner, 28-11-2026: two ways to start a game). It
+runs ps5-kytyps5-run --game <folder> in a session of its own with systemd-run --user --scope, with nothing as the
+game's input. A game started from a terminal, with the terminal as its input, ran out of video memory within seconds
+on board 1 in 8 of 10 starts. Without a terminal it ran in 6 of 6, as from Steam. The new Start in Steam tab starts
+the game through Steam, as Start game did before. The new Memory cards tab opens the save folder,
+~/.local/share/KytyPS5-Native/data/_SaveData. The version is a pill now, as in shadPS4 Manager: its menu puts
+another installed build in use, and Manage versions… opens core's version manager. That lists KytyPS5-Native's
+releases and nightly builds on GitHub, each checked against GitHub's SHA-256, and Add takes your own KytyPS5-Native
+.tar.gz. The run wrapper also passes the other settings KytyPS5-Native's own window gives a game, read from Kyty.ini:
+the username and ID, the controller's volume, vibration and keyboard player, the present mode, flush draws, the
+trophy time, the vblank frequency, the console language, the shader log, the dump folder, printf and the shader
+cache. The options were read from the command line that window passes. The log names the options added, not their
+values. The window was approved from a picture on 28-11-2026. The wiki chapter covers the tabs, the version manager
+and the settings passed.
+
+Changelog: 28-11-2026 22:12:34
+
+Fixed. The emulator log marks KytyPS5-Native's error report as ERROR as a whole, its "--- Error ---" line, the error
+and the source line after it (core's gamelog.sh). Before, a crash report came in as INFO lines. The wiki's log section
+says so.
+
+Changelog: 28-11-2026 21:00:58
+
+Added. A game from its Steam shortcut now gets the screen resolution and full screen set in KytyPS5-Native's own
+settings, as a game started in its own window does (owner, 28-11-2026). With full screen off there, the game opens
+in a window at that resolution. Until those settings are first saved, a game starts full screen as before. The
+shortcut's launch line is now --game "<folder>" without --fullscreen. The run wrapper reads screen_resolution and
+fullscreen_enabled from the [GlobalConfiguration] part of ~/.config/Kyty/Kyty.ini and adds --screen-width,
+--screen-height and --fullscreen. A size or --fullscreen on the line stands. The emulator log says where the size came
+from. Update Steam is on for a shortcut with the older full screen line and brings it up to date. The wrapper tests
+keep the settings folder in their temp folder. The wiki said saves never sit in the emulator's own folder. That was
+wrong for a game started inside KytyPS5-Native's own window: its saves go to ~/.local/share/ps5-kytyps5/emulator/current,
+and Uninstall takes them. The wiki now says so.
+
 Changelog: 28-11-2026 19:39:07
 
 Release 0.3.0.

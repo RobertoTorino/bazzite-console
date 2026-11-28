@@ -71,8 +71,8 @@ def run(tmp_path):
         devices.write_text(inputs)
         environ = {k: v for k, v in os.environ.items()
                    if not k.startswith("SDL_") and k not in ("SteamGameId", "WAYLAND_DISPLAY", "DISPLAY")}
-        environ.update(XDG_DATA_HOME=str(tmp_path / "data"), PS5_INPUT_DEVICES=str(devices), GAMELOG_WAIT="0",
-                       **env)
+        environ.update(XDG_DATA_HOME=str(tmp_path / "data"), XDG_CONFIG_HOME=str(tmp_path / "config"),
+                       PS5_INPUT_DEVICES=str(devices), GAMELOG_WAIT="0", **env)
         done = subprocess.run(["/bin/bash", str(WRAPPER), *args], capture_output=True, text=True, env=environ,
                               check=True)
         return _printed(tmp_path / "data" / "ps5-kytyps5" / "emulator.log")
@@ -93,7 +93,8 @@ def test_started_by_steam_with_only_steams_controller(run):
 
 def test_started_outside_steam(run):
     out = run(DS4_AND_STEAM, "--game", f"{_GAMES}/x")
-    assert out == {"args": f"--game {_GAMES}/x", "ignore": "unset", "except": "unset",  # SDL leaves Steam's controller out itself
+    assert out == {"args": f"--game {_GAMES}/x --fullscreen",       # no KytyPS5-Native settings: full screen
+                   "ignore": "unset", "except": "unset",                # SDL leaves Steam's controller out itself
                    "video": "unset"}
 
 
@@ -155,7 +156,8 @@ def _emulator(tmp_path: Path, script: str) -> tuple[Path, dict[str, str]]:
     emulator.chmod(0o755)
     environ = {k: v for k, v in os.environ.items() if not k.startswith(("SDL_", "QT_")) and k != "SteamGameId"}
     environ.update(XDG_DATA_HOME=str(tmp_path / "data"), HOME=str(tmp_path / "home"),
-                   PS5_INPUT_DEVICES=str(tmp_path / "none"), GAMELOG_WAIT="0")
+                   XDG_CONFIG_HOME=str(tmp_path / "config"), PS5_INPUT_DEVICES=str(tmp_path / "none"),
+                   GAMELOG_WAIT="0")
     return tmp_path / "data" / "ps5-kytyps5" / "emulator.log", environ
 
 
@@ -392,6 +394,81 @@ def test_the_launcher_logs_the_size_kytys_own_window_sets(tmp_path):
     assert ("INFO Game size: set in KytyPS5-Native's own window, screen_resolution=1280x720, "
             "fullscreen_enabled=false.") in _ours(log)
     assert " INFO window\n" in log.read_text()
+
+
+def test_a_game_gets_the_size_and_full_screen_of_kytys_own_settings(tmp_path):
+    """A game started with --game alone (the Steam shortcuts) gets the size and full screen of Kyty.ini's
+    [GlobalConfiguration], as KytyPS5-Native's own window gives a game: in a window when fullscreen_enabled is false.
+    Without the settings it is full screen; a size or --fullscreen on the line stands."""
+    log, environ = _emulator(tmp_path, 'echo "args=$*"\nexit 0\n')
+    environ.update(_tools(tmp_path, ""))
+    game = tmp_path / "game"
+    game.mkdir()
+
+    def started(*args: str) -> tuple[str, str]:
+        subprocess.run(["/bin/bash", str(WRAPPER), *args], capture_output=True, env=environ, check=True)
+        lines = _ours(log)
+        log.unlink()
+        return (next(line for line in lines if line.startswith("INFO args=")),
+                next(line for line in lines if line.startswith("INFO Game size: ")))
+
+    assert started("--game", str(game)) == (
+        f"INFO args=--game {game} --fullscreen",
+        "INFO Game size: full screen, as KytyPS5-Native's settings were never saved.")
+    ini = tmp_path / "config" / "Kyty" / "Kyty.ini"
+    ini.parent.mkdir(parents=True)
+    ini.write_text("[Other]\nscreen_resolution=640x480\n\n[GlobalConfiguration]\nfullscreen_enabled=false\r\n"
+                   "screen_resolution=1280x720\r\n")
+    assert started("--game", str(game)) == (
+        f"INFO args=--game {game} --screen-width 1280 --screen-height 720",
+        "INFO Game size: 1280x720 in a window, from KytyPS5-Native's settings: screen_resolution=1280x720, "
+        "fullscreen_enabled=false.")
+    ini.write_text("[GlobalConfiguration]\nfullscreen_enabled=true\nscreen_resolution=3840x2160\n")
+    assert started("--game", str(game)) == (
+        f"INFO args=--game {game} --screen-width 3840 --screen-height 2160 --fullscreen",
+        "INFO Game size: 3840x2160 full screen, from KytyPS5-Native's settings: screen_resolution=3840x2160, "
+        "fullscreen_enabled=true.")
+    ini.write_text("[GlobalConfiguration]\nscreen_resolution=odd\n")
+    assert started("--game", str(game)) == (
+        f"INFO args=--game {game} --fullscreen",
+        "INFO Game size: full screen, from KytyPS5-Native's settings: screen_resolution=odd, "
+        "fullscreen_enabled=not set.")
+    assert started("--fullscreen", "--game", str(game)) == (
+        f"INFO args=--fullscreen --game {game}", "INFO Game size: not given, so KytyPS5-Native's own default applies.")
+    assert started("--screen-width", "800", "--screen-height", "600", "--game", str(game))[0] == (
+        f"INFO args=--screen-width 800 --screen-height 600 --game {game}")
+
+
+def test_a_game_gets_the_other_settings_of_kytys_own_window(tmp_path):
+    """The settings KytyPS5-Native's own window passes to a game it starts (its command line, 28-11-2026), from
+    Kyty.ini's [GlobalConfiguration]: an empty one and an option on the line are left out, the shader cache only
+    when it is on. The log names the options, not their values (a user name)."""
+    log, environ = _emulator(tmp_path, 'echo "args=$*"\nexit 0\n')
+    environ.update(_tools(tmp_path, ""))
+    game = tmp_path / "game"
+    game.mkdir()
+    ini = tmp_path / "config" / "Kyty" / "Kyty.ini"
+    ini.parent.mkdir(parents=True)
+    ini.write_text("[GlobalConfiguration]\nconsole_language=1\ncontroller_color=\ncontroller_keyboard_player=0\n"
+                   "controller_speaker_volume=50\ncontroller_vibration_intensity=100\nflush_draws=0\n"
+                   "fullscreen_enabled=true\npresent_mode=Mailbox\nprintf_direction=Silent\n"
+                   "printf_output_file=_kyty.txt\nscreen_resolution=1280x720\nshader_cache_enabled=true\n"
+                   "shader_log_direction=Silent\nshader_log_folder=_Shaders\ncommand_buffer_dump_folder=_Buffers\n"
+                   "trophy_duration_seconds=6\nuser_id=1000\nuser_name=Player1\nvblank_frequency=60\n")
+    subprocess.run(["/bin/bash", str(WRAPPER), "--present-mode", "Fifo", "--game", str(game)], capture_output=True,
+                   env=environ, check=True)
+    lines = _ours(log)
+    assert f"INFO args=--present-mode Fifo --game {game} --user-name Player1 --user-id 1000 --controller-volume 50 " \
+           "--controller-vibration 100 --keyboard-player 0 --flush-draws 0 --trophy-duration 6 " \
+           "--vblank-frequency 60 --console-language 1 --shader-log-direction Silent --shader-log-folder _Shaders " \
+           "--command-buffer-dump-folder _Buffers --printf-direction Silent --printf-output-file _kyty.txt " \
+           "--shader-cache --screen-width 1280 --screen-height 720 --fullscreen" in lines
+    taken = next(line for line in lines if line.startswith("INFO Settings from KytyPS5-Native's own window:"))
+    assert "--user-name" in taken and "Player1" not in taken and "--present-mode" not in taken
+    log.unlink()
+    ini.write_text("[GlobalConfiguration]\nshader_cache_enabled=false\n")
+    subprocess.run(["/bin/bash", str(WRAPPER), "--game", str(game)], capture_output=True, env=environ, check=True)
+    assert f"INFO args=--game {game} --fullscreen" in _ours(log)
 
 
 def test_the_game_is_named_as_the_app_names_it(tmp_path):

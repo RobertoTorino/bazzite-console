@@ -287,6 +287,10 @@ The emulator managers start a game through Steam too: their tab beside **Your ga
 `ActionTab` (a tab that acts on a click and leaves the open page open), which looks up the chosen game's shortcut
 in Steam's file (`steam.shortcut_number()`) and opens `steam.play_url()` for it.
 
+KytyPS5 Manager's **Start game** starts the game directly instead, with `emulator.start_game()`. It runs the run
+wrapper in a session of its own, with `systemd-run --user --scope` and nothing as the game's input. Its **Start in
+Steam** tab starts the game through Steam, as above.
+
 `steam_art.draw_icon_art()` is for an app with no pictures of its own: the background is near black in the icon's
 own color with a glow of it, the portrait and the wide picture show the icon with a title and a line under it, the
 banner shows the title centered, and the icon file itself is the logo. A new icon changes the cards by itself. The

@@ -60,13 +60,18 @@ class BuildsDialog(QDialog):
     def __init__(self, emulator: str, home: Path, member: str, tested: Build,
                  available: Callable[[], list[Build]], install: Callable[[Build], None],
                  parent: QWidget | None = None, pill: PillFactory = _pill,
-                 running: Callable[[], bool] = lambda: False, pick_file=None):
+                 running: Callable[[], bool] = lambda: False, pick_file=None, custom: str = "AppImage",
+                 custom_filter: str = "AppImage (*.AppImage *.appimage)",
+                 add_custom: Callable[[Path, Path, str], Build] = builds.add_custom):
         super().__init__(parent)
         self.setWindowTitle(window_title(f"{emulator} versions"))
         self.setMinimumSize(900, 520)
         self.emulator, self.home, self.member, self.tested = emulator, home, member, tested
         self.available, self.install, self.running = available, install, running
         self.pick_file = pick_file or self._pick_file
+        # What a custom build is: an AppImage, or for an emulator that is a folder of files (KytyPS5-Native) the
+        # archive it comes in, which *add_custom* unpacks; the name, the file dialog's filter and how it is added.
+        self.custom, self.custom_filter, self.add_custom = custom, custom_filter, add_custom
         self.builds: list[Build] = []                   # installed
         self.remote: list[Build] = []                   # to download; the tested build until the list is asked
         self.worker = UpdateChecker(self)
@@ -81,7 +86,7 @@ class BuildsDialog(QDialog):
         self.use_pill.clicked.connect(self.on_use)
         self.delete_pill = pill("Delete", "Remove build", "Delete the chosen build; the one in use stays")
         self.delete_pill.clicked.connect(self.on_delete)
-        self.custom_pill = pill("Add", "Custom build", f"Add your own {emulator} AppImage as a build; it is "
+        self.custom_pill = pill("Add", "Custom build", f"Add your own {emulator} {custom} as a build; it is "
                                                        "not checked")
         self.custom_pill.clicked.connect(self.on_custom)
         self.remote_table = _table(["Version", "Name", "Date", "Kind"])
@@ -239,7 +244,7 @@ class BuildsDialog(QDialog):
 
     def _pick_file(self) -> str:
         path, _ = QFileDialog.getOpenFileName(self, window_title(f"Add a custom {self.emulator} build"),
-                                              str(Path.home()), "AppImage (*.AppImage *.appimage);;All files (*)")
+                                              str(Path.home()), f"{self.custom_filter};;All files (*)")
         return path
 
     def on_custom(self) -> None:
@@ -247,7 +252,7 @@ class BuildsDialog(QDialog):
         if not path:
             return
         try:
-            build = builds.add_custom(self.home, Path(path), self.member)
+            build = self.add_custom(self.home, Path(path), self.member)
         except (builds.BuildError, OSError) as error:
             self.say(f"The file was not added: {error}", ok=False)
             return

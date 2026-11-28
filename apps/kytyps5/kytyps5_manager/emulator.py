@@ -15,7 +15,9 @@ yours sits in a build's folder and Uninstall never takes it."""
 from __future__ import annotations
 
 import os
+import re
 import shutil
+import subprocess
 import tarfile
 import urllib.error
 import urllib.request
@@ -25,7 +27,7 @@ from pathlib import Path
 from bazzite_console_core import builds, processes
 from bazzite_console_core.builds import Build
 from bazzite_console_core.platform import data_home
-from bazzite_console_core.updates import Fetch, ReleaseInfo, latest_release
+from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch, latest_release
 
 from . import APP_ID, __version__
 
@@ -43,6 +45,12 @@ REPO = "superkeka/KytyPS5-Native"
 URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"
 RELEASE_PAGE = f"https://github.com/{REPO}/releases/tag/{TAG}"
 PROGRAMS = (MEMBER, LAUNCHER)           # what runs while the emulator runs, by the kernel's names
+# The Linux builds on GitHub's release list: a release ("KytyPS5-Native-<date>-<commit>") and a nightly
+# ("nightly-<date>-<commit>"), each a .tar.gz of the whole folder (owner, 28-11-2026: the version manager).
+_ASSET = re.compile(r"(KytyPS5-Native|nightly)-(\d{4}-\d\d-\d\d-[0-9a-f]+)-Linux-x86_64\.tar\.gz")
+SAVES = "_SaveData"                     # the saves, in kyty_data(): a folder for each game by its ID
+CUSTOM = "archive"                      # what a custom build is, in the version manager's words
+CUSTOM_FILTER = "KytyPS5-Native archive (*.tar.gz)"
 CHUNK = 1 << 20
 TIMEOUT = 30
 
@@ -108,33 +116,102 @@ def install(home: Path, fetch: Download = download, progress: Progress | None = 
             return f"KytyPS5-Native {VERSION} is in use."
     except builds.BuildError as error:
         raise EmulatorError(str(error)) from error
+    _install_tree(home, tested(), fetch, progress, "this app was tested with")
+    try:
+        builds.use(home, VERSION, MEMBER)
+    except builds.BuildError as error:
+        raise EmulatorError(str(error)) from error
+    return f"KytyPS5-Native {VERSION} is installed."
+
+
+def _install_tree(home: Path, build: Build, fetch: Download, progress: Progress | None, whose: str) -> None:
+    """*build*'s archive downloaded, checked against its SHA-256 and unpacked into its folder beside the others,
+    with its build.json; not in use. Nothing changes when a step fails (EmulatorError). *whose*: whose file it
+    should have been, for the message."""
     home.mkdir(parents=True, exist_ok=True)
     work = home / f".download-{os.getpid()}"
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir()
     try:
-        archive = work / ASSET
+        archive = work / build.asset
         try:
-            fetch(URL, archive, progress)
+            fetch(build.url, archive, progress)
         except urllib.error.HTTPError as error:
-            raise EmulatorError(f"GitHub answered {error.code} for {ASSET}.") from error
+            raise EmulatorError(f"GitHub answered {error.code} for {build.asset}.") from error
         except (urllib.error.URLError, OSError) as error:
             raise EmulatorError(f"The download failed: {getattr(error, 'reason', error)}.") from error
-        if builds.sha256(archive).lower() != SHA256:
-            raise EmulatorError(f"{ASSET} is not the file this app was tested with (its SHA-256 differs); nothing "
-                                "was installed.")
+        if not build.sha256 or builds.sha256(archive).lower() != build.sha256.lower():
+            raise EmulatorError(f"{build.asset} is not the file {whose} (its SHA-256 differs); nothing was "
+                                "installed.")
         tree = work / "tree"
         tree.mkdir()
         unpack(archive, tree)
-        shutil.rmtree(home / VERSION, ignore_errors=True)
-        tree.replace(home / VERSION)
-        builds.remember(home, VERSION, tested(), MEMBER)
-        builds.use(home, VERSION, MEMBER)
+        shutil.rmtree(home / build.folder, ignore_errors=True)
+        tree.replace(home / build.folder)
+        builds.remember(home, build.folder, build, MEMBER)
     except builds.BuildError as error:
         raise EmulatorError(str(error)) from error
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    return f"KytyPS5-Native {VERSION} is installed."
+
+
+def _pick(_release: dict, asset: dict) -> str | None:
+    """A build's version from its file: the release's date and commit, a nightly's with "nightly-" before it."""
+    match = _ASSET.fullmatch(str(asset.get("name", "")))
+    if not match:
+        return None
+    return match[2] if match[1] == "KytyPS5-Native" else f"nightly-{match[2]}"
+
+
+def available(fetch: Fetch | None = None) -> list[Build]:
+    """The KytyPS5-Native builds that can be downloaded, newest first: the releases and the nightly builds, each
+    the Linux .tar.gz with the SHA-256 GitHub publishes (builds.BuildError when GitHub cannot be asked)."""
+    return builds.github_builds(REPO, _pick, fetch or github_fetch(f"{APP_ID}/{__version__}"))
+
+
+def install_build(home: Path, build: Build, fetch: Download = download, progress: Progress | None = None) -> None:
+    """Downloads *build* beside the others for the version manager, checked and unpacked; not in use yet."""
+    _install_tree(home, build, fetch, progress, "GitHub published")
+
+
+def add_custom(home: Path, source: Path, member: str = MEMBER) -> Build:
+    """The user's own KytyPS5-Native archive (a .tar.gz as the releases come) as a build beside the others, not in
+    use yet: unpacked into "custom-" and the archive's name, which must hold the emulator."""
+    if not source.is_file():
+        raise builds.BuildError(f"{source} is not a file.")
+    stem = source.name.removesuffix(".tar.gz").removesuffix(".tgz")
+    base = builds.CUSTOM_PREFIX + builds.folder_name(stem)
+    version, number = base, 2
+    while (home / version).exists():
+        version, number = f"{base}-{number}", number + 1
+    home.mkdir(parents=True, exist_ok=True)
+    work = home / f".custom-{os.getpid()}"
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir()
+    try:
+        try:
+            unpack(source, work)
+        except EmulatorError as error:
+            raise builds.BuildError(str(error)) from error
+        build = Build(version, source.name, kind=builds.CUSTOM, asset=source.name, sha256=builds.sha256(source),
+                      size=source.stat().st_size)
+        work.replace(home / version)
+        builds.remember(home, version, build, member)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return build
+
+
+def start_game(run: Path, folder: Path) -> None:
+    """A game started directly, not through Steam (owner, 28-11-2026): the run wrapper with --game, in a session
+    scope of its own (systemd-run --user --scope), with nothing as its input. Started from a terminal, with the
+    terminal as its input, the game ran out of video memory within seconds on the owner's board (8 of 10 starts,
+    28-11-2026); without one it ran (6 of 6), as from Steam. Without systemd-run it starts in a session of its own."""
+    command = [str(run), "--game", str(folder)]
+    if shutil.which("systemd-run"):
+        command = ["systemd-run", "--user", "--scope", "--quiet", "--collect", *command]
+    subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
 
 
 def remove(home: Path) -> None:

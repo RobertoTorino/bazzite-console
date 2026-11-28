@@ -28,8 +28,8 @@ def _steam(tmp_path: Path) -> Path:
 def test_the_launch_line_and_whose_shortcut_it_is():
     game = Game(Path("/games/My Game/eboot.bin"), "My Game")
     options = shortcuts.launch_options(game)
-    assert options == '--fullscreen --game "/games/My Game"'
-    assert shlex.split(options) == ["--fullscreen", "--game", "/games/My Game"]
+    assert options == '--game "/games/My Game"'
+    assert shlex.split(options) == ["--game", "/games/My Game"]
     odd = Game(Path('/games/A "B" $C/eboot.bin'), "Odd")
     assert shlex.split(shortcuts.launch_options(odd))[-1] == str(odd.folder)      # single quotes then
     item = shortcuts.entry(game, "My Game", RUN, LOGO_PATH)
@@ -39,6 +39,22 @@ def test_the_launch_line_and_whose_shortcut_it_is():
     assert not shortcuts.for_game(Game(Path("/games/Other/eboot.bin"), "Other"))(item)
     assert not shortcuts.ours(OTHER) and not shortcuts.ours({**item, "LaunchOptions": "--launcher"})
     assert not shortcuts.ours({**item, "LaunchOptions": '--game "unclosed'})
+
+
+def test_an_older_launch_line_is_found(tmp_path):
+    """A shortcut with another launch line than this version's, such as the full screen one made before, is found
+    for Update Steam; one with this version's line, and one for a game not asked about, is not."""
+    folder = _steam(tmp_path)
+    game, other = Game(Path("/games/One/eboot.bin"), "One"), Game(Path("/games/Two/eboot.bin"), "Two")
+    path = folder / "userdata" / "1000" / "config" / "shortcuts.vdf"
+    values = steam.read_vdf(path.read_bytes())
+    values["shortcuts"]["1"] = shortcuts.entry(game, "[PS5] One", RUN, LOGO_PATH)
+    path.write_bytes(steam.write_vdf(values))
+    assert shortcuts.old_lines(folder, [game, other]) == set()
+    values["shortcuts"]["1"]["LaunchOptions"] = '--fullscreen --game "/games/One"'
+    values["shortcuts"]["2"] = {**shortcuts.entry(other, "[PS5] Two", RUN, LOGO_PATH), "LaunchOptions": "--game x"}
+    path.write_bytes(steam.write_vdf(values))
+    assert shortcuts.old_lines(folder, [game]) == {str(game.eboot)}
 
 
 def test_names_are_unique():

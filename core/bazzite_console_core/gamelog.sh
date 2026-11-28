@@ -26,7 +26,9 @@ private_lines() {
     # as core's platform.private() does: only where the next character is not part of a longer name. With "stamp"
     # (what the emulator prints) each line also gets the time and a level: ERROR for a line that starts with error,
     # fatal or critical or tells of a crash, WARNING for one that starts with warning or tells of something that
-    # failed, INFO for the rest. Its own "ERROR:" or "WARNING:" in front goes.
+    # failed, INFO for the rest. Its own "ERROR:" or "WARNING:" in front goes. An error report as KytyPS5-Native
+    # prints it is ERROR as a whole: its "--- Error ---" line and what follows, up to the next "--- " line or the
+    # " in <source file>:<line>" that ends it.
     awk -v stamp="${1:-}" 'function swap(text, from,   out, at, after) {
              out = ""
              while ((at = index(text, from)) > 0) {
@@ -43,12 +45,15 @@ private_lines() {
            if (stamp != "") {
                lower = tolower(line)
                level = "INFO"
-               if (lower ~ /^(error|fatal|critical)[: ]/ ||
+               if (lower == "--- error ---") report = 1
+               else if (report && lower ~ /^--- /) report = 0
+               if (report || lower ~ /^(error|fatal|critical)[: ]/ ||
                    lower ~ /segmentation fault|core dumped|assertion .*failed|abort(ed)?[: ]|terminate called/)
                    level = "ERROR"
                else if (lower ~ /^warn(ing)?[: ]/ || lower ~ /failed|cannot |could not|unable to/)
                    level = "WARNING"
                if (lower ~ /^(error|fatal|critical|warn|warning): */) sub(/^[A-Za-z]+: */, "", line)
+               if (report && line ~ /^ in .+:[0-9]+$/) report = 0
                line = strftime("%d-%m-%Y %H:%M:%S") " " level " " line
            }
            print line; fflush() }'

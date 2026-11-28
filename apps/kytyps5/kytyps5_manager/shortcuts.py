@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A Steam shortcut per game, as PS5 shadPS4 Manager's: a non-Steam game that runs the run wrapper with KytyPS5-Native's
-launch line, full screen (ps5-kytyps5-run --fullscreen --game "<game folder>"), with the game's own pictures as
-its artwork.
+launch line (ps5-kytyps5-run --game "<game folder>"), with the game's own pictures as its artwork. The wrapper
+gives the game the size and full screen set in KytyPS5-Native's own settings.
 
 The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the emulator, so its
 Steam number (from the program and the name) stays the same when the app brings another KytyPS5-Native. The artwork
@@ -31,7 +31,7 @@ def launch_options(game: Game) -> str:
     single quotes instead."""
     path = str(game.folder)
     quoted = f'"{path}"' if not any(c in path for c in '"$`\\') else shlex.quote(path)
-    return f"--fullscreen --game {quoted}"
+    return f"--game {quoted}"
 
 
 def _eboot(item: dict) -> str:
@@ -74,6 +74,14 @@ def entry(game: Game, name: str, run: Path, logo: Path) -> dict:
 def in_steam(folder: Path) -> dict[str, str]:
     """The eboot.bin paths that have a shortcut of this app, for any Steam user, with the shortcut's name."""
     return {_eboot(item): str(steam.field(item, "AppName")) for item in steam.shortcuts(folder) if ours(item)}
+
+
+def old_lines(folder: Path, games: Iterable[Game]) -> set[str]:
+    """The eboot.bin paths of *games* with a shortcut whose launch line is not this version's, such as the full
+    screen one made before (--fullscreen): Update Steam brings them up to date."""
+    wanted = {str(g.eboot): launch_options(g) for g in games}
+    return {eboot for item in steam.shortcuts(folder) if ours(item)
+            and (eboot := _eboot(item)) in wanted and str(steam.field(item, "LaunchOptions")) != wanted[eboot]}
 
 
 def doubles(folder: Path) -> dict[str, int]:

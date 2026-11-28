@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3494 test functions (3880 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3505 test functions (3891 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
 
 ## Summary
 
@@ -20,7 +20,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/datstation](#appsdatstation) | 7 | 39 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
-| [apps/kytyps5](#appskytyps5) | 7 | 65 |  |
+| [apps/kytyps5](#appskytyps5) | 7 | 75 |  |
 | [apps/overlay](#appsoverlay) | 2 | 19 | 0.2 s |
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
 | [apps/pcsx2](#appspcsx2) | 14 | 155 | 19.0 s |
@@ -36,7 +36,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vita3k](#appsvita3k) | 9 | 86 | 4.9 s |
 | [apps/webcam](#appswebcam) | 12 | 113 | 2.5 s |
 | [apps/xenia](#appsxenia) | 8 | 80 | 4.2 s |
-| [core](#core) | 30 | 217 | 3.5 s |
+| [core](#core) | 30 | 218 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 50 | 2.3 s |
 | [dev/demo](#devdemo) | 3 | 32 | 0.4 s |
 | [dev/deps](#devdeps) | 6 | 105 | 2.1 s |
@@ -51,7 +51,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 18 | 237 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3494** | **153 s** |
+| **All** | | **3505** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -865,7 +865,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/kytyps5
 
-65 tests in 7 files.
+75 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -878,6 +878,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_emulator.py` | `test_another_file_is_refused_and_nothing_changes` |  |  | Another file is refused and nothing changes. |
 | `test_emulator.py` | `test_a_bad_archive` |  |  | A bad archive. |
 | `test_emulator.py` | `test_a_failed_download` |  |  | A failed download. |
+| `test_emulator.py` | `test_the_version_managers_list_has_the_releases_and_the_nightly_builds` |  |  | GitHub's release list: a release's Linux archive by its date and commit, a nightly's with "nightly-" before it; other files and a file without a SHA-256 are left out. |
+| `test_emulator.py` | `test_another_build_goes_beside_the_one_in_use` |  |  | The version manager's download: the whole archive checked and unpacked into its own folder, not in use; a file that is not the one GitHub published is refused. |
+| `test_emulator.py` | `test_a_custom_build_is_an_archive` |  |  | Add custom: the user's own .tar.gz unpacked into custom-<name>, not in use; one without the emulator is refused. |
+| `test_emulator.py` | `test_a_game_starts_in_a_scope_of_its_own_with_nothing_as_its_input` |  |  | A game starts in a scope of its own with nothing as its input. |
 | `test_emulator.py` | `test_the_pin_names_one_release` |  |  | The pin names one release. |
 | `test_emulator.py` | `test_a_newer_release` |  |  | A newer release. |
 | `test_emulator.py` | `test_the_emulators_processes_are_found_and_ended_with_what_they_started` |  |  | The emulators processes are found and ended with what they started. |
@@ -900,7 +904,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_update_steam_needs_the_emulator_and_the_wrapper` |  |  | Update steam needs the emulator and the wrapper. |
 | `test_main_window.py` | `test_the_gpu_helper_is_an_option` |  |  | Owner, 27-11-2026: the app changes nothing on the board by itself. |
 | `test_main_window.py` | `test_the_helper_script_runs_through_polkit_with_the_users_group` |  |  | The helper script runs through polkit with the users group. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  |  | Start game starts the chosen game through steam. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | Start in steam starts the chosen game through steam. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game runs the run wrapper with the game's folder, not through Steam, and waits until KytyPS5-Native runs; a game need not be in Steam. |
+| `test_main_window.py` | `test_memory_cards_opens_the_save_folder` |  |  | Memory cards opens the save folder. |
+| `test_main_window.py` | `test_the_version_pill_puts_another_build_in_use` |  |  | The pill shows a release's date, nightly or custom; its menu lists the builds installed, a click puts one in use; Manage versions… is last. |
 | `test_main_window.py` | `test_games_uninstall_asks_what_to_keep` |  |  | Games uninstall asks what to keep. |
 | `test_main_window.py` | `test_exit_kytyps5_is_on_while_it_runs_and_ends_it_at_once` |  |  | Exit kytyps5 is on while it runs and ends it at once. |
 | `test_main_window.py` | `test_nothing_of_the_emulator_is_changed_while_it_runs` |  |  | Nothing of the emulator is changed while it runs. |
@@ -925,9 +932,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_the_size_given_and_a_quiet_system_log` |  |  | --screen-width and --screen-height are logged as the game's size; an active GPU helper and a system log without events say so; a log that cannot be read says that. |
 | `test_run_wrapper.py` | `test_a_start_ended_from_outside_is_reported_at_the_next` |  |  | A start without an end (the wrapper was killed with the game): the next start says so first, with what the system log has from then on. |
 | `test_run_wrapper.py` | `test_the_launcher_logs_the_size_kytys_own_window_sets` |  |  | KytyPS5-Native's own window starts games with the size in its Kyty.ini: the log says which. |
+| `test_run_wrapper.py` | `test_a_game_gets_the_size_and_full_screen_of_kytys_own_settings` |  |  | A game started with --game alone (the Steam shortcuts) gets the size and full screen of Kyty.ini's [GlobalConfiguration], as KytyPS5-Native's own window gives a game: in a window when fullscreen_enabled is false. |
+| `test_run_wrapper.py` | `test_a_game_gets_the_other_settings_of_kytys_own_window` |  |  | The settings KytyPS5-Native's own window passes to a game it starts (its command line, 28-11-2026), from Kyty.ini's [GlobalConfiguration]: an empty one and an option on the line are left out, the shader cache only when it is on. |
 | `test_run_wrapper.py` | `test_the_game_is_named_as_the_app_names_it` |  |  | With the app installed (its package and core beside it, the suite's Python), the game's title, title ID and version come from its param.json; no controller is a WARNING; a display without an EDID says so. |
 | `test_run_wrapper.py` | `test_a_crash_is_an_error_and_a_stop_is_not` |  |  | The end line's level: a signal other than a stop (here SIGSEGV) is an ERROR, Steam's stop (SIGTERM) INFO. |
 | `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
+| `test_shortcuts.py` | `test_an_older_launch_line_is_found` |  |  | A shortcut with another launch line than this version's, such as the full screen one made before, is found for Update Steam; one with this version's line, and one for a game not asked about, is not. |
 | `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
 | `test_shortcuts.py` | `test_add_then_take_out` |  |  | Add then take out. |
 | `test_shortcuts.py` | `test_a_shortcut_taken_out_under_the_name_it_has` |  |  | A shortcut taken out under the name it has. |
@@ -2530,7 +2540,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-217 tests in 30 files, 3.5 s in a local run.
+218 tests in 30 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2602,6 +2612,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_exit_keys.py` | `test_the_controller_does_nothing_without_the_focus_or_right_after_it_came` |  |  | The controller does nothing without the focus or right after it came. |
 | `test_exit_keys.py` | `test_the_portals_touchpad_speed_is_read_from_its_settings` |  |  | The portals touchpad speed is read from its settings. |
 | `test_gamelog.py` | `test_the_game_by_its_path_or_by_its_title` |  |  | The game by its path or by its title. |
+| `test_gamelog.py` | `test_an_error_report_is_an_error_as_a_whole` |  |  | KytyPS5-Native's error report: its "--- Error ---" line, the error and the source line that ends it are ERROR; the build before it and the lines after it keep their own level. |
 | `test_gamelog.py` | `test_what_the_emulator_prints_gets_a_level` |  |  | What the emulator prints gets a level. |
 | `test_gamepad.py` | `test_the_buttons_the_window_acts_on` |  |  | The buttons the window acts on. |
 | `test_gamepad.py` | `test_a_held_direction_repeats` |  |  | A held direction repeats. |
