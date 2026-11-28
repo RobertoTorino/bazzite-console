@@ -5,7 +5,7 @@ Bazzite ships."""
 
 APP_NAME = "PS5 CEC Manager"
 APP_ID = "ps5-cec-manager"
-__version__ = "2.11.0"
+__version__ = "2.11.1"
 
 from pathlib import Path
 

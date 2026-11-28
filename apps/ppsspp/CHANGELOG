@@ -1,3 +1,7 @@
+Changelog: 28-11-2026 19:39:07
+
+Release 1.10.1.
+
 Changelog: 28-11-2026 18:26:29
 
 Fixed. tests/test_games.py's failing card no longer breaks the removal of the test's temporary folder on Python 3.15
