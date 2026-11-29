@@ -31,19 +31,37 @@ import org.kde.plasma.plasmoid
 import org.kde.purpose as Purpose
 
 PlasmoidItem {{
+    // As high as its rows, with a margin between them and the window's edge (owner, 29-11-2026).
     fullRepresentation: ColumnLayout {{
         id: page
-        Layout.preferredWidth: 440
-        Layout.preferredHeight: 380
+        spacing: 12
+        // plasmawindowed opens the window at 500 x 500 whatever the widget asks, so its height is held here.
+        Binding {{
+            target: page.Window.window
+            when: page.Window.window !== null && page.implicitHeight > 0
+            property: "minimumHeight"
+            value: Math.ceil(page.implicitHeight)
+        }}
+        Binding {{
+            target: page.Window.window
+            when: page.Window.window !== null && page.implicitHeight > 0
+            property: "maximumHeight"
+            value: Math.ceil(page.implicitHeight)
+        }}
         Label {{
             Layout.fillWidth: true
-            Layout.margins: 8
+            Layout.topMargin: 16
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
             wrapMode: Text.Wrap
             text: {heading}
         }}
         Purpose.AlternativesView {{
             Layout.fillWidth: true
-            Layout.fillHeight: true
+            Layout.preferredHeight: implicitHeight
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.bottomMargin: 16
             pluginType: "Export"
             inputData: {{ "urls": [{url}], "mimeType": {mime} }}
             onFinished: (output, error, message) => {{
@@ -56,7 +74,10 @@ PlasmoidItem {{
         Label {{
             id: status
             Layout.fillWidth: true
-            Layout.margins: 8
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            Layout.bottomMargin: 16
+            visible: text !== ""
             wrapMode: Text.Wrap
             color: "#e05050"
         }}

@@ -40,8 +40,10 @@ PILL_ALPHA = 150                # a pill that is not active (no focus, no mouse)
 SYMBOL_PX = 78                  # a header symbol (owner, 05-11-2026): a square this large, its glyph GLYPH_PX
 SYMBOL_GAP = 6                  # between the row's symbols (owner, 25-11-2026: a compacter row, for Discord)
 GLYPH_PX = 56
-ROUND_PX = 42                   # a round symbol in the title row and the "i" (owner, 29-11-2026), its glyph ROUND_GLYPH_PX
-ROUND_GLYPH_PX = 28
+# A symbol beside the title and the "i" (owner, 29-11-2026): white, no disc, the drawing as large as the disc was.
+# The glyphs fill about 44 units of their 64-unit grid, so the button is larger than the drawing.
+TITLE_GLYPH_PX = 42
+TITLE_PX = round(TITLE_GLYPH_PX * glyphs.SIZE / 44)
 BATTERY_W, BATTERY_H = 58, 84    # a device's battery in the header (owner, 22-11-2026): upright, its level under it
 SYMBOL_SMALLEST = 0.5           # the row's symbols on a narrow screen: never smaller than this part of their size
 PLACE_W = 220                   # the weather's place name in the status: at most this wide, else it ends in …
@@ -248,33 +250,39 @@ class Logo(ClickLabel):
                                                Qt.TransformationMode.SmoothTransformation))
 
 
-class RoundInfo(InfoButton):
-    """The "i" beside the title, as large as the round symbols beside it (owner, 29-11-2026), at the view's scale."""
+def title_frame(side: int) -> str:
+    """The style of a symbol beside the title with no disc: framed in the theme's outline under the mouse or with the
+    focus, as the notices beside the category strip are."""
+    return (f"QToolButton {{ border:2px solid transparent; border-radius:{round(side * 0.2)}px; background:transparent;"
+            f" padding:0; }} QToolButton:hover, QToolButton:focus {{ border-color:{outline(current_theme())}; }}")
 
-    side = ROUND_PX
+
+class TitleInfo(InfoButton):
+    """The "i" beside the title, a white letter as large as the symbols beside it (owner, 29-11-2026), at the view's
+    scale."""
+
+    side = TITLE_PX
 
     def set_scale(self, scale: float) -> None:
-        self.side = round(ROUND_PX * scale)
+        self.side = round(TITLE_PX * scale)
         self.setFixedSize(self.side, self.side)
         self.restyle()
 
     def restyle(self) -> None:
         self.setStyleSheet(
-            f"QToolButton {{ border:1px solid {accent()}; border-radius:{self.side // 2}px; color:white; "
-            f"background:{accent()}; font-weight:800; font-family:Georgia, serif; font-style:italic; padding:0; "
-            f"font-size:{round(self.side * 0.6)}px; }}"
-            "QToolButton:hover, QToolButton:focus { border-color:white; }")
+            title_frame(self.side) + f" QToolButton {{ color:white; font-weight:800; font-family:Georgia, serif;"
+            f" font-style:italic; font-size:{round(self.side * 0.9)}px; }}")
 
 
-class RoundSymbol(QToolButton):
-    """A round symbol in the title row (owner, 29-11-2026): a white glyph on a disc of the theme's color, as the "i"
-    beside it, what it does in its tooltip. Marked, the disc is orange: the changelog after an update. Grayed out,
-    the disc is gray: the PlayStation News without DatStation."""
+class TitleSymbol(QToolButton):
+    """A symbol beside the title (owner, 29-11-2026): a white glyph with no disc, as the "i" beside it, what it does
+    in its tooltip. Marked, the glyph is orange: the changelog after an update."""
 
     def __init__(self, glyph, tooltip: str):
         super().__init__()
+        self.glyph = glyph                      # glyphs.<name>: a color in, a QIcon out
         self.marked = False
-        self.side = ROUND_PX
+        self.side = TITLE_PX
         self.setIcon(glyph("white"))
         self.setToolTip(tooltip)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -284,21 +292,16 @@ class RoundSymbol(QToolButton):
     def set_marked(self, on: bool) -> None:
         if on != self.marked:
             self.marked = on
-            self.restyle()
+            self.setIcon(self.glyph(ORANGE if on else "white"))
 
     def set_scale(self, scale: float) -> None:
-        self.side = round(ROUND_PX * scale)
+        self.side = round(TITLE_PX * scale)
         self.setFixedSize(self.side, self.side)
-        glyph = round(ROUND_GLYPH_PX * scale)
-        self.setIconSize(QSize(glyph, glyph))
+        self.setIconSize(QSize(self.side, self.side))
         self.restyle()
 
     def restyle(self) -> None:
-        colour = ORANGE if self.marked else accent()
-        self.setStyleSheet(
-            f"QToolButton {{ border:1px solid {colour}; border-radius:{self.side // 2}px; background:{colour};"
-            " padding:0; } QToolButton:hover, QToolButton:focus { border-color:white; }"
-            f" QToolButton:disabled {{ border-color:{muted(current_theme())}; background:{muted(current_theme())}; }}")
+        self.setStyleSheet(title_frame(self.side))
 
 
 class HeaderPill(Pill):
@@ -670,7 +673,7 @@ class UpdateBanner(QToolButton):
 
 
 class BigPicture(Backdrop):
-    """The view: the header (the suite's icon, its name with the stage, the "i" and the round symbols, the line under
+    """The view: the header (the suite's icon, its name with the stage, the "i" and the symbols beside it, the line under
     it, ☰ at the top right, the row of symbols with the installed count and the status on its right), the category strip with the notices beside it, the tiles of the open category, and under them
     what the buttons do. It shows what the window knows of each app (sync); a tile opens its app by
     open_requested(entry) and asks for its menu by menu_requested(entry)."""
@@ -678,9 +681,8 @@ class BigPicture(Backdrop):
     open_requested = pyqtSignal(object)         # an AppEntry
     menu_requested = pyqtSignal(object)         # an AppEntry
     update_requested = pyqtSignal(object)       # an AppEntry: a right click on its tile
-    wiki_requested = pyqtSignal()               # the round symbols beside the title (owner, 29-11-2026)
+    wiki_requested = pyqtSignal()               # the symbols beside the title (owner, 29-11-2026)
     website_requested = pyqtSignal()
-    news_requested = pyqtSignal()
     changelog_requested = pyqtSignal()
     tour_requested = pyqtSignal()               # a click on the suite's icon
     weather_requested = pyqtSignal()            # a click on the weather
@@ -719,17 +721,15 @@ class BigPicture(Backdrop):
         self.stage.setToolTip(stage_note)
         self.stage.setVisible(bool(stage))
         title_row.addWidget(self.stage, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.info = RoundInfo("", "About this portal")
+        self.info = TitleInfo("", "About this portal")
         title_row.addWidget(self.info, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.wiki_button = RoundSymbol(glyphs.book, "Open the wiki in the browser")
+        self.wiki_button = TitleSymbol(glyphs.book, "Open the wiki in the browser")
         self.wiki_button.clicked.connect(self.wiki_requested)
-        self.website_button = RoundSymbol(glyphs.globe, "Open the website in the browser")
+        self.website_button = TitleSymbol(glyphs.globe, "Open the website in the browser")
         self.website_button.clicked.connect(self.website_requested)
-        self.news_button = RoundSymbol(glyphs.news, "PlayStation News")         # DatStation's PS News page
-        self.news_button.clicked.connect(self.news_requested)
-        self.changelog_button = RoundSymbol(glyphs.changelog, "Changelog")
+        self.changelog_button = TitleSymbol(glyphs.changelog, "Changelog")
         self.changelog_button.clicked.connect(self.changelog_requested)
-        self.links = [self.wiki_button, self.website_button, self.news_button, self.changelog_button]
+        self.links = [self.wiki_button, self.website_button, self.changelog_button]
         for button in self.links:
             title_row.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
         title_row.addStretch(1)
@@ -876,7 +876,7 @@ class BigPicture(Backdrop):
         self.controls.append(widget)
 
     def add_title_widget(self, widget: QWidget) -> None:
-        """A button in the title row, after the round symbols (a restart)."""
+        """A button in the title row, after the symbols beside the title (a restart)."""
         self.title_row.insertWidget(self.title_row.count() - 1, widget, 0, Qt.AlignmentFlag.AlignVCenter)
         self.add_control(widget)
 

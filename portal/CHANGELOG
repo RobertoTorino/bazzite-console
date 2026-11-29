@@ -1,3 +1,11 @@
+Changelog: 29-11-2026 23:30:09
+
+Fixed. The title row drops the PlayStation News symbol, so DatStation's PS News page no longer opens from the portal.
+The "i", the book, the globe and the clock are white symbols with no disc, each drawing as large as the disc was.
+Under the mouse or with the focus, a symbol is framed in the theme's outline. The clock itself turns orange after an update.
+The Sustainable tab and its apps' tiles show the category's new icon, a teal board.
+The Portal page and DatStation's wiki chapter no longer name the newspaper. The Portal Tour's script no longer shows it.
+
 Changelog: 29-11-2026 20:56:31
 
 Release 7.0.0. Pins ps5-board-v0.18.0, ps5-quickfix-v0.14.0, ps5-upscaler-v0.14.0, ps5-rpcs3-v2.1.0, ps5-remoteplay-v1.12.1, ps5-clb-v1.12.1, ps5-shadps4-v3.0.0, ps5-datstation-v1.14.0, ps5-ppsspp-v3.0.0, ps5-pcsx2-v3.0.0, ps5-vita3k-v3.0.0, ps5-xenia-v3.0.0, ps5-sftp-v1.14.0, ps5-webcam-v1.13.1, ps5-controller-v1.13.1, ps5-ssd-v1.15.0, ps5-overlay-v1.12.1, ps5-fan-v3.0.0, ps5-compute-v1.4.0, ps5-cores-v1.2.0, ps5-gpu-v0.2.0, ps5-cec-v3.0.0, ps5-bluetooth-v0.14.0, ps5-turing-v0.8.0, ps5-kytyps5-v0.6.0.

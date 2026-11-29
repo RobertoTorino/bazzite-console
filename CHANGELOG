@@ -1,3 +1,9 @@
+Changelog: 29-11-2026 23:30:09
+
+Fixed. The Sustainable category has a new icon, a teal board in place of the steel one (icons/sustainable/, its
+four sizes, from PNG to WebP but the 128 px PNG). tools/sync_icons.py copied it to the category's apps and the
+portal. Their CHANGELOGs say so.
+
 Changelog: 29-11-2026 20:46:27
 
 Fixed. The CHANGELOG entries no longer say who asked for a change, made a picture or owns a test device.

@@ -159,9 +159,6 @@ PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
 CHANGELOG_KEY = "portal/changelog_seen"   # the portal and its apps when the changelog was last opened (changelog.py)
 WEBSITE_URL = "https://robertotorino.github.io/console-suite/"     # the suite's website (owner, 29-11-2026)
-# The PlayStation News symbol opens DatStation on its PS News page (owner, 29-11-2026): the app's key in apps.toml
-# and the page its --page option opens.
-NEWS_APP, NEWS_PAGE = "datstation", "news"
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
 # The Settings page: a short line beside each pill (Icons on Desktop, Sound, the music and its track, the theme, the
 # wallpaper, the clock, the weather)
@@ -608,7 +605,6 @@ class MainWindow(QMainWindow):
         self.big.update_banner.clicked.connect(self.portal_update_action)
         self.big.wiki_requested.connect(self.open_wiki)
         self.big.website_requested.connect(self.open_website)
-        self.big.news_requested.connect(self.show_news)
         self.big.changelog_requested.connect(self.show_changelog)
         self.changelog_window: ChangelogDialog | None = None
         self.big.tour_requested.connect(self.open_tour)
@@ -864,7 +860,6 @@ class MainWindow(QMainWindow):
         self.marked = marked
         self.show_notice(marked)
         self.show_counts()
-        self.show_news_button()
         self.check_installed()
         self.show_update_banner()
         self.big.changelog_button.set_marked(self.changelog_new())
@@ -1306,24 +1301,6 @@ class MainWindow(QMainWindow):
     def open_website() -> None:
         """The suite's website, from the globe beside the title."""
         QDesktopServices.openUrl(QUrl(WEBSITE_URL))
-
-    def news_app(self) -> AppEntry | None:
-        """DatStation, when it is installed and can be opened: the PlayStation News symbol needs it."""
-        entry = self.by_key.get(NEWS_APP)
-        return entry if entry is not None and entry.launch and not entry.withdrawn and is_installed(entry) else None
-
-    def show_news_button(self) -> None:
-        """The PlayStation News symbol is grayed out while DatStation is not installed."""
-        entry = self.news_app()
-        self.big.news_button.setEnabled(entry is not None)
-        self.big.news_button.setToolTip("PlayStation News: opens DatStation on its PS News page." if entry else
-                                        "PlayStation News opens DatStation. Install DatStation to use it.")
-
-    def show_news(self) -> None:
-        """The PlayStation News: DatStation on its PS News page, or the open DatStation brought to that page."""
-        entry = self.news_app()
-        if entry is not None:
-            self.open_app(entry, f"{entry.launch[0][1]} --page {NEWS_PAGE}")
 
     def changelog_sections(self) -> list[tuple[str, list[changelog.Entry]]]:
         """The portal's changes, then each installed app's, from the release folder the portal kept for it; an app

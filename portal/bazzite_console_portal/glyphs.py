@@ -159,7 +159,7 @@ def close(color: str) -> QIcon:
     return _icon(color, draw, BIG)
 
 
-# The title row's round symbols (owner, 29-11-2026): white on a disc of the theme's color (bigpicture.RoundSymbol).
+# The symbols beside the title (owner, 29-11-2026): white, with no disc (bigpicture.TitleSymbol).
 def book(color: str) -> QIcon:
     """An open book: the wiki."""
     def draw(p: QPainter) -> None:
@@ -181,20 +181,6 @@ def globe(color: str) -> QIcon:
         p.drawEllipse(QRectF(12, 12, 40, 40))
         p.drawEllipse(QRectF(24, 12, 16, 40))
         _line(p, (12, 32), (52, 32))
-    return _icon(color, draw, BIG)
-
-
-def news(color: str) -> QIcon:
-    """A newspaper: DatStation's PS News page."""
-    def draw(p: QPainter) -> None:
-        pen = p.pen()
-        pen.setWidthF(5)
-        p.setPen(pen)
-        _line(p, (12, 14), (46, 14), (46, 50), (16, 50), (12, 46), (12, 14))
-        _line(p, (46, 24), (52, 24), (52, 46), (48, 50), (46, 50))
-        _line(p, (18, 22), (40, 22))
-        _line(p, (18, 31), (40, 31))
-        _line(p, (18, 40), (32, 40))
     return _icon(color, draw, BIG)
 
 

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3541 test functions (3927 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3540 test functions (3926 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
 
 ## Summary
 
@@ -49,9 +49,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 19 | 249 | 30.2 s |
+| [portal](#portal) | 19 | 248 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3541** | **153 s** |
+| **All** | | **3540** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3419,7 +3419,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-249 tests in 19 files, 30.2 s in a local run.
+248 tests in 19 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3482,12 +3482,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_changelog.py` | `test_the_release_stamp_is_the_versions_release_entry` |  |  | The release stamp is the versions release entry. |
 | `test_changelog.py` | `test_an_unreadable_changelog_is_empty` |  |  | An unreadable changelog is empty. |
 | `test_changelog.py` | `test_the_fingerprint_changes_with_the_portal_or_an_app` |  |  | The fingerprint changes with the portal or an app. |
-| `test_changelog.py` | `test_the_title_row_has_the_four_symbols_after_the_info` |  |  | The title row has the four symbols after the info. |
+| `test_changelog.py` | `test_the_title_row_has_the_three_symbols_after_the_info` |  |  | The title row has the three symbols after the info. |
 | `test_changelog.py` | `test_the_info_names_the_version_and_its_release_date` |  |  | The info names the version and its release date. |
 | `test_changelog.py` | `test_the_globe_opens_the_website` |  |  | The globe opens the website. |
-| `test_changelog.py` | `test_the_changelog_is_orange_after_an_update_until_opened` |  |  | Orange the first time, and after every portal or app update; opened, it is the theme's color again. |
+| `test_changelog.py` | `test_the_changelog_is_orange_after_an_update_until_opened` |  |  | Orange the first time, and after every portal or app update; opened, it is white again. |
 | `test_changelog.py` | `test_the_changelog_shows_the_portal_then_the_apps_newest_first` |  |  | The changelog shows the portal then the apps newest first. |
-| `test_changelog.py` | `test_the_news_symbol_opens_datstation_on_its_news_page` |  |  | Owner, 29-11-2026: the PlayStation News is DatStation's PS News page, grayed out without DatStation. |
 | `test_desktop_icons.py` | `test_add_and_remove_only_the_apps_icons` |  |  | Add and remove only the apps icons. |
 | `test_desktop_icons.py` | `test_an_icon_without_a_menu_entry_is_not_the_suites` |  |  | An icon without a menu entry is not the suites. |
 | `test_desktop_icons.py` | `test_no_menu_or_desktop_folder` |  |  | No menu or desktop folder. |
