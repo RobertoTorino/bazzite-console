@@ -22,7 +22,7 @@ Release 1.10.1.
 Changelog: 28-11-2026 18:12:51
 
 Fixed. The message when a console does not answer says "see the wiki", where it said the manual, and the address
-field's placeholder gets the comma after e.g. (owner, 28-11-2026). No fact was wrong.
+field's placeholder gets the comma after e.g.. No fact was wrong.
 
 Changelog: 28-11-2026 16:24:23
 
@@ -34,7 +34,7 @@ Release 1.9.2.
 
 Changelog: 28-11-2026 12:38:25
 
-Fixed. The comments and texts that name an emulator manager use its new name, such as PS5 PCSX2 Manager (owner, 28-11-2026).
+Fixed. The comments and texts that name an emulator manager use its new name, such as PS5 PCSX2 Manager.
 
 Changelog: 27-11-2026 19:59:41
 
@@ -114,8 +114,7 @@ Release 1.0.2.
 Changelog: 15-11-2026 03:22:26
 
 Fixed. The uninstall on a computer where the app is not installed says so ("… is not installed: nothing to remove.")
-and stops, without asking for the sudo password; it listed its removal steps for what was never there (owner,
-15-11-2026). With anything of the app there, it uninstalls as before.
+and stops, without asking for the sudo password; it listed its removal steps for what was never there. With anything of the app there, it uninstalls as before.
 
 Changelog: 14-11-2026 13:58:40
 

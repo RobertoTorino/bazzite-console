@@ -16,7 +16,7 @@ Release 0.11.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The window text was corrected to American English (owner, 28-11-2026): the helixsr.ini hints and tooltips say
+Fixed. The window text was corrected to American English: the helixsr.ini hints and tooltips say
 checked, unchecked and checkbox where they said ticked, unticked and tick box, the invalid-values warning says
 "uncheck", afterwards became afterward (three places), any more became anymore, Cancelled and Cancelling became
 Canceled and Canceling, and e.g. gets its comma. No fact was wrong.
@@ -73,7 +73,7 @@ Fixed. upscaler/help.py.orig, an old copy of the Help page that nothing used, is
 
 Changelog: 22-11-2026 18:06:12
 
-Fixed. The Help page is short now, as the owner decided. It says what the app does, links to the app's chapter in the
+Fixed. The Help page is short now. It says what the app does, links to the app's chapter in the
 wiki and shows where its files are. What only the Help page said moved into the wiki chapter, with a new table of the
 helixsr.ini keys and a new Good to know section. Two facts of the old Help page were wrong and are corrected in the
 chapter. The Help page said that Vulkan games are not supported. From HelixSR 3 on, HelixSR Scaler takes DirectX 11
@@ -98,7 +98,7 @@ Release 0.5.0.
 
 Changelog: 20-11-2026 04:25:06
 
-Added. Native Vulkan kernels for HLX DLSS (owner, 20-11-2026: an option, off by default): a box beside Version on the
+Added. Native Vulkan kernels for HLX DLSS (an option, off by default): a box beside Version on the
 Setup page, remembered, adds --vulkan to HelixSR 3's builder, so Vulkan games run HLX DLSS in Vulkan instead of
 through HelixSR Scaler's DirectX 12 bridge; the build then takes about twice as long. The Overview reads from the
 builder's helixsr_setup.json whether the payload has them, and Download and build no longer calls a HelixSR 3 payload
@@ -110,7 +110,7 @@ Fixed. The Overview hashes a file once while its size and time stay the same (He
 
 Changelog: 20-11-2026 04:19:27
 
-Added. HelixSR Scaler for the games without FSR 3.1 (owner, 20-11-2026: in place of the stand-alone folder for
+Added. HelixSR Scaler for the games without FSR 3.1 (in place of the stand-alone folder for
 OptiScaler, with a HelixSR 3 payload). For 3.x Download and build also builds HLX DLSS's network into the release's
 HelixSR/helixsr.dll with HelixSR's own builder (--no-fg); when that build fails HLX FSR 4 is ready all the same and
 the Setup page says why. The whole release stays in the payload, as hard links where it can. The Deploy page's HelixSR
@@ -122,7 +122,7 @@ record and HLX DLSS in the game.
 
 Changelog: 20-11-2026 03:55:56
 
-Added. HelixSR 3 (owner, 20-11-2026: HLX FSR 4 is the default for a game with FSR 3.1). The app sets up HelixSR up to
+Added. HelixSR 3 (HLX FSR 4 is the default for a game with FSR 3.1). The app sets up HelixSR up to
 3.x (known 3.4.1). For 3.x Download and build downloads the release, checked against GitHub's SHA-256, and imports HLX
 FSR 4 from its HLX-FSR4 folder, which comes built with its network inside. Replace the game's DLL puts HLX FSR 4 in
 under the game's file name, the game's file kept as .original.dll as HelixSR's own installer does, and takes away
@@ -153,4 +153,4 @@ Release 0.1.1.
 
 Changelog: 15-11-2026 04:15:58
 
-Fixed. The app is called PS5 Upscaler Manager (owner, 15-11-2026).
+Fixed. The app is called PS5 Upscaler Manager.

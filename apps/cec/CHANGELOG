@@ -16,7 +16,7 @@ Release 2.11.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The wiki link in the automatic switching hint is labeled Wiki, where it said Manual (owner, 28-11-2026). No
+Fixed. The wiki link in the automatic switching hint is labeled Wiki, where it said Manual. No
 fact was wrong.
 
 Changelog: 28-11-2026 16:24:23
@@ -105,5 +105,5 @@ Release 2.0.0.
 Changelog: 15-11-2026 04:15:58
 
 Breaking. PS5 CEC Manager has its own id, ps5-cec-manager, for the launcher, the menu entry, the settings, the data
-folders and its services (owner, 15-11-2026). It does not take over a copy installed before: uninstall that one
+folders and its services. It does not take over a copy installed before: uninstall that one
 first.

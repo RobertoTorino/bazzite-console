@@ -4,14 +4,14 @@ Release 6.1.0. Pins ps5-datstation-v1.13.0.
 
 Changelog: 29-11-2026 20:21:26
 
-Fixed. The PlayStation News symbol opens DatStation on its PS News page now, as the owner asked (29-11-2026).
+Fixed. The PlayStation News symbol opens DatStation on its PS News page now.
 The portal's own news window and its copy of DatStation's news.py are gone. The symbol is grayed out while
 DatStation is not installed, and its tooltip says so. With DatStation open already, it goes to the front on PS News.
 The wiki's Portal chapter, the DatStation chapter and the Portal Tour's line follow.
 
 Changelog: 29-11-2026 19:21:31
 
-Added. Four round symbols beside the portal's name, after the orange Beta and the i (owner, 29-11-2026). The book
+Added. Four round symbols beside the portal's name, after the orange Beta and the i. The book
 opens the wiki, and the name itself no longer does. The globe opens the suite's website. The newspaper opens a
 PlayStation News window with the PlayStation Blog's latest posts, as DatStation's PS News page. The portal carries a
 copy of DatStation's news.py for it, so it works without DatStation. The clock opens a Changelog window with the
@@ -43,8 +43,7 @@ Release 5.8.0. Pins ps5-board-v0.15.1, ps5-quickfix-v0.11.1, ps5-upscaler-v0.11.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The portal's messages about a withdrawn app say "not available anymore", where they said any more (owner,
-28-11-2026). The tests changed with them. The messages do not show in the wiki's Portal Tour, so its stamp was
+Fixed. The portal's messages about a withdrawn app say "not available anymore", where they said any more. The tests changed with them. The messages do not show in the wiki's Portal Tour, so its stamp was
 renewed with tools/portal_tour.py --stamp. No fact was wrong.
 
 Changelog: 28-11-2026 16:24:23
@@ -61,11 +60,11 @@ Release 5.6.1.
 
 Changelog: 28-11-2026 12:38:25
 
-Fixed. The emulator managers are called PS5 RPCS3 Manager, PS5 shadPS4 Manager, PS5 PPSSPP Manager, PS5 PCSX2 Manager, PS5 Vita3K Manager and PS5 Xenia Manager (owner, 28-11-2026). Their tiles keep their short names.
+Fixed. The emulator managers are called PS5 RPCS3 Manager, PS5 shadPS4 Manager, PS5 PPSSPP Manager, PS5 PCSX2 Manager, PS5 Vita3K Manager and PS5 Xenia Manager. Their tiles keep their short names.
 
 Changelog: 28-11-2026 12:01:34
 
-Fixed. The tile of KytyPS5 Manager is called PS5 KytyPS5 Manager (owner, 28-11-2026).
+Fixed. The tile of KytyPS5 Manager is called PS5 KytyPS5 Manager.
 
 Changelog: 28-11-2026 11:08:46
 
@@ -128,11 +127,11 @@ Release 5.2.0. Pins ps5-gpu-v0.1.1.
 Changelog: 24-11-2026 21:28:26
 
 Added. A click on the weather in the status opens the place's forecast at wttr.in in Brave Browser, a page without
-ads (owner, 24-11-2026, as in bc250-bazzite). It goes by the place's coordinates. Without Brave Browser's Flatpak, the
+ads (as in bc250-bazzite). It goes by the place's coordinates. Without Brave Browser's Flatpak, the
 portal says it is required. The weather's tooltip says so, and the wiki's Portal and Privacy pages too.
 
 Fixed. The line under the title that says what the category is for, and the version beside the title, are bold in the
-theme's text color (owner, 24-11-2026). They were muted gray and hardly readable. The Beta stage is orange, in place of
+theme's text color. They were muted gray and hardly readable. The Beta stage is orange, in place of
 the theme's accent.
 
 Fixed. The weather's symbol was cut off on a screen with a scale above 100 %, such as a 3840 px wide screen at 150 %.
@@ -265,14 +264,14 @@ Release 4.6.0.
 
 Changelog: 20-11-2026 21:19:22
 
-Added. The portal has its own welcome sound, which plays when the intro has ended (owner, 20-11-2026). It is
-sounds/welcome.wav, made by the owner in Nexus Remix Studio and turned up by 4 dB for the portal. It plays at full
+Added. The portal has its own welcome sound, which plays when the intro has ended. It is
+sounds/welcome.wav, made in Nexus Remix Studio and turned up by 4 dB for the portal. It plays at full
 volume, where the other sounds play at 0.7. A skipped intro gets no welcome, and the Sound pill turns it off with the
 other sounds. The music starts at the same moment, as before.
 
 Changelog: 20-11-2026 20:45:28
 
-Added. The portal can play a welcome sound when the intro has ended (owner, 20-11-2026). It plays sounds/welcome.wav
+Added. The portal can play a welcome sound when the intro has ended. It plays sounds/welcome.wav
 at full volume, where the other sounds play at 0.7. This suite has no such file, so its portal plays none and
 nothing changes. The code is the same as in the BC250 Bazzite Suite, which has its own welcome sound. A skipped
 intro gets no welcome, and the Sound pill turns it off with the other sounds.
@@ -315,7 +314,7 @@ Release 4.0.4.
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. Sys info's first section is Board instead of Console, and the category texts and the Big Picture lines say board (owner, 19-11-2026: board everywhere).
+Fixed. Sys info's first section is Board instead of Console, and the category texts and the Big Picture lines say board (board everywhere).
 
 Changelog: 19-11-2026 21:56:58
 
@@ -331,7 +330,7 @@ Release 4.0.1. Pins ps5-board-v0.4.1.
 
 Changelog: 19-11-2026 10:52:26
 
-Fixed. The example wallpaper is a new picture of the owner's (19-11-2026): a highway interchange at night,
+Fixed. The example wallpaper is a new picture (19-11-2026): a highway interchange at night,
 3840 x 2160, in place of the city at night.
 
 Changelog: 18-11-2026 04:15:16
@@ -340,7 +339,7 @@ Release 4.0.0. Pins ps5-board-v0.4.0, ps5-upscaler-v0.4.0, ps5-rpcs3-v1.3.0, ps5
 
 Changelog: 18-11-2026 00:33:00
 
-Added. A GitHub symbol in the header's row, after YouTube (owner, 18-11-2026): a cat in a disc that opens
+Added. A GitHub symbol in the header's row, after YouTube: a cat in a disc that opens
 github.com in the desktop's own browser (xdg-open), in a normal window with its tabs and address bar. A browser
 that runs already comes to the front (its window's id asked from xdg-settings). The row holds twelve symbols now.
 
@@ -407,12 +406,12 @@ the suite's own apps.
 
 Changelog: 15-11-2026 10:16:55
 
-Breaking. The portal is as its twin's (owner, 15-11-2026): install.sh installs Board Test
+Breaking. The portal is as its twin's: install.sh installs Board Test
 first, then the portal's copy in ~/.local/share/bazzite-console-suite/portal; a portal installed from a checkout names
 it (suite-checkout) and installs the apps from there; the release tarball's sha256 goes beside the program
 (build.sha256), so a new build of the same version is offered; a portal installed while one runs offers a restart.
 installed_copy() named no folder in this layout, so neither was offered. The move of the state of a portal up to
-1.0.0 out of the program folder is gone (owner: no backward compatibility). Board Test's tag is recorded, its Desktop
+1.0.0 out of the program folder is gone (no backward compatibility). Board Test's tag is recorded, its Desktop
 icon follows --no-desktop-shortcut, and the menu entry has the full desktop entry.
 
 Added. The suite is Beta (STAGE).
@@ -435,7 +434,7 @@ touchpad, sysinfo, the installed copy), adapted to this suite's apps.
 
 Changelog: 15-11-2026 08:12:48
 
-Fixed. The code of the media cards is gone (owner, 15-11-2026): tiles that opened a media service in its Flatpak
+Fixed. The code of the media cards is gone: tiles that opened a media service in its Flatpak
 ("<name> required"), left from the Media tab, which went before. cards.toml listed none, so the portal showed none;
 nothing changes on the screen.
 
@@ -445,7 +444,7 @@ Release 2.0.0. Pins ps5-upscaler-v0.1.1, ps5-rpcs3-v1.0.2, ps5-remoteplay-v1.0.2
 
 Changelog: 15-11-2026 04:26:22
 
-Breaking. Version 2.0.0 (owner, 15-11-2026). apps.toml pins the first releases of the new apps, ps5-board-v0.1.0 and
+Breaking. Version 2.0.0. apps.toml pins the first releases of the new apps, ps5-board-v0.1.0 and
 ps5-bluetooth-v0.1.0, without a checksum until they are released. The other renamed apps keep their versions and
 pins.
 
@@ -454,12 +453,12 @@ Changelog: 15-11-2026 04:16:24
 Breaking. apps.toml lists PS5 Board Test (board) and PS5 Bluetooth (bluetooth) as new apps, pinned to their first
 releases ps5-board-v0.1.0 and ps5-bluetooth-v0.1.0 without a checksum until they are released, and the other renamed
 apps under their names: PS5 CEC Manager and PS5 Fan Controller with their new launchers, PS5 DatStation, PS5 SFTP
-Tools, PS5 Webcam, PS5 SSD Check, PS5 System Overlay, PS5 Controller and PS5 Upscaler Manager (owner, 15-11-2026). A
+Tools, PS5 Webcam, PS5 SSD Check, PS5 System Overlay, PS5 Controller and PS5 Upscaler Manager. A
 tile shows an app's name without PS5. The installer installs PS5 Board Test, and its uninstall removes it.
 
 Changelog: 15-11-2026 03:22:26
 
-Added. install.sh --uninstall removes the whole suite (owner, 15-11-2026): it asks about each other installed app (y
+Added. install.sh --uninstall removes the whole suite: it asks about each other installed app (y
 uninstalls it, s keeps it, c cancels before anything is removed), removes Bazzite Test with its own installer (with
 --purge, its settings too) and the suite's venv when no app uses it any more. --uninstall --all removes every app
 after one confirmation, with --purge their settings as well. Without --purge only the records and releases of the
@@ -472,8 +471,8 @@ Release 1.4.0.
 
 Changelog: 14-11-2026 17:13:40
 
-Added. The portal plays background music (owner, 14-11-2026): a track that plays quietly, over and over, while the
-portal is in front. It is the owner's remix of DAT Station's Sea Breeze, made in Audacity. Two new pills on the
+Added. The portal plays background music: a track that plays quietly, over and over, while the
+portal is in front. It is a remix of DAT Station's Sea Breeze, made in Audacity. Two new pills on the
 Settings page: Music (Yes or No) switches it, apart from Sound, so either can be off while the other is on; Music
 track chooses a track of your own (an Ogg, Opus, MP3, FLAC, WAV or M4A file, kept as a copy in the portal's state
 folder) or the portal's again. The music waits while the intro or the Portal Tour plays, while the portal is
@@ -495,7 +494,7 @@ Release 1.3.0.
 
 Changelog: 14-11-2026 16:15:37
 
-Added. The portal lists two more apps (owner, 14-11-2026): Upscaler Manager, the first app of the Graphics tab, which
+Added. The portal lists two more apps: Upscaler Manager, the first app of the Graphics tab, which
 the portal now shows between Sustainable and Gaming, and Bluetooth Pairing in the Utilities tab. Both have their
 tile and their Desktop icon (Icons on Desktop); the Portal Tour and the wiki's pictures are taken again.
 
@@ -505,8 +504,8 @@ Release 1.2.0.
 
 Changelog: 14-11-2026 15:33:23
 
-Added. A click on the suite's icon in the header plays the Portal Tour over the whole screen, in the portal itself
-(owner, 14-11-2026): the wiki's video, played from the wiki, so the portal does not carry it. A or Space pauses it
+Added. A click on the suite's icon in the header plays the Portal Tour over the whole screen, in the portal itself:
+the wiki's video, played from the wiki, so the portal does not carry it. A or Space pauses it
 and plays on, B or Esc closes it, it closes by itself at its end, and its sound follows the Sound setting. Without a
 connection the wiki's Portal Tour page opens in the browser. A click on the portal's name opens the wiki. The icon
 opened the wiki, and the name did nothing. The Portal Tour is recorded again and shows both; the wiki's Portal and
@@ -569,7 +568,7 @@ Release 0.3.0. Pins ps5-bazzite-v0.3.0, ps5-rpcs3-v0.3.0, ps5-remoteplay-v0.3.0,
 
 Changelog: 14-11-2026 01:23:54
 
-Fixed. A click on the Theme pill shows the theme (owner, 14-11-2026: a click showed no change). The pill saved the
+Fixed. A click on the Theme pill shows the theme (a click showed no change). The pill saved the
 next theme and the portal kept the colors it read when it started, so only the pill's name changed. The portal now
 takes the theme at once and stays open: the window, the header, the tiles, the Settings page, the menus and the
 tooltips are drawn again in it. The Settings page's line and the pill's tooltip say so. Each app takes the theme
@@ -581,7 +580,7 @@ Release 0.2.2. Pins ps5-bazzite-v0.2.2, ps5-rpcs3-v0.2.2, ps5-remoteplay-v0.2.2,
 
 Changelog: 14-11-2026 00:36:00
 
-Fixed. A theme switch no longer closes the portal (owner, 14-11-2026). The Theme pill takes the next theme with a
+Fixed. A theme switch no longer closes the portal. The Theme pill takes the next theme with a
 click again, as before 14-11-2026 00:04: the portal stays open, the pill shows the theme's name, and each app takes
 it the next time it starts, the portal too. The menu of themes and the restart are gone.
 
@@ -613,7 +612,7 @@ Release 0.2.1.
 Changelog: 13-11-2026 21:05:30
 
 Fixed. Installing an app from a checkout looks for this repository again (its apps, tools/stage_app.py and core at
-the root), not for a Nexus checkout around it: the repository is standalone (owner, 13-11-2026). The wiki's address
+the root), not for a Nexus checkout around it: the repository is standalone. The wiki's address
 is robertotorino.github.io/bazzite-console/.
 
 Changelog: 13-11-2026 20:18:54

@@ -62,7 +62,7 @@ Fixed. The info symbol stands beside the state in the title row, as on a card, a
 Changelog: 21-11-2026 10:50:07
 
 Fixed. Refresh is the round refresh symbol at the right end of the title row, of the info symbol's size, and no
-longer a button there (owner, 21-11-2026: no button or pill alone in the title row).
+longer a button there (no button or pill alone in the title row).
 
 Changelog: 20-11-2026 19:26:09
 
@@ -94,4 +94,4 @@ Release 0.1.0.
 
 Changelog: 15-11-2026 04:15:58
 
-Added. PS5 Bluetooth: the first version (owner, 15-11-2026).
+Added. PS5 Bluetooth: the first version.

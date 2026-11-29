@@ -21,7 +21,7 @@ Release 0.5.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The window text was corrected to American English (owner, 28-11-2026): the color buttons' tooltip, the color
+Fixed. The window text was corrected to American English: the color buttons' tooltip, the color
 dialog's title and the note on a picture that cannot be read say color, where they said colour. No fact was wrong.
 
 Changelog: 28-11-2026 16:24:23
@@ -67,7 +67,7 @@ Release 0.1.0.
 
 Changelog: 21-11-2026 13:33:25
 
-Added. PS5 Turing Screen came from its twin, BC-250 Turing Screen, as it is there (owner, 21-11-2026: "we use the same
+Added. PS5 Turing Screen came from its twin, BC-250 Turing Screen, as it is there ("we use the same
 app we have built here, refactor will be done on the console developer board"). It shows CPU, GPU, memory, fan and
 temperatures on a Turzx USB IPS screen. Three tiles follow what this board reports instead of the twin's: the GPU tile
 has no power, the Fan tile shows the duty in percent with the fan's mode (the board reports no RPM), and SoC temp

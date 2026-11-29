@@ -48,7 +48,7 @@ Changelog: 27-11-2026 20:55:57
 Added. Step 4 offers every count above the highest even level, up to all healthy WGPs, each with the rows that give
 it the most speed. On a board with one failing WGP that is 34, 36 and 38 CUs. A count that runs slower than its number
 says what it runs like, such as "Like 36 CUs" for 38. Before, only the counts that add speed were shown, so 34 and 38
-were missing (owner, 27-11-2026).
+were missing.
 
 Changelog: 27-11-2026 19:59:41
 
@@ -161,4 +161,4 @@ Release 0.1.0.
 
 Changelog: 20-11-2026 01:09:32
 
-Added. PS5 CU Tools, one window for the CU bisect and the CU unlock, came from its twin as it is there (owner, 20-11-2026: "port over as is, I do the refactor on the PS5"). Its scripts, ps5-cu-bisect.sh and ps5-cu-unlock.sh, still hold the twin's hardware: its board check, its GPU registers and masks, and its levels of 24, 32 and 40 CUs. They are not adapted to the PS5 yet and were never run on one.
+Added. PS5 CU Tools, one window for the CU bisect and the CU unlock, came from its twin as it is there ("port over as is, I do the refactor on the PS5"). Its scripts, ps5-cu-bisect.sh and ps5-cu-unlock.sh, still hold the twin's hardware: its board check, its GPU registers and masks, and its levels of 24, 32 and 40 CUs. They are not adapted to the PS5 yet and were never run on one.

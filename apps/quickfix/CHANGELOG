@@ -33,7 +33,7 @@ Release 0.10.0.
 Changelog: 27-11-2026 04:47:26
 
 Added. The Tools window lists umr in the RPM packages group, so Quickfix shows whether it is there and installs
-it (owner, 27-11-2026). PS5 Board Test's test 21 reads the live CU masks with it, and PS5 CU Unlock needs it. The CU Unlock
+it. PS5 Board Test's test 21 reads the live CU masks with it, and PS5 CU Unlock needs it. The CU Unlock
 wiki chapter says that Quickfix installs it.
 
 Changelog: 26-11-2026 14:03:51
@@ -89,7 +89,7 @@ each argument's name on its own line and its values as a list. MangoHud Config's
 
 Changelog: 21-11-2026 10:40:50
 
-Added. Every quickfix's window is a card now, core's template (owner, 21-11-2026). The Refresh pill is gone: a round
+Added. Every quickfix's window is a card now, core's template. The Refresh pill is gone: a round
 refresh symbol of the info symbol's size sits at the right end of the title row, and no pill stands in that row. The
 boxes and pills are all as wide as the widest, five on a row at most, and the window is as wide as a full row. A
 switch has its boxes, Turn on and Turn off on one row. A switch with four boxes has Turn on and Turn off on a second
@@ -122,7 +122,7 @@ Release 0.1.3.
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. The windows, the root part's messages and the changes-the-board text say board instead of console (owner, 19-11-2026: board everywhere); the kernel's console= stays.
+Fixed. The windows, the root part's messages and the changes-the-board text say board instead of console (board everywhere); the kernel's console= stays.
 
 Changelog: 19-11-2026 21:56:58
 

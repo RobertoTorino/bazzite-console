@@ -16,7 +16,7 @@ Release 2.10.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The wiki link in the guard's hint is labeled Wiki, where it said Manual (owner, 28-11-2026). No fact was wrong.
+Fixed. The wiki link in the guard's hint is labeled Wiki, where it said Manual. No fact was wrong.
 
 Changelog: 28-11-2026 16:24:23
 
@@ -90,5 +90,5 @@ Release 2.0.0.
 Changelog: 15-11-2026 04:15:58
 
 Breaking. PS5 Fan Controller has its own id, ps5-fan-controller, for the launcher, the menu entry, the settings, the
-data folders and its services (owner, 15-11-2026). It does not take over a copy installed before: uninstall that one
+data folders and its services. It does not take over a copy installed before: uninstall that one
 first.

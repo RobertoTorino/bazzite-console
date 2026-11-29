@@ -16,11 +16,10 @@ Release 1.12.0.
 
 Changelog: 28-11-2026 17:45:54
 
-Added. A Free space box beside Health shows the space left on the drive's mounted file systems (owner, 28-11-2026).
+Added. A Free space box beside Health shows the space left on the drive's mounted file systems.
 Each file system counts once, also when Bazzite mounts it in several folders. Its tooltip gives the total size and how
 many file systems it counts, with no folder names. The Refresh pill is gone: a refresh symbol and the i now sit at the
-right end of the title's line, and the window is as wide as the four pills and the margin after them (owner,
-28-11-2026, picture approved). smart.py reads one mount point per file system (file_system_points) and their free
+right end of the title's line, and the window is as wide as the four pills and the margin after them (picture approved). smart.py reads one mount point per file system (file_system_points) and their free
 space (free_space). New tests cover both and the layout. The wiki chapter says the same.
 
 Changelog: 28-11-2026 16:24:23
@@ -77,7 +76,7 @@ Release 1.4.1.
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. The speed row's tooltips and the slow-link advice say board instead of console (owner, 19-11-2026: board everywhere).
+Fixed. The speed row's tooltips and the slow-link advice say board instead of console (board everywhere).
 
 Changelog: 18-11-2026 04:15:16
 
@@ -102,4 +101,4 @@ Release 1.1.1.
 
 Changelog: 15-11-2026 04:15:58
 
-Fixed. The app is called PS5 SSD Check (owner, 15-11-2026).
+Fixed. The app is called PS5 SSD Check.

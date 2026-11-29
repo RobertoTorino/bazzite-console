@@ -16,7 +16,7 @@ Release 0.15.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The window text and test-board.sh's messages were corrected to American English (owner, 28-11-2026): the
+Fixed. The window text and test-board.sh's messages were corrected to American English: the
 benchmark's baseline note (test 42 and the window) and test 43's notes say check and checked where they said tick and
 ticked, test 54's warning and description say labeled, test 55's description says color depth, afterwards became
 afterward (the disk write tooltip, the disk speed question and --help), Smoothness not judged says math where it said
@@ -40,10 +40,10 @@ Release 0.14.1.
 
 Changelog: 27-11-2026 04:47:26
 
-Fixed. install-requirements.sh could not install vkpeak and said to install it by hand (owner, 27-11-2026). It
+Fixed. install-requirements.sh could not install vkpeak and said to install it by hand. It
 looked for a release file with ubuntu in its name. vkpeak's release files are named linux now, such as
 vkpeak-20260527-linux.zip. The script looks for linux.
-Added. The RPM packages group installs umr too (owner, 27-11-2026). Test 21 reads the live CU masks with it, and
+Added. The RPM packages group installs umr too. Test 21 reads the live CU masks with it, and
 PS5 CU Unlock needs it. The Containerfile of the test image layers it as well. The wiki lists it.
 
 Changelog: 26-11-2026 14:03:51
@@ -188,7 +188,7 @@ Release 0.4.3.
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. The log lines, the System overview and the test descriptions say board instead of console for the PS5 that runs the suite (owner, 19-11-2026: board everywhere).
+Fixed. The log lines, the System overview and the test descriptions say board instead of console for the PS5 that runs the suite (board everywhere).
 
 Changelog: 19-11-2026 21:22:43
 
@@ -208,7 +208,7 @@ Release 0.4.1.
 
 Changelog: 19-11-2026 11:02:34
 
-Fixed. Test 29 is called Display Session, DisplayPort and HDMI (owner, 19-11-2026): besides the session it
+Fixed. Test 29 is called Display Session, DisplayPort and HDMI: besides the session it
 reads the HDMI output. It was Display Session. The wiki's table has the new name.
 
 Changelog: 18-11-2026 04:15:16
@@ -248,4 +248,4 @@ Release 0.1.0.
 
 Changelog: 15-11-2026 04:15:58
 
-Added. PS5 Board Test: the first version (owner, 15-11-2026).
+Added. PS5 Board Test: the first version.

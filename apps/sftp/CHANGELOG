@@ -95,7 +95,7 @@ Release 1.3.0.
 
 Changelog: 17-11-2026 11:52:19
 
-Added. The password rules are advice (owner, 17-11-2026): a password without a key that misses one no longer stops
+Added. The password rules are advice: a password without a key that misses one no longer stops
 the connection. The app warns once, "Your password is unsafe. It is advised to use a password with a minimum length
 of 8 characters, at least 1 special character, at least 1 capital letter and at least 1 number.", and connects. The
 label at the password field reads "Password advice" and, for a password that has it all, "The password follows the
@@ -116,4 +116,4 @@ Release 1.1.1.
 
 Changelog: 15-11-2026 04:15:58
 
-Fixed. The app is called PS5 SFTP Tools (owner, 15-11-2026).
+Fixed. The app is called PS5 SFTP Tools.

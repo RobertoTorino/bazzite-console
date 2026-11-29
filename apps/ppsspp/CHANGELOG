@@ -19,7 +19,7 @@ Without them PPSSPP 1.20.4 uses its own mapping and no shaders for that game.
 
 Changelog: 29-11-2026 14:22:33
 
-Breaking. The Settings tab is gone (owner, 29-11-2026).
+Breaking. The Settings tab is gone.
 PPSSPP's own window holds the settings, opened with PPSSPP settings.
 ppsspp_settings.py and its tests went with it.
 
@@ -37,15 +37,15 @@ Release 1.10.1.
 
 Changelog: 28-11-2026 18:26:29
 
-Fixed. tests/test_games.py's failing card no longer breaks the removal of the test's temporary folder on Python 3.15
-(owner, 28-11-2026). Its stand-in for os.scandir replaces the real one for all of Python while the test runs. Python
+Fixed. tests/test_games.py's failing card no longer breaks the removal of the test's temporary folder on Python 3.15.
+Its stand-in for os.scandir replaces the real one for all of Python while the test runs. Python
 3.15's shutil.rmtree, which pytest uses with ./test.sh's tmp_path_retention_policy=failed, hands os.scandir a folder's
 descriptor, and the stand-in made a path of that number. It now passes a descriptor to the real os.scandir.
 test_a_failing_card_ends_no_scan ended with an error in ./test.sh, though the test itself passed.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The window text was corrected to American English (owner, 28-11-2026): the Update Steam tooltip says "the
+Fixed. The window text was corrected to American English: the Update Steam tooltip says "the
 checked games", the Games Uninstall tooltip says "uncheck what to keep" and the message for a game not in Steam yet
 says "check it and press Update Steam first", where they said tick and untick. The table's column Id is now ID, and
 the Naming choice Title Id is now Title ID, and the wiki chapter says ID too. The rename dialog's note says
@@ -54,7 +54,7 @@ the Naming choice Title Id is now Title ID, and the wiki chapter says ID too. Th
 Changelog: 28-11-2026 17:08:04
 
 Fixed. The window's tooltip and desktop notification without a controller no longer name a PS button, since any
-controller can be connected (owner, 28-11-2026). They now say to switch the controller on, or wake it. The wiki
+controller can be connected. They now say to switch the controller on, or wake it. The wiki
 chapter says the same.
 
 Changelog: 28-11-2026 16:24:23
@@ -67,11 +67,11 @@ Fixed. The run wrapper points shellcheck at core's gamelog.sh from the repositor
 
 Changelog: 28-11-2026 15:48:05
 
-Added. When the window opens without a controller, a desktop notification says so and asks to switch it on or press its PS button (owner, 28-11-2026). The app's log notes it as a warning.
+Added. When the window opens without a controller, a desktop notification says so and asks to switch it on or press its PS button. The app's log notes it as a warning.
 
 Changelog: 28-11-2026 15:36:57
 
-Added. The emulator log says what each game ran with and how it ended, through core's gamelog.sh (owner, 28-11-2026). Every line has the time and a level, also what PPSSPP prints. Before the game it names the build, the board, the processor, the game, each controller, the displays and the desktop's mode. After the game it gives the exit code with its signal, the time the game ran and the system log's crashes. A crash is an ERROR.
+Added. The emulator log says what each game ran with and how it ended, through core's gamelog.sh. Every line has the time and a level, also what PPSSPP prints. Before the game it names the build, the board, the processor, the game, each controller, the displays and the desktop's mode. After the game it gives the exit code with its signal, the time the game ran and the system log's crashes. A crash is an ERROR.
 
 Changelog: 28-11-2026 13:22:41
 
@@ -79,7 +79,7 @@ Release 1.9.2.
 
 Changelog: 28-11-2026 12:38:25
 
-Fixed. The app is called PS5 PPSSPP Manager now, with the device's name in front (owner, 28-11-2026). The window, the menu entry, the run script's messages and the wiki use that name. The Steam collection keeps the tag PPSSPP Manager, so the shortcuts already in Steam stay in one collection.
+Fixed. The app is called PS5 PPSSPP Manager now, with the device's name in front. The window, the menu entry, the run script's messages and the wiki use that name. The Steam collection keeps the tag PPSSPP Manager, so the shortcuts already in Steam stay in one collection.
 
 Changelog: 27-11-2026 19:59:41
 
@@ -148,7 +148,7 @@ Release 1.5.0.
 
 Changelog: 20-11-2026 18:49:20
 
-Added. The window's new order (owner, 20-11-2026: shadPS4 Manager's design in every manager). The header's pills are
+Added. The window's new order (shadPS4 Manager's design in every manager). The header's pills are
 the PPSSPP version, PPSSPP Install, PPSSPP Uninstall and Refresh. The row under them is Games Rename, Games
 Uninstall, Available in Steam and Play time. Games Uninstall is new: it is what the Remove game… button under the
 table did, and that button went. The Your games box went. Under the pills are two columns: the two state lines, each
@@ -176,7 +176,7 @@ Release 1.4.0.
 
 Changelog: 20-11-2026 03:39:29
 
-Added. The version manager (owner, 20-11-2026: as shadPS4's own launcher has one; core's builds). The version box in
+Added. The version manager (as shadPS4's own launcher has one; core's builds). The version box in
 the header is a pill: its menu lists the PPSSPP builds installed and puts another in use, and Manage versions… opens
 the version manager, which downloads the releases with a Linux AppImage from GitHub, checked against the SHA-256
 GitHub publishes, adds a custom AppImage, puts a build in use and deletes one. Builds stay side by side: Install no
@@ -189,7 +189,7 @@ Release 1.3.1.
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. The message about a newer build says it comes once it has been tried on the board, not the console (owner, 19-11-2026: board everywhere).
+Fixed. The message about a newer build says it comes once it has been tried on the board, not the console (board everywhere).
 
 Changelog: 18-11-2026 04:15:16
 
@@ -233,8 +233,7 @@ Release 1.0.2.
 Changelog: 15-11-2026 03:22:26
 
 Fixed. The uninstall on a computer where the app is not installed says so ("… is not installed: nothing to remove.")
-and stops, without asking for the sudo password; it listed its removal steps for what was never there (owner,
-15-11-2026). With anything of the app there, it uninstalls as before.
+and stops, without asking for the sudo password; it listed its removal steps for what was never there. With anything of the app there, it uninstalls as before.
 
 Changelog: 14-11-2026 13:58:40
 

@@ -1,29 +1,34 @@
+Changelog: 29-11-2026 20:46:27
+
+Fixed. The CHANGELOG entries no longer say who asked for a change, made a picture or owns a test device.
+The changes and the quoted requests stay as they were.
+
 Changelog: 29-11-2026 12:45:26
 
-Added. Every README has a platform badge after the license badge: "PS5 · Bazzite", in the suite's purple
-(owner, 29-11-2026). The development apps in dev/ are Nexus's and have none. tools/new_app.py writes it for a new
+Added. Every README has a platform badge after the license badge: "PS5 · Bazzite", in the suite's purple.
+The development apps in dev/ are Nexus's and have none. tools/new_app.py writes it for a new
 app, and tools/tests/test_readme_badges.py checks it.
 
 Changelog: 28-11-2026 18:26:29
 
 Fixed. The upstream check's reports (tools/check_upstream.py), which become the weekly GitHub issue, say "anymore"
-instead of "any more", in American English (owner, 28-11-2026). Its tests follow.
+instead of "any more", in American English. Its tests follow.
 
 Changelog: 28-11-2026 18:12:51
 
 Fixed. The text check's word list (tools/text_check/words.txt) has 58 more program and kernel names that are right but
-unknown to LanguageTool, such as ensurepip, dmesg, smartctl and pstore (owner, 28-11-2026). They came up in the
+unknown to LanguageTool, such as ensurepip, dmesg, smartctl and pstore. They came up in the
 spelling pass on the window text and the scripts' messages.
 
 Changelog: 28-11-2026 18:04:57
 
-Fixed. The text check (tools/text_check.py) skips ALL-TESTS.md and DESIGN.md (owner, 28-11-2026). Tools write both
+Fixed. The text check (tools/text_check.py) skips ALL-TESTS.md and DESIGN.md. Tools write both
 from the code, so a correction there was written over at the next run. Nexus Text Check lists them no more.
 
 Changelog: 28-11-2026 17:47:28
 
 Fixed. The text check's spelling and language findings in the wiki, the READMEs and the portal texts were corrected to
-American English (owner, 28-11-2026): 50 findings in 27 files. Afterwards became afterward, any more became anymore,
+American English: 50 findings in 27 files. Afterwards became afterward, any more became anymore,
 tick and untick a box became check and uncheck, and a tick box became a checkbox (the sound preset Tick stays). Eight
 app READMEs and the Development chapters said the manual where the wiki is meant. PS5 Webcam's README said "the It"
 where it meant the app, and the Upscaler chapter's e.g. got its comma. 31 words that are right but unknown to
@@ -33,21 +38,21 @@ the CHANGELOGs and the generated ALL-TESTS.md and DESIGN.md stay out.
 Changelog: 28-11-2026 17:30:51
 
 Fixed. The upstream check (tools/check_upstream.py) no longer checks a shadPS4 pin, since shadPS4 Manager now installs
-the newest nightly (owner, 28-11-2026). It reports drift only when GitHub's newest nightly has no Linux SDL zip with a
+the newest nightly. It reports drift only when GitHub's newest nightly has no Linux SDL zip with a
 SHA-256, which Install needs. A nightly newer than the one the app was made with is an ok line, with its link to look
 at what changed. Its tests follow.
 
 Changelog: 28-11-2026 16:17:39
 
-Fixed. tools/ci-local.sh names each job when it ends (owner, 28-11-2026). Before, the lines came in the list's order, so a long job held back the lines of the jobs after it.
+Fixed. tools/ci-local.sh names each job when it ends. Before, the lines came in the list's order, so a long job held back the lines of the jobs after it.
 
 Changelog: 28-11-2026 16:06:09
 
-Fixed. tools/ci-local.sh keeps the native job's cargo build folder between runs, as GitHub's cargo cache does (owner, 28-11-2026). Every run built all crates again, about 30 seconds of each full run. The folder starts empty again when Cargo.lock changes.
+Fixed. tools/ci-local.sh keeps the native job's cargo build folder between runs, as GitHub's cargo cache does. Every run built all crates again, about 30 seconds of each full run. The folder starts empty again when Cargo.lock changes.
 
 Changelog: 28-11-2026 12:38:25
 
-Fixed. The wiki, the README, DESIGN.md, ALL-TESTS.md and the tools name the emulator managers with the device's name in front, such as PS5 PCSX2 Manager (owner, 28-11-2026). The wiki's navigation lists the Gaming apps in the new alphabetical order. The portal's tiles show the short names as before, so tools/portal-tour.stamp marks the wiki's Portal Tour as current.
+Fixed. The wiki, the README, DESIGN.md, ALL-TESTS.md and the tools name the emulator managers with the device's name in front, such as PS5 PCSX2 Manager. The wiki's navigation lists the Gaming apps in the new alphabetical order. The portal's tiles show the short names as before, so tools/portal-tour.stamp marks the wiki's Portal Tour as current.
 
 Changelog: 28-11-2026 12:11:39
 
@@ -55,11 +60,11 @@ Added. Nexus Text Check for PS5 (dev/textcheck/), the twin of Nexus Text Check f
 
 Changelog: 28-11-2026 12:01:34
 
-Fixed. The wiki, the README, DESIGN.md and tools/check_upstream.py name PS5 KytyPS5 Manager, the new name of KytyPS5 Manager (owner, 28-11-2026).
+Fixed. The wiki, the README, DESIGN.md and tools/check_upstream.py name PS5 KytyPS5 Manager, the new name of KytyPS5 Manager.
 
 Changelog: 28-11-2026 11:31:59
 
-Fixed. The wiki, the README, DESIGN.md, ALL-TESTS.md and the tools name Nexus Dependencies for PS5, the new name of Nexus Deps (owner, 28-11-2026). The wiki's Dependencies section keeps its address, #deps.
+Fixed. The wiki, the README, DESIGN.md, ALL-TESTS.md and the tools name Nexus Dependencies for PS5, the new name of Nexus Deps. The wiki's Dependencies section keeps its address, #deps.
 
 Changelog: 28-11-2026 09:58:27
 
@@ -79,7 +84,7 @@ Changelog: 27-11-2026 02:04:29
 
 Added. The Development chapter of the wiki says how to start the previous Bazzite version once, under The development
 machine. Bazzite's grub.cfg never reads the choice of grub2-reboot, so the text gives the custom.cfg that
-applies it. Tested on the BC-250 on 27-11-2026 (owner, 27-11-2026). It also says that each Bazzite version
+applies it. Tested on the BC-250 on 27-11-2026. It also says that each Bazzite version
 keeps its own /etc.
 
 Changelog: 25-11-2026 23:40:24
@@ -98,7 +103,7 @@ also installs libva2 and libva-drm2. The board has both libraries, so the apps a
 Changelog: 24-11-2026 20:47:37
 
 Added. The Portal Tour has a voice that reads every caption out, from Nexus TTS's speech engine in its default voice
-(owner, 24-11-2026, as in bc250-bazzite). The music under the voice plays at 12 %, and the voice at twice the engine's
+(as in bc250-bazzite). The music under the voice plays at 12 %, and the voice at twice the engine's
 volume. The voice says async as A-sync (tools/tour_frames.py: SPOKEN). A caption stays until it is spoken, or read
 without the voice, before the view changes. The tour opens as the portal does: the title card in silence, then the
 intro with its sound and the welcome. The music starts after the welcome. It ends with "Thank you and have fun using
@@ -264,15 +269,15 @@ Fixed. The credits on the wiki's Home page name the portal's welcome sound: made
 
 Changelog: 20-11-2026 21:05:44
 
-Fixed. CLAUDE.md lost its item on .claude/suite.md, which is removed (owner, 20-11-2026). The files for the text rewrite stay as they were: .claude/writing.md, .claude/text-decisions.md, the /rewrite-text command and its workflow.
+Fixed. CLAUDE.md lost its item on .claude/suite.md, which is removed. The files for the text rewrite stay as they were: .claude/writing.md, .claude/text-decisions.md, the /rewrite-text command and its workflow.
 
 Changelog: 20-11-2026 21:01:14
 
-Fixed. .claude/suite.md is removed (owner, 20-11-2026: only CLAUDE.md is kept). tools/all_tests.py reads the suite's name for ALL-TESTS.md from site_name in mkdocs.yml, where it read the title of suite.md.
+Fixed. .claude/suite.md is removed (only CLAUDE.md is kept). tools/all_tests.py reads the suite's name for ALL-TESTS.md from site_name in mkdocs.yml, where it read the title of suite.md.
 
 Changelog: 20-11-2026 20:48:17
 
-Fixed. Text to Speech is named Nexus TTS (owner, 20-11-2026): the README, the wiki and the tools' texts say the new name. CLAUDE.md's item 77, which described Nexus Remix Studio and Text to Speech, is removed (owner, 20-11-2026), and the items after it moved up one number.
+Fixed. Text to Speech is named Nexus TTS: the README, the wiki and the tools' texts say the new name. CLAUDE.md's item 77, which described Nexus Remix Studio and Text to Speech, is removed, and the items after it moved up one number.
 
 Changelog: 20-11-2026 15:34:19
 
@@ -288,7 +293,7 @@ Fixed. What ruff's F401, PERF and B023 rules found in the tools, the development
 
 Changelog: 20-11-2026 12:22:43
 
-Added. tools/clean_caches.py removes what the development tools leave on the computer, and tools/ci-local.sh runs it before every run (owner, 20-11-2026: "make it a service or feature or script or whatever that does this automatically"): a ci-local venv no run used for a week (tools/ci_local.py marks the ones it uses; a venv from before the marks gets one and stays), pytest's files in /tmp of runs a day ago or longer, an AI assistant's scratch folders in /tmp without a change for six hours, and container images without a name. It reports the system's crash dumps from 1 GB on, with the command that removes them. /tmp is kept in memory on Bazzite: 3.7 GB of such files left the computer short of memory, and the kernel killed the portal's tests in a ci-local run for it. ./test.sh and tools/all_tests.py --run keep no files of a test that passed. PCSX2 Manager's tests remove theirs however pytest was started (apps/pcsx2/tests/conftest.py): its memory cards are 8 to 64 MB each, 1.1 GB a run; the cards are not made smaller, as 8 MB is the smallest card a PS2 has and the tests check the real sizes. The wiki's development page says so.
+Added. tools/clean_caches.py removes what the development tools leave on the computer, and tools/ci-local.sh runs it before every run ("make it a service or feature or script or whatever that does this automatically"): a ci-local venv no run used for a week (tools/ci_local.py marks the ones it uses; a venv from before the marks gets one and stays), pytest's files in /tmp of runs a day ago or longer, an AI assistant's scratch folders in /tmp without a change for six hours, and container images without a name. It reports the system's crash dumps from 1 GB on, with the command that removes them. /tmp is kept in memory on Bazzite: 3.7 GB of such files left the computer short of memory, and the kernel killed the portal's tests in a ci-local run for it. ./test.sh and tools/all_tests.py --run keep no files of a test that passed. PCSX2 Manager's tests remove theirs however pytest was started (apps/pcsx2/tests/conftest.py): its memory cards are 8 to 64 MB each, 1.1 GB a run; the cards are not made smaller, as 8 MB is the smallest card a PS2 has and the tests check the real sizes. The wiki's development page says so.
 
 Changelog: 20-11-2026 12:03:07
 
@@ -296,11 +301,11 @@ Fixed. The cache of the runner packages (.github/actions/runner-packages) is one
 
 Changelog: 20-11-2026 10:42:42
 
-Fixed. The CI jobs no longer download the same packages from Ubuntu's mirror each (owner, 20-11-2026: "every test has to download that same font over and over"): Bazzite's font and the libraries Qt needs, which the Ubuntu 26.04 runner lacks (ten packages per job), are downloaded once, by ci.yml's plan job, and kept in GitHub's cache (.github/actions/runner-packages, tools/ci-apt.sh); the pytest and docs jobs and docs.yml install them from the cache with tools/ci-qt-libs.sh and tools/ci-font.sh. Some runners reach the mirror at about 45 kB/s, and their jobs failed at the step's 5 minutes before a test ran; cutting a try off after 45 seconds did not help there. A download is now tried three times, each try going on where the last stopped, the second and third from the next mirror in the runner's list. Dependabot also reads the action; a change to .github/actions/ or to tools/ci-apt.sh runs every job.
+Fixed. The CI jobs no longer download the same packages from Ubuntu's mirror each ("every test has to download that same font over and over"): Bazzite's font and the libraries Qt needs, which the Ubuntu 26.04 runner lacks (ten packages per job), are downloaded once, by ci.yml's plan job, and kept in GitHub's cache (.github/actions/runner-packages, tools/ci-apt.sh); the pytest and docs jobs and docs.yml install them from the cache with tools/ci-qt-libs.sh and tools/ci-font.sh. Some runners reach the mirror at about 45 kB/s, and their jobs failed at the step's 5 minutes before a test ran; cutting a try off after 45 seconds did not help there. A download is now tried three times, each try going on where the last stopped, the second and third from the next mirror in the runner's list. Dependabot also reads the action; a change to .github/actions/ or to tools/ci-apt.sh runs every job.
 
 Changelog: 20-11-2026 10:32:13
 
-Fixed. A change to the local CI (tools/ci_local.py, tools/ci-local.sh, tools/ci-local/) no longer runs every job (owner, 20-11-2026): no job on GitHub runs these files, so tools/ci_matrix.py plans such a push as a change to any tool, the tests of tools and what else the push changed. A fix to tools/ci_local.py had started all 40 jobs on GitHub. The wiki's development page says so.
+Fixed. A change to the local CI (tools/ci_local.py, tools/ci-local.sh, tools/ci-local/) no longer runs every job: no job on GitHub runs these files, so tools/ci_matrix.py plans such a push as a change to any tool, the tests of tools and what else the push changed. A fix to tools/ci_local.py had started all 40 jobs on GitHub. The wiki's development page says so.
 
 Changelog: 20-11-2026 10:27:17
 
@@ -320,7 +325,7 @@ Fixed. tools/ci-local.sh builds Remote Play's FFmpeg again when apps/remoteplay/
 
 Changelog: 20-11-2026 01:14:33
 
-Added. Two apps came from its twin as they are there (owner, 20-11-2026: "port over as is, I do the refactor on the PS5"): PS5 CU Tools (apps/compute) and PS5 CPU Tools (apps/cores), each one window for a bisect and an unlock. Their scripts still hold the twin's hardware and were never run on a PS5. The suite lists them everywhere it lists its apps: the README, the wiki's app pages, its navigation and home page, the bug report's App list, icons/categories.toml, requirements-dev.txt and .claude/suite.md, which also names them among the apps that change the board. Each has its wiki chapter and its installer test; tools/installer-tests/shims.sh also points PS5_OPT_DIR, CPU Tools' /opt, at the test's folder. tools/app_tour.py no longer names an app with two programs, as in its twin.
+Added. Two apps came from its twin as they are there ("port over as is, I do the refactor on the PS5"): PS5 CU Tools (apps/compute) and PS5 CPU Tools (apps/cores), each one window for a bisect and an unlock. Their scripts still hold the twin's hardware and were never run on a PS5. The suite lists them everywhere it lists its apps: the README, the wiki's app pages, its navigation and home page, the bug report's App list, icons/categories.toml, requirements-dev.txt and .claude/suite.md, which also names them among the apps that change the board. Each has its wiki chapter and its installer test; tools/installer-tests/shims.sh also points PS5_OPT_DIR, CPU Tools' /opt, at the test's folder. tools/app_tour.py no longer names an app with two programs, as in its twin.
 
 Changelog: 20-11-2026 00:14:41
 
@@ -328,7 +333,7 @@ Fixed. A test that hangs ends after 2 minutes, in test.sh and in CI's pytest ste
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. The suite says board, not console, for the PS5 that runs it (owner, 19-11-2026: board everywhere): the wiki, the README, the comments and test descriptions of every app, core and the tools, and the bug report path. Console stays where it means another machine or a product (Remote Play, XBOX Remote Play, the emulated systems, the PS5 history page), in DatStation, in the kernel's console= and in the suite's own names. .claude/suite.md has the rule.
+Fixed. The suite says board, not console, for the PS5 that runs it (board everywhere): the wiki, the README, the comments and test descriptions of every app, core and the tools, and the bug report path. Console stays where it means another machine or a product (Remote Play, XBOX Remote Play, the emulated systems, the PS5 history page), in DatStation, in the kernel's console= and in the suite's own names. .claude/suite.md has the rule.
 
 Changelog: 19-11-2026 21:46:13
 
@@ -346,7 +351,7 @@ Utilities; the page says so now.
 
 Changelog: 18-11-2026 17:29:15
 
-Fixed. DECISION-TABLE.md was looked at again (owner, 18-11-2026: "check what is new and remove what is definitely
+Fixed. DECISION-TABLE.md was looked at again ("check what is new and remove what is definitely
 not interesting"). Each kept row has a column with what is new since 07-11-2026, read from the projects' releases,
 pull requests and issues. Nine rows are out, listed with the reason: the boot foundation, the Bazzite image, the
 Pro's GPU and firmware, FSR4 INT8 for the Pro, VCN, M.2 and USB-free boot, frame generation, Kodi and the generic
@@ -354,54 +359,51 @@ Bazzite tools. Two rows are new: desktop apps for hardware control, and the org'
 
 Changelog: 18-11-2026 17:26:52
 
-Fixed. CROSS-REFERENCE.md lists only what differs between this suite and its twin (owner, 18-11-2026: "only keep the
+Fixed. CROSS-REFERENCE.md lists only what differs between this suite and its twin ("only keep the
 differences in that table"). It was a table of every app from 10-11-2026 with names that have changed since. It now
 has the eleven apps only the twin has, each with what it does and what it relies on, and the quickfixes that
-differ. The owner judges what is suitable to port.
+differ.
 
 Changelog: 18-11-2026 17:25:09
 
-Added. One generic CLAUDE.md (owner, 18-11-2026: "one generic CLAUDE.md that can be used in whatever suite we are
+Added. One generic CLAUDE.md ("one generic CLAUDE.md that can be used in whatever suite we are
 working on"). The file is now the same, word for word, in every suite's repository, and names no suite, board or
 app of one suite. What only this suite has moved to .claude/suite.md, which CLAUDE.md reads: its name, repository,
 packages, folders, apps, licenses, the apps that change the board and the rules that hold for it alone. No rule was
-dropped. New in it: the word "board" is always used in "changes the board" (owner, 18-11-2026), and an app's actions
+dropped. New in it: the word "board" is always used in "changes the board", and an app's actions
 are pills. tools/all_tests.py takes the suite's name for ALL-TESTS.md from the title of .claude/suite.md, where it
 took it from CLAUDE.md's.
 
 Changelog: 18-11-2026 16:41:03
 
-Added. tools/text_check.py lists what is wrong with the text people read (owner, 18-11-2026: "also add the
+Added. tools/text_check.py lists what is wrong with the text people read ("also add the
 text_check"). It reads the wiki, the READMEs, the text in the apps' windows, the portal's texts in portal/apps.toml
 and the messages the apps' scripts print. It checks the text against the writing standard in .claude/writing.md,
 with LanguageTool (spelling, grammar and American English, in a podman container) and with Vale (style and
 readability, the rule sets in tools/text_check/styles/). It is no test and no CI check. In Claude Code,
-/rewrite-text rewrites the text with it and checks every changed sentence against the code. The owner's decisions on
-the text are in .claude/text-decisions.md. The tool came from its twin. The badge check
+/rewrite-text rewrites the text with it and checks every changed sentence against the code. The decisions on the text are in .claude/text-decisions.md. The tool came from its twin. The badge check
 (tools/tests/test_readme_badges.py) leaves out the READMEs of the pinned Vale styles, which are their makers' own
 files.
 
-Added. The README, the wiki's Apps page and its Portal chapter name the tools for working on the suite (owner,
-18-11-2026): Nexus Dashboard opens them all, from Nexus Release Tool to Text to Speech and Nexus Remix Studio. They
+Added. The README, the wiki's Apps page and its Portal chapter name the tools for working on the suite: Nexus Dashboard opens them all, from Nexus Release Tool to Text to Speech and Nexus Remix Studio. They
 run from a checkout and are not in the portal.
 
 Changelog: 18-11-2026 16:36:28
 
-Added. Nexus Remix Studio, a development app in dev/studio/ (owner, 18-11-2026). It mixes a voice with a synthesized
+Added. Nexus Remix Studio, a development app in dev/studio/. It mixes a voice with a synthesized
 background and saves the result as an Ogg Vorbis, MP3, FLAC or WAV file. The voice is a sound file or a text spoken
 by Text to Speech's engine, and the background is a pad or a drone made in the app. Nexus Dashboard has its tile, and
 its installer test is tools/installer-tests/studio.sh. The root requirements-dev.txt takes in its requirements. The
-wiki's Dashboard chapter describes it under Remix Studio. The app came from its twin, where the owner tried it first.
+wiki's Dashboard chapter describes it under Remix Studio. The app came from its twin, where it was tried first.
 
 Changelog: 18-11-2026 15:27:51
 
-Added. Text to Speech, a development app in dev/text/ (owner, 18-11-2026). It speaks an English text in a natural
+Added. Text to Speech, a development app in dev/text/. It speaks an English text in a natural
 English voice with the Kokoro model on the machine itself, and saves the speech as an Ogg Vorbis, MP3, FLAC or WAV
 file. Nexus Dashboard has its tile, and its installer test is tools/installer-tests/text.sh. The root
 requirements-dev.txt takes in its requirements, which add numpy and soundfile for its tests. The wiki's Dashboard
 chapter describes it under Text to Speech. Its speech engine has a venv of its own outside the checkout, set up from
-the app's window, because onnxruntime has no wheel for the dev venv's Python. The app came from its twin, where the
-owner tried it first.
+the app's window, because onnxruntime has no wheel for the dev venv's Python. The app came from its twin, where it was tried first.
 
 Changelog: 18-11-2026 04:05:17
 
@@ -413,7 +415,7 @@ they passed here and in ci-local.
 Changelog: 17-11-2026 23:32:30
 
 Fixed. A release test over a suite that is installed already (tools/check-release.sh local, release and draft:
-Nexus Release Tool's Device test and Test withdrawal) puts that install back (owner, 17-11-2026): it saves the
+Nexus Release Tool's Device test and Test withdrawal) puts that install back: it saves the
 portal, Board Test and Quickfix before it installs the tested portal, and when that portal closes installs the
 saved ones again with the saved portal's own installer, removes the apps installed during the test and gives the
 portal back what it remembered. Before, the tested portal stayed as the installed one, also when the test failed.
@@ -422,7 +424,7 @@ does the putting back by hand, and status says when a test's portal stands over 
 
 Changelog: 17-11-2026 22:52:43
 
-Breaking. PS5 Quickfix takes the place of the app that held the suite's small windows (owner, 17-11-2026): a new
+Breaking. PS5 Quickfix takes the place of the app that held the suite's small windows: a new
 app, apps/quickfix with the package quickfix, the launcher ps5-quickfix and its own releases (ps5-quickfix-v),
 from 0.1.0. The windows are the same; the window of Board Test's optional tools is named Quickfix. The earlier
 app, its launcher, its tile keys and its name are gone from the suite, the wiki, the tools and the tests, and
@@ -431,7 +433,7 @@ installed copy is removed with its own installer.
 
 Changelog: 17-11-2026 21:54:36
 
-Fixed. The release workflow has three jobs where it had five (owner, 17-11-2026): the check that CI passed is
+Fixed. The release workflow has three jobs where it had five: the check that CI passed is
 part of the plan job, and the pin commit is made in the portal job, which then builds the portal from it. Every
 job waits for a runner of its own, and one of those waits alone took twenty seconds of a release. What is
 released, pinned and published, and when a run stops, is as before.
@@ -457,8 +459,7 @@ until Cargo.lock changes): it is the longest job of a full run, and compiled eve
 
 Changelog: 17-11-2026 21:24:17
 
-Fixed. CI runs the jobs of what a push changed, here (tools/ci-local.sh) and on GitHub, as in the twin suite (owner,
-17-11-2026: the release took too long; there, a change to one app ran all 47 jobs, and a job stalled in its
+Fixed. CI runs the jobs of what a push changed, here (tools/ci-local.sh) and on GitHub, as in the twin suite (the release took too long; there, a change to one app ran all 47 jobs, and a job stalled in its
 checkout held the release for minutes). The plan job of ci.yml (tools/ci_matrix.py plan) names the test folders, the
 installer tests and the jobs of the files that differ from the commit before the push: an app's own tests and
 installer tests, tools' tests always, the folders whose tests read apps.toml when it changed, the native job for
@@ -488,7 +489,7 @@ installer test.
 
 Changelog: 16-11-2026 19:11:05
 
-Fixed. CLAUDE.md has the owner's rule on tools, as its twin has: a tool a check needs is installed, not worked
+Fixed. CLAUDE.md has the rule on tools, as its twin has: a tool a check needs is installed, not worked
 around, and a tool needed more than once is installed for good.
 
 Changelog: 16-11-2026 00:48:58
@@ -535,9 +536,8 @@ Console Helpers and what its password prompt is for.
 
 Changelog: 15-11-2026 11:52:08
 
-Fixed. CLAUDE.md says Nexus Release Tool handles the releases (owner, 15-11-2026): it works out each version from
-the CHANGELOG entries since the last tag (Breaking. major, Added. minor, Fixed. patch); it no longer says the owner
-chooses the numbers.
+Fixed. CLAUDE.md says Nexus Release Tool handles the releases: it works out each version from
+the CHANGELOG entries since the last tag (Breaking. major, Added. minor, Fixed. patch); it no longer says the numbers are chosen by hand.
 
 Changelog: 15-11-2026 11:43:00
 
@@ -547,7 +547,7 @@ version out, called it current. The wiki's video is recorded again.
 
 Changelog: 15-11-2026 10:55:02
 
-Added. DESIGN.md at the root lists every color of the suite, where it is defined and what it is for (owner, 15-11-2026):
+Added. DESIGN.md at the root lists every color of the suite, where it is defined and what it is for:
 the rules, the color families, the apps' themes and state colors, the wiki, the development apps' Nexus design, the
 apps' own colors and the portal screenshot's palette, each with an SVG sample in design/colors/. tools/make_design.py
 writes both from its listing (this suite's apps and colors); tools/make_design.py --check, run by tools/tests
@@ -615,14 +615,14 @@ Changelog: 15-11-2026 07:21:45
 
 Fixed. tools/ci-local.sh runs every job of ci.yml here, one line per job as it ends: the versions, the manifest and the
 icons' copies, every folder's tests, the shell scripts' syntax, the installer tests and the wiki (mkdocs build
---strict), where it ran the checks and the tests of tools/ and dev/ only (owner, 15-11-2026: a broken link in the wiki
+--strict), where it ran the checks and the tests of tools/ and dev/ only (a broken link in the wiki
 passed it and failed CI's docs job). A failed job's output follows at the end, each job's log is in
 ~/.cache/bazzite-console-ci-local/logs, and one run goes at a time: a second one waits. The Board Test chapter of the
 wiki shows its picture again (assets/board, after the app's folder moved from apps/bazzite).
 
 Changelog: 15-11-2026 04:16:24
 
-Breaking. Eleven apps have new names (owner, 15-11-2026): PS5 Board Test, PS5 Bluetooth, PS5 CEC Manager, PS5 Fan
+Breaking. Eleven apps have new names: PS5 Board Test, PS5 Bluetooth, PS5 CEC Manager, PS5 Fan
 Controller, PS5 DatStation, PS5 SFTP Tools, PS5 Webcam, PS5 SSD Check, PS5 System Overlay, PS5 Controller and PS5
 Upscaler Manager. PS5 Board Test (key board, id ps5-board-test, script test-board.sh) and PS5 Bluetooth (key
 bluetooth, id ps5-bluetooth) are new apps, PS5 CEC Manager (ps5-cec-manager) and PS5 Fan Controller
@@ -634,7 +634,7 @@ Changelog: 15-11-2026 03:22:26
 
 Added. tools/installer-tests/not-installed.sh runs every app's and the portal's install.sh --uninstall, and with
 --purge, on a computer where nothing is installed: each says so in one line, exits 0, writes nothing and asks for no
-sudo password (owner, 15-11-2026). tools/installer-tests/portal.sh tests the portal's new uninstall: the question
+sudo password. tools/installer-tests/portal.sh tests the portal's new uninstall: the question
 per app, Bazzite Test, --all and the state it keeps. tools/installer-tests/release-check.sh checks that a remove
 keeps the wallpaper, as the portal's uninstall now drops the records of apps that are gone.
 
@@ -650,7 +650,7 @@ Fixed. The root requirements-dev.txt lists Bluetooth Pairing's and Upscaler Mana
 
 Changelog: 15-11-2026 01:45:12
 
-Added. CONTRIBUTING.md for contributors (owner, 15-11-2026): the security policy, the licenses of the folders
+Added. CONTRIBUTING.md for contributors: the security policy, the licenses of the folders
 (Remote Play is AGPL-3.0-or-later), the icons, the CHANGELOG entry, and that versions and portal/apps.toml are the
 maintainer's. The issue forms (.github/ISSUE_TEMPLATE/: a bug report with the app list, an idea, and the link for a
 security problem) and the pull request template (.github/PULL_REQUEST_TEMPLATE.md) are new too.
@@ -659,14 +659,14 @@ Added. test.sh at the root runs every folder with tests/ (tools, dev/, the porta
 venv for this system; extra arguments go to pytest. CI's shell syntax check covers it. CLAUDE.md and the wiki's
 Development page name it.
 
-Breaking. The CHANGELOG merge driver and its check are removed (owner, 15-11-2026): tools/merge_changelog.py,
+Breaking. The CHANGELOG merge driver and its check are removed: tools/merge_changelog.py,
 tools/check_changelogs.py, their tests, tools/git-setup.sh, which only registered the driver, and the line in
 .gitattributes. A checkout that ran git-setup.sh keeps the merge.changelog settings in its .git/config; with the
 .gitattributes line gone git no longer uses them. CLAUDE.md and the wiki's Development page no longer name them.
 
 Changelog: 14-11-2026 16:15:37
 
-Added. Two apps join the suite (owner, 14-11-2026): Upscaler Manager (apps/upscaler, Graphics: HelixSR and
+Added. Two apps join the suite: Upscaler Manager (apps/upscaler, Graphics: HelixSR and
 OptiScaler in games) and Bluetooth Pairing (apps/btpair, Utilities: keyboard, mouse and controllers paired at boot).
 Each has its installer test (tools/installer-tests/upscaler.sh, btpair.sh), its wiki chapter, its icons
 (icons/categories.toml) and its entry in the portal's apps.toml, the wiki's lists and navigation, the README and the
@@ -675,7 +675,7 @@ Coming soon, is gone: the category has its app.
 
 Changelog: 14-11-2026 15:50:35
 
-Added. The picture of the portal on the wiki's home page keeps up with the portal by itself (owner, 14-11-2026), as
+Added. The picture of the portal on the wiki's home page keeps up with the portal by itself, as
 its twin's does: the wiki's workflow (docs.yml) takes it again from the portal on main with
 tools/portal_screenshot.py before every build, and CI's docs job does the same, so a portal the tool cannot draw
 fails there. The file in the repository (docs/images/home/portal.webp) is taken again too: it shows the portal with
@@ -683,7 +683,7 @@ its example wallpaper. The wiki's Development chapter says so.
 
 Changelog: 14-11-2026 15:41:37
 
-Added. A check that the wiki's Portal Tour keeps up with the portal (owner, 14-11-2026). tools/record-tour.sh --wiki
+Added. A check that the wiki's Portal Tour keeps up with the portal. tools/record-tour.sh --wiki
 writes tools/portal-tour.stamp, a fingerprint of what the video shows (the portal's code and pictures and the tour's
 script; the portal's version is left out, so a release does not count). tools/portal_tour.py --check says whether
 the portal changed since, and tools/tests runs it, so the checks fail until the tour is recorded again with --wiki;
@@ -692,7 +692,7 @@ Portal page. The wiki's Development chapter has it.
 
 Changelog: 14-11-2026 14:52:51
 
-Added. The Portal Tour has a track of its own (owner, 14-11-2026): tools/sounds/the_quiet_engine_remix.ogg, the remix
+Added. The Portal Tour has a track of its own: tools/sounds/the_quiet_engine_remix.ogg, the remix
 of the app tours' track, three minutes long, so the music no longer starts again halfway through the two-minute tour.
 tools/portal_tour.py takes it by default (--music FILE for another); the app tours keep the_quiet_engine.mp3. The
 tour on the wiki's Portal Tour page is recorded again with it.
@@ -792,13 +792,13 @@ now starts the workflow on main and builds nothing itself. The wiki's Developmen
 
 Changelog: 14-11-2026 01:05:10
 
-Fixed. The suite no longer names the suite for Windows devices (owner, 14-11-2026). The notes that said a feature
+Fixed. The suite no longer names the suite for Windows devices. The notes that said a feature
 came from that suite's apps are gone from the six emulator managers, the portal, core and the tools; the examples in the
 tools use this suite's own ps5- tags. Only comments and examples changed: no app works differently.
 
 Changelog: 14-11-2026 00:49:37
 
-Fixed. The suite no longer names the board it was ported from (owner, 14-11-2026: only CROSS-REFERENCE.md does). The
+Fixed. The suite no longer names the board it was ported from (only CROSS-REFERENCE.md does). The
 notes on where code came from are gone from core, HDMI CEC Manager, Fan Control, the tools and the tests; the
 development stand-in's variable is PS5_REPLAY, and tools/ci_state.py asks GitHub as bazzite-console-ci-state. No app
 works differently, except Bazzite Test (its CHANGELOG). Core loses wifi.py, the adapter reader only Bazzite Test
@@ -912,7 +912,7 @@ Manager, which a release's ./install.sh needs. They are now.
 
 Changelog: 13-11-2026 21:05:30
 
-Breaking. The suite stands on its own again, with its own tooling (owner, 13-11-2026: the repository is and stays
+Breaking. The suite stands on its own again, with its own tooling (the repository is and stays
 standalone; the entry below, the tools taken from a Nexus checkout, is undone). Back in the repository: the tools in
 tools/ (apply_design.py, app_tour.py, build_release.py, check_versions.py, ci-local.sh, ci-qt-libs.sh, git-setup.sh,
 stage_app.py, suites.py, tag-release.sh, tour_frames.py, the design panel and the disclaimer hook) with their tests,
@@ -927,7 +927,7 @@ the wiki and the README, Bazzite Test's installer test, the "Changes the board" 
 
 Changelog: 13-11-2026 20:18:54
 
-Breaking. The suite uses the Nexus tools from Nexus and keeps no copy of them (owner, 13-11-2026: one repository per
+Breaking. The suite uses the Nexus tools from Nexus and keeps no copy of them (one repository per
 suite, the tooling in Nexus). It is worked on inside a Nexus checkout, cloned there as bazzite-console/, and every
 job of its workflows starts with Nexus's action, which checks out Nexus at the commit NEXUS_REF names and this
 repository inside it. Removed: the copies of the Nexus tools in tools/ (apply_design.py, app_tour.py,
@@ -948,4 +948,4 @@ portal/apps.toml, now have their wiki chapter, their installer test and their li
 and its categories. The wiki and the README no longer describe Media cards: the portal has none. The installer
 tests stage with the Nexus tools; Bazzite Test's and the release test expect the app in /opt, where its installer
 puts it. tools/check_manifest.py compares a "Changes the board" box with the manifest's text whatever its line
-breaks. portal/apps.toml names Bazzite Test's next release, ps5-bazzite-v0.2.0, its VERSION (owner, 13-11-2026).
+breaks. portal/apps.toml names Bazzite Test's next release, ps5-bazzite-v0.2.0, its VERSION.

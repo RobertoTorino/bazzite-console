@@ -1,6 +1,6 @@
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The withdrawal texts say anymore, where they said any more, and so does the launcher (owner, 28-11-2026). No
+Fixed. The withdrawal texts say anymore, where they said any more, and so does the launcher. No
 fact was wrong.
 
 Changelog: 25-11-2026 17:01:45
@@ -22,29 +22,29 @@ the version and manifest checks. The list never stops the commit.
 
 Changelog: 20-11-2026 17:19:51
 
-Fixed. The last two steps changed places (owner, 20-11-2026: git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press). Step 9 is All runs finished: it waits until GitHub runs nothing more, and git pull stays off until then. Step 10 is Bring in the pin commit, the last thing to press. The line "The release is out and pulled in: ready." (it was "All runs finished, ready.") comes only after that pull.
+Fixed. The last two steps changed places (git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press). Step 9 is All runs finished: it waits until GitHub runs nothing more, and git pull stays off until then. Step 10 is Bring in the pin commit, the last thing to press. The line "The release is out and pulled in: ready." (it was "All runs finished, ready.") comes only after that pull.
 
 Changelog: 20-11-2026 16:52:11
 
-Fixed. The Current release box counts the time the steps of the release worked, not the time since the first step was pressed (owner, 20-11-2026: "very bizarre numbers", 48 min 28 s against 3 min 39 s). A window left open between two steps counted as release time: Get up to date at 15:37, the release at 16:27, and the 40 minutes between them were in it. Counted now: a command that runs here (Get up to date, Commit, Push with CI's jobs, Start), GitHub's CI on the commit and the release run, up to the device test. Not counted: the time the tool waits for a step to be pressed, and the time the tool is closed. The times measured before, waiting included, are no longer the Previous release: until a release is timed the new way, that box shows GitHub's own time.
+Fixed. The Current release box counts the time the steps of the release worked, not the time since the first step was pressed ("very bizarre numbers", 48 min 28 s against 3 min 39 s). A window left open between two steps counted as release time: Get up to date at 15:37, the release at 16:27, and the 40 minutes between them were in it. Counted now: a command that runs here (Get up to date, Commit, Push with CI's jobs, Start), GitHub's CI on the commit and the release run, up to the device test. Not counted: the time the tool waits for a step to be pressed, and the time the tool is closed. The times measured before, waiting included, are no longer the Previous release: until a release is timed the new way, that box shows GitHub's own time.
 
 Changelog: 20-11-2026 14:17:31
 
-Fixed. The time boxes are Previous release, Current release and Deviation (owner, 20-11-2026: "Recorded time is incorrect"; opened for a new release, what is out is the previous one). Previous release is the last release that went out, with the time this tool measured for it, or GitHub's own (its CI and its release run) for one it did not time. Current release is the release being made: its time starts with the first step pressed, runs on this computer's clock and ends when the release on GitHub passed; a dash until a step is pressed. Before, the first box read This release for the release that was out already and counted GitHub's CI and release run only.
+Fixed. The time boxes are Previous release, Current release and Deviation ("Recorded time is incorrect"; opened for a new release, what is out is the previous one). Previous release is the last release that went out, with the time this tool measured for it, or GitHub's own (its CI and its release run) for one it did not time. Current release is the release being made: its time starts with the first step pressed, runs on this computer's clock and ends when the release on GitHub passed; a dash until a step is pressed. Before, the first box read This release for the release that was out already and counted GitHub's CI and release run only.
 
 Changelog: 20-11-2026 13:38:39
 
-Added. Start new release starts by itself, without its question, when CI passes on the commit while the window is open and waited for it (owner, 20-11-2026); a window opened on a commit whose CI passed earlier starts nothing by itself, and release/autostart=false in NRT's settings turns it off. A tenth step, All runs finished (owner, 20-11-2026): after Publish and the pin commit it waits while GitHub still runs something (the wiki, the runs on the portal's tag) and names the runs, then reads "All runs finished, ready."; before, every step had its check while a run went on.
+Added. Start new release starts by itself, without its question, when CI passes on the commit while the window is open and waited for it; a window opened on a commit whose CI passed earlier starts nothing by itself, and release/autostart=false in NRT's settings turns it off. A tenth step, All runs finished: after Publish and the pin commit it waits while GitHub still runs something (the wiki, the runs on the portal's tag) and names the runs, then reads "All runs finished, ready."; before, every step had its check while a run went on.
 
-Fixed. The release's time counts every step up to the device test (owner, 20-11-2026: "Recorded time is incorrect"): its first part runs from the commit the release started from to the end of GitHub's CI on it, so the push with CI's jobs here is in it; it was GitHub's CI alone, 1 min 39 s where the push took 17 minutes. The three time boxes are wider (240 px at least). The first box reads This release only while that release is being made (its run goes on, or its steps are not done), else Latest release, and the second reads Release before it; during steps 1 to 4 the first box read This release for the release that was out already.
+Fixed. The release's time counts every step up to the device test ("Recorded time is incorrect"): its first part runs from the commit the release started from to the end of GitHub's CI on it, so the push with CI's jobs here is in it; it was GitHub's CI alone, 1 min 39 s where the push took 17 minutes. The three time boxes are wider (240 px at least). The first box reads This release only while that release is being made (its run goes on, or its steps are not done), else Latest release, and the second reads Release before it; during steps 1 to 4 the first box read This release for the release that was out already.
 
 Changelog: 20-11-2026 12:37:04
 
-Added. The Nexus release tab shows how long the release took up to its device test, how long the one before it took, and the deviation between the two (owner, 20-11-2026), in three boxes above the steps. A deviation over 2 minutes also shows in an orange banner; under that, and at 0 or less, the box alone says it. The time is GitHub's: CI on the commit the release started from, and from the release commit to the end of the release on GitHub; the waiting between the two and the steps on this computer are not counted. While the release runs, its time is the time so far. The limit is DEVIATION_LIMIT in flow.py, or release/deviation_limit (seconds) in NRT's settings.
+Added. The Nexus release tab shows how long the release took up to its device test, how long the one before it took, and the deviation between the two, in three boxes above the steps. A deviation over 2 minutes also shows in an orange banner; under that, and at 0 or less, the box alone says it. The time is GitHub's: CI on the commit the release started from, and from the release commit to the end of the release on GitHub; the waiting between the two and the steps on this computer are not counted. While the release runs, its time is the time so far. The limit is DEVIATION_LIMIT in flow.py, or release/deviation_limit (seconds) in NRT's settings.
 
 Changelog: 19-11-2026 22:12:37
 
-Fixed. Retract and Remove suite say board instead of console, as do the board checks of a portal release (owner, 19-11-2026: board everywhere).
+Fixed. Retract and Remove suite say board instead of console, as do the board checks of a portal release (board everywhere).
 
 Changelog: 19-11-2026 10:26:39
 
@@ -59,7 +59,7 @@ closes (check-release.sh restore by hand), as tools/check-release.sh does now.
 
 Changelog: 17-11-2026 21:31:02
 
-Fixed. The window's header reads Nexus Release Tool for PS5 (owner, 17-11-2026), so the release tools of
+Fixed. The window's header reads Nexus Release Tool for PS5, so the release tools of
 the two suites can be told apart. The window's title, the menu entry and the notifications keep the name.
 
 Changelog: 17-11-2026 21:24:17
@@ -76,18 +76,17 @@ it writes the release; a check that cannot run holds the release too.
 
 Changelog: 15-11-2026 10:17:45
 
-Breaking. One suite (owner, 15-11-2026): the code for several suites in one repository is gone (the Portals column,
+Breaking. One suite: the code for several suites in one repository is gone (the Portals column,
 the suite chosen in the settings, Nexus's own version and its nexus-v tags, the other suites' workflows). The
 release is release.yml's, the ticker and the notifications show every run of the push, and the commit runs
 tools/check_versions.py and tools/check_manifest.py once. has_release_workflow(), unused since the manual mode went,
 is gone too.
 
-Breaking. No VERSION (owner, 15-11-2026): a development app is never released, so its header names the checkout's
+Breaking. No VERSION: a development app is never released, so its header names the checkout's
 last commit and its time ("5fb1aa8 · 15-11-2026 07:20", core's nexus.header()) where it showed a version, and
 --version prints the same.
 
-Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py (owner,
-15-11-2026): the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
+Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
 
 Fixed. An open incident on githubstatus.com counts as GitHub being down, with its stage (monitoring) in its name:
 the page's indicator goes back to none while an incident is still being monitored. Commit offers the portal bump
@@ -96,19 +95,19 @@ again.
 
 Changelog: 15-11-2026 08:41:40
 
-Fixed. Publish fetches main with the new tag (owner, 15-11-2026), so Bring in the pin commit lights as soon as it
+Fixed. Publish fetches main with the new tag, so Bring in the pin commit lights as soon as it
 ends: the pin commit, pushed with the workflow's token, has no run of its own on main, and the steps showed every
 step done while it was not pulled yet. The steps follow only a release run on main, never one on a tag.
 
 Changelog: 15-11-2026 07:50:10
 
 Fixed. Right after a push, the GitHub pill and the line under the pills wait for GitHub to start the runs of the
-commit pushed (owner, 15-11-2026): until then they showed the runs of the commit before, so a push after a commit
+commit pushed: until then they showed the runs of the commit before, so a push after a commit
 that failed showed as failed, then as passed. While Run CI again runs, its step says so.
 
 Changelog: 15-11-2026 07:21:45
 
-Fixed. Push shows where CI's jobs here stand (owner, 15-11-2026: the push seemed to hang, and a job that failed went
+Fixed. Push shows where CI's jobs here stand (the push seemed to hang, and a job that failed went
 unseen while the line under the pills showed the last push on GitHub as passed): while tools/ci-local.sh runs, the
 step's line and the line under the pills count the jobs done and name a job that failed, and say when the run waits
 for another one. A push that ended badly turns the step red with why (the jobs that failed, where their logs are,
@@ -121,11 +120,11 @@ Changelog: 15-11-2026 06:09:24
 Fixed. A part whose only changes since its last tag are its version, its version copies and a "Release x.y.z."
 entry (or Retract's "Withdrawn:" entry) needs no release any more: Start new release left it out. A portal bump
 with nothing else in it was released as a second portal of the same apps, waiting for a device test of its own, and
-a withdrawn app was released again with its withdrawal (owner, 15-11-2026).
+a withdrawn app was released again with its withdrawal.
 
 Changelog: 15-11-2026 06:09:24
 
-Breaking. The release by hand is gone (owner, 15-11-2026): the tabs 1. Release apps (with the header's Apply),
+Breaking. The release by hand is gone: the tabs 1. Release apps (with the header's Apply),
 2. Pin and release Portal (Pin, Bump portal, Fetch tags), their Publish buttons, the tab Test on this board and the
 release tab's mode for a repository without a release workflow, which pointed to those tabs. Their Bump wrote a
 portal release while the release tab's draft waited for its device test, which then went out as a second release.
@@ -136,7 +135,7 @@ terminal.
 
 Changelog: 15-11-2026 04:16:24
 
-Fixed. Names the suite's renamed apps by their names, ids and keys where it mentions them (owner, 15-11-2026): PS5
+Fixed. Names the suite's renamed apps by their names, ids and keys where it mentions them: PS5
 Board Test, PS5 Bluetooth, PS5 CEC Manager, PS5 Fan Controller, PS5 DatStation, PS5 SFTP Tools, PS5 Webcam, PS5 SSD
 Check, PS5 System Overlay, PS5 Controller and PS5 Upscaler Manager.
 
@@ -160,7 +159,7 @@ of Test on this board no longer look at the suite's system. run.sh takes the che
 
 Changelog: 14-11-2026 01:05:10
 
-Fixed. The tests, their fixture and the examples no longer name the suite for Windows devices (owner, 14-11-2026):
+Fixed. The tests, their fixture and the examples no longer name the suite for Windows devices:
 the second suite in the tests is "ws", with ws- tags and a windows_portal package. Nothing works differently.
 
 Changelog: 14-11-2026 00:36:00

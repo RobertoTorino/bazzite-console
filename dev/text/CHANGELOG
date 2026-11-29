@@ -1,6 +1,6 @@
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The launcher's message for a missing checkout says anymore, where it said any more (owner, 28-11-2026).
+Fixed. The launcher's message for a missing checkout says anymore, where it said any more.
 
 Changelog: 24-11-2026 15:46:27
 
@@ -8,14 +8,14 @@ Fixed. The texts name the dashboard Nexus Dashboard for PS5, its new name.
 
 Changelog: 20-11-2026 20:48:17
 
-Added. The app is named Nexus TTS (owner, 20-11-2026). It was Text to Speech. The window, the menu entry, the README
+Added. The app is named Nexus TTS. It was Text to Speech. The window, the menu entry, the README
 and the wiki say the new name, and the wiki's section is #nexus-tts. The folder dev/text, the package textspeech, the
 APP_ID nexus-text-to-speech, the settings and the speech engine's folder stay as they are. Run dev/text/install.sh
 again to rename an installed menu entry.
 
 Changelog: 18-11-2026 15:27:51
 
-Added. Text to Speech, a Nexus app in dev/text/ (owner, 18-11-2026). It grew from a small Gradio example into a full
+Added. Text to Speech, a Nexus app in dev/text/. It grew from a small Gradio example into a full
 app, and Nexus Dashboard has its tile. The window speaks a text with the Kokoro model on the machine itself and saves
 the speech. It has a voice list (the model's 15 English female voices, American and British, Heart by default), a
 speed (0.50 to 2.00, 0.85 by default), Speak (Ctrl+Enter), Stop (Esc) and Save as (Ogg Vorbis, MP3, FLAC or WAV, 24 kHz
@@ -36,7 +36,7 @@ What it does better than the example:
   piece.
 - An abbreviation, an initial and a lower-case word end no sentence. An empty line is a longer pause.
 
-English female voices only (owner, 18-11-2026). The model's male voices and its voices in other languages are not
+English female voices only. The model's male voices and its voices in other languages are not
 offered, and the engine refuses them. A text with letters of another script is not spoken, and the status line says
 so. Another language in Latin letters cannot be told from English, and is read with English sounds.
 

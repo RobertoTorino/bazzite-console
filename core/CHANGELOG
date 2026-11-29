@@ -32,7 +32,7 @@ defaults are the AppImage as before, so the other managers are unchanged.
 
 Changelog: 28-11-2026 22:12:34
 
-Fixed. gamelog.sh marks an error report as KytyPS5-Native prints it as ERROR as a whole (owner, 28-11-2026): its
+Fixed. gamelog.sh marks an error report as KytyPS5-Native prints it as ERROR as a whole: its
 "--- Error ---" line and what follows, up to the next "--- " line or the " in <source file>:<line>" line that ends it.
 Before, only a line that started with error or told of a crash was ERROR, so the report of a crash came in as INFO
 lines.
@@ -43,7 +43,7 @@ Version 4.10.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The keep page's default line says "Uncheck what you want to keep.", where it said Untick (owner, 28-11-2026).
+Fixed. The keep page's default line says "Uncheck what you want to keep.", where it said Untick.
 The version manager's Add tooltip says "Add your own <emulator> AppImage as a build", where "an" stood before names
 such as PCSX2 and shadPS4. No fact was wrong.
 
@@ -57,11 +57,11 @@ Fixed. gamelog.sh names bash as its shell for shellcheck, so the shell check in 
 
 Changelog: 28-11-2026 15:48:05
 
-Added. platform.notify sends a desktop notification through notify-send, as the run wrappers do (owner, 28-11-2026).
+Added. platform.notify sends a desktop notification through notify-send, as the run wrappers do.
 
 Changelog: 28-11-2026 15:36:57
 
-Added. gamelog.sh writes the emulator log of the game managers' run wrappers (owner, 28-11-2026). Every line has the time and a level: INFO, WARNING or ERROR. Before the game it names the build, the board by its host name, the processor, the game and each controller. It also gives the session, each display by its EDID name, the desktop's mode and the memory left. After the game it gives the exit code with its signal, the time the game ran and the memory left. It copies the system log's out-of-memory kills, GPU faults and core dumps from that time. A start whose wrapper was killed with the game is reported at the next start. No serial number or MAC address is read.
+Added. gamelog.sh writes the emulator log of the game managers' run wrappers. Every line has the time and a level: INFO, WARNING or ERROR. Before the game it names the build, the board by its host name, the processor, the game and each controller. It also gives the session, each display by its EDID name, the desktop's mode and the memory left. After the game it gives the exit code with its signal, the time the game ran and the memory left. It copies the system log's out-of-memory kills, GPU faults and core dumps from that time. A start whose wrapper was killed with the game is reported at the next start. No serial number or MAC address is read.
 
 Changelog: 28-11-2026 13:22:41
 
@@ -69,7 +69,7 @@ Version 4.9.2.
 
 Changelog: 28-11-2026 12:38:25
 
-Fixed. The comments and texts that name an emulator manager use its new name, such as PS5 PCSX2 Manager (owner, 28-11-2026).
+Fixed. The comments and texts that name an emulator manager use its new name, such as PS5 PCSX2 Manager.
 
 Changelog: 28-11-2026 11:31:59
 
@@ -129,8 +129,7 @@ Fixed. widgets.py.orig, an old copy of widgets.py that nothing used, is gone.
 
 Changelog: 22-11-2026 15:19:54
 
-Fixed. StatusText with a name now shows its dot and name in two colors: green for an ok state, red for any other (owner,
-22-11-2026). test_widgets.py checks it.
+Fixed. StatusText with a name now shows its dot and name in two colors: green for an ok state, red for any other. test_widgets.py checks it.
 
 Changelog: 22-11-2026 15:19:00
 
@@ -164,7 +163,7 @@ Added. The refresh symbol is drawn muted while it is off (an app that is busy tu
 
 Changelog: 21-11-2026 10:40:50
 
-Added. The card, a template for a small window (card.py, CardWindow; owner, 21-11-2026): the header with the state,
+Added. The card, a template for a small window (card.py, CardWindow): the header with the state,
 the info symbol and a refresh symbol at the right end of the title row, rows of boxes and pills under it, five on a
 row at most and all as wide as the widest, and a width of exactly a full row. RefreshButton is the refresh symbol, of
 the info symbol's size and look. AppHeader.add_row() gives a row under the second row; a header without one is as it
@@ -186,7 +185,7 @@ up and never started the game.
 
 Added. steam: doubles, what is in Steam more than once (how many shortcuts too many per game, for one Steam user),
 and put_shortcut leaves one shortcut where it recognizes several: the first is replaced, the others go, the latest
-play time kept (owner, 20-11-2026: multiple entries for the same game in Steam).
+play time kept (multiple entries for the same game in Steam).
 
 Changelog: 20-11-2026 13:11:18
 
@@ -195,7 +194,7 @@ Version 4.4.0.
 Changelog: 20-11-2026 03:39:29
 
 Added. builds and builds_dialog: several builds of an emulator side by side, as the version manager of shadPS4's own
-launcher (owner, 20-11-2026). builds keeps each build in a folder of its own with a build.json, "current" pointing to
+launcher. builds keeps each build in a folder of its own with a build.json, "current" pointing to
 the one in use; installs a download after checking it against its SHA-256 (GitHub's digest, or the one a manager
 pins), puts a build in use, deletes one that is not, adds a custom AppImage, tells a replaced member by its size, and
 reads a repository's builds from GitHub (github_builds, github_latest; a file without a SHA-256 is left out).
@@ -234,7 +233,7 @@ Version 4.1.0.
 Changelog: 15-11-2026 10:20:56
 
 Added. nexus.py gives the development apps their header: header() names the checkout's last commit and its time
-(checkout_stamp()) where a released app shows its version (owner, 15-11-2026: the development apps have no
+(checkout_stamp()) where a released app shows its version (the development apps have no
 VERSION).
 It moves into core from dev/core_compat, which is gone: the development apps import bazzite_console_core.
 
@@ -260,7 +259,7 @@ Version 4.0.2.
 
 Changelog: 15-11-2026 04:16:24
 
-Fixed. Names the suite's renamed apps by their names, ids and keys where it mentions them (owner, 15-11-2026): PS5
+Fixed. Names the suite's renamed apps by their names, ids and keys where it mentions them: PS5
 Board Test, PS5 Bluetooth, PS5 CEC Manager, PS5 Fan Controller, PS5 DatStation, PS5 SFTP Tools, PS5 Webcam, PS5 SSD
 Check, PS5 System Overlay, PS5 Controller and PS5 Upscaler Manager.
 

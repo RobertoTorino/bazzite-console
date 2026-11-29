@@ -1,50 +1,50 @@
 Changelog: 28-11-2026 18:12:51
 
 Fixed. The window text says the app's wiki chapter, where it said the app's manual (four places), and afterwards
-became afterward in two notes (owner, 28-11-2026). The launcher says anymore. No fact was wrong.
+became afterward in two notes. The launcher says anymore. No fact was wrong.
 
 Changelog: 28-11-2026 17:23:00
 
 Added. The shadPS4 and PCSX2 cards look at the newest release of all, nightlies included, since both apps now install
-nightlies (owner, 28-11-2026; nightly in the catalog). shadPS4's card compares the dates (its pin is PUBLISHED) and
+nightlies (nightly in the catalog). shadPS4's card compares the dates (its pin is PUBLISHED) and
 says that Install in the app puts a newer nightly in (newest in the catalog).
 
 Changelog: 28-11-2026 17:08:04
 
 Added. Each firmware card shows its Sony pages as links on the card, and each emulator card links to its project and
-its latest release on GitHub (owner, 28-11-2026). Every link on a card opens in the browser, the card's text too.
+its latest release on GitHub. Every link on a card opens in the browser, the card's text too.
 Vita3K's link goes to Vita3K/Vita3K (project in the catalog), not to the repository of its builds. The PlayStation
-Portal page is the one the owner named (en-sg). The catalog has the newer KytyPS5-Native, RPCS3, Vita3K and Xenia
+Portal page is the one asked for (en-sg). The catalog has the newer KytyPS5-Native, RPCS3, Vita3K and Xenia
 pins.
 
 Changelog: 28-11-2026 12:38:25
 
-Fixed. The comments and texts that name an emulator manager use its new name, such as PS5 PCSX2 Manager (owner, 28-11-2026).
+Fixed. The comments and texts that name an emulator manager use its new name, such as PS5 PCSX2 Manager.
 
 Changelog: 28-11-2026 12:17:30
 
-Fixed. The catalog lists the programs that the portal, the apps and core run and that it lacked (owner, 28-11-2026: add them).
+Fixed. The catalog lists the programs that the portal, the apps and core run and that it lacked (add them).
 It has 51 more tools, 79 in all, and 104 more sources, each found in the code.
 Board Test had no tools listed, and now has its own, as the twin lists them.
 pkexec is optional for SFTP Tools, not required. The app offers the local SSH server only where systemctl and pkexec are there.
 firewall-cmd's description says what the program is, since Board Test uses it too.
 Core counts as installed while any app is installed, because every app carries it. Before, core's tools showed as not needed.
-The test that each tool is named in the code of each owner reads core/ and portal/ for the owners core and portal.
+The test that each tool is named in the code of the part that uses it reads core/ and portal/ for core and portal.
 The test's TOOLS set has the new tools.
 
 Changelog: 28-11-2026 11:51:20
 
-Added. An Emulators section follows the firmware (owner, 28-11-2026). It has a card for each emulator manager: KytyPS5, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.
+Added. An Emulators section follows the firmware. It has a card for each emulator manager: KytyPS5, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.
 A card shows the build the manager was tested with and the latest release on GitHub.
 PCSX2, PPSSPP, RPCS3 and shadPS4 are compared with their latest stable release. KytyPS5, Vita3K and Xenia publish builds only.
 A newer one stays on the card until a release of the manager has it, and the hourly reminder names it once. Nothing is installed from here.
 The pins and repositories are read from each manager's emulator.py by --sync-upstreams, and tests/test_upstreams.py fails while the catalog misses a manager.
 This brings back what the change of 28-11-2026 00:38:32 removed, with Nexus's GitHub check: a sign-in with gh raises GitHub's limit from 60 to 5,000 requests an hour.
-The Check again button's icon is drawn 1.5 pixels heavier, so it matches the bold Fix beside it (owner, 28-11-2026).
+The Check again button's icon is drawn 1.5 pixels heavier, so it matches the bold Fix beside it.
 
 Changelog: 28-11-2026 11:31:59
 
-Added. Nexus Deps is called Nexus Dependencies for PS5 now (owner, 28-11-2026). The window, the menu entry, the notifications and the wiki use that name.
+Added. Nexus Deps is called Nexus Dependencies for PS5 now. The window, the menu entry, the notifications and the wiki use that name.
 The PS5 system software card and the PlayStation Portal card read the newest version from Sony's system software pages.
 A new version there is news once, as on the PS4 card. Both cards were checked on the device before.
 Each firmware card's information box links to Sony's pages for it.
@@ -52,7 +52,7 @@ The DualSense card links to Sony's steps to update a DualSense on a PC or PS5, a
 
 Changelog: 28-11-2026 00:38:32
 
-Breaking. Nexus Deps no longer lists the emulators (owner, 28-11-2026). Each emulator manager fetches the versions
+Breaking. Nexus Deps no longer lists the emulators. Each emulator manager fetches the versions
 from GitHub and installs the one you choose, and that is the only way to choose one. The GitHub cards, their pins
 and the check that every emulator app is listed are gone. The window's section is called Firmware now and holds
 Sony's firmware cards. `--sync-upstreams` reads only the names and launchers of the apps from `apps.toml`.
@@ -61,7 +61,7 @@ Changelog: 24-11-2026 16:36:23
 
 Added. The catalog lists PS5 GPU Manager and what it uses that the catalog has: memtest_vulkan, vkpeak, vkmark,
 glmark2, sudo, journalctl, pkexec, systemctl, PyQt6 and PyQt6-Charts. It also lists cyan-skillfish-governor-smu,
-busctl and radeontop for it, as the twin does (owner, 24-11-2026). The governor's description says it is made for the
+busctl and radeontop for it, as the twin does. The governor's description says it is made for the
 BC-250's GPU.
 
 Changelog: 24-11-2026 15:46:27
@@ -125,16 +125,15 @@ Added. The Sony cards: DualSense firmware (with PS5 Controller), PS4 system soft
 
 Changelog: 15-11-2026 10:17:45
 
-Breaking. One suite (owner, 15-11-2026): the repository is the suite, so --suite is gone, the catalog is
+Breaking. One suite: the repository is the suite, so --suite is gone, the catalog is
 catalogs/bazzite-console.toml, and catalogs/upstreams.json lists an app without its suite. An upstream's card names
 the app alone.
 
-Breaking. No VERSION (owner, 15-11-2026): a development app is never released, so its header names the checkout's
+Breaking. No VERSION: a development app is never released, so its header names the checkout's
 last commit and its time ("5fb1aa8 · 15-11-2026 07:20", core's nexus.header()) where it showed a version, and
 --version prints the same. The GitHub requests say nexus-deps.
 
-Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py (owner,
-15-11-2026): the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
+Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
 
 Fixed. The code for Decky Loader is gone: the suite has no Decky app, and its loader.py glob matched the webcam's
 firmware loader. The catalog lists core and its PyQt6, as core/pyproject.toml asks. Rust's card names Remote Play's
@@ -147,7 +146,7 @@ stopped on "PyQt6 names board, which has no [app.board]".
 
 Changelog: 15-11-2026 04:16:24
 
-Fixed. Names the suite's renamed apps by their names, ids and keys where it mentions them (owner, 15-11-2026): PS5
+Fixed. Names the suite's renamed apps by their names, ids and keys where it mentions them: PS5
 Board Test, PS5 Bluetooth, PS5 CEC Manager, PS5 Fan Controller, PS5 DatStation, PS5 SFTP Tools, PS5 Webcam, PS5 SSD
 Check, PS5 System Overlay, PS5 Controller and PS5 Upscaler Manager.
 

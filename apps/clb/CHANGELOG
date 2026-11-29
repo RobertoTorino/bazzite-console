@@ -21,7 +21,7 @@ Release 1.10.1.
 
 Changelog: 28-11-2026 18:12:51
 
-Fixed. The wiki link in the window's introduction is labeled Wiki, where it said Manual (owner, 28-11-2026). No fact
+Fixed. The wiki link in the window's introduction is labeled Wiki, where it said Manual. No fact
 was wrong.
 
 Changelog: 28-11-2026 16:24:23
@@ -74,7 +74,7 @@ Release 1.6.0.
 Changelog: 21-11-2026 10:50:07
 
 Fixed. Refresh is the round refresh symbol at the right end of the title row, of the info symbol's size, and no
-longer a button there (owner, 21-11-2026: no button or pill alone in the title row).
+longer a button there (no button or pill alone in the title row).
 
 Changelog: 20-11-2026 19:26:09
 
@@ -112,8 +112,7 @@ Release 1.0.2.
 Changelog: 15-11-2026 03:22:26
 
 Fixed. The uninstall on a computer where the app is not installed says so ("… is not installed: nothing to remove.")
-and stops, without asking for the sudo password; it listed its removal steps for what was never there (owner,
-15-11-2026). With anything of the app there, it uninstalls as before.
+and stops, without asking for the sudo password; it listed its removal steps for what was never there. With anything of the app there, it uninstalls as before.
 
 Changelog: 14-11-2026 13:58:40
 
