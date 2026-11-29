@@ -8,8 +8,8 @@
 [apps.board]
 name = "PS5 Board Test"
 summary = "Read-only system details for PlayStation 5 hardware running Bazzite."
-tag = "ps5-board-v0.16.0"
-sha256 = "0bbbd36fc36459d115d3003295960afbae02700fab3809b5c7ea1f66ecf36eeb"
+tag = "ps5-board-v0.16.1"
+sha256 = ""
 required = true
 changes_board = false
 category = "sustainable"
@@ -21,8 +21,8 @@ launch = [["Open", "~/.local/bin/ps5-board-test"]]
 [apps.upscaler]
 name = "PS5 Upscaler Manager"
 summary = "Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games."
-tag = "ps5-upscaler-v0.12.0"
-sha256 = "d5f47d4b9f897d1f0bf9e6fd08c7416a26b922864f6898ed3016c04ffb1cee45"
+tag = "ps5-upscaler-v0.12.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "graphics"
@@ -34,8 +34,8 @@ launch = [["Open", "~/.local/bin/ps5-upscaler"]]
 [apps.rpcs3]
 name = "PS5 RPCS3 Manager"
 summary = "Install RPCS3 for PS3 games, manage game libraries, and add games to Game Mode."
-tag = "ps5-rpcs3-v1.12.0"
-sha256 = "08e1d17d27743f57b2e45c5a87589ab4a260ee2b550801a84fa69bfac646ee6c"
+tag = "ps5-rpcs3-v1.12.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -47,8 +47,8 @@ launch = [["Open", "~/.local/bin/ps5-rpcs3-manager"]]
 [apps.remoteplay]
 name = "Remote Play"
 summary = "Find, wake, and register PS4 and PS5 consoles on the network, and stream Remote Play."
-tag = "ps5-remoteplay-v1.11.0"
-sha256 = "81389481d185d12ddce2612a159d9d0920aff603fc8e912329dbaf51aacb5509"
+tag = "ps5-remoteplay-v1.11.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -60,8 +60,8 @@ launch = [["Open", "~/.local/bin/ps5-remoteplay"]]
 [apps.clb]
 name = "XBOX Remote Play"
 summary = "Stream XBOX consoles or XBOX Cloud Gaming after signing in with a Microsoft account."
-tag = "ps5-clb-v1.11.0"
-sha256 = "560cdf8ac0400cb4edaf4721de49e0c9305569f26439b9dea0e9860d10b4997a"
+tag = "ps5-clb-v1.11.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -73,8 +73,8 @@ launch = [["Open", "~/.local/bin/ps5-xbox-remoteplay"]]
 [apps.shadps4]
 name = "PS5 shadPS4 Manager"
 summary = "Install shadPS4 for PS4 games, manage game libraries, and add games to Game Mode."
-tag = "ps5-shadps4-v1.12.0"
-sha256 = "131688386749bd00538b59d17c40d625e36c13070d798785f7b7896d6d6635c6"
+tag = "ps5-shadps4-v1.12.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -86,8 +86,8 @@ launch = [["Open", "~/.local/bin/ps5-shadps4-manager"]]
 [apps.datstation]
 name = "PS5 DatStation"
 summary = "Play a PlayStation quiz and explore console history, system versions, region codes, manuals, and news."
-tag = "ps5-datstation-v1.11.0"
-sha256 = "ac9f554113716330b16c5b276e29c0095e9832c6081b52f27c61a41afc1e0b98"
+tag = "ps5-datstation-v1.11.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -99,8 +99,8 @@ launch = [["Open", "~/.local/bin/ps5-datstation"]]
 [apps.ppsspp]
 name = "PS5 PPSSPP Manager"
 summary = "Install PPSSPP for PSP games, manage game libraries, and add games to Game Mode."
-tag = "ps5-ppsspp-v1.11.0"
-sha256 = "6b7f2a1feaf2a1c6a32695aa1e21451a2e6cec7df443be6bd398a72ea280cbd9"
+tag = "ps5-ppsspp-v1.11.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -112,8 +112,8 @@ launch = [["Open", "~/.local/bin/ps5-ppsspp-manager"]]
 [apps.pcsx2]
 name = "PS5 PCSX2 Manager"
 summary = "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode."
-tag = "ps5-pcsx2-v1.12.0"
-sha256 = "c3c1a93c0bdccf9e5cec8c9f0c96e21b6512cb1e4141a524e0fbc77b50c1f6b9"
+tag = "ps5-pcsx2-v1.12.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -125,8 +125,8 @@ launch = [["Open", "~/.local/bin/ps5-pcsx2-manager"]]
 [apps.vita3k]
 name = "PS5 Vita3K Manager"
 summary = "Install Vita3K for PS Vita games and add installed titles to Game Mode."
-tag = "ps5-vita3k-v1.13.0"
-sha256 = "ac68c987a96281131911df6f97597a11b1c8b28bd1f4c0d4a59b4a39c56b903f"
+tag = "ps5-vita3k-v1.13.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -138,8 +138,8 @@ launch = [["Open", "~/.local/bin/ps5-vita3k-manager"]]
 [apps.xenia]
 name = "PS5 Xenia Manager"
 summary = "Install Xenia Canary for XBOX 360 games and add games to Game Mode."
-tag = "ps5-xenia-v1.13.0"
-sha256 = "5298c2091201daa7d3359e85c4abf70cca6c1d54a5501cb1fae88134d667547b"
+tag = "ps5-xenia-v1.13.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -151,8 +151,8 @@ launch = [["Open", "~/.local/bin/ps5-xenia-manager"]]
 [apps.sftp]
 name = "PS5 SFTP Tools"
 summary = "Transfer files over SFTP and manage SSH servers on Bazzite hosts."
-tag = "ps5-sftp-v1.12.0"
-sha256 = "f042d60b4e2589ca9e23d17316d87ebf568f232ab03508956a7b42b3e8f1dc59"
+tag = "ps5-sftp-v1.12.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "Starting or configuring an SSH server changes the local or remote Bazzite host. Starting the local server enables it at boot and may open the firewall for SSH. Review access and firewall rules before enabling it."
@@ -165,8 +165,8 @@ launch = [["Open", "~/.local/bin/ps5-sftp-tools"]]
 [apps.webcam]
 name = "PS5 Webcam"
 summary = "Use supported Sony PlayStation cameras as webcams on Bazzite."
-tag = "ps5-webcam-v1.12.0"
-sha256 = "dda95245ee7ea4924e439c4a914d81b03cce6eb4988021d0872a0c49320f2a4b"
+tag = "ps5-webcam-v1.12.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "Allow access installs a system-wide udev rule for supported camera identifiers. A per-user service loads camera firmware when the camera connects. The udev rule is removed when the app is uninstalled."
@@ -179,8 +179,8 @@ launch = [["Open", "~/.local/bin/ps5-webcam"]]
 [apps.controller]
 name = "PS5 Controller"
 summary = "Manage DualSense and DualSense Edge controllers on Bazzite."
-tag = "ps5-controller-v1.12.0"
-sha256 = "4bf20f0663127f25781fe233d75bc644ae257e8e295c531d6d5f45c286d9df26"
+tag = "ps5-controller-v1.12.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "utilities"
@@ -192,8 +192,8 @@ launch = [["Open", "~/.local/bin/ps5-controller"]]
 [apps.ssd]
 name = "PS5 SSD Check"
 summary = "Inspect drive health and information exposed by Bazzite; run an optional filesystem speed test."
-tag = "ps5-ssd-v1.13.0"
-sha256 = "4a424ae1ef09c23e1313c4bddd68a5dbac20e4ee7c6c66ef5e2b2cf76aeb93f6"
+tag = "ps5-ssd-v1.13.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "utilities"
@@ -205,8 +205,8 @@ launch = [["Open", "~/.local/bin/ps5-ssd-check"]]
 [apps.overlay]
 name = "PS5 System Overlay"
 summary = "A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values."
-tag = "ps5-overlay-v1.11.0"
-sha256 = "24561480d2b6fcaecb4d46d149d30eeb0c01afbae16aa39e9d89516e77b937ab"
+tag = "ps5-overlay-v1.11.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "sustainable"
@@ -218,8 +218,8 @@ launch = [["Open", "~/.local/bin/ps5-system-overlay"]]
 [apps.fan]
 name = "PS5 Fan Controller"
 summary = "The PS5's temperatures and fan, and a thermal guard that warns, cools and shuts down cleanly at a critical temperature."
-tag = "ps5-fan-v2.11.0"
-sha256 = "2bea15c296797e84a4ff91a6598ee21db8395e9e899e75995359e9e6666004a7"
+tag = "ps5-fan-v2.11.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -241,8 +241,8 @@ launch = [["Open", "~/.local/bin/ps5-fan-controller"]]
 [apps.compute]
 name = "PS5 CU Unlock"
 summary = "Tell bad CUs apart from an unstable CU unlock, and apply a tested unlock."
-tag = "ps5-compute-v1.2.0"
-sha256 = "319c29517d14eafbddac4bed4dfca1b61f74073758a205b515673e154bd513b7"
+tag = "ps5-compute-v1.3.0"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -266,8 +266,8 @@ launch = [["Open", "~/.local/bin/ps5-bisect-gui"]]
 [apps.cores]
 name = "PS5 Core Unlock"
 summary = "Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock."
-tag = "ps5-cores-v1.0.2"
-sha256 = "88a25eec69288be0b673fced790694f1735082d5107f57a0e0f9c6157fca2c22"
+tag = "ps5-cores-v1.1.0"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -290,8 +290,8 @@ launch = [["Open", "~/.local/bin/ps5-cores-bisect-gui"]]
 [apps.gpu]
 name = "PS5 GPU Manager"
 summary = "Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups."
-tag = "ps5-gpu-v0.1.3"
-sha256 = "d0b897f9506f3c893a3bab2d33013097cff010df317a3135a1ea708b7a5afa3e"
+tag = "ps5-gpu-v0.1.4"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -317,8 +317,8 @@ launch = [["Open", "~/.local/bin/ps5-governor-manager"]]
 [apps.cec]
 name = "PS5 CEC Manager"
 summary = "Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC."
-tag = "ps5-cec-v2.12.0"
-sha256 = "a476b37952abaef1bb5d3535170ea698791cad7e5d2246c1bca044b5e9b45692"
+tag = "ps5-cec-v2.12.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -340,8 +340,8 @@ launch = [["Open", "~/.local/bin/ps5-cec-manager"]]
 [apps.bluetooth]
 name = "PS5 Bluetooth"
 summary = "Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed."
-tag = "ps5-bluetooth-v0.12.0"
-sha256 = "8a61d46511a8c2cda2b477dca27a39baa27c69002c3b09e6ce6bd44ca404a726"
+tag = "ps5-bluetooth-v0.12.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "utilities"
@@ -353,8 +353,8 @@ launch = [["Open", "~/.local/bin/ps5-bluetooth"]]
 [apps.quickfix]
 name = "PS5 Quickfix"
 summary = "Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed."
-tag = "ps5-quickfix-v0.12.0"
-sha256 = "8a1ca4f6add80c3beea9be345dc451966cecf1470cc035033aaf8b6e2d587992"
+tag = "ps5-quickfix-v0.12.1"
+sha256 = ""
 required = true
 changes_board = false
 category = "utilities"
@@ -434,8 +434,8 @@ saved. Nothing is written to the board's firmware. To undo it, edit the line bac
 [apps.password]
 name = "PS5 Password Generator"
 summary = "Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere."
-tag = "ps5-password-v0.10.0"
-sha256 = "59c073c19d9df64f2afe60d127cc5e47e923e633148b255d73f00f873d524e1a"
+tag = "ps5-password-v0.10.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "utilities"
@@ -447,8 +447,8 @@ launch = [["Open", "~/.local/bin/ps5-password"]]
 [apps.turing]
 name = "PS5 Turing Screen"
 summary = "CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\")."
-tag = "ps5-turing-v0.6.0"
-sha256 = "b5ecea6b53af6b1d01c6e0e55fd12b6b3601d8f6595fbfe2ad784a05037338e9"
+tag = "ps5-turing-v0.6.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "utilities"
@@ -460,8 +460,8 @@ launch = [["Open", "~/.local/bin/ps5-turing-screen"]]
 [apps.kytyps5]
 name = "PS5 KytyPS5 Manager"
 summary = "PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam."
-tag = "ps5-kytyps5-v0.4.0"
-sha256 = "44d9a8445950204a2f4995c058d58bc28cdae6fd1aac3e07f82c35472c4079a4"
+tag = "ps5-kytyps5-v0.4.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
