@@ -1,3 +1,12 @@
+Changelog: 29-11-2026 12:10:16
+
+Added. A share symbol beside the refresh symbol shares the test's results as one file. It opens KDE's share
+list, with ways such as Google Drive, email or a phone. Without a share list, the file's folder opens.
+The file is plain JSON text, named `ps5-core-unlock-results-<computer name>.json`. It holds every result file and
+log and one sha256 of them all. The files tied to one boot stay out. After a fresh install, step 1 has a
+**Load** pill while there are no results. It asks first, names this board's computer name and loads such a
+file back. Then only Install and a restart are left. A file whose sha256 check fails loads nothing.
+
 Changelog: 28-11-2026 13:22:41
 
 Release 1.0.2.

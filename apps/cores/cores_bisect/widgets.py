@@ -9,7 +9,8 @@ from __future__ import annotations
 import subprocess
 
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import (
     QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QLabel, QLineEdit,
     QScrollBar, QSizePolicy, QSlider, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
@@ -274,6 +275,37 @@ class RefreshButton(QToolButton):
             f"background:{ACCENT}; font-weight:800; padding:0 0 2px 0; }}"
             "QToolButton:hover, QToolButton:focus { border-color:white; }"
             f"QToolButton:disabled {{ background:{muted()}; border-color:{muted()}; }}")
+
+
+class ShareButton(QToolButton):
+    """A small round share symbol, of the RefreshButton's size and look, three dots joined by two lines as on a phone
+    (owner, 29-11-2026). No font has the symbol, so it is drawn. Off, it is gray."""
+
+    SIZE = InfoButton.SIZE
+
+    def __init__(self, tooltip: str = "Share", parent: QWidget | None = None):
+        super().__init__(parent)
+        self.setToolTip(tooltip)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFixedSize(self.SIZE, self.SIZE)
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        size = self.SIZE
+        painter.setPen(QPen(QColor("white" if self.hasFocus() or self.underMouse() else
+                                   ACCENT if self.isEnabled() else muted()), 1))
+        painter.setBrush(QColor(ACCENT if self.isEnabled() else muted()))
+        painter.drawEllipse(self.rect().adjusted(0, 0, -1, -1))
+        top, middle, bottom = (QPointF(size * 0.64, size * 0.30), QPointF(size * 0.34, size * 0.50),
+                               QPointF(size * 0.64, size * 0.70))
+        painter.setPen(QPen(QColor("white"), max(1.5, size / 14)))
+        painter.drawLine(top, middle)
+        painter.drawLine(middle, bottom)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("white"))
+        for point in (top, middle, bottom):
+            painter.drawEllipse(point, size * 0.11, size * 0.11)
 
 
 class RoundedToolTip(QObject):

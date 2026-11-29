@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""results.py writes the test's results into one JSON file and loads them back: the boot's files stay out, and a file
+whose sha256 check fails loads nothing."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from cores_bisect import progress, results, share
+
+
+def make_results(folder):
+    (folder / "logs").mkdir(parents=True)
+    (folder / "config").write_text("BASE_CORES=0 1 2 4 5 6\nROUNDS=3\nTIME=600\nPHASE=bisect\nNEW_CORES=3 7\n")
+    (folder / "runs.tsv").write_text("2026-11-24 04:35:08\tabcd1234\t1\tcontrol\t0-11\tPASS\n")
+    (folder / "tools-wizard").write_text("step=4\n")
+    (folder / "logs" / "r1-control.log").write_text("passed\n")
+    for name in results.BOOT_FILES:
+        (folder / name).write_text("boot\n")
+    (folder / "mprime").mkdir()
+    (folder / "mprime" / "results.txt").write_bytes(b"x")
+    return folder
+
+
+def rewrite(path, change, sha=True):
+    """The file again, after change(body) on its JSON. sha=True writes a matching sha256, as a deliberate edit could."""
+    body = json.loads(path.read_text())
+    change(body)
+    if sha:
+        body["sha256"] = results._sha256(body["board"], body["files"])
+    path.write_text(json.dumps(body))
+
+
+def test_round_trip(tmp_path, monkeypatch):
+    monkeypatch.setattr(results, "board_name", lambda: "ps5-1")
+    folder = make_results(tmp_path / "a")
+    (folder / "logs" / "odd.log").write_bytes(b"\xff\xfe not utf-8\n")
+    path = results.pack(folder, tmp_path / "out")
+    assert path.name == "ps5-core-unlock-results-ps5-1.json"
+    body = json.loads(path.read_text())
+    assert body["board"] == "ps5-1"
+    assert sorted(body["files"]) == ["config", "logs/odd.log", "logs/r1-control.log", "runs.tsv",
+                                     "tools-wizard"]
+    assert body["files"]["config"].startswith("BASE_CORES=0 1 2 4 5 6\n")
+    target = tmp_path / "b"
+    assert results.unpack(path, target) == 5
+    assert (target / "runs.tsv").read_text().endswith("PASS\n")
+    assert (target / "logs" / "r1-control.log").read_text() == "passed\n"
+    assert (target / "logs" / "odd.log").read_bytes() == b"\xff\xfe not utf-8\n"
+    assert progress.load(target).new_cores == [3, 7]
+
+
+def test_boot_files_and_folders_stay_out(tmp_path):
+    names = [name for name, _ in results.shared_files(make_results(tmp_path / "a"))]
+    assert not set(names) & results.BOOT_FILES
+    assert "mprime/results.txt" not in names
+    assert not results.has_results(tmp_path / "empty")
+
+
+@pytest.mark.parametrize("change", [
+    lambda body: body["files"].update({"config": "PHASE=control\n"}),    # a changed result
+    lambda body: body["files"].pop("tools-wizard"),                                    # a result missing
+    lambda body: body.update(board="ps5-2"),                                         # another board's name
+])
+def test_changed_file_loads_nothing(tmp_path, change):
+    path = results.pack(make_results(tmp_path / "a"), tmp_path / "out")
+    rewrite(path, change, sha=False)
+    with pytest.raises(ValueError, match="sha256"):
+        results.unpack(path, tmp_path / "b")
+    assert not (tmp_path / "b").exists()
+
+
+@pytest.mark.parametrize("name", ["../outside", "/tmp/outside", "mprime/results.txt", "logs/../../outside"])
+def test_path_outside_the_folder_loads_nothing(tmp_path, name):
+    path = results.pack(make_results(tmp_path / "a"), tmp_path / "out")
+    rewrite(path, lambda body: body["files"].update({name: "evil\n"}))
+    with pytest.raises(ValueError, match="other files"):
+        results.unpack(path, tmp_path / "b")
+    assert not (tmp_path / "b").exists() and not (tmp_path / "outside").exists()
+
+
+def test_other_file_is_refused(tmp_path):
+    other = tmp_path / "holiday.json"
+    other.write_text("{}")
+    with pytest.raises(ValueError, match="not a results file"):
+        results.unpack(other, tmp_path / "b")
+    for text in ("not json", "[]", '{"board": "x"}', '{"board": "x", "files": {"a": 1}, "sha256": ""}'):
+        broken = tmp_path / "ps5-cu-unlock-results-x.json"
+        broken.write_text(text)
+        with pytest.raises(ValueError, match="not a results file"):
+            results.unpack(broken, tmp_path / "b")
+
+
+def test_share_widget(tmp_path):
+    file = tmp_path / "ps5-core-unlock-results-ps5-1.json"
+    argv, env = share.command(file, tmp_path / "list", {"XDG_DATA_DIRS": "/usr/share"})
+    assert argv == ["plasmawindowed", share.WIDGET_ID]
+    assert env["XDG_DATA_DIRS"] == f"{tmp_path / 'list'}:/usr/share"
+    package = tmp_path / "list" / "plasma" / "plasmoids" / share.WIDGET_ID
+    qml = (package / "contents" / "ui" / "main.qml").read_text()
+    assert qml.startswith("// SPDX-License-Identifier: GPL-3.0-or-later")
+    assert f'"urls": ["{file.as_uri()}"]' in qml
+    assert '"mimeType": "application/json"' in qml
+    assert share.WIDGET_ID in (package / "metadata.json").read_text()

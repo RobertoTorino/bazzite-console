@@ -26,15 +26,18 @@ Same boot, Hardware log) pills at its right end (owner, 24-11-2026)."""
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
-from PyQt6.QtCore import QByteArray, QSettings, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtCore import (
+    QByteArray, QProcess, QProcessEnvironment, QSettings, Qt, QTimer, QUrl, pyqtSignal,
+)
+from PyQt6.QtGui import QDesktopServices, QPixmap
 from PyQt6.QtWidgets import (
-    QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QScrollArea,
+    QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QScrollArea,
     QSpinBox, QVBoxLayout, QWidget,
 )
 
-from . import APP_NAME, LOGO_PATH, __version__, notify, progress, resume
+from . import APP_NAME, LOGO_PATH, __version__, notify, progress, results, resume, share
 from .core_map import LEGEND, CoreMap
 from .gate import check as gate_check
 from .options import (
@@ -44,7 +47,9 @@ from .options import (
 from .runner import UnlockRunner
 from .session import ScriptSession
 from .theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
-from .widgets import HelpDialog, InfoButton, MetricBox, Pill, RefreshButton, SudoDialog, TogglePill, same_width
+from .widgets import (
+    HelpDialog, InfoButton, MetricBox, Pill, RefreshButton, ShareButton, SudoDialog, TogglePill, same_width,
+)
 
 TASKBAR = 80                            # the room kept free under the window, for a taskbar
 WIDTH = 900                             # as CU Unlock: it opens this wide, and is never narrower
@@ -292,6 +297,10 @@ class MainWindow(QWidget):
         self.refresh_button = RefreshButton("Reads the test's results, the cores and the boot unlock again")
         self.refresh_button.clicked.connect(self.refresh)
         title_row.addWidget(self.refresh_button)
+        # The results as one file, for Google Drive, email or a phone: KDE's share list (owner, 29-11-2026).
+        self.share_button = ShareButton("Shares the test's results as one file")
+        self.share_button.clicked.connect(self._share)
+        title_row.addWidget(self.share_button)
         right.addLayout(title_row)
         boxes = QHBoxLayout()
         boxes.setSpacing(8)
@@ -638,6 +647,12 @@ class MainWindow(QWidget):
         self._render_boxes()
         page = (self._page_scan, self._page_control, self._page_unlock, self._page_cores, self._page_install)[view]
         heading, lines, actions, hint, nxt = page()
+        has_results = results.has_results()
+        self.share_button.setEnabled(has_results)
+        if view == 0 and not has_results:
+            # After a fresh install: the results shared from this board earlier (owner, 27-11-2026).
+            actions = [*actions, ("Load", "Saved results", "Loads a results file shared from this board before.",
+                                  BLUE, self._load)]
         if self.countdown:
             what = "Restarting" if self.countdown_action == "restart" else "Going on"
             actions = [("Restart now" if self.countdown_action == "restart" else "Go on now",
@@ -1128,6 +1143,42 @@ class MainWindow(QWidget):
         resume.disarm()
         progress.forget()
         self._run("reset", ["--reset"])
+
+    def _share(self) -> None:
+        path = results.pack()
+        if share.available():
+            argv, env = share.command(path, results.share_dir().parent / "share-list")
+            proc = QProcess(self)
+            proc.setProgram(argv[0])
+            proc.setArguments(argv[1:])
+            environment = QProcessEnvironment()
+            for key, value in env.items():
+                environment.insert(key, value)
+            proc.setProcessEnvironment(environment)
+            if proc.startDetached()[0]:
+                return
+        QMessageBox.information(self, APP_NAME, f"The system has no share list, so the folder with {path.name} "
+                                "opens.\n\nSend the file from there.")
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
+    def _load(self) -> None:
+        name, _ = QFileDialog.getOpenFileName(self, "Load saved results", str(Path.home()),
+                                              f"Results files ({results.FILE_PREFIX}-*{results.SUFFIX})")
+        if not name:
+            return
+        answer = QMessageBox.question(
+            self, APP_NAME,
+            f"Load the results in {Path(name).name}?\n\n"
+            f"This board's name is {results.board_name()}.\n"
+            "Results are only valid on the board that ran the test.")
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            results.unpack(Path(name))
+        except ValueError as exc:
+            QMessageBox.warning(self, APP_NAME, str(exc))
+            return
+        self.refresh()
 
     def _report(self) -> None:
         self.show_details(True)

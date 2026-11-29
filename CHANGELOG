@@ -1,3 +1,9 @@
+Changelog: 29-11-2026 12:45:26
+
+Added. Every README has a platform badge after the license badge: "PS5 · Bazzite", in the suite's purple
+(owner, 29-11-2026). The development apps in dev/ are Nexus's and have none. tools/new_app.py writes it for a new
+app, and tools/tests/test_readme_badges.py checks it.
+
 Changelog: 28-11-2026 18:26:29
 
 Fixed. The upstream check's reports (tools/check_upstream.py), which become the weekly GitHub issue, say "anymore"

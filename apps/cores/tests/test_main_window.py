@@ -477,3 +477,38 @@ def test_every_step_has_one_thing_to_do(qapp, results, online):
             results(phase="bisect", runs=control() + new_cores())
         w = window()
         assert len(primary(w)) == 1 and w.step_boxes[w.step].slot.count() == 1, setup
+
+
+def test_share_and_load(qapp, home, online, runs, yes, monkeypatch, tmp_path):
+    """No results: the share symbol is off and step 1 offers Load. Load puts a shared file back, and the window goes
+    on where the test stood. Share writes the file and opens KDE's share list."""
+    from cores_bisect import results as results_file
+    from cores_bisect.widgets import ShareButton
+    w = window()
+    assert isinstance(w.share_button, ShareButton) and not w.share_button.isEnabled()
+    assert w.pill("Load") is not None
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "config").write_text("BASE_CORES=0 1 2 4 5 6\nROUNDS=3\nTIME=60\nLOAD_TOOL=stress-ng\nRAS=0\n"
+                                  "BASE_THREADS=12\nNEW_CORES=3 7\nPHASE=bisect\n")
+    (other / "runs.tsv").write_text("".join(
+        f"2026-11-24 04:35:08\tabcd1234\t{r}\t{item}\t0-11\t{outcome}\t0\t0\t63\t3493\t-\t60\tstress-ng\t0\n"
+        for r, item, outcome in control() + new_cores()))
+    (other / "lastboot").write_text(progress.boot_id() + "\n")
+    path = results_file.pack(other, tmp_path / "out")
+    monkeypatch.setattr(main_window.QFileDialog, "getOpenFileName", lambda *a, **k: (str(path), ""))
+    online[:] = ALL
+    w.pill("Load").click()
+    folder = progress.state_dir()
+    assert w.step == 4 and primary(w) == ["Install"] and w.share_button.isEnabled()
+    assert w.pill("Load") is None
+    assert not (folder / "lastboot").exists()                        # tied to the boot it ran in
+
+    started = []
+    monkeypatch.setattr(main_window.share, "available", lambda: True)
+    monkeypatch.setattr(main_window.QProcess, "startDetached", lambda self: started.append(
+        (self.program(), self.arguments(), self.processEnvironment().value("XDG_DATA_DIRS"))) or (True, 1))
+    w.share_button.click()
+    assert started[0][:2] == ("plasmawindowed", [main_window.share.WIDGET_ID])
+    assert started[0][2].startswith(str(results_file.share_dir().parent / "share-list"))
+    assert results_file.share_dir().joinpath(results_file.file_name()).is_file()

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Every README's badges (owner, 28-10-2026: every README gets a beta, a workflow status and a license badge at the
 top): above its title, the Beta badge in its system's color (a design per system: the suite's purple, the
-development apps' Nexus teal), the CI workflow, and its license as its SPDX line and its LICENSE say."""
+development apps' Nexus teal), the CI workflow, and its license as its SPDX line and its LICENSE say. Last, the
+platform: the device and the system, in the suite's color (owner, 29-11-2026). The development apps are Nexus's and
+have no platform badge."""
 
 from __future__ import annotations
 
@@ -13,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SUITE = "8b4fd8"                # the Bazzite design's purple
 NEXUS = "17b6a7"                # the development apps (dev/) take Nexus's design
+PLATFORM = "![Platform: PS5 · Bazzite](https://img.shields.io/badge/platform-PS5%20%C2%B7%20Bazzite-8b4fd8)"
 # The first line of a LICENSE file, and the SPDX identifiers it may stand for
 FAMILIES = {"GNU GENERAL PUBLIC LICENSE Version 3": ("GPL-3.0-only", "GPL-3.0-or-later"),
             "GNU AFFERO GENERAL PUBLIC LICENSE Version 3": ("AGPL-3.0-only", "AGPL-3.0-or-later"),
@@ -43,7 +46,7 @@ def license_of(folder: Path) -> Path:
     return folder / "LICENSE"
 
 
-def test_every_readme_has_the_three_badges():
+def test_every_readme_has_its_badges():
     names = readmes()
     assert "README.md" in names and {f"apps/{p.name}/README.md" for p in (ROOT / "apps").iterdir()} <= set(names)
     for name in names:
@@ -55,6 +58,9 @@ def test_every_readme_has_the_three_badges():
         badges = [line for line in top if line.strip()]
         color = NEXUS if name.startswith("dev/") else SUITE
         assert badges[0] == f"![Status: Beta](https://img.shields.io/badge/status-Beta-{color})", name
+        if not name.startswith("dev/"):
+            assert badges[-1] == PLATFORM, f"{name}: the platform badge last"
+            badges = badges[:-1]
         workflows = [CI_BADGE.match(line) for line in badges[1:-1]]
         assert workflows and all(workflows), f"{name}: a CI badge"
         for found in workflows:

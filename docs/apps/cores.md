@@ -346,6 +346,19 @@ Four boxes under the title show where you are:
 The info symbol says what the app does. The round symbol at the right end of the title row reads the results, the
 cores and the boot service again.
 
+The share symbol beside it shares the test's results as one file. It stays gray until there are results. A click opens
+KDE's share list, with ways such as Google Drive, email or KDE Connect. When the system has no share list, the folder
+with the file opens. Send the file from there. The window writes the file in `~/.cache/ps5-cores-bisect/share/`.
+
+The file is `ps5-core-unlock-results-<computer name>.json`, for example `ps5-core-unlock-results-ps5-1.json`. The
+whole file is plain text. It holds every result file and log, and one sha256 of them all. The files tied to one boot
+stay out.
+
+After a fresh install, step 1 has a **Load** pill while there are no results. It loads such a file back. A question
+names the file and this board's computer name. Results are only valid on the board that ran the test. Load only this
+board's own file. The window checks the sha256 first. A damaged or changed file loads nothing. Then the window goes on
+where the test stood, often at **Install**.
+
 Under the boxes are the five steps, one row each. Each row says **Done**, **Do this now**, **Running**, **Stopped** or
 **Later**. A row that is done says what came out of it, for example "Passed 3 of 3 rounds on the 6 stock cores."
 

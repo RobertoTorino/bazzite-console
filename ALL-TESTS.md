@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3505 test functions (3891 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3521 test functions (3907 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
 
 ## Summary
 
@@ -14,9 +14,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/board](#appsboard) | 4 | 35 | 1.8 s |
 | [apps/cec](#appscec) | 8 | 68 | 0.7 s |
 | [apps/clb](#appsclb) | 13 | 91 | 2.8 s |
-| [apps/compute](#appscompute) | 10 | 92 |  |
+| [apps/compute](#appscompute) | 11 | 101 |  |
 | [apps/controller](#appscontroller) | 13 | 164 | 5.8 s |
-| [apps/cores](#appscores) | 8 | 56 |  |
+| [apps/cores](#appscores) | 9 | 63 |  |
 | [apps/datstation](#appsdatstation) | 7 | 39 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
@@ -51,7 +51,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 18 | 237 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3505** | **153 s** |
+| **All** | | **3521** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -362,7 +362,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/compute
 
-92 tests in 10 files.
+101 tests in 11 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -397,6 +397,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_installed_before_this_boot_is_finished` |  |  | Installed before this boot is finished. |
 | `test_main_window.py` | `test_staying_stock_is_finished` |  |  | Staying stock is finished. |
 | `test_main_window.py` | `test_the_rows_say_what_came_out` |  |  | The rows say what came out. |
+| `test_main_window.py` | `test_other_count_goes_back_to_the_levels` |  |  | After a passed combined test, Other count shows the levels again without Start over. |
+| `test_main_window.py` | `test_other_count_with_the_unlock_installed_asks_to_uninstall_first` |  |  | Other count with the unlock installed asks to uninstall first. |
 | `test_main_window.py` | `test_a_failed_combined_test_offers_the_lower_levels` |  |  | A failed combined test offers the lower levels. |
 | `test_main_window.py` | `test_the_scripts_questions` |  |  | The scripts questions. |
 | `test_main_window.py` | `test_the_live_attempt` |  |  | The live attempt. |
@@ -421,6 +423,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_window_opens_at_its_width_and_fits_its_page_once_shown` |  |  | Never at a wider saved width, and as high as its page after it shows: before that, the page doesn't know its height yet (owner, 24-11-2026: a first window cut half of it off). |
 | `test_main_window.py` | `test_tooltips_have_rounded_corners` |  |  | The tooltips as the suite's other apps show them: a rounded box on the window's dark background. |
 | `test_main_window.py` | `test_the_window_follows_the_running_test` |  |  | Started from step 1: the first attempt moves the window to the safety check, its result counts at once. |
+| `test_main_window.py` | `test_share_and_load` |  |  | No results: the share symbol is off and step 1 offers Load. |
 | `test_options.py` | `test_defaults_are_the_scripts_own` |  |  | Defaults are the scripts own. |
 | `test_options.py` | `test_every_switch_reaches_the_command_line` |  |  | Every switch reaches the command line. |
 | `test_options.py` | `test_command_is_quoted_for_bash` |  |  | Command is quoted for bash. |
@@ -439,6 +442,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_progress.py` | `test_the_unlock_is_on_only_when_saved_before_this_boot` |  |  | The unlock is on only when saved before this boot. |
 | `test_progress.py` | `test_the_speed_of_a_mask_follows_the_measured_scores` |  |  | 4 CUs for each WGP in the smaller shader engine: within 1 % of what the board scored. |
 | `test_progress.py` | `test_every_count_above_the_highest_level_is_offered_with_its_best_rows` |  |  | Every count above the highest level is offered with its best rows. |
+| `test_results.py` | `test_round_trip` |  |  | Round trip. |
+| `test_results.py` | `test_boot_files_and_folders_stay_out` |  |  | Boot files and folders stay out. |
+| `test_results.py` | `test_changed_file_loads_nothing` |  |  | Changed file loads nothing. |
+| `test_results.py` | `test_path_outside_the_folder_loads_nothing` |  |  | Path outside the folder loads nothing. |
+| `test_results.py` | `test_other_file_is_refused` |  |  | Other file is refused. |
+| `test_results.py` | `test_share_widget` |  |  | Share widget. |
 | `test_resume.py` | `test_arm_and_disarm` |  |  | Arm and disarm. |
 | `test_resume.py` | `test_the_entry_opens_the_same_code_and_scripts` |  |  | Installed or from a checkout: this Python, this package's folder and the window's own scripts. |
 | `test_resume.py` | `test_restart_reports_when_it_may_not` |  |  | Restart reports when it may not. |
@@ -632,7 +641,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/cores
 
-56 tests in 8 files.
+63 tests in 9 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -680,10 +689,17 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_all_cores_on_without_results_opens` |  |  | All 8 cores on and no results, as after Start over with the boot service installed: the window opens. |
 | `test_main_window.py` | `test_tooltips_have_rounded_corners` |  |  | The tooltips as the suite's other apps show them: a rounded box on the window's dark background. |
 | `test_main_window.py` | `test_every_step_has_one_thing_to_do` |  |  | The current step's row names one thing to do, and its pill sits on that row. |
+| `test_main_window.py` | `test_share_and_load` |  |  | No results: the share symbol is off and step 1 offers Load. |
 | `test_options.py` | `test_defaults_are_the_scripts_own` |  |  | Defaults are the scripts own. |
 | `test_options.py` | `test_every_switch_reaches_the_command_line` |  |  | Every switch reaches the command line. |
 | `test_options.py` | `test_validation` |  |  | Validation. |
 | `test_options.py` | `test_load_tools` |  |  | Load tools. |
+| `test_results.py` | `test_round_trip` |  |  | Round trip. |
+| `test_results.py` | `test_boot_files_and_folders_stay_out` |  |  | Boot files and folders stay out. |
+| `test_results.py` | `test_changed_file_loads_nothing` |  |  | Changed file loads nothing. |
+| `test_results.py` | `test_path_outside_the_folder_loads_nothing` |  |  | Path outside the folder loads nothing. |
+| `test_results.py` | `test_other_file_is_refused` |  |  | Other file is refused. |
+| `test_results.py` | `test_share_widget` |  |  | Share widget. |
 | `test_resume.py` | `test_arm_and_disarm` |  |  | Arm and disarm. |
 | `test_resume.py` | `test_the_entry_opens_the_same_code_and_scripts` |  |  | Installed or from a checkout: this Python, this package's folder and the window's own scripts. |
 | `test_resume.py` | `test_restart_reports_when_it_may_not` |  |  | Restart reports when it may not. |
@@ -3828,7 +3844,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_publish_release.py` | `test_a_draft_there_already_is_made_anew` |  |  | A draft there already is made anew. |
 | `test_publish_release.py` | `test_a_release_out_already_is_left_alone_by_a_draft_run` |  |  | A release out already is left alone by a draft run. |
 | `test_publish_release.py` | `test_a_tag_pushed_again_uploads_the_assets_again` |  |  | A tag pushed again uploads the assets again. |
-| `test_readme_badges.py` | `test_every_readme_has_the_three_badges` |  |  | Every readme has the three badges. |
+| `test_readme_badges.py` | `test_every_readme_has_its_badges` |  |  | Every readme has its badges. |
 | `test_release_commit.py` | `test_a_release_commit_as_the_nexus_release_tool_writes_it` |  | 0.1 s | A release commit as the nexus release tool writes it. |
 | `test_release_commit.py` | `test_anything_more_is_not_a_release_commit` | 12 | 0.9 s | Anything more is not a release commit. |
 | `test_release_commit.py` | `test_a_changed_file_that_holds_no_version_copy` |  | 0.1 s | A changed file that holds no version copy. |

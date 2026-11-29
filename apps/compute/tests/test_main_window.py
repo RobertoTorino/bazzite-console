@@ -110,7 +110,7 @@ def test_the_suite_header(qapp, results):
 def test_a_new_window_starts_at_the_scan(qapp, results, runs):
     w = window()
     assert w.step == 0 and w.heading.text() == "Step 1 · Scan"
-    assert pills(w) == [("Scan", True), ("Help", True)]
+    assert pills(w) == [("Scan", True), ("Help", True), ("Load", True)]
     w.pill("Scan").click()
     assert runs == [["--scan"]]
 
@@ -124,7 +124,7 @@ def test_a_scan_shows_the_board_and_offers_the_test(qapp, results, runs):
     assert w.active_box.value.text() == "24 CUs"
     assert "runs 24 of 40 CUs. 12 WGPs are on and 8 are locked" in w.text.text()
     assert "27 attempts" in w.text.text()
-    assert pills(w) == [("Start test", True), ("Scan again", True), ("Help", True)]
+    assert pills(w) == [("Start test", True), ("Scan again", True), ("Help", True), ("Load", True)]
     assert w.cu_map.states[0] == ["on", "on", "on", "wait", "wait"]
 
 
@@ -302,7 +302,7 @@ def test_installed_before_this_boot_is_finished(qapp, results, tmp_path):
     assert w.finished_bar.isVisibleTo(w) and "Your board runs 32 CUs at every boot" in w.finished_bar.text()
     assert [b.caption.text() for b in w.step_boxes] == ["Done"] * 4
     assert "32 CUs are installed and on" in w.step_boxes[3].line.text()
-    assert [v for v, _ in pills(w)] == ["Uninstall", "Start over"] and primary(w) == []
+    assert [v for v, _ in pills(w)] == ["Other count", "Uninstall", "Start over"] and primary(w) == []
     assert w.active_box.value.text() == "32 CUs"
 
 
@@ -319,6 +319,45 @@ def test_the_rows_say_what_came_out(qapp, results):
     assert [b.caption.text() for b in w.step_boxes] == ["Done", "Done", "Done", "Do this now"]
     assert "Passed 3 of 3 rounds" in w.step_boxes[1].line.text()
     assert "SE1.SH0.WGP3 failed every time and stays off." in w.step_boxes[2].line.text()
+
+
+def test_other_count_goes_back_to_the_levels(qapp, results, runs, yes):
+    """After a passed combined test, Other count shows the levels again without Start over. Back returns to
+    Install. Another level runs its own combined test, from the bisect results the window kept."""
+    folder = results(runs=full())
+    progress.keep_bisect(folder)
+    results(base="0x0f,0x0f,0x0f,0x0f", rounds=1, runs=[(1, "control", "PASS")], control_only=1,
+            wizard="phase=combined\nlevel=32\n")
+    w = window()
+    assert [v for v, _ in pills(w)] == ["Install", "Other count", "Uninstall", "Start over"]
+    w.pill("Other count").click()
+    assert "The combined test of 32 CUs passed." in w.text.text()
+    assert [v for v, _ in pills(w)] == ["Back", "24 CUs", "40 CUs", "Uninstall"]
+    assert w.pill("Back").caption.text() == "Install 32 CUs" and primary(w) == ["40 CUs"]
+    assert "<b>Back</b> to install 32 CUs" in w.todo.text()
+    w.pill("Back").click()
+    assert primary(w) == ["Install"] and w.pill("Other count") is not None
+    w.pill("Other count").click()
+    w.pill("40 CUs").click()
+    assert runs == [["--reset"]] and not w.choosing
+    assert progress.read_wizard()["level"] == "40"
+    assert (folder / "bisect-runs.tsv").is_file()                      # the WGP results stay
+    w._on_finished(0)
+    assert runs[1][:4] == ["-t", "180", "--baseline", "0x1f,0x1f,0x1f,0x1f"]
+
+
+def test_other_count_with_the_unlock_installed_asks_to_uninstall_first(qapp, results, tmp_path, runs,
+                                                                         monkeypatch):
+    _installed(results, tmp_path, before_boot=True)
+    told = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    w = window()
+    w.pill("Other count").click()
+    assert [v for v, _ in pills(w)] == ["Back", "40 CUs", "Uninstall"]
+    assert w.pill("Back").caption.text() == "Keep 32 CUs"
+    assert "Uninstall it and restart before the next test." in w.text.text()
+    w.pill("40 CUs").click()
+    assert told[0].startswith("Uninstall the boot unlock first.") and runs == []
 
 
 def test_a_failed_combined_test_offers_the_lower_levels(qapp, results):
@@ -617,3 +656,35 @@ def test_the_window_follows_the_running_test(qapp, results):
     results(base=STOCK, runs=[(r, "control", "PASS") for r in (1, 2, 3)] + [(1, "SE0.SH0.WGP3", "PASS")])
     w._on_notice(["result", "1", "SE0.SH0.WGP3", "PASS"])
     assert w.step == 2 and w.count_box.value.text() == "4 of 27"
+
+
+def test_share_and_load(qapp, results, runs, yes, monkeypatch, tmp_path):
+    """No results: the share symbol is off and step 1 offers Load. Load puts a shared file back, and the window
+    goes on where the test stood. Share packs the file and opens KDE's share list."""
+    from cu_bisect import results as results_file
+    from cu_bisect.widgets import ShareButton
+    w = window()
+    assert isinstance(w.share_button, ShareButton) and not w.share_button.isEnabled()
+    assert ("Load", True) in pills(w)
+    other = tmp_path / "other"
+    results(runs=full(), wizard="", base=STOCK)
+    folder = progress.state_dir()
+    for name in ("umr-config", "umr-runs.tsv", "umr-lastboot"):
+        (other / name).parent.mkdir(parents=True, exist_ok=True)
+        (folder / name).rename(other / name)
+    path = results_file.pack(other, tmp_path / "out")
+    w.refresh()
+    monkeypatch.setattr(main_window.QFileDialog, "getOpenFileName", lambda *a, **k: (str(path), ""))
+    w.pill("Load").click()
+    assert w.step == 3 and w.share_button.isEnabled()
+    assert w.pill("Load") is None
+    assert not (folder / "umr-lastboot").exists()                    # tied to the boot it ran in
+
+    started = []
+    monkeypatch.setattr(main_window.share, "available", lambda: True)
+    monkeypatch.setattr(main_window.QProcess, "startDetached", lambda self: started.append(
+        (self.program(), self.arguments(), self.processEnvironment().value("XDG_DATA_DIRS"))) or (True, 1))
+    w.share_button.click()
+    assert started[0][:2] == ("plasmawindowed", [main_window.share.WIDGET_ID])
+    assert started[0][2].startswith(str(results_file.share_dir().parent / "share-list"))
+    assert results_file.share_dir().joinpath(results_file.file_name()).is_file()

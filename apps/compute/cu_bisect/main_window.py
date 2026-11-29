@@ -27,22 +27,27 @@ is always the board's own masks, read at the start (owner, 23-11-2026): no field
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
-from PyQt6.QtCore import QByteArray, QSettings, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtCore import (
+    QByteArray, QProcess, QProcessEnvironment, QSettings, Qt, QTimer, QUrl, pyqtSignal,
+)
+from PyQt6.QtGui import QDesktopServices, QPixmap
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QScrollArea, QSizePolicy,
+    QApplication, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QScrollArea, QSizePolicy,
     QSpinBox, QVBoxLayout, QWidget,
 )
 
-from . import APP_NAME, LOGO_PATH, __version__, notify, progress, resume
+from . import APP_NAME, LOGO_PATH, __version__, notify, progress, results, resume, share
 from .cu_map import LEGEND, CuMap
 from .gate import check as gate_check
 from .options import BisectOptions
 from .runner import UnlockRunner
 from .session import ScriptSession
 from .theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
-from .widgets import HelpDialog, InfoButton, MetricBox, Pill, RefreshButton, SudoDialog, TogglePill, same_width
+from .widgets import (
+    HelpDialog, InfoButton, MetricBox, Pill, RefreshButton, ShareButton, SudoDialog, TogglePill, same_width,
+)
 
 TASKBAR = 80                            # the room kept free under the window, for a taskbar
 WIDTH = 900                             # as the suite's other apps: it opens this wide, and is never narrower
@@ -251,6 +256,7 @@ class MainWindow(QWidget):
         root.addStretch(0)
 
         self.view = -1                               # the step shown; -1 follows the current step
+        self.choosing = False                        # the levels again after a passed combined test
         self.setMinimumWidth(WIDTH)
         self._restore_geometry()
         self.refresh()
@@ -282,6 +288,10 @@ class MainWindow(QWidget):
         self.refresh_button = RefreshButton("Reads the test's results and the boot unlock again")
         self.refresh_button.clicked.connect(self.refresh)
         title_row.addWidget(self.refresh_button)
+        # The results as one file, for Google Drive, email or a phone: KDE's share list (owner, 29-11-2026).
+        self.share_button = ShareButton("Shares the test's results as one file")
+        self.share_button.clicked.connect(self._share)
+        title_row.addWidget(self.share_button)
         right.addLayout(title_row)
         boxes = QHBoxLayout()
         boxes.setSpacing(8)
@@ -624,6 +634,12 @@ class MainWindow(QWidget):
         page = (self._page_scan, self._page_control, self._page_wgps, self._page_choose)[view]
         self.uneven: list[tuple[int, list[int], str]] = []    # step 4 fills it
         heading, lines, states, actions, hint, nxt = page()
+        has_results = results.has_results()
+        self.share_button.setEnabled(has_results)
+        if view == 0 and not has_results:
+            # After a fresh install: the results shared from this board earlier (owner, 27-11-2026).
+            actions = [*actions, ("Load", "Saved results", "Loads a results file shared from this board before.",
+                                  BLUE, self._load)]
         self._set_uneven(self.uneven)
         if self.countdown:
             what = "Restarting" if self.countdown_action == "restart" else "Going on"
@@ -677,6 +693,16 @@ class MainWindow(QWidget):
         for value in ("Start test", "Scan", "Go on", "Install"):
             if value in enabled:
                 return words[value], value
+        if self.choosing and view == 3:
+            level = self.wizard.get("level", "")
+            if self.installed and "Uninstall" in enabled:
+                return ("Click <b>Uninstall</b> and restart. Then pick another level here, or click <b>Back</b>.",
+                        "Uninstall")
+            others = [v for v in ("32 CUs", "40 CUs") if v in enabled]
+            if others:
+                names = " or ".join(f"<b>{v}</b>" for v in others)
+                return f"Click {names} to test that level as a whole, or <b>Back</b> to install {level} CUs.", others[-1]
+            return f"No other level is healthy. Click <b>Back</b> to install {level} CUs.", "Back"
         if self._terminal_check() and "Start over" in enabled:
             return "Click <b>Start over</b> and answer <b>Yes</b>. Then click <b>Scan</b>.", "Start over"
         if "Stay at 24" in enabled:
@@ -924,19 +950,25 @@ class MainWindow(QWidget):
                                                           "Then Install keeps it on at every boot."],
                         self._map(bisect, self.p.base), self._go_on_actions("Run the combined test"), "",
                         f"Next: the combined test of {self.p.base}.")
+            if self.choosing:
+                return self._page_choose_again(bisect, levels, level, uninstall)
             gate = gate_check()
             done = self.installed == self.p.base
             start_over = ("Start over", "Delete results", "Asks first. Then deletes the test's results and logs.", RED,
                           self._start_over)
+            # Back to the levels without Start over: the bisect results stay (owner, 27-11-2026).
+            other = ("Other count", "Back to the choice", "Shows the levels again. Nothing changes until you pick "
+                     "one.", BLUE, self._choose_again)
             if done and self.unlock_on:
-                return ("Choose and install", [], self._map(bisect, self.p.base), [uninstall, start_over], "", "")
+                return ("Choose and install", [], self._map(bisect, self.p.base), [other, uninstall, start_over], "",
+                        "")
             if done:
                 return ("Choose and install", [], self._map(bisect, self.p.base),
                         [("Restart", f"Turn on {level} CUs", "Asks first. Then restarts the board.", ACCENT,
-                          self._restart_to_turn_on), uninstall, start_over],
+                          self._restart_to_turn_on), other, uninstall, start_over],
                         "The boot service turns the unlock on before the desktop starts.", "")
             actions = [("Install", f"{level} CUs at every boot", "Saves the mask for every boot. It turns on after a "
-                        "restart.", ACCENT, self._install, gate.accepted), uninstall, start_over]
+                        "restart.", ACCENT, self._install, gate.accepted), other, uninstall, start_over]
             hint = "Install asks for your password." if gate.accepted else "\n".join(gate.reasons)
             return ("Choose and install", [], self._map(bisect, self.p.base), actions, hint, "")
         if not bisect.started or bisect.control != "passed" or bisect.next_attempt():
@@ -953,6 +985,26 @@ class MainWindow(QWidget):
         else:
             lines.append("No level above the stock CUs is healthy on every row.")
         return ("Choose and install", lines, self._map(bisect), actions, installed_line,
+                f"Highest healthy level: {top} CUs." if top else "")
+
+    def _page_choose_again(self, bisect: progress.Progress, levels: dict[int, str], level: int,
+                           uninstall: tuple) -> tuple:
+        """The levels again after a passed combined test, from the bisect run the combined test keeps. Back returns
+        to Install of the level that passed. Another level runs its own combined test, which replaces this one."""
+        lines = [f"The combined test of {level} CUs passed.",
+                 "Pick another level. Its combined test replaces this one."]
+        if self.installed:
+            lines.append("The boot unlock is installed. Uninstall it and restart before the next test.")
+        kept = self.installed == self.p.base
+        actions = [("Back", f"Keep {level} CUs" if kept else f"Install {level} CUs",
+                    "Back to the level that passed.", BLUE, self._back_to_install)]
+        # With the boot unlock installed, Uninstall is the way to the stock CUs, not Stay stock.
+        actions += [a for a in self._level_actions(levels)
+                    if a[0] != f"{level} CUs" and not (self.installed and a[0] == "24 CUs")]
+        actions.append(uninstall)
+        self.uneven = [u for u in bisect.uneven() if u[0] != level]
+        top = max(levels) if levels else 0
+        return ("Choose and install", lines, self._map(bisect), actions, "",
                 f"Highest healthy level: {top} CUs." if top else "")
 
     def _level_actions(self, levels: dict[int, str], failed: int = 0, healthy: set[int] | None = None) -> list[tuple]:
@@ -1120,8 +1172,22 @@ class MainWindow(QWidget):
             return ""
         return f"Its two halves differ, so it runs as fast as {speed} CUs.\n"
 
+    def _choose_again(self) -> None:
+        self.choosing = True
+        self.view = -1
+        self._render()
+
+    def _back_to_install(self) -> None:
+        self.choosing = False
+        self._render()
+
     def _choose(self, cus: int, mask: str | None) -> None:
         if not mask:
+            return
+        if self.choosing and self.installed:
+            QMessageBox.information(self, APP_NAME, "Uninstall the boot unlock first.\n\n"
+                                    "Then restart the board and choose the level again.\n"
+                                    "The test can't run while the boot unlock is on.")
             return
         answer = QMessageBox.question(
             self, APP_NAME,
@@ -1140,6 +1206,7 @@ class MainWindow(QWidget):
             return
         if self._phase() != "combined":
             progress.keep_bisect()
+        self.choosing = False
         progress.write_wizard({"phase": "combined", "level": str(cus)})
         self.wizard = progress.read_wizard()
         if not self.same_boot_pill.isChecked():
@@ -1158,8 +1225,45 @@ class MainWindow(QWidget):
             return
         resume.disarm()
         progress.forget()
+        self.choosing = False
         self._after_reset = None
         self._run("reset", ["--reset"])
+
+    def _share(self) -> None:
+        path = results.pack()
+        if share.available():
+            argv, env = share.command(path, results.share_dir().parent / "share-list")
+            proc = QProcess(self)
+            proc.setProgram(argv[0])
+            proc.setArguments(argv[1:])
+            environment = QProcessEnvironment()
+            for key, value in env.items():
+                environment.insert(key, value)
+            proc.setProcessEnvironment(environment)
+            if proc.startDetached()[0]:
+                return
+        QMessageBox.information(self, APP_NAME, f"The system has no share list, so the folder with {path.name} "
+                                "opens.\n\nSend the file from there.")
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
+    def _load(self) -> None:
+        name, _ = QFileDialog.getOpenFileName(self, "Load saved results", str(Path.home()),
+                                              f"Results files ({results.FILE_PREFIX}-*{results.SUFFIX})")
+        if not name:
+            return
+        answer = QMessageBox.question(
+            self, APP_NAME,
+            f"Load the results in {Path(name).name}?\n\n"
+            f"This board's name is {results.board_name()}.\n"
+            "Results are only valid on the board that ran the test.")
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            results.unpack(Path(name))
+        except ValueError as exc:
+            QMessageBox.warning(self, APP_NAME, str(exc))
+            return
+        self.refresh()
 
     def _report(self) -> None:
         self.show_details(True)
