@@ -1,3 +1,7 @@
+Changelog: 29-11-2026 18:13:19
+
+Release 0.13.0.
+
 Changelog: 29-11-2026 15:08:22
 
 Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the

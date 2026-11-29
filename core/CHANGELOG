@@ -1,3 +1,7 @@
+Changelog: 29-11-2026 18:13:20
+
+Version 4.12.0.
+
 Changelog: 29-11-2026 15:02:56
 
 Added. updates.failure_text gives the line a window shows when a job fails. It names the error and points to the

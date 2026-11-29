@@ -4,7 +4,7 @@ folders and adds them to Steam for Game Mode."""
 
 APP_NAME = "PS5 Xenia Manager"
 APP_ID = "ps5-xenia-manager"
-__version__ = "1.13.1"
+__version__ = "2.0.0"
 
 from pathlib import Path
 
