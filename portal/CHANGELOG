@@ -1,3 +1,21 @@
+Changelog: 29-11-2026 20:21:26
+
+Fixed. The PlayStation News symbol opens DatStation on its PS News page now, as the owner asked (29-11-2026).
+The portal's own news window and its copy of DatStation's news.py are gone. The symbol is grayed out while
+DatStation is not installed, and its tooltip says so. With DatStation open already, it goes to the front on PS News.
+The wiki's Portal chapter, the DatStation chapter and the Portal Tour's line follow.
+
+Changelog: 29-11-2026 19:21:31
+
+Added. Four round symbols beside the portal's name, after the orange Beta and the i (owner, 29-11-2026). The book
+opens the wiki, and the name itself no longer does. The globe opens the suite's website. The newspaper opens a
+PlayStation News window with the PlayStation Blog's latest posts, as DatStation's PS News page. The portal carries a
+copy of DatStation's news.py for it, so it works without DatStation. The clock opens a Changelog window with the
+Added, Fixed and Breaking entries of the portal and of each installed app. It turns orange after a portal or app
+update until it is opened. The version beside the name is gone. The i shows it now, with the release's date and time
+from the CHANGELOG. The i is as large as the new symbols. The wiki's Portal chapter, the Portal Tour page and the
+tour's script name the symbols.
+
 Changelog: 29-11-2026 18:13:20
 
 Release 6.0.0. Pins ps5-board-v0.17.0, ps5-quickfix-v0.13.0, ps5-upscaler-v0.13.0, ps5-rpcs3-v2.0.0, ps5-remoteplay-v1.12.0, ps5-clb-v1.12.0, ps5-shadps4-v2.0.0, ps5-datstation-v1.12.0, ps5-ppsspp-v2.0.0, ps5-pcsx2-v2.0.0, ps5-vita3k-v2.0.0, ps5-xenia-v2.0.0, ps5-sftp-v1.13.0, ps5-webcam-v1.13.0, ps5-controller-v1.13.0, ps5-ssd-v1.14.0, ps5-overlay-v1.12.0, ps5-fan-v2.12.0, ps5-cec-v2.13.0, ps5-bluetooth-v0.13.0, ps5-password-v0.11.0, ps5-turing-v0.7.0, ps5-kytyps5-v0.5.0.

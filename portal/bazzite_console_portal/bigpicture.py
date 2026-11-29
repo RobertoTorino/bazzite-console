@@ -24,7 +24,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bazzite_console_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
-from bazzite_console_core.widgets import InfoButton, Pill, current_theme
+from bazzite_console_core.widgets import InfoButton, Pill, accent, current_theme
 
 from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, glyphs
 from .batteries import LOW, Device
@@ -40,6 +40,8 @@ PILL_ALPHA = 150                # a pill that is not active (no focus, no mouse)
 SYMBOL_PX = 78                  # a header symbol (owner, 05-11-2026): a square this large, its glyph GLYPH_PX
 SYMBOL_GAP = 6                  # between the row's symbols (owner, 25-11-2026: a compacter row, for Discord)
 GLYPH_PX = 56
+ROUND_PX = 42                   # a round symbol in the title row and the "i" (owner, 29-11-2026), its glyph ROUND_GLYPH_PX
+ROUND_GLYPH_PX = 28
 BATTERY_W, BATTERY_H = 58, 84    # a device's battery in the header (owner, 22-11-2026): upright, its level under it
 SYMBOL_SMALLEST = 0.5           # the row's symbols on a narrow screen: never smaller than this part of their size
 PLACE_W = 220                   # the weather's place name in the status: at most this wide, else it ends in …
@@ -217,7 +219,7 @@ class StatusLine(QWidget):
 
 
 class ClickLabel(QLabel):
-    """A label that says when it is clicked: the header's icon and the portal's name."""
+    """A label that says when it is clicked: the header's icon."""
 
     clicked = pyqtSignal()
 
@@ -244,6 +246,59 @@ class Logo(ClickLabel):
         if not self.picture.isNull():
             self.setPixmap(self.picture.scaled(side, side, Qt.AspectRatioMode.KeepAspectRatio,
                                                Qt.TransformationMode.SmoothTransformation))
+
+
+class RoundInfo(InfoButton):
+    """The "i" beside the title, as large as the round symbols beside it (owner, 29-11-2026), at the view's scale."""
+
+    side = ROUND_PX
+
+    def set_scale(self, scale: float) -> None:
+        self.side = round(ROUND_PX * scale)
+        self.setFixedSize(self.side, self.side)
+        self.restyle()
+
+    def restyle(self) -> None:
+        self.setStyleSheet(
+            f"QToolButton {{ border:1px solid {accent()}; border-radius:{self.side // 2}px; color:white; "
+            f"background:{accent()}; font-weight:800; font-family:Georgia, serif; font-style:italic; padding:0; "
+            f"font-size:{round(self.side * 0.6)}px; }}"
+            "QToolButton:hover, QToolButton:focus { border-color:white; }")
+
+
+class RoundSymbol(QToolButton):
+    """A round symbol in the title row (owner, 29-11-2026): a white glyph on a disc of the theme's color, as the "i"
+    beside it, what it does in its tooltip. Marked, the disc is orange: the changelog after an update. Grayed out,
+    the disc is gray: the PlayStation News without DatStation."""
+
+    def __init__(self, glyph, tooltip: str):
+        super().__init__()
+        self.marked = False
+        self.side = ROUND_PX
+        self.setIcon(glyph("white"))
+        self.setToolTip(tooltip)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.set_scale(1.0)
+
+    def set_marked(self, on: bool) -> None:
+        if on != self.marked:
+            self.marked = on
+            self.restyle()
+
+    def set_scale(self, scale: float) -> None:
+        self.side = round(ROUND_PX * scale)
+        self.setFixedSize(self.side, self.side)
+        glyph = round(ROUND_GLYPH_PX * scale)
+        self.setIconSize(QSize(glyph, glyph))
+        self.restyle()
+
+    def restyle(self) -> None:
+        colour = ORANGE if self.marked else accent()
+        self.setStyleSheet(
+            f"QToolButton {{ border:1px solid {colour}; border-radius:{self.side // 2}px; background:{colour};"
+            " padding:0; } QToolButton:hover, QToolButton:focus { border-color:white; }"
+            f" QToolButton:disabled {{ border-color:{muted(current_theme())}; background:{muted(current_theme())}; }}")
 
 
 class HeaderPill(Pill):
@@ -615,20 +670,23 @@ class UpdateBanner(QToolButton):
 
 
 class BigPicture(Backdrop):
-    """The view: the header (the suite's icon, its name with the version and the stage, the line under it, ☰ at the
-    top right, the row of symbols with the installed count and the status on its right), the category strip with the notices beside it, the tiles of the open category, and under them
+    """The view: the header (the suite's icon, its name with the stage, the "i" and the round symbols, the line under
+    it, ☰ at the top right, the row of symbols with the installed count and the status on its right), the category strip with the notices beside it, the tiles of the open category, and under them
     what the buttons do. It shows what the window knows of each app (sync); a tile opens its app by
     open_requested(entry) and asks for its menu by menu_requested(entry)."""
 
     open_requested = pyqtSignal(object)         # an AppEntry
     menu_requested = pyqtSignal(object)         # an AppEntry
     update_requested = pyqtSignal(object)       # an AppEntry: a right click on its tile
-    wiki_requested = pyqtSignal()               # a click on the portal's name
+    wiki_requested = pyqtSignal()               # the round symbols beside the title (owner, 29-11-2026)
+    website_requested = pyqtSignal()
+    news_requested = pyqtSignal()
+    changelog_requested = pyqtSignal()
     tour_requested = pyqtSignal()               # a click on the suite's icon
     weather_requested = pyqtSignal()            # a click on the weather
 
-    def __init__(self, entries, categories: dict[str, str], hints: dict[str, str], version: str = "",
-                 stage: str = "", stage_note: str = ""):
+    def __init__(self, entries, categories: dict[str, str], hints: dict[str, str], stage: str = "",
+                 stage_note: str = ""):
         super().__init__()
         self.setAutoFillBackground(True)
         self.setMinimumSize(640, 360)               # the layout's own minimum is for a big screen: it scales down
@@ -654,19 +712,26 @@ class BigPicture(Backdrop):
         heading = QVBoxLayout()
         heading.setSpacing(2)
         title_row = self.title_row = QHBoxLayout()
-        self.title = ClickLabel(APP_NAME)
-        self.title.setToolTip("Open the wiki in the browser")
-        self.title.clicked.connect(self.wiki_requested)
+        self.title = QLabel(APP_NAME)               # the version is in the "i" (owner, 29-11-2026)
         title_row.addWidget(self.title)
-        self.version = QLabel(f"v{version}" if version else "")
-        title_row.addWidget(self.version, 0, Qt.AlignmentFlag.AlignBottom)
         self.stage = QLabel(stage)
         self.stage.setObjectName("stage")
         self.stage.setToolTip(stage_note)
         self.stage.setVisible(bool(stage))
         title_row.addWidget(self.stage, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.info = InfoButton("", "About this portal")
+        self.info = RoundInfo("", "About this portal")
         title_row.addWidget(self.info, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.wiki_button = RoundSymbol(glyphs.book, "Open the wiki in the browser")
+        self.wiki_button.clicked.connect(self.wiki_requested)
+        self.website_button = RoundSymbol(glyphs.globe, "Open the website in the browser")
+        self.website_button.clicked.connect(self.website_requested)
+        self.news_button = RoundSymbol(glyphs.news, "PlayStation News")         # DatStation's PS News page
+        self.news_button.clicked.connect(self.news_requested)
+        self.changelog_button = RoundSymbol(glyphs.changelog, "Changelog")
+        self.changelog_button.clicked.connect(self.changelog_requested)
+        self.links = [self.wiki_button, self.website_button, self.news_button, self.changelog_button]
+        for button in self.links:
+            title_row.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
         title_row.addStretch(1)
         heading.addLayout(title_row)
         self.hint = ElidedLabel()
@@ -695,6 +760,8 @@ class BigPicture(Backdrop):
         top.addLayout(words, 1)
         self.controls: list[QWidget] = [self.info]   # the header's widgets the focus can reach, the symbols among them
         self.info.installEventFilter(self)
+        for button in self.links:
+            self.add_control(button)
         self.symbols: list[SymbolButton] = []
         self.corner: list[SymbolButton] = []
         self._fitted_status = 0                      # the status' width the symbols were last fitted to
@@ -809,7 +876,7 @@ class BigPicture(Backdrop):
         self.controls.append(widget)
 
     def add_title_widget(self, widget: QWidget) -> None:
-        """A button in the title row, after the stage (a newer portal, a restart)."""
+        """A button in the title row, after the round symbols (a restart)."""
         self.title_row.insertWidget(self.title_row.count() - 1, widget, 0, Qt.AlignmentFlag.AlignVCenter)
         self.add_control(widget)
 
@@ -958,7 +1025,6 @@ class BigPicture(Backdrop):
         """The view in the theme the widgets draw with now, after a change of theme (the Theme pill): every style
         sheet that holds a color of the theme is written again. The tiles take their line's color from the window's
         next sync()."""
-        self.info.restyle()
         self.set_scale(self.scale)
         self.update()
 
@@ -980,11 +1046,11 @@ class BigPicture(Backdrop):
                                   f" font-size:{max(12, round(16 * s))}px;")
         self.title.setStyleSheet(header_font() + f"font-size:{round(44 * s)}px; font-weight:800;")
         theme = current_theme()
-        # The version and the category's line bold in the theme's text, the stage orange (owner, 24-11-2026: muted
-        # gray was hardly readable)
-        self.version.setStyleSheet(f"color:{theme.text}; font-weight:700; font-size:{max(13, round(20 * s))}px; "
-                                   f"padding-bottom:"
-                                   f"{round(6 * s)}px;")
+        # The category's line bold in the theme's text, the stage orange (owner, 24-11-2026: muted gray was hardly
+        # readable)
+        self.info.set_scale(s)
+        for button in self.links:
+            button.set_scale(s)
         self.stage.setStyleSheet(f"background:{ORANGE}; color:white; font-weight:700;"
                                  f" font-size:{max(11, round(14 * s))}px; border-radius:{round(6 * s)}px;"
                                  f" padding:{round(2 * s)}px {round(8 * s)}px;")

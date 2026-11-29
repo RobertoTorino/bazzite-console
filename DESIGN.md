@@ -661,6 +661,10 @@ Drawn with QPainter in the portal's `glyphs.py`, in the theme's text color. Each
 | `menu` | ☰: three bars. |
 | `minimize` | A bar: the portal hides in the system tray. As bold as the close symbol beside it. |
 | `close` | A cross: the portal's exit. |
+| `book` | An open book: the wiki. |
+| `globe` | A globe: the website. |
+| `news` | A newspaper: DatStation's PS News page. |
+| `changelog` | A clock: the changelog. |
 | `steam` | Steam: a disc with a piston's rod cut out of it, a large ring at its head and a small one at its foot. |
 | `discord` | Discord: a round, wide face on two short legs, its two eyes cut out of it. |
 | `folder` | A folder: the file manager. |

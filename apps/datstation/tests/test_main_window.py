@@ -224,6 +224,21 @@ def test_the_news_page_with_a_test_feed(window, opened, monkeypatch):
     assert "Could not load announcements" in page.view.toPlainText() and page.items == []
 
 
+def test_a_launch_with_page_opens_that_page(window, monkeypatch):
+    """The portal's PlayStation News symbol starts DatStation with --page news; the open window takes it too."""
+    from datstation.__main__ import build_parser, open_pages
+    assert build_parser().parse_known_args(["--page", "news"])[0].page == "news"
+    with pytest.raises(SystemExit):
+        build_parser().parse_known_args(["--page", "nowhere"])
+    page = window.pages["news"]
+    page.feed_url = (FIXTURES / "feed.xml").resolve().as_uri()
+    open_pages(window, ["nowhere", "news"])
+    assert window.stack.currentWidget() is page
+    if page.worker is not None:
+        page.worker.wait(10000)
+    QTest.qWait(50)
+
+
 def test_the_history_page_links(window, opened):
     page = window.pages["history"]
     window.open("history")

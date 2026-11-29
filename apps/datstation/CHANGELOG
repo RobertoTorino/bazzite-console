@@ -1,3 +1,9 @@
+Changelog: 29-11-2026 20:21:26
+
+Added. A --page option opens one of the app's pages instead of the tiles, for example --page news for PS News
+(owner, 29-11-2026). A second launch with --page brings the open window to that page. The portal's PlayStation News
+symbol starts the app this way. The wiki's From the terminal section names the option.
+
 Changelog: 29-11-2026 18:13:19
 
 Release 1.12.0.

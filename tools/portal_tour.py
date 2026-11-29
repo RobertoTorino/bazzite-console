@@ -125,7 +125,6 @@ class Tour(Recorder):
                             menu=home / ".local/share/applications", sounds=Silent(),
                             gamepad=Gamepad(source_factory=no_controller), music_player=music.Silent())
         window.setWindowTitle(INFO.display_name)
-        window.big.version.setText("")              # no version in the video: it stays right through a release
         tour_frames.place(window)
         window.show()
         for _ in range(3):
@@ -152,8 +151,8 @@ class Tour(Recorder):
         self.hold(3)
         self.say("A click on the icon plays this tour, over the whole screen.")
         self.hold(2.5)
-        self.move(self.at(w.big.title))
-        self.say("A click on the name opens the wiki: everything about each app.")
+        self.move(self.at(w.big.wiki_button))
+        self.say("The book beside the name opens the wiki: everything about each app.")
         self.hold(1.2)
         self.click()                                # only the ring: the tour opens no browser
         self.hold(0.8)
@@ -162,6 +161,15 @@ class Tour(Recorder):
         self.fade(shown, wiki, 0.6)
         self.emit(wiki, round(2.8 * self.fps))
         self.fade(wiki, shown, 0.6)
+        self.move(self.at(w.big.website_button))
+        self.say("The globe opens the suite's website.")
+        self.hold(2)
+        self.move(self.at(w.big.news_button))
+        self.say("The newspaper opens DatStation's PlayStation News.")
+        self.hold(2)
+        self.move(self.at(w.big.changelog_button))
+        self.say("The clock shows the changelog. It turns orange after an update.")
+        self.hold(2.5)
         self.say("The symbols: Refresh looks again at which apps are installed.")
         self.move(self.at(w.refresh_button), 0.6)
         self.hold(2.6)

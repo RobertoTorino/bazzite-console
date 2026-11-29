@@ -1141,9 +1141,9 @@ def test_one_theme_for_every_app(window, home):
             assert now.window in pill.styleSheet()
             assert theme.outline(now) in window.big.bar.styleSheet()
             assert f"color:{now.text}; font-weight:700" in window.big.hint.styleSheet()   # owner, 24-11-2026
-            assert f"color:{now.text}; font-weight:700" in window.big.version.styleSheet()
             assert f"background:{theme.ORANGE}" in window.big.stage.styleSheet()
             assert now.accent in window.big.info.styleSheet()
+            assert all(now.accent in button.styleSheet() for button in window.big.links[:3])   # the 4th: orange when new
     finally:
         switch_theme(before)                    # the session's QApplication, as the other tests found it
     assert seen == [("silver", "Silver"), ("warm", "Warm"), ("gunmetal", "Gunmetal")]

@@ -253,13 +253,15 @@ def test_view_has_a_tile_per_app_and_shows_each_state(made):
 
 def test_the_view_is_the_window_with_the_suites_name_and_a_big_icon(made):
     """One view (owner, 01-11-2026): the window's central widget, the header with the suite's icon larger than the
-    96 px of an app's header, the suite's name as the title with the version and the stage."""
+    96 px of an app's header, the suite's name as the title with the stage. The version is in the "i" (owner,
+    29-11-2026), with the date and time of its release when the CHANGELOG has one."""
     window, _ = made()
     assert window.centralWidget() is window.big
     assert window.big.title.text() == APP_NAME == "Bazzite Console Suite"
-    assert window.big.version.text() == f"v{mw.__version__}"
+    assert not hasattr(window.big, "version")
     assert window.big.logo.width() == window.big.logo.height() == bigpicture.LOGO_PX == bigpicture.ICON_PX
-    assert "Portal Tour" in window.big.logo.toolTip() and "wiki" in window.big.title.toolTip()
+    assert "Portal Tour" in window.big.logo.toolTip() and "wiki" in window.big.wiki_button.toolTip()
+    assert f"{APP_NAME} {mw.__version__}" in window.big.info.text_
     import bazzite_console_portal
     assert window.big.stage.text() == bazzite_console_portal.STAGE
     assert window.big.stage.toolTip() == bazzite_console_portal.STAGE_NOTE
@@ -286,8 +288,9 @@ class FakeTour:
         return self.started
 
 
-def test_the_logo_plays_the_portal_tour_and_the_name_opens_the_wiki(made, monkeypatch):
-    """Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the name opens the wiki;
+def test_the_logo_plays_the_portal_tour_and_the_book_opens_the_wiki(made, monkeypatch):
+    """Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name
+    opens the wiki (owner, 29-11-2026: the name itself no longer does);
     a tour that cannot be played opens the wiki's Portal Tour page in the browser."""
     from bazzite_console_core import SUITE_MANUAL_URL
     window, _ = made()
@@ -301,7 +304,7 @@ def test_the_logo_plays_the_portal_tour_and_the_name_opens_the_wiki(made, monkey
     assert played.on_finished == [window._sync_music]            # the music plays on when the tour closes
     played.on_failed[0]("no connection")
     assert opened == [SUITE_MANUAL_URL + "portal-tour/"]
-    window.big.title.clicked.emit()
+    window.big.wiki_button.click()
     assert opened[-1] == SUITE_MANUAL_URL
 
 

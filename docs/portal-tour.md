@@ -6,7 +6,7 @@
 
 Three minutes through the portal, over its example wallpaper: the header and its symbols, the Settings page, the notice
 of updates, the tiles with their icons, the tip that pops up over a tile and its menu, the categories, the
-wallpaper's transparency, the three themes, and the focus moved as a controller moves it. It also shows that a click on the suite's icon plays this tour in the portal and a click on the portal's name this wiki.
+wallpaper's transparency, the three themes, and the focus moved as a controller moves it. It also shows that a click on the suite's icon plays this tour in the portal. The book beside the portal's name opens this wiki.
 
 A voice reads every caption out. The intro plays with its own sound, and the welcome follows it.
 

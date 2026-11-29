@@ -50,8 +50,9 @@ class FakeTour:
         return self.started
 
 
-def test_the_icon_plays_the_portal_tour_and_the_name_opens_the_wiki(window, monkeypatch):
-    """Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the name opens the wiki;
+def test_the_icon_plays_the_portal_tour_and_the_book_opens_the_wiki(window, monkeypatch):
+    """Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name
+    opens the wiki (owner, 29-11-2026: the name itself no longer does);
     a tour that cannot be played opens the wiki's Portal Tour page in the browser."""
     from bazzite_console_core import SUITE_MANUAL_URL
     from bazzite_console_portal import main_window
@@ -59,14 +60,14 @@ def test_the_icon_plays_the_portal_tour_and_the_name_opens_the_wiki(window, monk
     FakeTour.made = []
     monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
     monkeypatch.setattr(main_window.tour, "TourPlayer", FakeTour)
-    assert "Portal Tour" in window.big.logo.toolTip() and "wiki" in window.big.title.toolTip()
+    assert "Portal Tour" in window.big.logo.toolTip() and "wiki" in window.big.wiki_button.toolTip()
     window.big.logo.clicked.emit()
     played = FakeTour.made[0]
     assert played.started and played.url == SUITE_MANUAL_URL + "videos/portal-tour.mp4" and opened == []
     assert played.on_finished == [window._sync_music]            # the music plays on when the tour closes
     played.on_failed[0]("no connection")
     assert opened == [SUITE_MANUAL_URL + "portal-tour/"]
-    window.big.title.clicked.emit()
+    window.big.wiki_button.click()
     assert opened[-1] == SUITE_MANUAL_URL
 
 

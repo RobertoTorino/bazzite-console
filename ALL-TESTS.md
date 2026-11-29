@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3529 test functions (3915 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3541 test functions (3927 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
 
 ## Summary
 
@@ -17,7 +17,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/compute](#appscompute) | 11 | 101 |  |
 | [apps/controller](#appscontroller) | 13 | 165 | 5.8 s |
 | [apps/cores](#appscores) | 9 | 63 |  |
-| [apps/datstation](#appsdatstation) | 7 | 39 | 2.1 s |
+| [apps/datstation](#appsdatstation) | 7 | 40 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
 | [apps/kytyps5](#appskytyps5) | 7 | 76 |  |
@@ -49,9 +49,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 18 | 238 | 30.2 s |
+| [portal](#portal) | 19 | 249 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3529** | **153 s** |
+| **All** | | **3541** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -714,7 +714,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/datstation
 
-39 tests in 7 files, 2.1 s in a local run.
+40 tests in 7 files, 2.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -731,6 +731,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_perfect_quick_quiz_and_the_mute_setting` |  |  | A perfect quick quiz and the mute setting. |
 | `test_main_window.py` | `test_the_scores_page_shows_the_store` |  | 0.1 s | The scores page shows the store. |
 | `test_main_window.py` | `test_the_news_page_with_a_test_feed` |  | 0.1 s | The news page with a test feed. |
+| `test_main_window.py` | `test_a_launch_with_page_opens_that_page` |  |  | The portal's PlayStation News symbol starts DatStation with --page news; the open window takes it too. |
 | `test_main_window.py` | `test_the_history_page_links` |  |  | The history page links. |
 | `test_main_window.py` | `test_the_versions_page_switches_systems` |  | 0.1 s | The versions page switches systems. |
 | `test_main_window.py` | `test_the_quiz_tile_counts_the_shipped_questions` |  |  | The quiz tile counts the shipped questions. |
@@ -3418,7 +3419,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-238 tests in 18 files, 30.2 s in a local run.
+249 tests in 19 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3438,8 +3439,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_no_pygame_means_no_controller_and_no_error` |  |  | No pygame means no controller and no error. |
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  | 0.2 s | View has a tile per app and shows each state. |
-| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name_and_a_big_icon` |  | 0.2 s | One view (owner, 01-11-2026): the window's central widget, the header with the suite's icon larger than the 96 px of an app's header, the suite's name as the title with the version and the stage. |
-| `test_bigpicture.py` | `test_the_logo_plays_the_portal_tour_and_the_name_opens_the_wiki` |  | 0.2 s | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the name opens the wiki; a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
+| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name_and_a_big_icon` |  | 0.2 s | One view (owner, 01-11-2026): the window's central widget, the header with the suite's icon larger than the 96 px of an app's header, the suite's name as the title with the stage. |
+| `test_bigpicture.py` | `test_the_logo_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  | 0.2 s | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
 | `test_bigpicture.py` | `test_a_skipped_intro_gets_no_welcome_and_sound_off_none_either` |  |  | The welcome follows only an intro that played to its end (owner, 20-11-2026): a skip stops the intro's sound and goes straight to the portal. |
 | `test_bigpicture.py` | `test_the_intro_draws_the_suites_name_in_capitals_and_the_1024_px_icon` |  | 0.2 s | The intro draws the suites name in capitals and the 1024 px icon. |
@@ -3476,6 +3477,17 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_keys_and_clicks_play_the_short_sound_too` |  | 0.2 s | The short sound on every action whatever it comes from (owner, 05-11-2026): a key that acts, a click on a tile or a symbol, the shortcuts, and a controller Steam turns into keys; not on a key that does nothing, a held key's repeats, a click on the room around the tiles or on text that only shows, and once for a click. |
 | `test_bigpicture.py` | `test_the_key_that_skips_the_intro_is_silent` |  | 0.2 s | The key that skips the intro is silent. |
 | `test_bigpicture.py` | `test_the_settings_page_scrolls_to_the_pill_with_the_focus` |  | 0.2 s | Seven settings do not fit a handheld's screen (1280 x 720): the page scrolls, and the focus takes it along. |
+| `test_changelog.py` | `test_entries_join_wrapped_lines_and_keep_paragraphs` |  |  | Entries join wrapped lines and keep paragraphs. |
+| `test_changelog.py` | `test_only_added_fixed_and_breaking_are_shown` |  |  | Owner, 29-11-2026: the release lines with the pins stay out. |
+| `test_changelog.py` | `test_the_release_stamp_is_the_versions_release_entry` |  |  | The release stamp is the versions release entry. |
+| `test_changelog.py` | `test_an_unreadable_changelog_is_empty` |  |  | An unreadable changelog is empty. |
+| `test_changelog.py` | `test_the_fingerprint_changes_with_the_portal_or_an_app` |  |  | The fingerprint changes with the portal or an app. |
+| `test_changelog.py` | `test_the_title_row_has_the_four_symbols_after_the_info` |  |  | The title row has the four symbols after the info. |
+| `test_changelog.py` | `test_the_info_names_the_version_and_its_release_date` |  |  | The info names the version and its release date. |
+| `test_changelog.py` | `test_the_globe_opens_the_website` |  |  | The globe opens the website. |
+| `test_changelog.py` | `test_the_changelog_is_orange_after_an_update_until_opened` |  |  | Orange the first time, and after every portal or app update; opened, it is the theme's color again. |
+| `test_changelog.py` | `test_the_changelog_shows_the_portal_then_the_apps_newest_first` |  |  | The changelog shows the portal then the apps newest first. |
+| `test_changelog.py` | `test_the_news_symbol_opens_datstation_on_its_news_page` |  |  | Owner, 29-11-2026: the PlayStation News is DatStation's PS News page, grayed out without DatStation. |
 | `test_desktop_icons.py` | `test_add_and_remove_only_the_apps_icons` |  |  | Add and remove only the apps icons. |
 | `test_desktop_icons.py` | `test_an_icon_without_a_menu_entry_is_not_the_suites` |  |  | An icon without a menu entry is not the suites. |
 | `test_desktop_icons.py` | `test_no_menu_or_desktop_folder` |  |  | No menu or desktop folder. |
@@ -3485,7 +3497,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_keyboard.py` | `test_a_desktop_set_to_any_input_is_left_alone` |  |  | A desktop set to any input is left alone. |
 | `test_keyboard.py` | `test_no_keyboard_chosen_or_no_kwin_says_what_to_do` |  |  | No keyboard chosen or no kwin says what to do. |
 | `test_main_window.py` | `test_portal_shows_required_app` |  | 0.2 s | Portal shows required app. |
-| `test_main_window.py` | `test_the_icon_plays_the_portal_tour_and_the_name_opens_the_wiki` |  | 0.2 s | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the name opens the wiki; a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
+| `test_main_window.py` | `test_the_icon_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_main_window.py` | `test_settings_page_and_clock_menu` |  | 0.2 s | Settings page and clock menu. |
 | `test_main_window.py` | `test_clock_header_shows_date_and_time` |  | 0.2 s | Clock header shows date and time. |
 | `test_main_window.py` | `test_console_release_tags_are_pruned_by_app_key` |  |  | Console release tags are pruned by app key. |

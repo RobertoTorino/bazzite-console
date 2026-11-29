@@ -159,6 +159,56 @@ def close(color: str) -> QIcon:
     return _icon(color, draw, BIG)
 
 
+# The title row's round symbols (owner, 29-11-2026): white on a disc of the theme's color (bigpicture.RoundSymbol).
+def book(color: str) -> QIcon:
+    """An open book: the wiki."""
+    def draw(p: QPainter) -> None:
+        pen = p.pen()
+        pen.setWidthF(5)
+        p.setPen(pen)
+        _line(p, (32, 18), (32, 50))
+        _line(p, (32, 18), (22, 14), (10, 16), (10, 48), (22, 46), (32, 50), (42, 46), (54, 48), (54, 16), (42, 14),
+              (32, 18))
+    return _icon(color, draw, BIG)
+
+
+def globe(color: str) -> QIcon:
+    """A globe: the website."""
+    def draw(p: QPainter) -> None:
+        pen = p.pen()
+        pen.setWidthF(5)
+        p.setPen(pen)
+        p.drawEllipse(QRectF(12, 12, 40, 40))
+        p.drawEllipse(QRectF(24, 12, 16, 40))
+        _line(p, (12, 32), (52, 32))
+    return _icon(color, draw, BIG)
+
+
+def news(color: str) -> QIcon:
+    """A newspaper: DatStation's PS News page."""
+    def draw(p: QPainter) -> None:
+        pen = p.pen()
+        pen.setWidthF(5)
+        p.setPen(pen)
+        _line(p, (12, 14), (46, 14), (46, 50), (16, 50), (12, 46), (12, 14))
+        _line(p, (46, 24), (52, 24), (52, 46), (48, 50), (46, 50))
+        _line(p, (18, 22), (40, 22))
+        _line(p, (18, 31), (40, 31))
+        _line(p, (18, 40), (32, 40))
+    return _icon(color, draw, BIG)
+
+
+def changelog(color: str) -> QIcon:
+    """A clock: the changelog."""
+    def draw(p: QPainter) -> None:
+        pen = p.pen()
+        pen.setWidthF(5)
+        p.setPen(pen)
+        p.drawEllipse(QRectF(12, 12, 40, 40))
+        _line(p, (32, 20), (32, 32), (41, 38))
+    return _icon(color, draw, BIG)
+
+
 def steam(color: str) -> QIcon:
     """Steam: a disc with a piston's rod cut out of it, a large ring at its head and a small one at its foot."""
     def draw(p: QPainter) -> None:

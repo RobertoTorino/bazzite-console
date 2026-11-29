@@ -285,6 +285,10 @@ class Records:
     def get(self, key: str) -> str:
         return self._data.get(key, "")
 
+    def tags(self) -> dict[str, str]:
+        """Every app's record, by its key."""
+        return dict(self._data)
+
     def set(self, key: str, tag: str) -> None:
         self._data[key] = tag
         self._save()

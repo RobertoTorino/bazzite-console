@@ -12,8 +12,7 @@ The portal opens with a short animated intro, about three seconds, with its own 
 name, **BAZZITE CONSOLE SUITE**, before the view appears. Press any key, click, or press any button on the controller
 to skip it. When the intro has played to its end, a short welcome sound follows. A skipped intro gets none.
 
-**The header**: the suite's icon, as large as a tile's (click it to watch the [Portal Tour](portal-tour.md) over the whole screen: **A** or Space pauses it, **B** or Esc closes it, and without a connection it opens in the browser), its name (click it to open this wiki) with the version,
-a small **i** that says where the apps install from, and a line that says in a few words what the open category is
+**The header**: the suite's icon, as large as a tile's (click it to watch the [Portal Tour](portal-tour.md) over the whole screen: **A** or Space pauses it, **B** or Esc closes it, and without a connection it opens in the browser), its name with the stage, the **i** and four round symbols beside it, and a line that says in a few words what the open category is
 for, with **☰ Settings** at the top right and, in the corner beside it, **✕ Exit**, which closes the portal.
 Between them is **– Minimize**. It hides the portal in the system tray.
 Left of **☰ Settings** is a battery for each connected device with one, such as a controller, a mouse, a keyboard
@@ -32,6 +31,23 @@ CPU's and the GPU's load and temperature (**CPU 12% 54°C | GPU 3% 61°C**), the
 11/5/26 | 07:44 PM CEST**) and, when you have chosen a place on the Settings page, the weather there (**Amsterdam
 8°C Partly cloudy**, after its symbol). The line at the bottom says what the keys and the controller's buttons
 do.
+
+**Beside the name.** The orange **Beta** says the suite is in active development. Then come five round symbols:
+
+- **i**: the portal's version with the date and time of its release, the core's version, and where the apps
+  install from
+- **Wiki** (a book): opens this wiki in the browser
+- **Website** (a globe): opens the suite's website in the browser
+- **PlayStation News** (a newspaper): opens DatStation on its PS News page
+- **Changelog** (a clock): opens the changelog window
+
+The newspaper needs DatStation. It is grayed out while DatStation is not installed. When DatStation is open
+already, the newspaper brings it to the front on its PS News page.
+
+The changelog window lists what changed in the portal and in each installed app. It shows the entries that start
+with Added, Fixed or Breaking. The portal comes first, then the apps, the one with the newest change first. An app
+shows its changes when the portal installed it from a release. The clock turns orange after an update of the
+portal or an app. It turns back when you open the changelog. The clock also starts orange the first time.
 
 **Board Test** and **Quickfix** are always installed with the portal; every other app is optional. Below the header is a strip
 with a name for each [category](apps/categories.md): Sustainable, Graphics, Gaming and Utilities, and beside it

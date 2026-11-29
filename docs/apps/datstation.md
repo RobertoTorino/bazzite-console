@@ -114,10 +114,14 @@ them all, after asking.
 ```bash
 ps5-datstation              # the window
 ps5-datstation --version    # the app's and core's version
+ps5-datstation --page news  # the window on the PS News page
 ```
 
 The window opens once: a second launch (the menu entry, the Desktop icon, the Steam shortcut) brings the open
-window to the front.
+window to the front. A second launch with `--page` also opens that page.
+
+`--page` takes a tile's name: `quiz`, `history`, `versions`, `regions`, `guides`, `news` or `scores`. The portal's
+PlayStation News symbol starts DatStation with `--page news`.
 
 ## Files
 
