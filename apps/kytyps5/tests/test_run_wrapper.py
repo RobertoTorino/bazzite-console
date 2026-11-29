@@ -499,8 +499,9 @@ def test_the_game_is_named_as_the_app_names_it(tmp_path):
 
 
 def test_a_crash_is_an_error_and_a_stop_is_not(tmp_path):
-    """The end line's level: a signal other than a stop (here SIGSEGV) is an ERROR, Steam's stop (SIGTERM) INFO."""
-    for script, level in (("kill -SEGV $$\n", "ERROR"), ("kill -TERM $$\n", "INFO")):
+    """The end line's level: a signal other than a stop is an ERROR, Steam's stop (SIGTERM) INFO. The crash is a
+    SIGKILL, as from the out-of-memory killer: a SIGSEGV would leave a core dump that VRAM Manager reports."""
+    for script, level in (("kill -KILL $$\n", "ERROR"), ("kill -TERM $$\n", "INFO")):
         log, environ = _emulator(tmp_path, script)
         log.unlink(missing_ok=True)
         environ.update(_tools(tmp_path, ""))

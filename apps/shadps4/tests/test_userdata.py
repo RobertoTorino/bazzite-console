@@ -212,3 +212,30 @@ def test_set_game_folders_writes_install_dirs(tmp_path):
     saved = json.loads((home / "config.json").read_text())
     assert saved["General"]["install_dirs"] == [{"enabled": True, "path": str(tmp_path / "Games" / "PS4")}]
     assert saved["General"]["other"] == 1
+
+
+def test_a_games_screen_setting(tmp_path):
+    """The Screen setting (owner, 29-11-2026) in the game's own settings, custom_configs/<Id>.json: without one the
+    game gets config.json's mode under the shortcut's -f true, Full screen only for shadPS4's "Fullscreen"; a choice
+    writes GPU.full_screen (and the mode) and keeps every other key."""
+    path = userdata.game_config(tmp_path, "CUSA00001")
+    assert path == tmp_path / "custom_configs" / "CUSA00001.json"
+    assert userdata.read_screen(path, {}) == userdata.BORDERLESS                # shadPS4's own "Windowed" mode
+    assert userdata.read_screen(path, {"GPU": {"full_screen_mode": "Fullscreen"}}) == userdata.FULL
+    userdata.write_screen(path, userdata.FULL)
+    assert json.loads(path.read_text()) == {"GPU": {"full_screen": True, "full_screen_mode": "Fullscreen"}}
+    assert userdata.read_screen(path, {}) == userdata.FULL
+    path.write_text(json.dumps({"GPU": {"full_screen": True, "full_screen_mode": "Fullscreen", "vblank_frequency": 60},
+                                "General": {"volume_slider": 80}}, indent=2))
+    userdata.write_screen(path, userdata.WINDOW)
+    saved = json.loads(path.read_text())
+    assert saved == {"GPU": {"full_screen": False, "full_screen_mode": "Fullscreen", "vblank_frequency": 60},
+                     "General": {"volume_slider": 80}}
+    assert userdata.read_screen(path, {}) == userdata.WINDOW
+    userdata.write_screen(path, userdata.BORDERLESS)
+    assert json.loads(path.read_text())["GPU"]["full_screen_mode"] == "Fullscreen (Borderless)"
+    assert userdata.read_screen(path, {"GPU": {"full_screen_mode": "Fullscreen"}}) == userdata.BORDERLESS
+    path.write_text("not json")
+    with pytest.raises(userdata.UserDataError):
+        userdata.write_screen(path, userdata.FULL)
+    assert path.read_text() == "not json"                                        # never written over

@@ -4,16 +4,17 @@ for the others). The owner's order of 20-11-2026: the header's pills are shadPS4
 and Refresh; the row under them the games' (Install, which is Extract PKG, and Uninstall), Available in Steam,
 shadNet's Account and Play time; then two columns, the state of each (shadPS4, the system modules, the game folders,
 shadNet) in a short line and the installed version beside them; then the tabs: the games found, each with a box for
-Steam; the saves shadPS4 keeps (Memory cards, saves_page.py); its settings (settings_page.py); and the app's log
-(View logs), with Clear logs beside it. Downloading shadPS4, asking GitHub for a newer one and changing Steam's files run off the GUI thread;
+Steam and its Screen setting; Start game and Start in Steam; the saves shadPS4 keeps (Memory cards,
+saves_page.py); and the app's log (View logs), with Clear logs beside it. Downloading shadPS4, asking GitHub for a newer one and changing Steam's files run off the GUI thread;
 nothing here needs root. The look is the app's own blue (style.py). Games Install (or a package dropped on the window,
 or given to the app) opens the package extractor (extract_dialog.py) on the game folders. Steam artwork… takes the
 suite's SteamGridDB API key, with which Update Steam looks up a cover for each game's portrait first (core's covers).
 
-A game runs from Steam: the tab beside Your games, Start game, starts the chosen one there (owner, 12-11-2026). The
-window keeps what the app owns in shadPS4's files (userdata.py): the quit hotkeys. shadPS4's own window (Big Picture,
-shadPS4 settings under the games) stays for what the Settings tab does not set. The window also reads the volume
-Bazzite remembers for shadPS4 and says when it is muted (seen on the board). What the window says it also writes to the
+Start game starts the chosen game directly, without Steam, and Start in Steam through Steam (owner, 29-11-2026,
+as PS5 KytyPS5 Manager's). The window keeps what the app owns in shadPS4's files (userdata.py): the quit hotkeys
+and each game's Screen setting. shadPS4's own window (Big Picture, shadPS4 settings under the games) holds its
+settings: the app's Settings tab went (owner, 29-11-2026). The window also reads the volume Bazzite remembers for
+shadPS4, says when it is muted (seen on the board) and shows Unmute under the games while it is. What the window says it also writes to the
 app's log (core's applog), shown in the View logs tab.
 
 Packages (owner, 05-11-2026): a .pkg put in a game folder is a row of its own in Your games, "PKG" or "PKG update",
@@ -34,13 +35,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent, QResizeEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView,
-                             QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTabWidget,
+from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout,
+                             QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget,
                              QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, sound, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core import keep, renamed
+from bazzite_console_core import keep, processes, renamed
 from bazzite_console_core import builds
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
@@ -49,31 +50,34 @@ from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.theme import GREEN, RED
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, extract, library,
-               settings_page, shadnet, shortcuts, style, userdata)
+               shadnet, shortcuts, style, userdata)
 from .games import MAX_DEPTH, Game, scan
 from .saves_page import SavesPage
-from .settings_page import SettingsPage
 from .shadnet_dialog import ShadNetDialog
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/shadps4/"
 FOLDER_TIMEOUT = 60
 SHADNET_WATCH_MS = 5000
 STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
-START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_TIP = "Start the game chosen under Your games directly, without Steam"
+START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 EXIT_TIP = "End shadPS4 at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, with the older ones kept beside it, and the View logs tab"
 STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
 STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
-RUNNING = "shadPS4 is running: close it first, it writes its own settings over the change when it closes."
+RUNNING = "shadPS4 is running. Close it first, then change the screen."
 STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
-STEAM, GAME, SERIAL, VERSION, FOLDER = range(5)             # the table's columns
+STEAM, GAME, SERIAL, VERSION, FOLDER, SCREEN = range(6)     # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, SAVES, SETTINGS, LOG = range(5)               # the tabs (owner's order, 20-11-2026)
+GAMES, START, START_STEAM, SAVES, LOG = range(5)            # the tabs (owner's order, 29-11-2026)
+START_WAIT = 30                         # seconds Start game waits for shadPS4 to run
+STREAM = "shadPS4"                      # shadPS4's sound stream, as PipeWire names it (core's sound; seen on the board)
+SOUND_MUTED = sound.muted_text(STREAM)
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
@@ -130,7 +134,8 @@ class MainWindow(QMainWindow):
                  covers_get: covers.Get = covers._get, covers_key: Path | None = None,
                  log_path: Path | None = None, devices: Path = controllers.DEVICES, open_url=xdg_open,
                  sound_state: Path | None = None, user_home: Path | None = None,
-                 drives: Callable[[], list[Path]] = library.removable_drives, steam_play=steam.play):
+                 drives: Callable[[], list[Path]] = library.removable_drives, steam_play=steam.play,
+                 game_start=processes.start):
         """*home*: where the app installs shadPS4; *shad_home*: shadPS4's own folder; *steam_dir*: Steam's folder
         (None: looked up); *run*: the run wrapper the shortcuts start; *fetch*: the download; *steam_closed* and
         *steam_running*: closing Steam for a change and asking whether it runs; *newer_release*: asks GitHub for
@@ -141,7 +146,8 @@ class MainWindow(QMainWindow):
         devices, for the controller state; *open_url*: opens a URL on the desktop (the Steam link); *sound_state*:
         WirePlumber's file with the volume the desktop remembers for shadPS4 (tests pass their own); *user_home*: the home folder with the app's own game
         folder, Games/PS4 (library.fixed); *drives*: the removable drives looked at for one; *steam_play*: starts a
-        game by its Steam address and waits until it runs (Start game)."""
+        game by its Steam address and waits until it runs (Start in Steam); *game_start*: starts a command directly,
+        without Steam (Start game)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
@@ -164,6 +170,7 @@ class MainWindow(QMainWindow):
         self.devices = devices
         self.open_url = open_url
         self.steam_play = steam_play
+        self.game_start = game_start
         self.sound_state = sound_state or sound.stream_properties()
         self.sound: tuple[float, bool] | None = None    # (volume, muted) Bazzite remembers for shadPS4; None: unknown
         self._sound_said = False                        # said once while it stays off
@@ -171,6 +178,7 @@ class MainWindow(QMainWindow):
         self.log = applog.logger(APP_ID)
         self.shadnet_check = UpdateChecker(self)        # whether the shadNet server answers, off the GUI thread
         self.shadnet_check.finished.connect(self._server_checked)
+        self.shadnet_check.failed.connect(self._shadnet_check_failed)
         self.shadnet_watch = QTimer(self)               # while shadPS4 runs: its log says whether it signed in
         self.shadnet_watch.setInterval(SHADNET_WATCH_MS)
         self.shadnet_watch.timeout.connect(self._watch_shadnet)
@@ -180,9 +188,11 @@ class MainWindow(QMainWindow):
         self.newer: ReleaseInfo | None = None           # shadPS4's newest nightly on GitHub, once asked
         self.release_check = UpdateChecker(self)        # apart from the worker: it runs while the window opens
         self.release_check.finished.connect(self._release_found)
+        self.release_check.failed.connect(self._release_check_failed)
         self.settings = ShadSettings(INFO, self)
         self.worker = UpdateChecker(self)            # one job at a time off the GUI thread: a download or Steam
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
         self.in_steam: dict[str, str] = {}
         self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
@@ -307,8 +317,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder"])
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -319,7 +329,8 @@ class MainWindow(QMainWindow):
         head = self.table.horizontalHeader()
         for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents,
-                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch)):
+                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
+                                       QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
         self.table.itemChanged.connect(lambda _item: self._update_buttons())
 
@@ -328,9 +339,20 @@ class MainWindow(QMainWindow):
         self.exit_button.setToolTip(EXIT_TIP)
         self.exit_button.clicked.connect(self.on_exit_shadps4)
         self.show_exit()
+        # Unmute (owner, 29-11-2026: from the Settings tab that went): only while Bazzite keeps shadPS4 muted; it
+        # turns the sound on again there (core's sound.unmute, off the GUI thread: it takes a moment or two)
+        self.unmute = sound.unmute                      # tests pass their own
+        self.unmuting = UpdateChecker(self)
+        self.unmuting.finished.connect(self._unmuted)
+        self.unmuting.failed.connect(self._unmuting_failed)
+        self.unmute_button = QPushButton("Unmute")
+        self.unmute_button.setToolTip(f"Turn {STREAM}'s sound on again in Bazzite's sound settings, which keep it "
+                                      "muted for every game until it is turned on")
+        self.unmute_button.clicked.connect(self.on_unmute)
+        self.unmute_button.hide()
         self.shad_button = QPushButton("shadPS4 settings")
-        self.shad_button.setToolTip("Open shadPS4's own window (Big Picture) for what the app does not set: the "
-                                    "controller's buttons, a game's own settings, its game list")
+        self.shad_button.setToolTip("Open shadPS4's own window (Big Picture) for its settings. That is the picture, "
+                                    "the sound, the controller's buttons, a game's own settings and its game list")
         self.shad_button.clicked.connect(self.on_open_shadps4)
         self.covers_button = QPushButton("Steam artwork…")
         self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite: with it, Update Steam "
@@ -341,8 +363,9 @@ class MainWindow(QMainWindow):
         self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
         # What the boxes and Start game do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When the Start game button "
-                                     f"is clicked the game starts from {style.link(self, STEAM_URL, 'Steam')}.",
+        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. Screen setting sets how it "
+                                     "fills the screen. Start game starts the game without Steam. Start in Steam "
+                                     f"starts it from {style.link(self, STEAM_URL, 'Steam')}.",
                                      "About the games and Steam")
         self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
         self.unpack_button = QPushButton("Unpack")
@@ -357,6 +380,7 @@ class MainWindow(QMainWindow):
         buttons.addWidget(self.exit_button)
         buttons.addWidget(self.unpack_button)
         buttons.addWidget(self.unpack_all_button)
+        buttons.addWidget(self.unmute_button)
         buttons.addWidget(self.shad_button)
         buttons.addWidget(self.covers_button)
         buttons.addWidget(self.steam_button)
@@ -366,9 +390,6 @@ class MainWindow(QMainWindow):
         games.addWidget(self.table, 1)
         games.addLayout(buttons)
 
-        self.settings_page = SettingsPage(self.shad_home, self.shad_running, self.log)
-        self.settings_page.sound_path = self.sound_state
-        self.settings_page.sound_changed.connect(self.show_sound)
         # View logs (owner, 26-11-2026): the app's own log or what shadPS4 printed, chosen above it (core's
         # log_page)
         self.log_page = LogPage(APP_NAME, "shadPS4", self.log_path,
@@ -380,21 +401,16 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game (owner, 12-11-2026): a tab that is a button, which starts the chosen game in Steam; beside
-        # Your games, where the game is chosen (owner, 18-11-2026)
+        # Start game starts the chosen game directly, Start in Steam through Steam (owner, 29-11-2026: as PS5
+        # KytyPS5 Manager's, in the place of the Settings tab); tabs that are buttons, beside Your games, where the
+        # game is chosen (owner, 18-11-2026)
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        # The Settings tab scrolls when it is higher than the window (owner, 18-11-2026): it never makes the window
-        # higher than it opens.
-        self.settings_scroll = QScrollArea()
-        self.settings_scroll.setWidgetResizable(True)
-        self.settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.settings_scroll.setWidget(self.settings_page)
+        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards (owner, 18-11-2026): the saves shadPS4 keeps, each under its game's title (saves_page.py);
-        # before Settings, and the log's tab is View logs (owner, 20-11-2026)
+        # the log's tab is View logs (owner, 20-11-2026)
         self.saves_page = SavesPage(self.shad_home, lambda: {g.title_id: g.title for g in self.games if g.title_id},
                                     self.shad_running, self.log)
         self.tabs.addTab(self.saves_page, "Memory cards")
-        self.tabs.addTab(self.settings_scroll, "Settings")
         self.tabs.addTab(self.log_page, "View logs")
         # Clear logs (owner, 18-11-2026): beside View logs, a tab that is a button and empties the log
         self.clear_tab = ActionTab(self.tabs, "Clear logs", CLEAR_TIP, self.on_clear_logs)
@@ -489,7 +505,6 @@ class MainWindow(QMainWindow):
                      for eboot, extra in self.doubles.items()]
             self.say(f"In Steam more than once: {', '.join(names)}. Update Steam leaves one of each.", ok=False)
         self._doubles_said = dict(self.doubles)
-        self.settings_page.load()
         self.saves_page.load()
         self.show_controller()
         self.show_sound()
@@ -506,13 +521,40 @@ class MainWindow(QMainWindow):
             self.note("shadPS4 set up: Share + Options (Back + Start) and Ctrl+Shift+End open its quit window.")
 
     def show_sound(self) -> None:
-        """The volume Bazzite remembers for shadPS4 (muted or turned down, a game plays without a sound): in the
-        Settings tab's Sound box, and said once while it stays off."""
-        self.sound = sound.stream_sound(settings_page.STREAM, self.sound_state)
-        text, off = self.settings_page.show_sound(self.sound)
-        if off and not self._sound_said:
-            self.say(text, ok=False)
-        self._sound_said = off
+        """The volume Bazzite remembers for shadPS4 (muted or turned down, a game plays without a sound): said once
+        while it stays off, with Unmute under the games while it is muted."""
+        self.sound = sound.stream_sound(STREAM, self.sound_state)
+        _text, problem = sound.describe(STREAM, self.sound)
+        self.unmute_button.setVisible(bool(self.sound and self.sound[1]))
+        if problem and not self._sound_said:
+            self.say(problem, ok=False)
+        self._sound_said = bool(problem)
+
+    def on_unmute(self) -> None:
+        name, path, unmute = STREAM, self.sound_state, self.unmute
+
+        def job():
+            try:
+                return True, unmute(name, path)
+            except sound.SoundError as error:
+                return False, str(error)
+        if self.unmuting.start(job):
+            self.unmute_button.setEnabled(False)
+            self.note(f"Unmuting {STREAM}…")
+
+    def _unmuting_failed(self, error: BaseException) -> None:
+        """unmuting's job raised (in the app's log): said through _unmuted's failure path."""
+        self._unmuted((False, failure_text(error, log_tab=True)))
+
+    def _unmuted(self, result: tuple[bool, object]) -> None:
+        ok, detail = result
+        self.unmute_button.setEnabled(True)
+        if ok and detail is not None and not detail[1]:
+            self.say(f"{STREAM}'s sound is on again in Bazzite's sound settings.")
+        else:
+            self.say(str(detail if not ok else f"{STREAM}'s sound did not come on in Bazzite's sound settings."),
+                     ok=False)
+        self.show_sound()
 
     def show_steam(self) -> None:
         """Steam's state beside the title, green while it runs and is signed in, red otherwise."""
@@ -727,6 +769,10 @@ class MainWindow(QMainWindow):
         if self.shadnet_check.start(job) and self.shadnet_pill.kind not in ("ok", "bad"):
             self.shadnet_pill.set_status("shadNet …", "neutral", f"Asking {target}…")
 
+    def _shadnet_check_failed(self, error: BaseException) -> None:
+        """shadnet_check's job raised (in the app's log): said through _server_checked's failure path."""
+        self._server_checked((False, failure_text(error, log_tab=True)))
+
     def _server_checked(self, result: tuple[bool, str]) -> None:
         if self._shad_was_running or not self._signing_in():
             return                                      # shadPS4's own session says more, or shadNet is off now
@@ -737,6 +783,10 @@ class MainWindow(QMainWindow):
         """While shadPS4 runs, and once when it has ended (then the server again)."""
         if self.shad_running() or self._shad_was_running:
             self._show_shadnet_pill()
+
+    def _release_check_failed(self, _error: BaseException) -> None:
+        """release_check's check raised (in the app's log): quiet, as when it finds nothing."""
+        self._release_found(None)
 
     def _release_found(self, release: ReleaseInfo | None) -> None:
         self.newer = release
@@ -775,6 +825,7 @@ class MainWindow(QMainWindow):
                                  (FOLDER, game.folder.name or str(game.folder))):
                 self.table.setItem(row, column, QTableWidgetItem(text))
             self.table.item(row, FOLDER).setToolTip(str(game.folder))     # the folder's name; the path as the tip
+            self.table.setCellWidget(row, SCREEN, self._screen_box(game))
         unpacked = self.unpacked()
         for row, package in enumerate(self.waiting, len(self.games)):
             folder, game = extract.place(package, unpacked)
@@ -786,12 +837,31 @@ class MainWindow(QMainWindow):
             box.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
             self.table.setItem(row, STEAM, box)
             for column, text in ((GAME, package.title or package.path.stem), (SERIAL, package.title_id),
-                                 (VERSION, package.version), (FOLDER, package.path.name)):
+                                 (VERSION, package.version), (FOLDER, package.path.name), (SCREEN, "")):
                 self.table.setItem(row, column, QTableWidgetItem(text))
+            self.table.removeCellWidget(row, SCREEN)
             for column in range(self.table.columnCount()):
                 self.table.item(row, column).setToolTip(tip)
         self.table.blockSignals(False)
         self._update_buttons()
+
+    def _screen_box(self, game: Game) -> QComboBox:
+        """How the game fills the screen (owner, 29-11-2026: full-screen mode, as PS5 RPCS3 Manager's Screen
+        setting): in shadPS4's own full screen, as a borderless window that fills the screen, or in a window; kept
+        in the game's own settings in shadPS4."""
+        box = QComboBox()
+        for key, text in userdata.SCREENS.items():
+            box.addItem(text, key)
+        if not game.config_id:
+            box.setEnabled(False)
+            box.setToolTip("Without an ID in its param.sfo, the game has no settings of its own in shadPS4")
+            return box
+        current = userdata.read_screen(userdata.game_config(self.shad_home, game.config_id), self.config)
+        box.setCurrentIndex(max(box.findData(current), 0))
+        box.setToolTip("Full screen takes the screen over, in the screen's own mode. Borderless fills the screen "
+                       "with a window and switches faster. Window shows the game in a window of its own.")
+        box.currentIndexChanged.connect(lambda _index, g=game, b=box: self.set_screen(g, b.currentData()))
+        return box
 
     def ticked(self) -> list[Game]:
         return [g for row, g in enumerate(self.games)
@@ -849,6 +919,10 @@ class MainWindow(QMainWindow):
             self.running.setText(text)
             self.log.info(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True)))
 
     def _job_done(self, result: tuple[bool, str]) -> None:
         ok, message = result[0], private(result[1])     # a path in an error: the user's folders as ~
@@ -1168,14 +1242,48 @@ class MainWindow(QMainWindow):
         self.say(f"Packages deleted.{' Not deleted: ' + ', '.join(failed) + '.' if failed else ''}", not failed)
 
     def on_start_game(self) -> None:
-        """The Start game tab (owner, 12-11-2026): the chosen game started through Steam, as its shortcut there
-        starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
-        Steam that does not run is started and waited for before the game's address is given, and the line says
-        the game runs only once shadPS4 does (owner's board, 20-11-2026: Steam, started with the address, came up
-        and never started the game, while the line said "Steam starts")."""
+        """The Start game tab (owner, 29-11-2026, as PS5 KytyPS5 Manager's): the chosen game started directly,
+        without Steam, through the run wrapper with its Steam shortcut's arguments (shortcuts.launch_options), by
+        core's processes.start. Off the window's thread, the line says the game runs once shadPS4 does."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one in Steam.", ok=False)
+            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            return
+        if self.worker.running:
+            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            return
+        if not self.version:
+            self.say("Install shadPS4 first: Start game starts the game in it.", ok=False)
+            return
+        if self.shad_running():
+            self.say(RUNNING_START, ok=False)
+            return
+        run = self.run_path if self.run_path.is_file() else ROOT / shortcuts.RUN_NAME
+        command = [str(run), "-f", "true", "-g", str(game.eboot)]
+        start, started, title = self.game_start, self.shad_running, game.title
+
+        def job() -> tuple[bool, str]:
+            try:
+                start(command)
+            except OSError as error:
+                return False, f"{title} was not started: {error}"
+            for _ in range(START_WAIT):
+                if started():
+                    return True, f"{title} runs, started directly."
+                time.sleep(1)
+            return False, (f"{title} did not start within {START_WAIT} seconds. The emulator log under View logs "
+                           "says why.")
+        self._start(f"Starting {title}…", job)
+
+    def on_start_in_steam(self) -> None:
+        """The Start in Steam tab (owner, 12-11-2026, Start game until 29-11-2026): the chosen game started through
+        Steam, as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's
+        thread, with core's play(): a Steam that does not run is started and waited for before the game's address
+        is given, and the line says the game runs only once shadPS4 does (owner's board, 20-11-2026: Steam, started
+        with the address, came up and never started the game, while the line said "Steam starts")."""
+        game = self.chosen()
+        if game is None:
+            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
             return
         if self.worker.running:
             self.say("Wait until what runs now has finished, then start the game.", ok=False)
@@ -1198,6 +1306,18 @@ class MainWindow(QMainWindow):
                 return False, f"{title} was not started: {error}"
             return True, f"{title} runs, started through Steam."
         self._start(f"Starting {title} through Steam (Steam starts first when it does not run)…", job)
+
+    def set_screen(self, game: Game, screen: str) -> None:
+        if self.shad_running():
+            self.say(RUNNING, ok=False)
+            self._fill_table()
+            return
+        try:
+            userdata.write_screen(userdata.game_config(self.shad_home, game.config_id), screen)
+        except userdata.UserDataError as error:
+            self.say(f"{game.title}'s screen was not changed: {error}", ok=False)
+            return
+        self.say(f"{game.title}: {userdata.SCREENS[screen]}.")
 
     def on_update_steam(self) -> None:
         if self.steam_dir is None:
@@ -1281,7 +1401,7 @@ class MainWindow(QMainWindow):
         self.shadnet_watch.stop()
         self.shadnet_check.stop()
         self.controller_timer.stop()
-        self.settings_page.unmuting.stop()
+        self.unmuting.stop()
         self.settings.set_window_state("geometry", self.saveGeometry())
         self.settings.sync()
         super().closeEvent(event)

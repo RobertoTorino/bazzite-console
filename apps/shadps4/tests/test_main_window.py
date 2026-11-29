@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window on folders made in a temp folder: the states before and after installing, the system modules, the
 games in the table, the game folders, the plan for Steam, installing through the worker, Steam's shortcuts changed
-with a fake "close Steam", shadNet, the controller state, the play time, the Settings and Log tabs, the Steam link
+with a fake "close Steam", shadNet, the controller state, the play time, the Screen setting and Log tabs, the Steam link
 and the blue look; built as PS5 PCSX2 Manager's and PS5 RPCS3 Manager's window (owner, 24-10-2026)."""
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import sys
 import time
 import zipfile
 from pathlib import Path
@@ -24,8 +25,7 @@ from bazzite_console_core import processes, steam
 from bazzite_console_core.theme import GREEN, RED
 from shadps4_manager import library, LOGO_PATH, emulator, shortcuts, style, userdata
 from shadps4_manager.games import Game
-from shadps4_manager.main_window import RUNNING, STEAM_URL, MainWindow
-from shadps4_manager.settings_page import SOUND_MUTED
+from shadps4_manager.main_window import RUNNING, SOUND_MUTED, STEAM_URL, MainWindow
 
 
 @pytest.fixture
@@ -94,8 +94,9 @@ def test_before_installing(qapp, folders):
     assert not window.shad_button.isEnabled()
     assert window.refresh_pill.isEnabled() and window.package_pill.isEnabled()
     assert window.table.rowCount() == 2                                         # the folders are read all the same
+    # Start game and Start in Steam in the place of the Settings tab (owner, 29-11-2026)
     assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["Your games", "Start game",
-                                                                            "Memory cards", "Settings",
+                                                                            "Start in Steam", "Memory cards",
                                                                             "View logs", "Clear logs"]
     # The owner's order (20-11-2026): the version, Install, Uninstall and Refresh in the header; under it the games'
     # Install and Uninstall, Available in Steam, Account and Play time. The Your games box went.
@@ -216,6 +217,22 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     assert window.running.text() == f"shadPS4 {emulator.VERSION}, the newest nightly, is installed."
     assert window.version == emulator.VERSION and window.pill.text() == "Modules missing"
     assert window.refresh_pill.isEnabled()
+    window.close()
+
+
+def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
+    """A job that raises what it does not catch: the window says so and is free again; the app's log has it."""
+    def broken(*args, **kwargs):
+        raise RuntimeError("no network")
+    monkeypatch.setattr(emulator, "install", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window = _window(folders)
+    window.on_install()
+    _wait(window, qapp)
+    assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
+    assert "c62828" in window.running.styleSheet()
+    assert window.install_pill.isEnabled() and not window.worker.running
     window.close()
 
 
@@ -381,56 +398,46 @@ def test_the_apps_own_game_folders(qapp, folders, tmp_path, monkeypatch):
     window.close()
 
 
-def test_the_settings_tab_follows_shadps4s_file(qapp, folders):
-    """The Settings tab reads config.json (shadPS4's defaults where a key is missing) and writes one key the moment
-    it is changed, the rest of the file kept; not while shadPS4 runs."""
-    _install(folders["home"])
-    running = [False]
-    window = _window(folders, shad_running=lambda: running[0])
-    page = window.settings_page
-    assert page.widgets["present"].currentData() == "Mailbox" and page.widgets["volume"].value() == 100
-    assert page.widgets["trophies"].isChecked() and page.widgets["language"].currentText() == "English (United States)"
-    config_path = folders["shad_home"] / "config.json"
-    config = json.loads(config_path.read_text())
-    config["General"].update(volume_slider=250, trophy_popup_disabled=True, console_language=6)
-    config["GPU"] = {"present_mode": "Fifo", "fsr_enabled": True}
-    config_path.write_text(json.dumps(config, indent=2))
-    window.refresh()
-    assert page.widgets["present"].currentText() == "On" and page.widgets["fsr"].isChecked()
-    assert page.widgets["volume"].value() == 250 and not page.widgets["trophies"].isChecked()
-    assert page.widgets["language"].currentText() == "Dutch"
-    page.widgets["trophies"].setChecked(True)                    # the key turns them off: written the other way
-    page.widgets["present"].setCurrentIndex(page.widgets["present"].findData("Immediate"))
-    page.widgets["cursor"].setCurrentIndex(page.widgets["cursor"].findData(2))
-    saved = json.loads(config_path.read_text())
-    assert saved["General"]["trophy_popup_disabled"] is False and saved["General"]["volume_slider"] == 250
-    assert saved["GPU"] == {"present_mode": "Immediate", "fsr_enabled": True} and saved["Input"] == {"cursor_state": 2}
-    assert saved["General"]["install_dirs"] == config["General"]["install_dirs"]
-    assert page.status.text() == "Hide the mouse pointer: Always."
-    running[0] = True
-    page.widgets["fsr"].setChecked(False)
-    assert page.status.text() == RUNNING and json.loads(config_path.read_text())["GPU"]["fsr_enabled"] is True
-    assert page.widgets["fsr"].isChecked()                                      # back to what the file says
-    window.close()
-
-
 def test_bazzites_volume_for_shadps4(qapp, folders, tmp_path):
-    """The volume Bazzite remembers for shadPS4 (WirePlumber's stream-properties): in the Settings tab's Sound box,
-    and said once while shadPS4 is muted there (as on the board, 24-10-2026)."""
+    """The volume Bazzite remembers for shadPS4 (WirePlumber's stream-properties): said once while shadPS4 is
+    muted there (as on the board, 24-10-2026), with Unmute under the games while it is (owner, 29-11-2026)."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     window = _window(folders, sound_state=state)
-    assert window.settings_page.system_sound.text() == "— (shadPS4 has not played yet)"
+    window.show()
+    qapp.processEvents()
+    assert not window.unmute_button.isVisible()
     state.write_text('[stream-properties]\nOutput/Audio:application.name:shadPS4={"volume":1.000000, '
                      '"channelMap":["FL", "FR"], "channelVolumes":[1.000000, 1.000000], "mute":true}\n')
     window.refresh()
-    assert window.settings_page.system_sound.text() == "Muted" and window.running.text() == SOUND_MUTED
+    assert window.running.text() == SOUND_MUTED and window.unmute_button.isVisible()
     window.say("something else")
     window.refresh()
     assert window.running.text() == "something else"                            # said once
     state.write_text('[stream-properties]\nOutput/Audio:application.name:shadPS4={"volume":0.700000, "mute":false}\n')
     window.refresh()
-    assert window.settings_page.system_sound.text() == "70 %"
+    assert not window.unmute_button.isVisible()
+    window.close()
+
+
+def test_the_screen_setting_of_each_game(qapp, folders):
+    """The Screen setting column (owner, 29-11-2026: full-screen mode): what the game's own settings in shadPS4
+    hold, else config.json's mode; a choice is written into the game's own settings, never while shadPS4 runs."""
+    running = [False]
+    window = _window(folders, shad_running=lambda: running[0])
+    assert window.table.horizontalHeaderItem(5).text() == "Screen setting"
+    box = window.table.cellWidget(0, 5)
+    assert [box.itemText(i) for i in range(box.count())] == ["Full screen", "Borderless", "Window"]
+    assert box.currentText() == "Borderless"
+    box.setCurrentIndex(box.findData(userdata.WINDOW))
+    path = folders["shad_home"] / "custom_configs" / f"{window.games[0].config_id}.json"
+    assert json.loads(path.read_text()) == {"GPU": {"full_screen": False}}
+    assert window.running.text() == f"{window.games[0].title}: Window."
+    running[0] = True
+    box = window.table.cellWidget(0, 5)
+    box.setCurrentIndex(box.findData(userdata.FULL))
+    assert window.running.text() == RUNNING and json.loads(path.read_text()) == {"GPU": {"full_screen": False}}
+    assert window.table.cellWidget(0, 5).currentText() == "Window"              # back to what the file says
     window.close()
 
 
@@ -488,8 +495,9 @@ def test_the_steam_link(qapp, folders):
     window.show()
     window.steam_info.click()
     label = window.steam_info.popup.findChild(QLabel)
-    assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. When the Start "
-                                                    "game button is clicked the game starts from Steam.")
+    assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. Screen setting "
+                                                    "sets how it fills the screen. Start game starts the game without "
+                                                    "Steam. Start in Steam starts it from Steam.")
     assert f"href='{STEAM_URL}'" in label.text() and not label.openExternalLinks()
     label.linkActivated.emit(STEAM_URL)
     assert opened == [STEAM_URL] and "Steam was opened." in window.output.toPlainText()
@@ -558,9 +566,7 @@ def test_the_blueprint_layout(qapp, folders):
     bar = window.tabs.tabBar()
     assert window.width() == 900 == window.minimumWidth()
     assert window.centralWidget().minimumSizeHint().width() <= 900 and window.height() == 606
-    assert window.tabs.widget(3) is window.settings_scroll                      # the Settings tab scrolls: no higher
-    assert window.settings_scroll.widget() is window.settings_page and window.settings_scroll.widgetResizable()
-    assert window.tabs.tabText(2) == "Memory cards" and window.tabs.widget(2) is window.saves_page
+    assert window.tabs.tabText(3) == "Memory cards" and window.tabs.widget(3) is window.saves_page
     assert window.time_box.caption.text() == "Play time" and window.time_box.y() == window.account_pill.y()
     assert window.time_box.x() > window.account_pill.x() and abs(window.time_box.width()
                                                                      - window.package_pill.width()) <= 1
@@ -598,21 +604,6 @@ def test_the_blue_look(qapp, folders):
             refresh = samples
         else:
             assert samples == refresh
-    window.close()
-
-
-def test_the_settings_tab_is_not_squeezed(qapp, folders):
-    """The introduction and the state lines may wrap; their minimum heights count, so the tabs below get their
-    minimum and the Settings tab's rows keep their height (as PS5 RPCS3 Manager's)."""
-    _install(folders["home"])
-    window = _window(folders)
-    window.tabs.setCurrentIndex(3)                      # Settings
-    window.show()
-    qapp.processEvents()
-    assert window.tabs.height() >= window.tabs.minimumSizeHint().height()
-    page = window.settings_page
-    for key in ("language", "volume", "cursor", "present"):
-        assert page.widgets[key].height() >= page.widgets[key].sizeHint().height(), key
     window.close()
 
 
@@ -690,6 +681,30 @@ def test_shadnet_not_saved_while_shadps4_runs(qapp, shad_files):
     dialog.npid.setText("x")
     dialog.on_try()
     assert dialog.result_label.text().startswith("A shadNet name has 3 to 16")
+    dialog.close()
+
+
+def test_shadnet_window_freed_after_an_unexpected_error(qapp, shad_files, monkeypatch):
+    from shadps4_manager import shadnet
+    from shadps4_manager.shadnet_dialog import ShadNetDialog
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("no socket")
+    monkeypatch.setattr(shadnet, "try_sign_in", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    dialog = ShadNetDialog(shad_files, userdata.read_config(shad_files), userdata.read_users(shad_files),
+                           running=lambda: False)
+    dialog.npid.setText("Player_1")
+    dialog.password.setText("secret")
+    dialog.on_try()
+    assert not dialog.try_button.isEnabled()                                    # busy
+    deadline = time.monotonic() + 10
+    while dialog.worker.running and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+    assert dialog.result_label.text() == "It stopped on an error: no socket. The View logs tab has the details."
+    assert "c62828" in dialog.result_label.styleSheet() and dialog.try_button.isEnabled()
     dialog.close()
 
 
@@ -793,17 +808,17 @@ def test_covers_with_the_suites_key(qapp, folders, monkeypatch, tmp_path):
 
 
 def test_unmute_bazzites_volume(qapp, folders, tmp_path):
-    """Unmute beside Bazzite's volume (owner, 24-10-2026): shown while shadPS4 is muted there only; a click runs
-    core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red."""
+    """Unmute (owner, 24-10-2026; under the games since 29-11-2026): shown while shadPS4 is muted there only; a
+    click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in
+    red."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     state.write_text('[stream-properties]\nOutput/Audio:application.name:shadPS4={"volume":1.000000, "mute":true}\n')
     window = _window(folders, sound_state=state)
-    page = window.settings_page
-    window.tabs.setCurrentIndex(3)                      # Settings
+    page = window
     window.show()
     qapp.processEvents()
-    assert page.sound_path == state and page.unmute_button.isVisible()
+    assert page.unmute_button.isVisible()
     asked = []
 
     def unmute(name, path):
@@ -818,8 +833,8 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path):
         time.sleep(0.01)
     qapp.processEvents()
     assert asked == [("shadPS4", state)]
-    assert page.status.text() == "shadPS4's sound is on again in Bazzite's sound settings."
-    assert page.system_sound.text() == "100 %" and not page.unmute_button.isVisible()
+    assert window.running.text() == "shadPS4's sound is on again in Bazzite's sound settings."
+    assert not page.unmute_button.isVisible()
 
     def refused(name, path):
         from bazzite_console_core import sound
@@ -833,7 +848,7 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path):
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
-    assert page.status.text().startswith("pactl is not installed") and "c62828" in page.status.styleSheet()
+    assert window.running.text().startswith("pactl is not installed") and "c62828" in window.running.styleSheet()
     assert page.unmute_button.isVisible() and page.unmute_button.isEnabled()
     window.close()
 
@@ -987,16 +1002,45 @@ def test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one(qapp
     window.close()
 
 
-def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
-    """The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
-    games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or with one
-    that is not in Steam yet, it says what to do first and starts nothing."""
+def test_start_game_starts_the_chosen_game_directly(qapp, folders):
+    """Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with the Steam shortcut's
+    arguments, not through Steam, and waits until shadPS4 runs; a game need not be in Steam."""
+    started: list[list[str]] = []
+    window = _window(folders, game_start=started.append)
+    tabs, start = window.tabs, window.start_tab.index
+    assert start == 1 and tabs.tabText(start) == "Start game" and "without Steam" in tabs.tabToolTip(start)
+    window.table.clearSelection()
+    window.on_start_game()
+    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    window.table.selectRow(0)
+    window.on_start_game()
+    assert window.running.text() == "Install shadPS4 first: Start game starts the game in it."
+    _install(folders["home"])
+    window.refresh()
+    window.table.selectRow(0)
+    game = window.chosen()
+    window.shad_running = lambda: bool(started)
+    tabs.tabBarClicked.emit(start)
+    _wait(window, qapp)
+    assert started == [[str(folders["run"]), "-f", "true", "-g", str(game.eboot)]]
+    assert shortcuts.launch_options(game) == f'-f true -g "{game.eboot}"'           # the shortcut's arguments
+    assert window.running.text() == f"{game.title} runs, started directly."
+    window.on_start_game()
+    assert window.running.text() == "shadPS4 is running: close it first, then start the game."
+    assert len(started) == 1
+    window.close()
+
+
+def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
+    """The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026), a tab that is a button: a click starts
+    the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. Without
+    a chosen game, or with one that is not in Steam yet, it says what to do first and starts nothing."""
     _install(folders["home"])
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     opened = []
     window = _window(folders, open_url=lambda url: opened.append(url) or True)
-    tabs, start = window.tabs, window.start_tab.index
-    assert start == 1 and tabs.tabText(start) == "Start game" and "Steam" in tabs.tabToolTip(start)
+    tabs, start = window.tabs, window.steam_tab.index
+    assert start == 2 and tabs.tabText(start) == "Start in Steam" and "Steam" in tabs.tabToolTip(start)
     window.table.clearSelection()
     tabs.tabBarClicked.emit(start)                                           # no game chosen
     assert opened == [] and window.running.text().startswith("Choose a game under Your games first")
@@ -1010,7 +1054,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     _wait(window, qapp)
     window.table.selectRow(0)
     (name,) = shortcuts.in_steam(folders["steam_dir"]).values()
-    tabs.setCurrentIndex(2)
+    tabs.setCurrentIndex(3)
     tabs.tabBarClicked.emit(start)                                           # a click on the tab
     tabs.setCurrentIndex(start)                                              # as the click goes on to select it
     assert window.running.text().startswith(f"Starting {title} through Steam")      # off the window's thread
@@ -1018,17 +1062,17 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     assert opened == [steam.play_url(steam.appid(f'"{folders["run"]}"', name))]
     assert opened[0].startswith("steam://rungameid/")
     assert window.running.text() == f"{title} runs, started through Steam."
-    assert tabs.currentIndex() == 2                                          # Memory cards is still open
+    assert tabs.currentIndex() == 3                                          # Memory cards is still open
     window.table.selectRow(0)
     window.open_url = lambda url: False
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: xdg-open is missing."
     window.close()
 
 
-def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
-    """Start game with Steam closed (owner's board, 20-11-2026: Steam came up and the game never started, while the
+def test_start_in_steam_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
+    """Start in Steam with Steam closed (owner's board, 20-11-2026: Steam came up and the game never started, while the
     line said it did): Steam is started and waited for before the game's address is given, and what went wrong is
     said. While shadPS4 runs, no second one is started."""
     _install(folders["home"])
@@ -1043,7 +1087,7 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
     _wait(window, qapp)
     window.table.selectRow(0)
     title = window.chosen().title
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert ran == [steam.start_command()] and len(opened) == 1
     assert window.running.text() == f"{title} runs, started through Steam."
@@ -1052,12 +1096,12 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
         raise steam.SteamError("Steam did not start within 120 seconds.")
     window.steam_play = never
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: Steam did not start within 120 seconds."
     window.shad_running = lambda: True
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     assert window.running.text() == "shadPS4 is running: close it first, then start the game."
     window.close()
 

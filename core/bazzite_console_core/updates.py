@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -156,9 +157,12 @@ class UpdateChecker(QObject):
     """Runs a check function off the GUI thread; emits finished(result) on the GUI thread.
 
     The function is the app's own (e.g. lambda: {"app": UpdateStatus(...), "helixsr": ...}); it must not touch
-    widgets. One check at a time: start() returns False while one is running."""
+    widgets. One check at a time: start() returns False while one is running. An error the function raises goes to
+    sys.excepthook (the app's log) and emits failed(error) instead of finished: the checker is free again, and
+    the app does not abort (PyQt6 aborts on an error that leaves a thread's run)."""
 
     finished = pyqtSignal(object)
+    failed = pyqtSignal(object)
 
     def __init__(self, parent: QObject | None = None):
         super().__init__(parent)
@@ -181,7 +185,10 @@ class UpdateChecker(QObject):
         if thread is not None:
             thread.wait()
             thread.deleteLater()
-        self.finished.emit(result)
+        if isinstance(result, _Failed):
+            self.failed.emit(result.error)
+        else:
+            self.finished.emit(result)
 
     def stop(self, timeout_ms: int = TIMEOUT * 2000 + 1000) -> None:
         """Wait for a running check (on quit), at most *timeout_ms*; its result is dropped."""
@@ -193,6 +200,20 @@ class UpdateChecker(QObject):
                 _Worker.orphans.append(thread)
 
 
+def failure_text(error: BaseException, log_tab: bool = False) -> str:
+    """What a window says when a job emitted failed(error): the error, and where the details are. *log_tab*: the
+    app has a View logs tab (the game managers), which shows its log."""
+    said = str(error).rstrip(". ") or type(error).__name__
+    where = "The View logs tab has the details." if log_tab else "The app's log has the details."
+    return fmt("It stopped on an error: %1. %2", said, where)
+
+
+@dataclass(frozen=True)
+class _Failed:
+    """The error a job raised, passed from the thread to the GUI thread."""
+    error: BaseException
+
+
 class _Worker(QThread):
     result = pyqtSignal(object)
     orphans: list[_Worker] = []
@@ -202,4 +223,9 @@ class _Worker(QThread):
         self.job = job
 
     def run(self) -> None:
-        self.result.emit(self.job())
+        try:
+            result = self.job()
+        except Exception as error:  # noqa: BLE001  (any error: logged, the checker freed)
+            sys.excepthook(type(error), error, error.__traceback__)
+            result = _Failed(error)
+        self.result.emit(result)

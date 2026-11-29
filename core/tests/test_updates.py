@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
+import sys
 import threading
 import urllib.error
 
@@ -137,3 +138,32 @@ def test_checker_runs_job_off_thread(qapp):
     loop.exec()
     assert got and got[0] != main
     assert not checker.running
+
+
+def test_checker_survives_an_error_in_the_job(qapp, monkeypatch):
+    """A job that raises: the error goes to sys.excepthook (the app's log), failed(error) is emitted instead of
+    finished, and the checker is free for the next job. Before, PyQt6 aborted the process."""
+    hooked, got, failed = [], [], []
+    monkeypatch.setattr(sys, "excepthook", lambda kind, error, trace: hooked.append(error))
+    checker = UpdateChecker()
+    loop = QEventLoop()
+    checker.finished.connect(got.append)
+    checker.failed.connect(lambda e: (failed.append(e), loop.quit()))
+
+    def job():
+        raise ModuleNotFoundError("No module named 'other_core'")
+    assert checker.start(job)
+    QTimer.singleShot(5000, loop.quit)
+    loop.exec()
+    assert [str(e) for e in failed] == ["No module named 'other_core'"] and hooked == failed and got == []
+    assert not checker.running
+    assert checker.start(lambda: 0)
+    checker.stop()
+
+
+def test_failure_text():
+    from importlib import import_module
+    failure_text = import_module(UpdateChecker.__module__).failure_text
+    assert failure_text(OSError("Disk full.")) == "It stopped on an error: Disk full. The app's log has the details."
+    assert failure_text(KeyError()) == "It stopped on an error: KeyError. The app's log has the details."
+    assert failure_text(OSError("x"), log_tab=True) == "It stopped on an error: x. The View logs tab has the details."

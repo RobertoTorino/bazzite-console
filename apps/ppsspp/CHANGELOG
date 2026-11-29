@@ -1,3 +1,24 @@
+Changelog: 29-11-2026 15:07:50
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:22:34
+
+Added. Start game starts the chosen game directly in PPSSPP, without Steam, with the launch line of its Steam shortcut.
+It runs in a session of its own with nothing as its input, through core's processes.start.
+Start in Steam is the new tab for the start through Steam, which Start game did until now.
+The new Screen setting column sets Original or Fill screen for each game with a disc ID.
+The app keeps the choice in the game's own PPSSPP settings, ID_ppsspp.ini beside ppsspp.ini.
+A new file also gets the controller mapping from controls.ini and the post-processing shaders from ppsspp.ini.
+Without them PPSSPP 1.20.4 uses its own mapping and no shaders for that game.
+
+Changelog: 29-11-2026 14:22:33
+
+Breaking. The Settings tab is gone (owner, 29-11-2026).
+PPSSPP's own window holds the settings, opened with PPSSPP settings.
+ppsspp_settings.py and its tests went with it.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 1.11.1.

@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 
+import sys
+import time
+
 import pytest
 from PyQt6.QtWidgets import QDialog, QInputDialog, QMessageBox
 
@@ -118,6 +121,25 @@ def test_search_lists_both_consoles(window):
     assert window.found_table.item(0, 5).text() == "no"
     assert window.found_box.value.text() == "2"
     assert "2 found." in window.log.toPlainText()
+
+
+def test_an_unexpected_error_in_a_job_is_shown(qapp, config_dir, monkeypatch):
+    ops = FakeOps()
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("no socket")
+    ops.find = broken
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    w = MainWindow(config_dir=config_dir, ops=ops)                 # the real thread
+    w.search_button.click()
+    deadline = time.monotonic() + 10
+    while w.checker.running and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+    assert w.log.toPlainText().splitlines()[-1] == "It stopped on an error: no socket. The app's log has the details."
+    assert not w.busy and w.search_button.isEnabled()
+    w.close()
 
 
 def test_search_at_an_address_is_remembered(window, config_dir):

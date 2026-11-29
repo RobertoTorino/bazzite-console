@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Settings window's model (xenia_settings.py; owner, 03-11-2026): Xenia's defaults without a config file, a
+"""The More settings window's model (xenia_settings.py; owner, 03-11-2026): Xenia's defaults without a config file, a
 value written into a file in the layout build e6cd2e4 writes (config.cc, SaveConfig: [Category], "name = value"
 padded to column 50, then a tab and the description) with the padding, the description and every other line kept, a
-key or a section the file lacks added, the resolution scale's two keys together, and strings in single quotes."""
+key or a section the file lacks added, the resolution scale's two keys together, and strings in single quotes. A
+game's own file (owner, 29-11-2026): its Screen setting, Xenia's own file's value while it has none."""
 
 from __future__ import annotations
 
 from xenia_manager import xenia_settings
-from xenia_manager.xenia_settings import SETTINGS, read_setting, read_settings, settings_path, write_setting
+from xenia_manager.xenia_settings import (FILL, KEEP, SETTINGS, game_config, read_screen, read_setting, read_settings,
+                                          settings_path, write_screen, write_setting)
 
 BY_KEY = {s.key: s for s in SETTINGS}
 
@@ -38,7 +40,7 @@ def write_file(home):
 
 def test_the_defaults_without_a_file(tmp_path):
     values = read_settings(tmp_path)
-    assert values["gpu"] == "any" and values["scale"] == "1" and values["antialiasing"] == ""
+    assert values["gpu"] == "any" and values["scale"] == "1"
     assert values["letterbox"] == "true" and values["vsync"] == "true" and values["framelimit"] == "0"
     assert values["apu"] == "any" and values["mute"] == "false" and values["license"] == "0"
     assert not settings_path(tmp_path).exists()                                   # reading made no file
@@ -65,11 +67,11 @@ def test_a_value_written_in_xenias_layout(tmp_path):
 def test_a_key_or_a_section_the_file_lacks(tmp_path):
     path = write_file(tmp_path)
     write_setting(tmp_path, BY_KEY["framelimit"], "30")                           # [GPU] has no framerate_limit
-    write_setting(tmp_path, BY_KEY["antialiasing"], "fxaa")                      # there is no [Display]
+    write_setting(tmp_path, BY_KEY["letterbox"], "false")                        # there is no [Display]
     lines = path.read_text(encoding="utf-8").splitlines()
     assert lines[lines.index("framerate_limit = 30") - 1].startswith("vsync = true")   # at the end of [GPU]
-    assert lines[-2:] == ["[Display]", "postprocess_antialiasing = 'fxaa'"]
-    assert read_settings(tmp_path)["framelimit"] == "30" and read_settings(tmp_path)["antialiasing"] == "fxaa"
+    assert lines[-2:] == ["[Display]", "present_letterbox = false"]
+    assert read_settings(tmp_path)["framelimit"] == "30" and read_settings(tmp_path)["letterbox"] == "false"
     write_setting(tmp_path, BY_KEY["license"], "1")                              # without any file: made
     assert read_setting(tmp_path, BY_KEY["license"]) == "1"
 
@@ -98,6 +100,39 @@ def test_the_forms_of_a_value():
     gpu = BY_KEY["gpu"]
     assert gpu.canonical("'vulkan'") == "vulkan" and gpu.canonical('"vulkan"') == "vulkan"
     assert gpu.canonical(None) == "any" and gpu.written("vulkan") == "'vulkan'"
-    assert BY_KEY["scale"].written("2") == "2" and BY_KEY["antialiasing"].canonical("''") == ""
+    assert BY_KEY["scale"].written("2") == "2" and BY_KEY["readback"].canonical("''") == ""
     vsync = BY_KEY["vsync"]
     assert vsync.canonical("True") == "true" and vsync.written("false") == "false"
+
+
+def test_only_what_xenias_own_window_lacks():
+    """Anti-aliasing and scaling went (owner, 29-11-2026): Xenia's post-processing window (F6) sets them."""
+    names = {name for s in SETTINGS for name in s.names}
+    assert "postprocess_antialiasing" not in names and "postprocess_scaling_and_sharpening" not in names
+    assert len(SETTINGS) == 11
+
+
+def test_a_games_screen_setting_in_its_own_file(tmp_path):
+    """<Xenia's folder>/config/<title ID>.config.toml, the ID in capitals (build 078898c's LoadGameConfig); the
+    other lines kept, Xenia's own file left alone."""
+    assert game_config(tmp_path, "4d5307e6") == tmp_path / "config" / "4D5307E6.config.toml"
+    assert read_screen(tmp_path, "4D5307E6") == KEEP                       # Xenia's default, no file at all
+    own = write_file(tmp_path)
+    before = own.read_text(encoding="utf-8")
+    path = game_config(tmp_path, "4D5307E6")
+    path.parent.mkdir(parents=True)
+    path.write_text("[GPU]\nvsync = false\n", encoding="utf-8")
+    write_screen(tmp_path, "4D5307E6", FILL)
+    assert path.read_text(encoding="utf-8").splitlines() == ["[GPU]", "vsync = false", "", "[Display]",
+                                                             "present_letterbox = false"]
+    assert read_screen(tmp_path, "4D5307E6") == FILL
+    write_screen(tmp_path, "4D5307E6", KEEP)                               # written whichever it is
+    assert "present_letterbox = true" in path.read_text(encoding="utf-8").splitlines()
+    assert read_screen(tmp_path, "4D5307E6") == KEEP
+    assert own.read_text(encoding="utf-8") == before
+
+
+def test_a_game_without_its_own_file_shows_xenias_value(tmp_path):
+    write_setting(tmp_path, BY_KEY["letterbox"], "false")
+    assert read_screen(tmp_path, "415607E6") == FILL
+    assert not game_config(tmp_path, "415607E6").exists()                  # reading made no file

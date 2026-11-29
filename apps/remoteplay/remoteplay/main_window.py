@@ -26,7 +26,7 @@ from bazzite_console_core import SUITE_MANUAL_URL
 from bazzite_console_core import __version__ as CORE_VERSION
 from bazzite_console_core.platform import config_home
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, Terminal, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, jobs, privacy, psn, steam_settings, steam_shortcuts,
@@ -233,6 +233,7 @@ class MainWindow(QMainWindow):
         self.settings = RemotePlaySettings(INFO, self)
         self.checker = UpdateChecker(self)
         self.checker.finished.connect(self._finished)
+        self.checker.failed.connect(self._checker_failed)
         self._after: Callable[[Outcome], None] | None = None
         self.busy = False
         self.run = run or self._run_threaded
@@ -539,6 +540,10 @@ class MainWindow(QMainWindow):
             return False
         self._after = after
         return True
+
+    def _checker_failed(self, error: BaseException) -> None:
+        """checker's job raised (in the app's log): said through _finished's failure path."""
+        self._finished(Outcome(False, failure_text(error)))
 
     def _finished(self, outcome: Outcome) -> None:
         after, self._after = self._after, None

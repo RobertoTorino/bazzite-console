@@ -6,6 +6,7 @@ Steam", the GPU helper as an option, Start game, Games Uninstall, the controller
 from __future__ import annotations
 
 import hashlib
+import sys
 import time
 from pathlib import Path
 
@@ -164,6 +165,22 @@ def test_a_failed_install_is_said(qapp, folders, monkeypatch):
     _wait(window, qapp)
     assert window.running.text().startswith("KytyPS5-Native was not installed:") and window.version == ""
     assert "c62828" in window.running.styleSheet()
+    window.close()
+
+
+def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
+    """A job that raises what it does not catch: the window says so and is free again; the app's log has it."""
+    def broken(*args, **kwargs):
+        raise RuntimeError("no network")
+    monkeypatch.setattr(emulator, "install", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    _yes(monkeypatch)
+    window = _window(folders)
+    window.on_install()
+    _wait(window, qapp)
+    assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
+    assert "c62828" in window.running.styleSheet()
+    assert window.install_pill.isEnabled() and not window.worker.running
     window.close()
 
 

@@ -146,14 +146,14 @@ def test_a_custom_build_is_an_archive(tmp_path):
 
 def test_a_game_starts_in_a_scope_of_its_own_with_nothing_as_its_input(monkeypatch, tmp_path):
     calls = []
-    monkeypatch.setattr(emulator.subprocess, "Popen", lambda command, **kw: calls.append((command, kw)))
-    monkeypatch.setattr(emulator.shutil, "which", lambda name: "/usr/bin/systemd-run")
+    monkeypatch.setattr(processes.subprocess, "Popen", lambda command, **kw: calls.append((command, kw)))
+    monkeypatch.setattr(processes.shutil, "which", lambda name: "/usr/bin/systemd-run")
     emulator.start_game(tmp_path / "run", tmp_path / "game")
     command, kw = calls[0]
     assert command == ["systemd-run", "--user", "--scope", "--quiet", "--collect", str(tmp_path / "run"), "--game",
                        str(tmp_path / "game")]
-    assert kw["stdin"] == emulator.subprocess.DEVNULL and kw["start_new_session"]
-    monkeypatch.setattr(emulator.shutil, "which", lambda name: None)
+    assert kw["stdin"] == processes.subprocess.DEVNULL and kw["start_new_session"]
+    monkeypatch.setattr(processes.shutil, "which", lambda name: None)
     emulator.start_game(tmp_path / "run", tmp_path / "game")
     assert calls[1][0] == [str(tmp_path / "run"), "--game", str(tmp_path / "game")]
 

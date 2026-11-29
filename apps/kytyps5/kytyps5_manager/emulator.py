@@ -17,7 +17,6 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import subprocess
 import tarfile
 import urllib.error
 import urllib.request
@@ -206,12 +205,8 @@ def start_game(run: Path, folder: Path) -> None:
     """A game started directly, not through Steam (owner, 28-11-2026): the run wrapper with --game, in a session
     scope of its own (systemd-run --user --scope), with nothing as its input. Started from a terminal, with the
     terminal as its input, the game ran out of video memory within seconds on the owner's board (8 of 10 starts,
-    28-11-2026); without one it ran (6 of 6), as from Steam. Without systemd-run it starts in a session of its own."""
-    command = [str(run), "--game", str(folder)]
-    if shutil.which("systemd-run"):
-        command = ["systemd-run", "--user", "--scope", "--quiet", "--collect", *command]
-    subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                     start_new_session=True)
+    28-11-2026); without one it ran (6 of 6), as from Steam. Core's processes.start does it."""
+    processes.start([run, "--game", folder])
 
 
 def remove(home: Path) -> None:

@@ -2,20 +2,21 @@
 """The main window, built as PS5 RPCS3 Manager's (owner, 07-11-2026: PS5 RPCS3 Manager's design is every manager's): the header
 with the Refresh pill and the state boxes, a row of action pills (Install and Uninstall for PPSSPP, Rename for the
 games), the state of each (PPSSPP, the game folder) in a line, then the tabs: the games found, each with a box for
-Steam; PPSSPP's settings (core's settings_page over ppsspp_settings); the saves on its memory stick (Memory
-cards, saves_page.py); and the app's log, with Clear logs beside it. Downloading PPSSPP, asking
+Steam and its Screen setting; the saves on its memory stick (Memory cards, saves_page.py); and the app's log, with
+Clear logs beside it. Downloading PPSSPP, asking
 GitHub for a newer one and changing Steam's files run off the GUI thread; nothing here needs root. The look is the
 app's own blue (style.py). Steam artwork… takes the suite's SteamGridDB API key, with which Update Steam looks up a
 cover for each game's portrait first (core's covers).
 
 A game runs from Steam: the tab beside Your games, Start game, starts the chosen one there (owner, 12-11-2026).
-PPSSPP's own window (PPSSPP settings, under the games) stays for what the Settings tab does not set. What the window
-says it also writes to the app's log (core's applog), shown in the View logs tab.
+Since 29-11-2026 (owner) Start game starts it directly, without Steam, and Start in Steam through Steam. The app's
+own Settings tab went the same day: PPSSPP's own window (PPSSPP settings, under the games) holds the settings.
+What the window says it also writes to the app's log (core's applog), shown in the View logs tab.
 
 The owner's order of 20-11-2026, PS5 shadPS4 Manager's, replaces the one above: the header's pills are PPSSPP's (its
 version, Install, Uninstall) and Refresh; the row under them the games' pills and Available in Steam, with Play
 time where the emulator counts it; then two columns, the state lines and the installed version beside them; then the
-tabs, Memory cards before Settings and the log's as View logs."""
+tabs, with the log's as View logs."""
 
 from __future__ import annotations
 
@@ -26,13 +27,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QResizeEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                             QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget,
+from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+                             QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTableWidget,
                              QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core import keep, renamed
+from bazzite_console_core import keep, processes, renamed
 from bazzite_console_core import builds
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
@@ -40,33 +41,33 @@ from bazzite_console_core.keep_dialog import KeepDialog
 from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.settings_page import SettingsPage
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
-from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, ppsspp_settings,
-               renamer, shortcuts, style, userdata)
+from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, renamer,
+               shortcuts, style, userdata)
 from .games import Game, installed, memstick_game, ppsspp_home, scan
 from .saves_page import SavesPage
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/ppsspp/"
 STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
-START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_TIP = "Start the game chosen under Your games directly, without Steam"
+START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
 EXIT_TIP = "End PPSSPP at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, with the older ones kept beside it, and the View logs tab"
 STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
 STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
 STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
 KINDS = {"iso": "ISO", "cso": "CSO", "chd": "CHD", "pbp": "Memory Stick"}
-STEAM, GAME, SERIAL, KIND, FILE = range(5)                  # the table's columns
+STEAM, GAME, SERIAL, KIND, FILE, SCREEN = range(6)          # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, SAVES, SETTINGS, LOG = range(5)               # the tabs
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
 INSTALLED = "Installed. Uninstall with the Uninstall button."
 VERSIONS_TIP = "Put another installed PPSSPP build in use, or download one in the version manager"
+START_WAIT = 30                         # seconds Start game waits for PPSSPP to run
 
 RUNNING_REMOVE = "PPSSPP is running: close it first, then remove the game."
 RUNNING_START = "PPSSPP is running: close it first, then start the game."
@@ -106,7 +107,7 @@ class MainWindow(QMainWindow):
                  user_home: Path | None = None, drives: Callable[[], list[Path]] = library.removable_drives,
                  log_path: Path | None = None, open_url=xdg_open,
                  devices: Path = controllers.DEVICES,
-                 steam_play=steam.play):
+                 steam_play=steam.play, game_start=processes.start):
         """*home*: where the app installs PPSSPP; *memstick*: PPSSPP's own folder (its memory stick); *steam_dir*:
         Steam's folder (None: looked up); *run*: the run wrapper the shortcuts start; *fetch*: the download;
         *steam_closed* and *steam_running*: closing Steam for a change and asking whether it runs; *newer_release*:
@@ -116,7 +117,8 @@ class MainWindow(QMainWindow):
         the app's own game folder (library.fixed); *drives*: the removable drives looked at for one; *log_path*: the
         app's log file, as the View logs tab shows it (__main__ set it up); *open_url*: opens a URL on the desktop (the
         Steam link).
-        *steam_play*: starts a game by its Steam address and waits until it runs (Start game)."""
+        *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam).
+        *game_start*: starts a game's command directly (Start game)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
@@ -137,6 +139,7 @@ class MainWindow(QMainWindow):
         self.log_path = log_path or applog.log_file(APP_ID)
         self.open_url = open_url
         self.steam_play = steam_play
+        self.game_start = game_start
         self.devices = devices                          # the kernel's list of input devices, for the controller state
         self.controllers: list[str] | None = None       # the controllers last seen; None before the first look
         self.log = applog.logger(APP_ID)
@@ -144,9 +147,11 @@ class MainWindow(QMainWindow):
         self.newer: ReleaseInfo | None = None           # PPSSPP's newest release, when newer than the pinned one
         self.release_check = UpdateChecker(self)        # apart from the worker: it runs while the window opens
         self.release_check.finished.connect(self._release_found)
+        self.release_check.failed.connect(self._release_check_failed)
         self.settings = PpssppSettings(INFO, self)
         self.worker = UpdateChecker(self)            # one job at a time off the GUI thread: a download or Steam
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
         self.in_steam: dict[str, str] = {}
         self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
@@ -247,8 +252,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Kind", "File"])
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Kind", "File", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -258,7 +263,8 @@ class MainWindow(QMainWindow):
         head = self.table.horizontalHeader()
         for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents,
-                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch)):
+                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
+                                       QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
         self.table.itemChanged.connect(lambda _item: self._update_buttons())
         self.table.itemSelectionChanged.connect(self._update_buttons)
@@ -269,8 +275,8 @@ class MainWindow(QMainWindow):
         self.exit_button.clicked.connect(self.on_exit_ppsspp)
         self.show_exit()
         self.ppsspp_button = QPushButton("PPSSPP settings")
-        self.ppsspp_button.setToolTip("Open PPSSPP's own window for what the Settings tab does not set: its other "
-                                      "settings, the controllers and its game list")
+        self.ppsspp_button.setToolTip("Open PPSSPP's own window with its settings, the controllers and its game "
+                                      "list")
         self.ppsspp_button.clicked.connect(self.on_open_ppsspp)
         self.covers_button = QPushButton("Steam artwork…")
         self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite: with it, Update Steam "
@@ -280,8 +286,10 @@ class MainWindow(QMainWindow):
         self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
         # What the boxes and Start game do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When the Start game button "
-                                     f"is clicked the game starts from {style.link(self, STEAM_URL, 'Steam')}.",
+        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. Start game starts the chosen "
+                                     "game directly. Start in Steam starts it from "
+                                     f"{style.link(self, STEAM_URL, 'Steam')}. Screen setting sets how the game fills "
+                                     "the screen.",
                                      "About the games and Steam")
         self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
         buttons.addWidget(self.steam_info)
@@ -296,11 +304,6 @@ class MainWindow(QMainWindow):
         games.addWidget(self.table, 1)
         games.addLayout(buttons)
 
-        self.settings_page = SettingsPage("PPSSPP", ppsspp_settings.SETTINGS,
-                                          lambda: ppsspp_settings.read_settings(self.memstick),
-                                          lambda setting, value: ppsspp_settings.write_setting(self.memstick, setting,
-                                                                                               value),
-                                          self.ppsspp_running, log=self.log)
         # Memory cards (owner, 18-11-2026): the saves on PPSSPP's memory stick (saves_page.py)
         self.saves_page = SavesPage(self.memstick, self.ppsspp_running, self.log)
         # View logs (owner, 26-11-2026): the app's own log or what PPSSPP printed, chosen above it (core's
@@ -314,18 +317,13 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game (owner, 12-11-2026): a tab that is a button, which starts the chosen game in Steam; beside
-        # Your games, where the game is chosen (owner, 18-11-2026)
+        # Start game (owner, 12-11-2026): a tab that is a button, beside Your games, where the game is chosen
+        # (owner, 18-11-2026). Since 29-11-2026 (owner, as BC-250 KytyPS5 Manager's) it starts the game directly, and
+        # Start in Steam through Steam; the app's own Settings tab went for it.
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        # The Settings tab scrolls when it is higher than the window (owner, 18-11-2026): it never makes the window
-        # higher than it opens.
-        self.settings_scroll = QScrollArea()
-        self.settings_scroll.setWidgetResizable(True)
-        self.settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.settings_scroll.setWidget(self.settings_page)
+        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         self.tabs.addTab(self.saves_page, "Memory cards")
-        # Memory cards before Settings, and the log's tab is View logs (owner, 20-11-2026)
-        self.tabs.addTab(self.settings_scroll, "Settings")
+        # The log's tab is View logs (owner, 20-11-2026)
         self.tabs.addTab(self.log_page, "View logs")
         # Clear logs (owner, 18-11-2026): beside the View logs tab, a tab that is a button and empties the log
         self.clear_tab = ActionTab(self.tabs, "Clear logs", CLEAR_TIP, self.on_clear_logs)
@@ -410,7 +408,6 @@ class MainWindow(QMainWindow):
             titles = [g.title for g in self.games if str(g.file) in self.moved]
             self.say(f"Found again under a new name or in another folder, with its Steam mark: {', '.join(titles)}. "
                      "Update Steam brings the shortcut in Steam up to date.")
-        self.settings_page.load()
         self.saves_page.load()
 
     def prepare_ppsspp(self) -> None:
@@ -539,6 +536,10 @@ class MainWindow(QMainWindow):
         else:
             self.pill.set_status("Ready", "ok", "PPSSPP is installed and games were found.")
 
+    def _release_check_failed(self, _error: BaseException) -> None:
+        """release_check's check raised (in the app's log): quiet, as when it finds nothing."""
+        self._release_found(None)
+
     def _release_found(self, release: ReleaseInfo | None) -> None:
         self.newer = release
         if release is not None:
@@ -561,11 +562,41 @@ class MainWindow(QMainWindow):
             kind = KINDS.get(game.kind, game.kind)
             for column, text in ((GAME, game.title), (SERIAL, game.disc_id), (KIND, kind), (FILE, str(game.file))):
                 self.table.setItem(row, column, QTableWidgetItem(text))
+            self.table.setCellWidget(row, SCREEN, self._screen_box(game))
             if game.kind == "chd":
                 self.table.item(row, KIND).setToolTip("A CHD is not looked into: the name is the file's, and Steam "
                                                       "gets no pictures from the game.")
         self.table.blockSignals(False)
         self._update_buttons()
+
+    def _screen_box(self, game: Game) -> QComboBox:
+        """How the game fills the screen (owner, 29-11-2026, as BC-250 RPCS3 Manager's column): the PSP's picture,
+        or stretched to fill the window; kept in the game's own settings in PPSSPP (userdata.write_screen)."""
+        box = QComboBox()
+        for key, text in userdata.SCREENS.items():
+            box.addItem(text, key)
+        if not game.disc_id:
+            box.setEnabled(False)
+            box.setToolTip("Without a disc ID the app cannot find the game's own settings in PPSSPP")
+            return box
+        current = userdata.read_screen(self.memstick, game.disc_id)
+        box.setCurrentIndex(max(box.findData(current), 0))
+        box.setToolTip("Original is the PSP's picture, PPSSPP's default. Fill screen stretches the picture to fill "
+                       "the window.")
+        box.currentIndexChanged.connect(lambda _index, g=game, b=box: self.set_screen(g, b.currentData()))
+        return box
+
+    def set_screen(self, game: Game, screen: str) -> None:
+        if self.ppsspp_running():
+            self.say("PPSSPP is running: close it first, then change the screen.", ok=False)
+            self._fill_table()
+            return
+        try:
+            userdata.write_screen(self.memstick, game.disc_id, screen)
+        except OSError as error:
+            self.say(f"{game.title}'s screen was not changed: {private(str(error))}", ok=False)
+            return
+        self.say(f"{game.title}: {userdata.SCREENS[screen].lower()}.")
 
     def ticked(self) -> list[Game]:
         return [g for row, g in enumerate(self.games)
@@ -619,6 +650,10 @@ class MainWindow(QMainWindow):
             self.running.setText(text)
             self.log.info(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True)))
 
     def _job_done(self, result: tuple[bool, str]) -> None:
         ok, message = result[0], private(result[1])     # a path in an error: the user's folders as ~
@@ -763,14 +798,47 @@ class MainWindow(QMainWindow):
         self._start(f"Deleting {title}…", job)
 
     def on_start_game(self) -> None:
-        """The Start game tab (owner, 12-11-2026): the chosen game started through Steam, as its shortcut there
+        """The Start game tab (owner, 29-11-2026, as BC-250 KytyPS5 Manager's): the chosen game started directly,
+        without Steam, with the launch line of its Steam shortcut (core's processes.start). Off the window's thread,
+        the line says the game runs once PPSSPP does."""
+        game = self.chosen()
+        if game is None:
+            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            return
+        if self.worker.running:
+            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            return
+        if not self.version:
+            self.say("Install PPSSPP first: Start game starts the game in it.", ok=False)
+            return
+        if self.ppsspp_running():
+            self.say(RUNNING_START, ok=False)
+            return
+        command = self.ppsspp_command(*shortcuts.GAME_OPTIONS, str(game.file))
+        start, started, title = self.game_start, self.ppsspp_running, game.title
+
+        def job() -> tuple[bool, str]:
+            try:
+                start(command)
+            except OSError as error:
+                return False, f"{title} was not started: {error}"
+            for _ in range(START_WAIT):
+                if started():
+                    return True, f"{title} runs, started directly."
+                time.sleep(1)
+            return False, (f"{title} did not start within {START_WAIT} seconds. The emulator log under View logs "
+                           "says why.")
+        self._start(f"Starting {title}…", job)
+
+    def on_start_in_steam(self) -> None:
+        """The Start in Steam tab, Start game until 29-11-2026 (owner, 12-11-2026): the chosen game started through Steam, as its shortcut there
         starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
         Steam that does not run is started and waited for before the game's address is given, and the line says
         the game runs only once PPSSPP does (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam, started with
         the address, came up and never started the game)."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one in Steam.", ok=False)
+            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
             return
         if self.worker.running:
             self.say("Wait until what runs now has finished, then start the game.", ok=False)

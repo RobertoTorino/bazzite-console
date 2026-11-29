@@ -179,3 +179,26 @@ def test_the_account_window(qapp, tmp_path):
     assert rpcn.read_account(home) == rpcn.Account("np.rpcs3.net", "New_One", rpcn.derive_password("secret"),
                                                    "ABCDEFGH01234567", True)
     assert "secret" not in (home / "rpcn.yml").read_text() and "me@example.com" not in (home / "rpcn.yml").read_text()
+
+
+def test_the_account_window_freed_after_an_unexpected_error(qapp, tmp_path, monkeypatch):
+    import sys
+    import time
+    home = write_rpcs3_files(tmp_path / "rpcs3")
+    rpcn.save_account(home, Server("np.rpcs3.net"), "Player_1", DERIVED, "0123456789ABCDEF", False)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("no socket")
+    monkeypatch.setattr(rpcn, "try_sign_in", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    dialog = RpcnDialog(home, connect=FakeRpcn().connect, running=lambda: False)
+    dialog.on_try()
+    assert not dialog.try_button.isEnabled()                                    # busy
+    deadline = time.monotonic() + 10
+    while dialog.worker.running and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+    assert dialog.result_label.text() == "It stopped on an error: no socket. The View logs tab has the details."
+    assert "c62828" in dialog.result_label.styleSheet() and dialog.try_button.isEnabled()
+    dialog.close()

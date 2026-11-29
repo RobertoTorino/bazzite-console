@@ -5,6 +5,8 @@ on, each change to the system part goes through boot.py as root, and the login s
 from __future__ import annotations
 
 import json
+import sys
+import time
 
 from PyQt6.QtWidgets import QDialog, QMessageBox
 
@@ -188,6 +190,30 @@ def test_bluetooth_at_login_needs_no_password(qapp, tmp_path):
 def test_bluetooth_off_is_said(qapp, tmp_path):
     window = World(tmp_path, powered=False).window()
     assert window.state.text() == "Bluetooth is off" and window.bluetooth_box.value.text() == "Off"
+    window.close()
+
+
+def test_an_unexpected_error_in_the_search_is_shown(qapp, tmp_path, monkeypatch):
+    world = World(tmp_path)
+    window = world.window()
+
+    def broken(argv, timeout=15):
+        if "scan" in argv:
+            raise RuntimeError("no adapter")
+        return World.bt(world, argv, timeout)
+    window.bt_run = broken
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    window.add_dialog = AddDialog(window.devices, window.names, window.search_nearby, window)
+    window.search_nearby()
+    assert not window.add_dialog.search_button.isEnabled()
+    deadline = time.monotonic() + 10
+    while window.searcher.running and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+    assert window.add_dialog.note.text() == "It stopped on an error: no adapter. The app's log has the details."
+    assert window.add_dialog.search_button.isEnabled()
+    window.add_dialog.close()
     window.close()
 
 

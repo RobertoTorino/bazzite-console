@@ -16,7 +16,14 @@ part as installed when its folder holds anything (app::get_firmware_state); its 
 the firmware or the fonts are missing. The preinstalled apps are optional.
 
 Vita3K says nothing of a file it could not use: it quits as after an install (on a file that is no PUP it only
-warns that the PUP had no version.txt). What it installed shows in the files it wrote, all of them new."""
+warns that the PUP had no version.txt). What it installed shows in the files it wrote, all of them new.
+
+A game's own settings (the Screen setting column; owner, 29-11-2026) are Vita3K's file for it, config/config_<the
+game's folder name>.xml in the settings folder (build 4464, config/src/settings.cpp: get_custom_config_path). Vita3K
+takes the settings of config.yml and puts that file's over them when the game starts (set_current_config): each part
+of the file (gpu, audio, emulator, ...) that is there replaces all its settings, and one that is not leaves
+config.yml's (load_custom_config). The app writes the emulator part alone, with config.yml's values for the two
+settings beside stretch-the-display-area, so the game keeps those. Vita3K deletes a file it cannot read."""
 
 from __future__ import annotations
 
@@ -34,6 +41,12 @@ FONTS_URL = ("http://dus01.psp2.update.playstation.net/update/psp2/image/2019_09
              "sd_8b5f60b56c3da8365b973dba570c53a5/PSP2UPDAT.PUP?dest=us")
 PREINSTALL_URL = ("http://dus01.psp2.update.playstation.net/update/psp2/image/2022_0209/"
                   "pre_efd1ef6c1cc2fe92e72e9e783e421237/PSP2UPDAT.PUP?dest=us")
+FIT, FILL = "fit", "fill"
+SCREENS = {FIT: "As the PS Vita", FILL: "Fill screen"}
+# The emulator part of a game's own file: its setting in config.yml (config/config.h) and Vita3K's default.
+EMULATOR = (("file-loading-delay", "file-loading-delay", "0"),
+            ("stretch-the-display-area", "stretch_the_display_area", "false"),
+            ("fullscreen-hd-res-pixel-perfect", "fullscreen_hd_res_pixel_perfect", "false"))
 # The lines of config.yml the app owns: key, value, and what it did in the app's words.
 OWNED = (("show-welcome", "false", "its welcome window off"),
          ("check-for-updates-mode", "0", "its update check off"))
@@ -188,3 +201,55 @@ def played(seconds: int) -> str:
     if minutes:
         return f"{minutes} min" + (f" {secs} s" if secs else "")
     return f"{secs} s"
+
+
+# --- A game's own settings -----------------------------------------------------------------------------------------
+
+def game_config(config: Path, name: str) -> Path:
+    """Vita3K's own settings file for the game in folder *name* (ux0/app/<name>)."""
+    return config / "config" / f"config_{name}.xml"
+
+
+def _true(text: str | None) -> bool:
+    """A setting read as Vita3K reads it: pugixml's as_bool and yaml-cpp's true both start with 1, t or y."""
+    return bool(text) and text.strip()[:1] in ("1", "t", "T", "y", "Y")
+
+
+def read_screen(config: Path, name: str) -> str:
+    """The screen choice the game starts with: its own file's, else config.yml's (FIT, Vita3K's default, without
+    either)."""
+    try:
+        emulator = ElementTree.parse(game_config(config, name)).getroot().find("emulator")
+    except (OSError, ElementTree.ParseError):
+        emulator = None
+    if emulator is not None:
+        return FILL if _true(emulator.get("stretch-the-display-area")) else FIT
+    return FILL if _true(read_map(config_path(config)).get("stretch_the_display_area")) else FIT
+
+
+def write_screen(config: Path, name: str, screen: str) -> None:
+    """Writes the screen choice into the game's own file, its other parts and lines kept; a file that is not there is
+    made with the emulator part alone. OSError is the caller's, also for a file Vita3K could not read either; the
+    caller makes sure Vita3K does not run."""
+    path = game_config(config, name)
+    if path.exists():
+        try:
+            tree = ElementTree.parse(path)
+        except ElementTree.ParseError as error:
+            raise OSError(f"{path.name} cannot be read") from error
+        if tree.getroot().tag != "config":
+            raise OSError(f"{path.name} cannot be read")
+    else:
+        tree = ElementTree.ElementTree(ElementTree.Element("config"))
+    emulator = tree.getroot().find("emulator")
+    if emulator is None:
+        values = read_map(config_path(config))
+        emulator = ElementTree.SubElement(tree.getroot(), "emulator")
+        for attribute, key, default in EMULATOR:
+            value = values.get(key, default)
+            emulator.set(attribute, ("true" if _true(value) else "false") if default == "false" else value)
+    emulator.set("stretch-the-display-area", "true" if screen == FILL else "false")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    work = path.with_name(f".{path.name}.{os.getpid()}")
+    tree.write(work, encoding="utf-8", xml_declaration=True)
+    work.replace(path)

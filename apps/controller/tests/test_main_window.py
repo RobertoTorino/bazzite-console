@@ -5,6 +5,7 @@ firmware, the update with its checks and its backup of the profiles, and the pro
 from __future__ import annotations
 
 import json
+import sys
 import time
 
 import pytest
@@ -242,6 +243,28 @@ def test_a_failed_update_is_shown(make, tmp_path, qapp):
     window.latest_pill.click()
     wait(qapp, lambda: window.updating)
     assert "could not write" in window.warnings[0] and "did not finish" in window.progress_text.text()
+
+
+def test_an_unexpected_error_in_a_job_is_shown(make, tmp_path, qapp, monkeypatch):
+    plug(tmp_path / "sys")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+
+    def lost(url):
+        raise RuntimeError("no answer")
+    window = make(get=lost, check=False)
+    window.latest_pill.click()                        # nothing to update: a click asks the server
+    wait(qapp, lambda: window.check_job.running)
+    assert window.progress_text.text() == "It stopped on an error: no answer. The app's log has the details."
+    assert window.check_button.isEnabled()
+
+    def broken(dev, data, progress):
+        raise RuntimeError("no flash")
+    window = make(update=broken)
+    window.latest_pill.click()
+    wait(qapp, lambda: window.updating)
+    assert window.progress_text.text() == ("The update did not finish: It stopped on an error: no flash. "
+                                           "The app's log has the details.")
+    assert window.warnings and not window.update_job.running and not window.progress_bar.isVisible()
 
 
 def test_update_refused_while_steam_holds_the_controller(make, tmp_path):

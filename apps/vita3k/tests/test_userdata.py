@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Vita3K's own folders (userdata.py): the config.yml build 4464 writes, its storage where pref-path moves it, and the
-three parts of the firmware as Vita3K counts them."""
+"""Vita3K's own folders (userdata.py): the config.yml build 4464 writes, its storage where pref-path moves it, the
+three parts of the firmware as Vita3K counts them, and a game's own settings file."""
 
 from __future__ import annotations
 
@@ -96,3 +96,15 @@ def test_vita3k_running_sees_the_appimages_process(tmp_path):
     (proc / "11" / "stat").write_text("11 (vita3k.AppImage) S 1 1 1\n")
     assert emulator.running(proc)
     assert not emulator.running(Path("/nonexistent"))
+
+
+def test_a_games_own_file_vita3k_could_not_read_is_left_alone(tmp_path):
+    """Vita3K deletes a file of its own it cannot read; the app changes nothing in it and says so."""
+    import pytest
+    config = write_vita3k_files(tmp_path / "Vita3K")
+    path = userdata.game_config(config, "PCSE00002")
+    path.parent.mkdir()
+    path.write_text("<config><emulator")
+    with pytest.raises(OSError, match="cannot be read"):
+        userdata.write_screen(config, "PCSE00002", userdata.FILL)
+    assert path.read_text() == "<config><emulator" and userdata.read_screen(config, "PCSE00002") == userdata.FIT

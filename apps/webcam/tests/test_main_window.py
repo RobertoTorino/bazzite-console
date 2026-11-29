@@ -4,6 +4,8 @@ does by itself once per plug-in, and the preview's modes and views."""
 
 from __future__ import annotations
 
+import sys
+
 import pytest
 from conftest import FIRMWARE, plug, unplug
 from PyQt6.QtCore import QObject, pyqtSignal
@@ -244,6 +246,29 @@ def test_download_failure_is_shown(make, monkeypatch, qapp):
         qapp.processEvents()
     qapp.processEvents()
     assert window.warnings == ["The download failed: offline."]
+
+
+def test_an_unexpected_error_in_a_job_is_shown(make, tmp_path, monkeypatch, qapp):
+    plug(tmp_path / "sys")
+    firmware.store("cfi-zey1", FIRMWARE)
+    main_window.CameraSettings(main_window.INFO).set("autoload", False)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+
+    def broken(*args):
+        raise RuntimeError("no device")
+    window = make(load=broken)
+    window.start_load()
+    wait_load(qapp, window)
+    said = "It stopped on an error: no device. The app's log has the details."
+    assert window.warnings == [said] and window.badge.toolTip() == said and window.load_pill.isEnabled()
+
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(firmware, "download", broken)
+    window.download()
+    while window.download_job.running:
+        qapp.processEvents()
+    qapp.processEvents()
+    assert window.warnings == [said, said] and window.download_button.isEnabled()
 
 
 def test_use_a_file(make, tmp_path):

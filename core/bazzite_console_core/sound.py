@@ -68,8 +68,8 @@ def tip(app: str) -> str:
 
 
 def muted_text(app: str) -> str:
-    return (f"{app}'s sound is muted in Bazzite's sound settings, which remember it: Unmute beside it in the "
-            "Settings tab turns it on again.")
+    return (f"{app}'s sound is muted in Bazzite's sound settings, which remember it: Unmute under Your games "
+            "turns it on again.")
 
 
 def down_text(app: str) -> str:

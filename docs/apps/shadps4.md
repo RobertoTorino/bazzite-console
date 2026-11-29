@@ -71,9 +71,16 @@ of your games are in Steam), **shadNet Account** and **Play time**: the time spe
 shadPS4 counts it, with each game's time in the tooltip. Your games and the system modules go into the app's own folder (see [Where your games
 go](#where-your-games-go)); nothing is chosen or browsed to for them. Below the pills are two columns. The first says in four
 lines where each stands (**shadPS4:**, **Sys modules:**, **Game folders:**, **shadNet:**), short, with more in
-their tooltips. The second shows the **Installed version:** of shadPS4. Then comes a row of six tabs: **Your
-games**, **Start game**, **Memory cards**, **Settings**, **View logs** and **Clear logs**. Start game and Clear
-logs are buttons.
+their tooltips. The second shows the **Installed version:** of shadPS4. Then comes a row of six tabs:
+
+- **Your games**
+- **Start game**
+- **Start in Steam**
+- **Memory cards**
+- **View logs**
+- **Clear logs**
+
+**Start game**, **Start in Steam** and **Clear logs** are buttons.
 
 - **shadPS4**: **Not installed.** or **Installed.**, with the button to use under it; the version box in the header
   shows the version installed (**nightly** for a nightly build). The tooltip says which version is installed, or what
@@ -129,8 +136,19 @@ The app has folders of its own, which it makes when it opens; you never choose o
 
 The table lists every game found: its title and **ID** (CUSA…) from the game's own files, its version and its
 **Folder** (the folder's name; the path is in the tooltip). Updates and mods are not listed as games: see
-[Game updates and mods](#game-updates-and-mods). A PS4 game draws its picture for a wide screen itself, so there is
-no screen setting per game as in the PS2 and PS3 managers.
+[Game updates and mods](#game-updates-and-mods).
+
+**Screen setting** sets how a game fills the screen:
+
+- **Full screen** takes the screen over, in the screen's own mode.
+- **Borderless** fills the screen with a window. It switches faster.
+- **Window** shows the game in a window of its own.
+
+A PS4 game draws its picture for a wide screen itself, so there is no 4:3 choice. The app writes the choice into the
+game's own settings in shadPS4, `custom_configs/<ID>.json`. Every other setting in that file stays as it is. shadPS4
+reads it when the game starts, from Steam and from **Start game** alike. A game without its own settings shows what
+shadPS4's settings give it. That is **Borderless**, unless shadPS4's full-screen mode is **Fullscreen**. The app
+changes it only while shadPS4 does not run.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the game's folder, and its update, patch and mods beside it, and its Steam shortcut when it is in Steam. Every
@@ -161,7 +179,8 @@ Check the games you want in Steam and press **Update Steam**. The app adds them 
 the game's own icon and background as their pictures and its icon (`sce_sys/icon0.png`) as the logo on the
 banner, and takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it
 closes for the change and starts again in the background. The info symbol under the list
-says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
+says in short what the boxes, **Screen setting**, **Start game** and **Start in Steam** do. **Steam** in its text
+opens Steam's library.
 
 In Steam each game's name starts with its system, for example **[PS4] Lumines**, so it stands apart from the same
 title on Steam or on another system in Steam's menus. A game whose name in Steam differs from its title in the app
@@ -169,7 +188,7 @@ is renamed the next time you press **Update Steam**, which is on for it until th
 new one: its play time stays, but a controller layout or collection you set for it in Steam has to be set again.
 
 The games are in the library under **Non-Steam**, on the desktop, in Big Picture Mode and in Game Mode alike. They
-start shadPS4 full screen. Steam's menu and **Exit game** work as for any game, and so does shadPS4's quit window
+start shadPS4 full screen, as the game's **Screen setting** says. Steam's menu and **Exit game** work as for any game, and so does shadPS4's quit window
 (see [Quit a game](#quit-a-game)).
 
 Steam's overlay works over a game started from Steam, in Big Picture Mode and on the desktop: press **Shift+Tab**
@@ -187,8 +206,20 @@ dark background. **Steam artwork…** takes a SteamGridDB API key, one for the w
 takes a cover from SteamGridDB for each game instead; the wide picture, the banner and the logo stay the game's own.
 
 **Steam** in the text of the info symbol under the table is a link: it opens Steam's library (Steam starts when it
-does not run). **shadPS4 settings** under the table opens shadPS4's own window (Big Picture) for what the app does
-not set: the controller's buttons, a game's own settings and shadPS4's game list.
+does not run). **shadPS4 settings** under the table opens shadPS4's own window (Big Picture) for its
+settings:
+
+- the picture, such as VSync, FSR and HDR
+- the sound, the language and the trophy messages
+- the controller's buttons
+- a game's own settings
+- shadPS4's game list
+
+Bazzite's sound settings remember a volume and a mute per application, also once it is closed. So a game plays
+without sound while shadPS4 is muted there. The line under the tabs says so, in red, when shadPS4 is muted or turned
+down to nothing. **Unmute** then shows under the games and turns shadPS4's sound on again. Bazzite keeps it on from
+then on. To change a volume that is turned down, use the sound applet while a game plays. That is the speaker in the
+panel, under Applications.
 
 #### A game in Steam more than once
 
@@ -199,8 +230,17 @@ says how many double shortcuts go.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it: the game starts through Steam,
-as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
+**Start game**, the tab beside Your games, is a button. Choose a game in the table and click it. The game starts
+directly in shadPS4, without Steam. It starts as its shortcut in Steam starts it, through `ps5-shadps4-run` with
+`-f true -g <eboot.bin>`. The game need not be in Steam. It runs in a session of its own, with nothing as its input.
+The line under the tabs says that the game is starting until shadPS4 runs. It also says so when shadPS4 did not start
+within 30 seconds. The emulator log under **View logs** then says why. While shadPS4 runs already, no second game is
+started.
+
+#### Start in Steam
+
+**Start in Steam**, the tab beside Start game, is a button. Choose a game in the table and click it. The game starts
+through Steam, as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
 which takes a while, and then starts the game. The line under the tabs says that the game is starting until
 shadPS4 runs, and says so when Steam did not start the game. While shadPS4 runs already, no second game is started. The tab you were
 on stays open. A
@@ -257,31 +297,6 @@ have. Hover over the row to see where it goes.
 
 The same extractor works in the [Extract PKG](#extract-pkg) window, which also previews a package, salvages a damaged
 one, compares two extractions and renames a package to its content ID.
-
-### Settings
-
-The tab scrolls when it is higher than the window.
-
-shadPS4's settings that matter for playing, each written into shadPS4's own settings file (`config.json`) the
-moment you change it, while shadPS4 does not run (it writes its own settings back when it ends); shadPS4 reads them
-when a game starts, and a game's own settings in shadPS4 (made in its own window) come before them. They are the
-settings shadPS4's own window offers for every game; the tooltips say what each does.
-
-- **Picture**: VSync (Mailbox, shadPS4's default, shows the newest frame at each refresh without tearing; On waits
-  for each refresh; Off may tear), AMD's FidelityFX upscaling (FSR) with its sharpening (RCAS), HDR and a frame rate
-  counter.
-- **Sound**: the sound output library (SDL or OpenAL) and the volume (up to 500 %). Beside the volume stands
-  **Bazzite's volume for shadPS4**, which is not shadPS4's: Bazzite's sound settings remember a volume and a mute
-  per application, also once it is closed, so a game plays without a sound while shadPS4 is muted there. The app
-  says so, in red, when shadPS4 is muted or turned down to nothing. **Unmute** beside it turns a muted shadPS4 on
-  again, and Bazzite keeps it on from then on; a volume turned down is changed in the sound applet (the speaker in
-  the panel, under Applications) while a game plays.
-- **Controller and mouse**: the controller's motion sensors, and when the mouse pointer hides over the game.
-- **In a game**: the PS4's system language, in which a game that has it shows its text, the trophy message and the
-  game's splash screen.
-
-A value shadPS4 knows and the app does not is shown as it is. Everything else shadPS4 can set stays in its own
-window (**shadPS4 settings**).
 
 ### Memory cards
 
@@ -558,7 +573,8 @@ already.
 | Extract PKG's log, and its crash marker and progress while it is open | `~/.local/share/ps5-shadps4-manager/pkgxtractor.log`, `.state`, `.progress` |
 | Your games and the system modules you put there | `~/Games/PS4` and `~/Games/PS4/Modules` (the app's own folder), and `Games/PS4` on a removable drive |
 | shadPS4's saves, settings, system modules | `~/.local/share/shadPS4` (shadPS4's own folder) |
-| shadPS4's settings (the Settings tab) | `~/.local/share/shadPS4/config.json`, shadPS4's own |
+| shadPS4's settings | `~/.local/share/shadPS4/config.json`, shadPS4's own |
+| A game's own settings, with its Screen setting | `~/.local/share/shadPS4/custom_configs/<ID>.json`, shadPS4's own |
 | shadPS4's play time per game | `~/.local/share/shadPS4/play_time.txt`, shadPS4's own |
 | The app's log | `~/.local/share/ps5-shadps4-manager/ps5-shadps4-manager.log` |
 | What shadPS4 printed while a game ran | `~/.local/share/ps5-shadps4-manager/emulator.log` |

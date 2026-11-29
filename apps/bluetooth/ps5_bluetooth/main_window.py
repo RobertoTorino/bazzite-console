@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QGroupBox, QH
 from bazzite_console_core import window_title
 from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import (AppHeader, InfoButton, MetricBox, RefreshButton,
                                           StatusText, Terminal, hint_label, same_width)
 
@@ -133,6 +133,7 @@ class MainWindow(QMainWindow):
         self.devices: list[bluez.Device] = []
         self.searcher = UpdateChecker(self)
         self.searcher.finished.connect(self._searched)
+        self.searcher.failed.connect(self._searcher_failed)
         self.add_dialog: AddDialog | None = None
 
         header = AppHeader(LOGO_PATH, APP_NAME, __version__)
@@ -359,12 +360,18 @@ class MainWindow(QMainWindow):
         if self.searcher.start(lambda: bluez.scan(run)) and self.add_dialog is not None:
             self.add_dialog.searching(True)
 
+    def _searcher_failed(self, error: BaseException) -> None:
+        """searcher's job raised (in the app's log): said through _searched's failure path."""
+        self._searched(failure_text(error))
+
     def _searched(self, devices: object) -> None:
         if isinstance(devices, list):
             self.devices = devices
         if self.add_dialog is not None:
             self.add_dialog.searching(False)
             self.add_dialog.show_devices(self.devices)
+            if isinstance(devices, str):            # the error the search stopped on
+                self.add_dialog.note.setText(devices)
         self.show_names()
 
     def remove_device(self) -> None:

@@ -5,6 +5,7 @@ offered that would write while PCSX2 runs."""
 
 from __future__ import annotations
 
+import sys
 import time
 from pathlib import Path
 
@@ -143,6 +144,34 @@ def test_new_card_format_and_check(page, qapp):
     _wait(page, qapp)
     assert page.status.text() == "Spare.ps2 already exists."
     assert "color:#c62828" in page.status.styleSheet()
+
+
+def test_an_unexpected_error_frees_the_page(page, qapp, monkeypatch):
+    """A job that raises what it does not catch: the page says so and is free again; the app's log has it."""
+    def broken():
+        raise RuntimeError("no card")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    _wait(page, qapp)
+    assert page.worker.start(broken)
+    page._update_buttons()
+    assert not page.new_button.isEnabled()                                      # busy
+    _wait(page, qapp)
+    assert page.status.text() == "It stopped on an error: no card. The View logs tab has the details."
+    assert "c62828" in page.status.styleSheet() and page.new_button.isEnabled()
+
+
+def test_a_failed_icon_is_the_running_saves(page, qapp):
+    """An icon job that raised: its own save gets no icon, and a save chosen meanwhile is still drawn."""
+    _wait(page, qapp)
+    page.table.selectRow(1)
+    _wait(page, qapp)
+    rez, system = list(page._picture_cache)                         # Rez first, then the system configuration
+    page._picture_cache.clear()
+    page._picture_running, page._picture_wanted = system, rez       # Rez chosen while the other one was drawn
+    page.pictures.failed.emit(RuntimeError("no icon data"))
+    assert page._picture_cache == {system: None}
+    _wait(page, qapp)
+    assert page._picture_cache[rez] is not None and not page.picture.pixmap().isNull()
 
 
 def test_new_card_dialog(qapp):

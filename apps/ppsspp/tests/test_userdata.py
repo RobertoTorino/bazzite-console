@@ -53,3 +53,22 @@ def test_ppsspp_running_sees_the_appimages_process(tmp_path):
     (proc / "11" / "stat").write_text("11 (ppsspp.AppImage) S 1 1 1\n")
     assert emulator.running(proc)
     assert not emulator.running(Path("/nonexistent"))
+
+
+def test_a_games_screen_setting(tmp_path):
+    """The Screen setting (owner, 29-11-2026) in the game's own settings: read as PPSSPP reads it, ppsspp.ini's
+    while the game's file does not name it, [Graphics] while there is no layout section; written with every other
+    line of an existing file kept, nothing brought along then."""
+    system = tmp_path / "PSP" / "SYSTEM"
+    system.mkdir(parents=True)
+    assert userdata.read_screen(tmp_path, "ULUS10041") == userdata.ORIGINAL            # no file at all
+    (system / "ppsspp.ini").write_text("[Graphics]\nDisplayStretch = True\n")
+    assert userdata.read_screen(tmp_path, "ULUS10041") == userdata.FILL                # the old place
+    game = system / "ULUS10041_ppsspp.ini"
+    game.write_text("﻿[Graphics]\nInternalResolution = 2\n[DisplayLayout.Landscape]\nDisplayStretch = False\n",
+                    encoding="utf-8")
+    assert userdata.read_screen(tmp_path, "ULUS10041") == userdata.ORIGINAL            # the game's own first
+    userdata.write_screen(tmp_path, "ULUS10041", userdata.FILL)
+    assert game.read_text(encoding="utf-8") == ("﻿[Graphics]\nInternalResolution = 2\n"
+                                                "[DisplayLayout.Landscape]\nDisplayStretch = True\n")
+    assert userdata.read_screen(tmp_path, "ULUS10041") == userdata.FILL

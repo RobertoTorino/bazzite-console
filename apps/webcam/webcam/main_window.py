@@ -23,7 +23,7 @@ from bazzite_console_core import window_title
 from bazzite_console_core.platform import private
 from bazzite_console_core.settings import restore_geometry, save_geometry
 from bazzite_console_core.theme import GREY, STATE_COLORS
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
 
 from . import APP_NAME, INFO, LOGO_PATH, __version__, access, camera, controls, firmware, loader, modes, record, runner
@@ -231,8 +231,10 @@ class MainWindow(QWidget):
 
         self.load_job = UpdateChecker(self)
         self.load_job.finished.connect(self._load_done)
+        self.load_job.failed.connect(self._load_job_failed)
         self.download_job = UpdateChecker(self)
         self.download_job.finished.connect(self._download_done)
+        self.download_job.failed.connect(self._download_job_failed)
         if preview is None:
             from .preview import Preview
             preview = Preview(self)
@@ -353,6 +355,10 @@ class MainWindow(QWidget):
         self.load_job.start(lambda: self.load(boot, data, find=lambda: camera.find(sys_root), dev=dev))
         self.show_state()
 
+    def _load_job_failed(self, error: BaseException) -> None:
+        """load_job's job raised (in the app's log): said through _load_done's failure path."""
+        self._load_done(loader.Outcome(False, failure_text(error)))
+
     def _load_done(self, outcome: loader.Outcome) -> None:
         self.loading = False
         if not outcome.ok:
@@ -378,6 +384,10 @@ class MainWindow(QWidget):
         if answer == QMessageBox.StandardButton.Yes:
             self.download_job.start(_job(firmware.download, model, self.firmware_home, self.get))
             self.show_state()
+
+    def _download_job_failed(self, error: BaseException) -> None:
+        """download_job's job raised (in the app's log): said through _download_done's failure path."""
+        self._download_done(firmware.FirmwareError(failure_text(error)))
 
     def _download_done(self, result) -> None:
         if isinstance(result, firmware.FirmwareError):

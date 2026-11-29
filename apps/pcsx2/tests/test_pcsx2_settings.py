@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What the app writes in PCSX2's settings (pcsx2_settings.py): PCSX2's own defaults for a first start, the keys the
-app owns and nothing else, player 1 left alone once a controller is mapped, the BIOS, each game's screen, the settings of
-the Settings tab, player 2 and the memory card slots."""
+app owns and nothing else, player 1 left alone once a controller is mapped, the BIOS, each game's screen, the quit chord
+and player 2 left as PCSX2 holds them, and the memory card slots."""
 
 from __future__ import annotations
 
@@ -137,71 +137,32 @@ def test_game_settings_follow_pcsx2s_folder(tmp_path):
     assert pcsx2_settings.game_settings(tmp_path, "SLUS-00001", 1).parent.as_posix() == "/elsewhere/settings"
 
 
-def test_the_settings_of_the_tab(tmp_path):
-    """Each setting read from PCSX2's defaults while there is no file, written one at a time into a file made from
-    them; a switch on keys that are not true/false (the vibration motors' scale) reads and writes as a switch."""
-    by_key = {s.key: s for s in pcsx2_settings.SETTINGS}
-    values = pcsx2_settings.read_settings(tmp_path)
-    assert values["renderer"] == "-1" and values["resolution"] == "1" and values["filter"] == "2"
-    assert values["blending"] == "1" and values["fmv"] == "Off" and values["nointerlace"] == "false"
-    assert values["fxaa"] == "false" and values["fastboot"] == "true" and values["volume"] == "100"
-    assert values["vibration"] == "true" and not settings_path(tmp_path).exists()
-    assert values["savestate"] == "false" and values["deadzone"] == "0" and values["stick_range"] == "1.33"
-    assert values["fps"] == "false" and values["load"] == "false" and values["osd_size"] == "100"
-    assert {s.group for s in pcsx2_settings.SETTINGS if s.key in {"fps", "speed", "inputs"}} == {"On screen"}
-    pcsx2_settings.write_setting(tmp_path, by_key["renderer"], "14")
-    ini = IniFile(settings_path(tmp_path).read_text())
-    assert ini.get("EmuCore/GS", "Renderer") == "14" and ini.get("Hotkeys", "OpenPauseMenu") == "Keyboard/Escape"
-    pcsx2_settings.write_setting(tmp_path, by_key["vibration"], "false")
-    ini = IniFile(settings_path(tmp_path).read_text())
-    assert ini.get("Pad1", "LargeMotorScale") == "0" and ini.get("Pad1", "SmallMotorScale") == "0"
-    assert pcsx2_settings.read_setting(tmp_path, by_key["vibration"]) == "false"
-    pcsx2_settings.write_setting(tmp_path, by_key["vibration"], "true")
-    assert IniFile(settings_path(tmp_path).read_text()).get("Pad1", "LargeMotorScale") == "1"
-    pcsx2_settings.write_setting(tmp_path, by_key["load"], "true")       # one switch, two keys
-    ini = IniFile(settings_path(tmp_path).read_text())
-    assert ini.get("EmuCore/GS", "OsdShowCPU") == "true" and ini.get("EmuCore/GS", "OsdShowGPU") == "true"
-    pcsx2_settings.write_setting(tmp_path, by_key["deadzone"], "0.2")
-    assert IniFile(settings_path(tmp_path).read_text()).get("Pad1", "Deadzone") == "0.2"
-    for setting in pcsx2_settings.SETTINGS:                 # every choice names a value, and the default is one
-        if setting.kind == pcsx2_settings.CHOICE:
-            assert values[setting.key] in {v for v, _ in setting.choices}, setting.key
-            assert setting.value_of(setting.choices[1][1]) == setting.choices[1][0]
-
-
-def test_player_2_on_the_second_controller(tmp_path):
-    assert not pcsx2_settings.player2(tmp_path)
-    pcsx2_settings.set_player2(tmp_path, True)
-    ini = IniFile(settings_path(tmp_path).read_text())
-    assert ini.get("Pad2", "Type") == "DualShock2" and ini.get("Pad2", "Cross") == "SDL-1/FaceSouth"
-    assert ini.keys("Pad2") == {"Type": "DualShock2", **pcsx2_settings.PAD2} and pcsx2_settings.player2(tmp_path)
-    assert ini.get("Pad1", "Cross") == "Keyboard/K"                                     # player 1 as it was
-    pcsx2_settings.set_player2(tmp_path, False)
-    ini = IniFile(settings_path(tmp_path).read_text())
-    assert ini.keys("Pad2") == {"Type": "None"} and not pcsx2_settings.player2(tmp_path)
-    path = settings_path(tmp_path)
-    path.write_text(EXISTING + "\n[Pad2]\nType = DualShock2\nCross = SDL-1/FaceEast\n")  # mapped in PCSX2
-    assert pcsx2_settings.player2(tmp_path)
-
-
-def test_quit_with_select_and_start(tmp_path):
-    assert not pcsx2_settings.quit_chord(tmp_path)
-    pcsx2_settings.set_quit_chord(tmp_path, True)
+def test_quit_with_select_and_start_is_set_only_without_a_line(tmp_path):
+    """The quit chord is a default (owner, 29-11-2026: the Settings tab's switch went): prepare() sets it while
+    PCSX2.ini has no ShutdownVM line, and a line PCSX2 holds, empty or another key, stays."""
+    assert "Select + Start quits a game" in prepare(tmp_path)
     ini = IniFile(settings_path(tmp_path).read_text())
     assert ini.get("Hotkeys", "ShutdownVM") == pcsx2_settings.QUIT_CHORD == "SDL-0/Back & SDL-0/Start"
-    assert ini.get("UI", "ConfirmShutdown") == "false" and ini.get("UI", "SettingsVersion") == "1"
-    assert ini.get("Hotkeys", "Screenshot") == "Keyboard/F8" and pcsx2_settings.quit_chord(tmp_path)
-    pcsx2_settings.set_quit_chord(tmp_path, False)
-    ini = IniFile(settings_path(tmp_path).read_text())
-    assert ini.get("Hotkeys", "ShutdownVM") == "" and ini.get("Hotkeys", "Screenshot") == "Keyboard/F8"
-    assert not pcsx2_settings.quit_chord(tmp_path)
-    assert "Select + Start quits a game" not in prepare(tmp_path)                  # off stays off
-    assert IniFile(settings_path(tmp_path).read_text()).get("Hotkeys", "ShutdownVM") == ""
-    settings_path(tmp_path).write_text(EXISTING + "\n[Hotkeys]\nShutdownVM = Keyboard/End\n")   # a key of the user's
-    assert not pcsx2_settings.quit_chord(tmp_path)
-    assert "Select + Start quits a game" not in prepare(tmp_path)                  # the user's key stays
+    assert ini.get("UI", "ConfirmShutdown") == "false" and ini.get("Hotkeys", "Screenshot") == "Keyboard/F8"
+    for line in ("ShutdownVM = ", "ShutdownVM = Keyboard/End"):
+        settings_path(tmp_path).write_text(EXISTING + f"\n[Hotkeys]\n{line}\n")
+        assert "Select + Start quits a game" not in prepare(tmp_path)
+        assert IniFile(settings_path(tmp_path).read_text()).get("Hotkeys", "ShutdownVM") == line.split("=")[1].strip()
     settings_path(tmp_path).write_text(EXISTING)                                  # a PCSX2 from before the app
-    assert "Select + Start quits a game" in prepare(tmp_path) and pcsx2_settings.quit_chord(tmp_path)
+    assert "Select + Start quits a game" in prepare(tmp_path)
+
+
+def test_player_2_is_left_as_the_file_holds_it(tmp_path):
+    """Player 2 is PCSX2's own controller settings' (owner, 29-11-2026): prepare() writes nothing under [Pad2]."""
+    settings_path(tmp_path).parent.mkdir(parents=True)
+    settings_path(tmp_path).write_text(EXISTING + "\n[Pad2]\nType = DualShock2\nCross = SDL-1/FaceSouth\n")
+    prepare(tmp_path)
+    assert IniFile(settings_path(tmp_path).read_text()).keys("Pad2") == {"Type": "DualShock2",
+                                                                         "Cross": "SDL-1/FaceSouth"}
+    other = tmp_path / "fresh"
+    prepare(other)
+    assert IniFile(settings_path(other).read_text()).keys("Pad2") == IniFile(
+        pcsx2_settings.DEFAULTS.read_text()).keys("Pad2")
 
 
 def test_the_memory_card_slots(tmp_path):

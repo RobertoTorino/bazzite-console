@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import sys
 import urllib.error
 import zipfile
 from pathlib import Path
@@ -261,6 +262,18 @@ def test_the_version_manager_says_what_went_wrong(qapp, tmp_path, monkeypatch):
     assert "was not installed: emu-1.0.AppImage is not the file" in dialog.status.text()
     assert dialog.builds == []
 
+
+def test_the_version_manager_after_an_unexpected_error(qapp, tmp_path, monkeypatch):
+    def broken():
+        raise RuntimeError("no list")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    dialog = _dialog(tmp_path / "emulator", _build("1.0", b"one"), broken, lambda build: None)
+    dialog.on_refresh()
+    assert not dialog.refresh_pill.isEnabled()
+    _wait(dialog, qapp)
+    assert dialog.status.text() == ("The list could not be read: It stopped on an error: no list. The View logs tab "
+                                    "has the details.")
+    assert dialog.refresh_pill.isEnabled() and dialog.custom_pill.isEnabled() and dialog._after is None
 
 def test_a_custom_build_in_the_version_manager(qapp, tmp_path):
     home = tmp_path / "emulator"

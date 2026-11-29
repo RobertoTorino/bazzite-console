@@ -1,3 +1,17 @@
+Changelog: 29-11-2026 15:02:56
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:21:31
+
+Breaking. The Settings tab is gone. RPCS3's own window holds its settings, and RPCS3 settings opens it.
+Start game now starts the chosen game directly, without Steam. It runs the run wrapper with what the game's Steam
+shortcut passes, in a session of its own and with no terminal as its input.
+The new Start in Steam tab starts a game through Steam, as Start game did before.
+Unmute is now in the row under the games. It shows only while RPCS3 is muted in Bazzite's sound settings.
+The line under the tabs says so when RPCS3 is muted, and names Unmute under Your games.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 1.12.1.

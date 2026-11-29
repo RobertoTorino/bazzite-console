@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """A settings page for an emulator manager, and the window that holds it (owner, 03-11-2026: the settings that
-matter for playing offered in the app, as PS5 PCSX2 Manager's and PS5 RPCS3 Manager's Settings tabs do, for the managers
-whose window has no tabs: PPSSPP, Vita3K and Xenia). One box per group, each setting a choice, a switch or a
+matter for playing offered in the app; since 29-11-2026 only the settings an emulator's own window lacks, as
+PS5 Xenia Manager's More settings). One box per group, each setting a choice, a switch or a
 percentage, read from the emulator's settings file and written the moment it is changed, while the emulator does
 not run.
 

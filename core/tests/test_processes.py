@@ -60,3 +60,18 @@ def test_end_passes_over_a_process_that_is_gone_or_not_ours(tmp_path):
 def test_end_of_nothing_sends_nothing(tmp_path):
     proc = _proc(tmp_path, {40: ("bash", "S", 1)})
     assert processes.end([], proc, kill=lambda pid, sig: (_ for _ in ()).throw(AssertionError)) == []
+
+
+def test_start_runs_in_a_scope_of_its_own_with_nothing_as_input(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(processes.shutil, "which", lambda name: "/usr/bin/systemd-run")
+    processes.start(["/run", "--game", Path("/g")], popen=lambda command, **kw: seen.update(command=command, **kw))
+    assert seen["command"] == ["systemd-run", "--user", "--scope", "--quiet", "--collect", "/run", "--game", "/g"]
+    assert seen["stdin"] == processes.subprocess.DEVNULL and seen["start_new_session"]
+
+
+def test_start_without_systemd_run_starts_the_command_itself(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(processes.shutil, "which", lambda name: None)
+    processes.start(["/run", "x"], popen=lambda command, **kw: seen.update(command=command))
+    assert seen["command"] == ["/run", "x"]

@@ -122,3 +122,11 @@ def test_a_failing_card_ends_no_scan(tmp_path, monkeypatch):
     assert [game.eboot for game in scan([tmp_path / "Games", tmp_path / "card"])] == [eboot]
     assert Game(on_card, "Other").picture("icon0.png") is None
     assert Game(eboot, "Bloodborne").picture("icon0.png") is not None
+
+
+def test_the_id_of_a_games_own_settings():
+    """As shadPS4 names custom_configs/<Id>.json: nine characters of CONTENT_ID from the eighth on, else TITLE_ID."""
+    assert games.config_id({"CONTENT_ID": "UP0001-CUSA00009_00-GAME000000000000", "TITLE_ID": "CUSA00001"}) == \
+        "CUSA00009"
+    assert games.config_id({"TITLE_ID": "CUSA00001"}) == "CUSA00001"
+    assert games.config_id({}) == ""

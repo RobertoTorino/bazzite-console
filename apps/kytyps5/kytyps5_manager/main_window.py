@@ -35,7 +35,7 @@ from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.theme import GREEN, RED
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, board, controllers, emulator, library,
@@ -154,8 +154,10 @@ class MainWindow(QMainWindow):
         self.newer: ReleaseInfo | None = None           # a newer KytyPS5-Native release than the pinned one
         self.release_check = UpdateChecker(self)        # apart from the worker: it runs while the window opens
         self.release_check.finished.connect(self._release_found)
+        self.release_check.failed.connect(self._release_check_failed)
         self.worker = UpdateChecker(self)               # one job at a time off the GUI thread
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.no_cover: set[str] = set()                 # games in Steam not yet looked up on SteamGridDB, with a key
         self.doubles: dict[str, int] = {}               # games in Steam more than once: how many shortcuts too many
         self.old_lines: set[str] = set()                # games in Steam with an older launch line than this version's
@@ -560,6 +562,10 @@ class MainWindow(QMainWindow):
             self.running.setStyleSheet("font-weight:600;")
             self.running.setText("The log was cleared.")
 
+    def _release_check_failed(self, _error: BaseException) -> None:
+        """release_check's check raised (in the app's log): quiet, as when it finds nothing."""
+        self._release_found(None)
+
     def _release_found(self, release: ReleaseInfo | None) -> None:
         self.newer = release
         if release is not None:
@@ -579,6 +585,10 @@ class MainWindow(QMainWindow):
             self.running.setText(text)
             self.log.info(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True)))
 
     def _job_done(self, result: tuple[bool, str]) -> None:
         ok, message = result[0], private(result[1])     # a path in an error: the user's folders as ~

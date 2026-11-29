@@ -7,9 +7,10 @@
 Plays **PS2 games** on the board with [PCSX2](https://pcsx2.net), an open-source PS2 emulator. The app installs
 the PCSX2 nightly pinned for this version of the app and sets it up, takes your PS2 BIOS, finds your games and adds
 them to Steam, so a game starts straight away, on the desktop, from Steam's **Big Picture Mode** or in Game Mode.
-Everything about PCSX2 is done in the app: its [settings](#settings), the [memory cards](#memory-cards), each
-game's [screen](#screen). PCSX2's own window is not needed for any of it, and a game runs from Steam:
-[**Start game**](#start-game) starts the chosen one there. Supply BIOS and game files that you are entitled to use.
+The app holds the [memory cards](#memory-cards) and each game's [screen](#screen). PCSX2's own window holds its
+settings. **PCSX2 settings** under the games opens it. [**Start game**](#start-game) starts the chosen game
+directly, without Steam. [**Start in Steam**](#start-in-steam) starts it through Steam. Supply BIOS and game files
+that you are entitled to use.
 
 Whether a game runs, and how well, is up to PCSX2. Its [compatibility list](https://pcsx2.net/compat) shows what
 others found. Game compatibility and performance vary by title and are not guaranteed on PlayStation 5 hardware
@@ -65,7 +66,7 @@ so in a desktop notification. A game in Steam starts only while Steam is signed 
 before you start a game.
 
 Under the links to **PCSX2's release notes** and to this wiki, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Uninstall**, **Available in Steam** (how many of your games are in Steam), **BIOS Uninstall** and **Play time**: the time spent in all your games together, as PCSX2 counts it, with each game's time in the tooltip. Your games and your BIOS dump go into the app's own folder (see [Where your
-games go](#where-your-games-go)); nothing is chosen or browsed to. Below the pills are two columns. The first says in three lines where each stands (**PCSX2:**, **BIOS:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PCSX2. Then comes a row of six tabs: **Your games**, **Start game**, **Memory cards**, **Settings**, **View logs** and **Clear logs**. Start game and Clear logs are buttons.
+games go](#where-your-games-go)); nothing is chosen or browsed to. Below the pills are two columns. The first says in three lines where each stands (**PCSX2:**, **BIOS:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PCSX2. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
 
 - **PCSX2**: **Not installed.** or **Installed.**, with the button to use under it. The tooltip says which release
   is installed, or what Install takes, and when a newer PCSX2 is out. When another release than the one pinned for
@@ -133,8 +134,17 @@ A PS2 disc carries no title of its own. The app takes it from PCSX2's own catalo
 and a game PCSX2 does not know gets its file's name, without a serial in it: `SLUS_215.53.Lumines Plus.iso` is
 **Lumines Plus**.
 
-**PCSX2 settings**, left of it, opens PCSX2's own window for what the Settings tab does not set: its other
-settings, the controllers and its game list.
+**PCSX2 settings**, left of it, opens PCSX2's own window. Use it for PCSX2's settings, the controllers and its game
+list. PCSX2 writes its settings into its own settings file when it closes.
+
+**Unmute** stands beside PCSX2 settings while PCSX2 is muted in Bazzite's sound settings. Bazzite's sound settings
+remember a volume and a mute per application, also once it is closed. So a game plays without sound while PCSX2 is
+muted there.
+
+- The line under the tabs says so in red when PCSX2 is muted or turned down to nothing.
+- **Unmute** turns a muted PCSX2 on again. Bazzite keeps it on from then on.
+- To change a volume that is turned down, use the sound applet while a game plays. The applet is the speaker in the
+  panel, under Applications.
 
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the disc image, and its Steam shortcut when it is in Steam. Every row is checked; uncheck what you want to keep,
@@ -171,7 +181,7 @@ again.
 The games are in the library under **Non-Steam**, on the desktop, in Big Picture Mode and in Game Mode alike. They
 start the game alone in PCSX2, full screen, with the mouse pointer hidden; PCSX2 exits when the game does. Steam's
 menu and **Exit game** work as for any game, and so does **Select + Start** on the controller (see
-[Settings](#settings)).
+[PCSX2's settings](#pcsx2s-settings)).
 
 Steam's overlay works over a game started from Steam, in Big Picture Mode and on the desktop: press **Shift+Tab**
 or the **PS button** for the game's page, its controller layout and its settings, without leaving the game. In
@@ -197,8 +207,20 @@ says how many double shortcuts go.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it: the game starts through Steam,
-as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
+**Start game** is the tab beside Your games, and it is a button. Choose a game in the table and click it. The game
+starts directly, without Steam. The game need not be in Steam.
+
+- PCSX2 starts as from the game's shortcut in Steam, with the game alone and full screen.
+- The game runs in a session of its own, with no terminal as its input.
+- The line under the tabs says **Starting…** until PCSX2 runs. It also says so when PCSX2 did not start within 30
+  seconds. The emulator log under **View logs** then says why.
+- While PCSX2 runs already, the app starts no second game.
+- The tab you were on stays open.
+
+#### Start in Steam
+
+The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it. The game starts
+through Steam, as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until PCSX2 runs, and
 says so when Steam did not start the game. While PCSX2 runs already, no second game is started. The tab you were
 on stays open. A
@@ -212,44 +234,6 @@ reach its own window. It is the first button under the table. It turns on only w
 
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **PCSX2 was ended.**
-
-### Settings
-
-The tab has two columns and scrolls when it is higher than the window.
-
-PCSX2's settings that matter for playing, written into PCSX2's own settings file the moment you change one. A
-game's own settings in PCSX2 come before these; how a game fills the screen is set per game, in the Your games
-tab.
-
-- **Picture**: the **Renderer** (Automatic picks Vulkan; Software draws on the CPU, exact but slow), the
-  **Internal resolution** (Native is the PS2's; 3x fills a 1080p screen sharply, 6x a 4K one; a higher one asks
-  more of the GPU), **Texture filtering**, **Anisotropic filtering**, **FXAA**, **Integer scaling**, **VSync**,
-  **Blending accuracy** (how exactly the PS2's blending of transparent layers is copied; Basic suits most games, a
-  higher level fixes glitches in some at a cost to the GPU) and **Video (FMV) shape** (a game's videos as the
-  game's screen setting, or 4:3 so Fill screen does not stretch them).
-- **Emulation**: **Fast boot** (skips the PS2's start-up screen), **Cheats** (PCSX2's `.pnach` cheat files for a
-  game), **No-interlacing patches** (a progressive picture instead of an interlaced one, sharper and without
-  shimmer, for the games PCSX2 has a patch for) and **Save state when quitting** (a save state when a game ends,
-  to load from PCSX2's pause menu, **Esc**, next time).
-- **Sound**: the **Volume**. Beside it stands **Bazzite's volume for PCSX2**, which is not PCSX2's: Bazzite's sound
-  settings remember a volume and a mute per application, also once it is closed, so a game plays without a sound
-  while PCSX2 is muted there. The app says so, in red, when PCSX2 is muted or turned down to nothing. **Unmute**
-  beside it turns a muted PCSX2 on again, and Bazzite keeps it on from then on; a volume turned down is changed in
-  the sound applet (the speaker in the panel, under Applications) while a game plays.
-- **Controllers**: **Vibration**; **Stick dead zone** (how far a stick moves before the game sees it, for a stick
-  that drifts); **Stick range** (how the stick's travel maps onto the PS2's: PCSX2's 1.33 reaches the edge
-  sooner, As the stick is 1:1, Wider 1.66); **Player 2 on the second controller**: a second controller connected
-  is player 2, with the same buttons as player 1; and **Quit a game with Select + Start**: the first controller's
-  Select (Share, Create or View on other controllers) and Start (Options or Menu) pressed together end the game
-  and close PCSX2, without a question, as Steam's **Exit game** does. It is on from the start. Turn it off for a
-  game that uses the two buttons together itself; a game is then left through Steam's menu, or **Esc** on a
-  keyboard opens PCSX2's own menu.
-- **On screen**: what PCSX2 writes over the picture: **Show FPS**, **Show speed** (the game's speed in percent),
-  **Show resolution**, **Show CPU and GPU use**, **Show frame times** (a graph of how long each frame took),
-  **Show inputs** (the controller's buttons as they are pressed) and the **Text size** of it all.
-
-Each setting shows what PCSX2's settings file holds; a value set in PCSX2 that the app does not offer is shown as
-it is. Nothing is written while PCSX2 runs: PCSX2 writes its settings back when it closes, over any change.
 
 ### Memory cards
 
@@ -373,8 +357,8 @@ leaves Steam's choice as it is.
 
 PCSX2 itself maps the keyboard to player 1 and no controller. The app maps player 1 to the first controller
 connected, whatever its kind, by the buttons' places: the bottom face button is Cross, the right one Circle, and so
-on, over USB and Bluetooth alike. With two controllers connected, the first is the one SDL counts first; **Player 2
-on the second controller** in the Settings tab gives the second one the same buttons. A mapping made in PCSX2's own
+on, over USB and Bluetooth alike. With two controllers connected, the first is the one SDL counts first. Player 2
+is set in PCSX2's own controller settings. The app leaves it as PCSX2 holds it. A mapping made in PCSX2's own
 window stays: the app leaves player 1 alone once a controller is mapped to it.
 
 ### PCSX2's settings
@@ -388,10 +372,11 @@ in it stays as it is:
 - The mouse pointer is hidden over a full-screen game.
 - PCSX2 uses the BIOS the app gave it.
 - Player 1 is mapped to the first controller (see [Controllers](#controllers)).
-- Select + Start together on that controller end the game and close PCSX2 (the switch in the
-  [Settings](#settings) tab turns it off).
+- Select + Start together on that controller end the game and close PCSX2 without a question, as Steam's **Exit
+  game** does. Other controllers call Select Share, Create or View, and Start Options or Menu.
 
-The [Settings](#settings) tab writes into the same file, one setting at a time. Without a settings file yet, the
+The app sets Select + Start only while PCSX2's settings file has no line for PCSX2's shutdown hotkey. A key you bind
+to it in PCSX2's own hotkey settings stays. PCSX2's own window writes into the same file. Without a settings file yet, the
 app starts from PCSX2's own defaults, as PCSX2 writes them at its first start, with its keyboard keys and hotkeys:
 **Esc** opens PCSX2's pause menu. While PCSX2 runs nothing is written, since PCSX2 writes its settings back when it
 closes.

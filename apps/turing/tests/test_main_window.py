@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -301,6 +302,20 @@ def test_weather_search_choose_and_show(make, qapp):
     assert len(fetch.requests) == requests and window2.settings.get("weather_place") == ""
 
 
+def test_an_unexpected_error_in_the_search_is_shown(make, qapp, monkeypatch):
+    def broken(url, params):
+        raise RuntimeError("no answer")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    window, _ = make(fetch=broken)
+    window.search_text.setText("Berlin")
+    window.search_places()
+    assert not window.search_button.isEnabled()
+    assert wait_until(qapp, lambda: not window.search_job.running)
+    qapp.processEvents()
+    assert window.weather_status.text() == "It stopped on an error: no answer. The app's log has the details."
+    assert window.search_button.isEnabled()
+
+
 def test_weather_tile_off_sends_nothing(make, qapp):
     fetch = FakeOpenMeteo()
     window, _ = make(fetch=fetch)
@@ -316,6 +331,20 @@ def test_weather_failure_keeps_the_last(make, qapp):
     window.set_place(BERLIN)
     assert wait_until(qapp, lambda: "cannot be reached" in window.weather_status.text())
     assert window.weather is None
+
+
+def test_an_unexpected_error_in_the_weather_is_shown(make, qapp, monkeypatch):
+    """The weather job raised what it does not catch: the tab says so and when it asks again, as for Open-Meteo down."""
+    def broken(url, params):
+        raise RuntimeError("no answer")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    window, _ = make(fetch=broken)
+    window.tile_boxes["weather"].setChecked(True)
+    window.set_place(BERLIN)
+    assert wait_until(qapp, lambda: "stopped on an error" in window.weather_status.text())
+    assert window.weather_status.text().startswith("It stopped on an error: no answer. The app's log has the details. "
+                                                   "Asked again in ")
+    assert window.weather is None and window.weather_unavailable and not window.weather_job.running
 
 
 def test_a_chosen_interface_that_is_gone_is_kept(make):

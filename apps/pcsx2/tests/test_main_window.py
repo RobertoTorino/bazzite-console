@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -51,10 +52,6 @@ def _install(home: Path) -> None:
     (home / "current").symlink_to(emulator.VERSION)
 
 
-def _setting(key: str) -> pcsx2_settings.Setting:
-    return next(s for s in pcsx2_settings.SETTINGS if s.key == key)
-
-
 def _wait(window, qapp) -> None:
     deadline = time.monotonic() + 10
     while window.worker.running and time.monotonic() < deadline:
@@ -67,7 +64,8 @@ def _window(folders, **kwargs) -> MainWindow:
     closed = kwargs.pop("closed", [])
     kwargs.setdefault("newer_release", lambda: None)                         # never GitHub in a test
     kwargs.setdefault("pcsx2_running", lambda: False)
-    # Start game: Steam takes the address at once and the game runs (never the real Steam in a test)
+    kwargs.setdefault("game_start", lambda command: None)                   # Start game: never a real PCSX2
+    # Start in Steam: Steam takes the address at once and the game runs (never the real Steam in a test)
     kwargs.setdefault("steam_play", lambda url, open_url, started: steam.play(
         url, open_url, lambda: True, ready=lambda: True, sleep=lambda seconds: None))
     return MainWindow(**folders, steam_closed=lambda change: (closed.append(1), change())[0] and False,
@@ -87,7 +85,7 @@ def test_before_installing(qapp, folders):
     for name in ("bios_pill", "folder_pill", "forget_pill"):
         assert not hasattr(window, name), name                               # gone (owner, 03-11-2026): fixed folders
     assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["Your games", "Start game",
-                                                                             "Memory cards", "Settings",
+                                                                             "Start in Steam", "Memory cards",
                                                                              "View logs", "Clear logs"]
     # The owner's order (20-11-2026), as PS5 shadPS4 Manager's: the version, Install, Uninstall and Refresh in the
     # header, the games' pills, Available in Steam and Play time under it. The Your games box went.
@@ -266,7 +264,6 @@ def test_pcsx2_is_set_up_once_installed(qapp, folders, tmp_path):
     assert "SetupWizardIncomplete = false" in text and "Cross = SDL-0/FaceSouth" in text
     assert "HideMouseCursor = true" in text                                     # the mouse hidden in a game
     assert "ShutdownVM = SDL-0/Back & SDL-0/Start" in text                      # Select + Start quits, by default
-    assert window.settings_page.widgets["quit"].isChecked()
     assert "PCSX2 set up: PCSX2's settings made from its own defaults" in window.output.toPlainText()
     window.close()
 
@@ -373,6 +370,22 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     assert window.running.text() == f"PCSX2 {emulator.VERSION} is installed."
     assert window.version == emulator.VERSION and window.pill.text() == "No BIOS"
     assert window.refresh_pill.isEnabled()
+    window.close()
+
+
+def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
+    """A job that raises what it does not catch: the window says so and is free again; the app's log has it."""
+    def broken(*args, **kwargs):
+        raise RuntimeError("no network")
+    monkeypatch.setattr(emulator, "install", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window = _window(folders)
+    window.on_install()
+    _wait(window, qapp)
+    assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
+    assert "c62828" in window.running.styleSheet()
+    assert window.install_pill.isEnabled() and not window.worker.running
     window.close()
 
 
@@ -533,8 +546,7 @@ def test_a_newer_pcsx2_is_mentioned(qapp, folders):
 
 
 def test_the_log_tab(qapp, folders, tmp_path):
-    """What the window says goes to the Log tab with the time, after what the log file held already; the Settings
-    and Memory cards tabs write there too."""
+    """What the window says goes to the Log tab with the time, after what the log file held already."""
     folders["log_path"].write_text("23-10-2026 22:14:00 INFO PS5 PCSX2 Manager 0.9.1 started\n")
     _install(folders["home"])
     window = _window(folders)
@@ -548,9 +560,6 @@ def test_the_log_tab(qapp, folders, tmp_path):
     lines = window.output.toPlainText().splitlines()
     assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and "c62828" in window.running.styleSheet()
     assert str(folders["log_path"]) in window.tabs.widget(4).findChildren(QLabel)[0].text()
-    window.settings_page.widgets["fps"].setChecked(True)
-    assert window.settings_page.status.text() == "Show FPS: on."
-    assert pcsx2_settings.read_setting(folders["pcsx2_home"], _setting("fps")) == "true"
     window.close()
 
 
@@ -585,9 +594,7 @@ def test_the_blueprint_layout(qapp, folders):
     qapp.processEvents()
     bar = window.tabs.tabBar()
     assert window.width() == 900 == window.minimumWidth()
-    assert window.centralWidget().minimumSizeHint().width() <= 900              # the Settings tab's two columns fit
-    assert window.height() == 606 and window.tabs.widget(3) is window.settings_scroll   # which scrolls: no higher
-    assert window.settings_scroll.widget() is window.settings_page and window.settings_scroll.widgetResizable()
+    assert window.centralWidget().minimumSizeHint().width() <= 900 and window.height() == 606
     assert window.time_box.caption.text() == "Play time" and window.time_box.y() == window.bios_remove_pill.y()
     assert window.time_box.x() > window.bios_remove_pill.x() and abs(window.time_box.width()
                                                                      - window.second_row[0].width()) <= 1
@@ -611,8 +618,9 @@ def test_the_steam_link(qapp, folders):
     window.steam_info.click()
     label = window.steam_info.popup.findChild(QLabel)
     assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. Screen setting "
-                                                    "sets how it fills the screen. When the Start game button is "
-                                                    "clicked the game starts from Steam.")
+                                                    "sets how it fills the screen. When you click Start in Steam, the "
+                                                    "game starts from Steam. Start game starts it directly, without "
+                                                    "Steam.")
     assert ">Steam</a>" in label.text() and not label.openExternalLinks()
     label.linkActivated.emit("steam://open/games")
     assert opened == ["steam://open/games"] and "Steam was opened." in window.output.toPlainText()
@@ -697,8 +705,8 @@ def test_pcsx2s_last_run_is_logged_once(qapp, folders, tmp_path):
 
 
 def test_the_tabs_follow_pcsx2s_folder(qapp, folders):
-    """The Settings and Memory cards tabs read PCSX2's folder when the window refreshes, and nothing of theirs is
-    written while PCSX2 runs."""
+    """The Memory cards tab reads PCSX2's folder when the window refreshes, and nothing of its is written while
+    PCSX2 runs."""
     _install(folders["home"])
     running = [False]
     window = _window(folders, pcsx2_running=lambda: running[0])
@@ -707,14 +715,7 @@ def test_the_tabs_follow_pcsx2s_folder(qapp, folders):
     memcards.new_card(window.memcard_page.folder, "Mcd001.ps2", 8)
     window.refresh()
     assert window.memcard_page.card().name == "Mcd001.ps2"
-    assert window.settings_page.widgets["volume"].value() == 100
-    pcsx2_settings.write_setting(folders["pcsx2_home"], _setting("volume"), "40")     # as PCSX2 might
-    window.refresh()
-    assert window.settings_page.widgets["volume"].value() == 40
     running[0] = True
-    window.settings_page.widgets["volume"].setValue(55)
-    assert window.settings_page.status.text().startswith("PCSX2 is running")
-    assert window.settings_page.widgets["volume"].value() == 40                 # put back
     window.refresh()
     assert not window.memcard_page.slot_combo.isEnabled() and not window.memcard_page.warning.isHidden()
     window.close()
@@ -768,24 +769,29 @@ def test_covers_with_the_suites_key(qapp, folders, monkeypatch, tmp_path):
 
 
 def test_bazzites_volume_for_pcsx2(qapp, folders, tmp_path):
-    """The volume Bazzite remembers for PCSX2 (WirePlumber's stream-properties, core's sound): in the Settings tab's
-    Sound box, and said once while PCSX2 is muted there (owner, 24-10-2026, as PS5 RPCS3 Manager's)."""
-    from pcsx2_manager.settings_page import SOUND_MUTED
+    """The volume Bazzite remembers for PCSX2 (WirePlumber's stream-properties, core's sound): said once while PCSX2
+    is muted there (owner, 24-10-2026, as PS5 RPCS3 Manager's), with Unmute under the games only then (owner,
+    29-11-2026: the Settings tab went)."""
+    from pcsx2_manager.main_window import SOUND_MUTED
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     window = _window(folders, sound_state=state)
-    assert window.settings_page.system_sound.text() == "— (PCSX2 has not played yet)"
+    assert window.unmute_button.isHidden() and window.sound is None
     state.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":1.000000, "mute":true, '
                      '"channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}\n')
     window.refresh()
-    assert window.settings_page.system_sound.text() == "Muted" and window.running.text() == SOUND_MUTED
+    assert not window.unmute_button.isHidden() and window.running.text() == SOUND_MUTED
+    assert "Unmute under Your games" in SOUND_MUTED and "Settings" not in SOUND_MUTED
     window.say("something else")
     window.refresh()
     assert window.running.text() == "something else"                            # said once
     state.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":0.700000, "mute":false}\n')
     window.refresh()
-    assert window.settings_page.system_sound.text() == "70 %" and window.settings_page.system_sound.styleSheet() == ""
+    assert window.unmute_button.isHidden()
     assert window.output.toPlainText().count("muted in Bazzite") == 1
+    state.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":0.000000, "mute":false}\n')
+    window.refresh()
+    assert window.unmute_button.isHidden() and "turned down to 0 %" in window.running.text()
     window.close()
 
 
@@ -793,7 +799,7 @@ def test_the_tabs_are_not_squeezed_under_the_introduction(qapp, folders):
     """The introduction's lines count in the window's minimum height (core's WrappedLabel; owner, 24-10-2026,
     from PS5 RPCS3 Manager), so the tabs below get their minimum."""
     window = _window(folders)
-    window.tabs.setCurrentIndex(3)                      # Settings
+    window.tabs.setCurrentIndex(3)                      # Memory cards
     window.show()
     qapp.processEvents()
     assert window.intro.minimumHeight() == window.intro.heightForWidth(window.intro.width()) > 0
@@ -813,48 +819,47 @@ def test_the_state_lines_links_take_a_click(qapp, folders):
 
 
 def test_unmute_bazzites_volume(qapp, folders, tmp_path):
-    """Unmute beside Bazzite's volume (owner, 24-10-2026): shown while PCSX2 is muted there only; a click runs
-    core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red."""
+    """Unmute beside PCSX2 settings (owner, 24-10-2026; under the games since 29-11-2026): shown while PCSX2 is muted
+    there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure
+    is said in red."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     state.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":1.000000, "mute":true}\n')
     window = _window(folders, sound_state=state)
-    page = window.settings_page
-    window.tabs.setCurrentIndex(3)                      # Settings
     window.show()
     qapp.processEvents()
-    assert page.sound_path == state and page.unmute_button.isVisible()
+    assert window.unmute_button.isVisible() and window.unmute_button.text() == "Unmute"
     asked = []
 
     def unmute(name, path):
         asked.append((name, path))
         path.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":1.000000, "mute":false}\n')
         return 1.0, False
-    page.unmute = unmute
-    page.unmute_button.click()
+    window.unmute = unmute
+    window.unmute_button.click()
     deadline = time.monotonic() + 10
-    while page.unmuting.running and time.monotonic() < deadline:
+    while window.unmuting.running and time.monotonic() < deadline:
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
     assert asked == [("PCSX2", state)]
-    assert page.status.text() == "PCSX2's sound is on again in Bazzite's sound settings."
-    assert page.system_sound.text() == "100 %" and not page.unmute_button.isVisible()
+    assert window.running.text() == "PCSX2's sound is on again in Bazzite's sound settings."
+    assert not window.unmute_button.isVisible()
 
     def refused(name, path):
         from bazzite_console_core import sound
         raise sound.SoundError("pactl is not installed: Unmute needs PipeWire's PulseAudio tools (pactl and paplay).")
     state.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":1.000000, "mute":true}\n')
     window.refresh()
-    page.unmute = refused
-    page.unmute_button.click()
+    window.unmute = refused
+    window.unmute_button.click()
     deadline = time.monotonic() + 10
-    while page.unmuting.running and time.monotonic() < deadline:
+    while window.unmuting.running and time.monotonic() < deadline:
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
-    assert page.status.text().startswith("pactl is not installed") and "c62828" in page.status.styleSheet()
-    assert page.unmute_button.isVisible() and page.unmute_button.isEnabled()
+    assert window.running.text().startswith("pactl is not installed") and "c62828" in window.running.styleSheet()
+    assert window.unmute_button.isVisible() and window.unmute_button.isEnabled()
     window.close()
 
 
@@ -893,16 +898,46 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     window.close()
 
 
-def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
-    """The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
+def test_start_game_starts_the_chosen_game_directly(qapp, folders):
+    """Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with the arguments of the
+    game's shortcut, not through Steam, and waits until PCSX2 runs; a game need not be in Steam."""
+    started: list[list] = []
+    window = _window(folders, game_start=started.append)
+    tabs, start = window.tabs, window.start_tab.index
+    assert start == 1 and tabs.tabText(start) == "Start game" and "without Steam" in tabs.tabToolTip(start)
+    window.table.clearSelection()
+    window.on_start_game()
+    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    window.table.selectRow(0)
+    window.on_start_game()
+    assert window.running.text() == "Install PCSX2 first: Start game starts the game in it."
+    _install(folders["home"])
+    window.refresh()
+    window.table.selectRow(0)
+    game = window.chosen()
+    window.pcsx2_running = lambda: bool(started)
+    tabs.tabBarClicked.emit(start)
+    _wait(window, qapp)
+    assert started == [[folders["run"], "-nogui", "-fullscreen", "--", str(game.file)]]
+    assert shortcuts.launch_options(game) == f'-nogui -fullscreen -- "{game.file}"'      # as its shortcut
+    assert window.running.text() == f"{game.title} runs, started directly."
+    window.table.selectRow(0)
+    window.on_start_game()
+    assert window.running.text() == "PCSX2 is running: close it first, then start the game."
+    assert len(started) == 1
+    window.close()
+
+
+def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
+    """The Start in Steam tab (Start game until 29-11-2026; owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
     games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or with one
     that is not in Steam yet, it says what to do first and starts nothing."""
     _install(folders["home"])
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     opened = []
     window = _window(folders, open_url=lambda url: opened.append(url) or True)
-    tabs, start = window.tabs, window.start_tab.index
-    assert start == 1 and tabs.tabText(start) == "Start game" and "Steam" in tabs.tabToolTip(start)
+    tabs, start = window.tabs, window.steam_tab.index
+    assert start == 2 and tabs.tabText(start) == "Start in Steam" and "through Steam" in tabs.tabToolTip(start)
     window.table.clearSelection()
     tabs.tabBarClicked.emit(start)                                           # no game chosen
     assert opened == [] and window.running.text().startswith("Choose a game under Your games first")
@@ -916,7 +951,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     _wait(window, qapp)
     window.table.selectRow(0)
     (name,) = shortcuts.in_steam(folders["steam_dir"]).values()
-    tabs.setCurrentIndex(2)
+    tabs.setCurrentIndex(3)
     tabs.tabBarClicked.emit(start)                                           # a click on the tab
     tabs.setCurrentIndex(start)                                              # as the click goes on to select it
     assert window.running.text().startswith(f"Starting {title} through Steam")      # off the window's thread
@@ -924,10 +959,10 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     assert opened == [steam.play_url(steam.appid(f'"{folders["run"]}"', name))]
     assert opened[0].startswith("steam://rungameid/")
     assert window.running.text() == f"{title} runs, started through Steam."
-    assert tabs.currentIndex() == 2                                          # Memory cards is still open
+    assert tabs.currentIndex() == 3                                          # Memory cards is still open
     window.table.selectRow(0)
     window.open_url = lambda url: False
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: xdg-open is missing."
     window.close()
@@ -961,8 +996,8 @@ def test_the_version_pill(qapp, folders, monkeypatch):
     window.close()
 
 
-def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
-    """Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
+def test_start_in_steam_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
+    """Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
     started, while the line said it did): Steam is started and waited for before the game's address is given, and
     what went wrong is said. While PCSX2 runs, no second one is started."""
     _install(folders["home"])
@@ -977,7 +1012,7 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
     _wait(window, qapp)
     window.table.selectRow(0)
     title = window.chosen().title
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert ran == [steam.start_command()] and len(opened) == 1
     assert window.running.text() == f"{title} runs, started through Steam."
@@ -986,12 +1021,12 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
         raise steam.SteamError("Steam did not start within 120 seconds.")
     window.steam_play = never
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: Steam did not start within 120 seconds."
     window.pcsx2_running = lambda: True
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     assert window.running.text() == "PCSX2 is running: close it first, then start the game."
     window.close()
 

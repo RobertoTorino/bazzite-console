@@ -283,13 +283,13 @@ Where the pictures come from depends on what the app has:
 | PS5 PPSSPP Manager | The game's own pictures (`ICON0.PNG`, `PIC1.PNG`), its icon as the logo |
 | PS5 Vita3K Manager | The game's own pictures (`icon0.png`, `pic0.png`), its icon as the logo |
 
-The emulator managers start a game through Steam too: their tab beside **Your games**, **Start game**, is core's
-`ActionTab` (a tab that acts on a click and leaves the open page open), which looks up the chosen game's shortcut
-in Steam's file (`steam.shortcut_number()`) and opens `steam.play_url()` for it.
+The emulator managers can start a game through Steam too. Their **Start in Steam** tab is core's `ActionTab`, a
+tab that acts on a click. It leaves the open page open. It looks up the chosen game's shortcut in Steam's file
+(`steam.shortcut_number()`). Then it opens `steam.play_url()` for it.
 
-KytyPS5 Manager's **Start game** starts the game directly instead, with `emulator.start_game()`. It runs the run
-wrapper in a session of its own, with `systemd-run --user --scope` and nothing as the game's input. Its **Start in
-Steam** tab starts the game through Steam, as above.
+Their **Start game** tab, beside **Your games**, starts the game directly instead, with core's `processes.start()`.
+It runs the run wrapper with the arguments of the game's Steam shortcut. The wrapper runs in a session of its own,
+with `systemd-run --user --scope` and nothing as the game's input.
 
 `steam_art.draw_icon_art()` is for an app with no pictures of its own: the background is near black in the icon's
 own color with a glow of it, the portrait and the wide picture show the icon with a title and a line under it, the
@@ -314,7 +314,9 @@ Each module of a package has one job, so the logic can be tested without a windo
   arguments with the real ones as defaults: `MainWindow(sys_root=Path("/sys"), runner=privileged.run)`. Tests pass
   a fake `/sys` and a fake runner; nothing in a test touches the board.
 - **Nothing blocks the window.** Network checks and long jobs run off the GUI thread (core's `UpdateChecker`) or
-  as a `QProcess`, and report back with a signal.
+  as a `QProcess`, and report back with a signal. A job that raises an error emits `UpdateChecker`'s `failed`
+  signal instead of `finished`. The error goes to the app's log, and the app keeps running. The window passes the
+  error to its own failure path, with core's `failure_text` as the message.
 - **State lives in the XDG folders:** settings in `~/.config/` (through `AppInfo` and core's settings helpers),
   results and data in `~/.local/share/`, each in a folder named after the app. `install.sh --uninstall --purge`
   removes exactly those.

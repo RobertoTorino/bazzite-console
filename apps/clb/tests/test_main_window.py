@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import sys
 import time
 
 import pytest
@@ -185,6 +186,27 @@ def test_cancelling_the_sign_in(qapp, tmp_path):
     wait(qapp, window, lambda: window.code is None, 5)
     assert not window.account.signed_in and "canceled" in window.running.text()
     assert window.sign_in_button.text() == "Sign in"
+    window.close()
+
+
+def test_an_unexpected_error_in_a_job_is_shown(qapp, tmp_path, monkeypatch):
+    def broken(*args):
+        raise RuntimeError("no answer")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    monkeypatch.setattr(auth, "start_sign_in", broken)
+    window = MainWindow(Account(Client(FakeTransport(routes())), tmp_path / "a.json"), stream_window=FakeView)
+    window.on_sign_in()
+    wait(qapp, window)
+    assert window.running.text() == "It stopped on an error: no answer. The app's log has the details."
+    assert window.sign_in_button.isEnabled() and window.sign_in_button.text() == "Sign in"
+
+    monkeypatch.setattr(auth, "start_sign_in", lambda client: auth.DeviceCode("ABCD-EFGH", "DC",
+                                                                              "https://www.microsoft.com/link", 900, 1))
+    monkeypatch.setattr(auth, "wait_for_sign_in", broken)
+    window.on_sign_in()
+    wait(qapp, window, lambda: window.running.text().startswith("Not signed in"))
+    assert window.running.text() == "Not signed in: It stopped on an error: no answer. The app's log has the details."
+    assert not window.account.signed_in and window.code is None and window.sign_in_button.text() == "Sign in"
     window.close()
 
 

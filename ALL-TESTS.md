@@ -4,39 +4,39 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3521 test functions (3907 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3529 test functions (3915 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
 
 ## Summary
 
 | Test folder | Files | Tests | Time |
 |---|---|---|---|
-| [apps/bluetooth](#appsbluetooth) | 3 | 34 | 0.4 s |
+| [apps/bluetooth](#appsbluetooth) | 3 | 35 | 0.4 s |
 | [apps/board](#appsboard) | 4 | 35 | 1.8 s |
 | [apps/cec](#appscec) | 8 | 68 | 0.7 s |
-| [apps/clb](#appsclb) | 13 | 91 | 2.8 s |
+| [apps/clb](#appsclb) | 13 | 92 | 2.8 s |
 | [apps/compute](#appscompute) | 11 | 101 |  |
-| [apps/controller](#appscontroller) | 13 | 164 | 5.8 s |
+| [apps/controller](#appscontroller) | 13 | 165 | 5.8 s |
 | [apps/cores](#appscores) | 9 | 63 |  |
 | [apps/datstation](#appsdatstation) | 7 | 39 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
-| [apps/kytyps5](#appskytyps5) | 7 | 75 |  |
+| [apps/kytyps5](#appskytyps5) | 7 | 76 |  |
 | [apps/overlay](#appsoverlay) | 2 | 19 | 0.2 s |
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
-| [apps/pcsx2](#appspcsx2) | 14 | 155 | 19.0 s |
-| [apps/ppsspp](#appsppsspp) | 11 | 104 | 4.5 s |
+| [apps/pcsx2](#appspcsx2) | 13 | 151 | 19.0 s |
+| [apps/ppsspp](#appsppsspp) | 10 | 101 | 4.5 s |
 | [apps/quickfix](#appsquickfix) | 6 | 45 |  |
-| [apps/remoteplay](#appsremoteplay) | 26 | 243 | 9.6 s |
-| [apps/rpcs3](#appsrpcs3) | 12 | 127 | 5.6 s |
+| [apps/remoteplay](#appsremoteplay) | 26 | 244 | 9.6 s |
+| [apps/rpcs3](#appsrpcs3) | 10 | 119 | 5.6 s |
 | [apps/sftp](#appssftp) | 11 | 86 | 5.6 s |
-| [apps/shadps4](#appsshadps4) | 17 | 160 | 7.7 s |
+| [apps/shadps4](#appsshadps4) | 17 | 164 | 7.7 s |
 | [apps/ssd](#appsssd) | 4 | 53 | 0.8 s |
-| [apps/turing](#appsturing) | 9 | 75 |  |
+| [apps/turing](#appsturing) | 9 | 77 |  |
 | [apps/upscaler](#appsupscaler) | 12 | 120 | 1.6 s |
-| [apps/vita3k](#appsvita3k) | 9 | 86 | 4.9 s |
-| [apps/webcam](#appswebcam) | 12 | 113 | 2.5 s |
-| [apps/xenia](#appsxenia) | 8 | 80 | 4.2 s |
-| [core](#core) | 30 | 218 | 3.5 s |
+| [apps/vita3k](#appsvita3k) | 8 | 85 | 4.9 s |
+| [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
+| [apps/xenia](#appsxenia) | 8 | 86 | 4.2 s |
+| [core](#core) | 30 | 223 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 50 | 2.3 s |
 | [dev/demo](#devdemo) | 3 | 32 | 0.4 s |
 | [dev/deps](#devdeps) | 6 | 105 | 2.1 s |
@@ -49,9 +49,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 18 | 237 | 30.2 s |
+| [portal](#portal) | 18 | 238 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3521** | **153 s** |
+| **All** | | **3529** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -106,7 +106,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/bluetooth
 
-34 tests in 3 files, 0.4 s in a local run.
+35 tests in 3 files, 0.4 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -137,6 +137,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_another_versions_system_part_offers_update` |  |  | Another versions system part offers update. |
 | `test_main_window.py` | `test_bluetooth_at_login_needs_no_password` |  |  | Bluetooth at login needs no password. |
 | `test_main_window.py` | `test_bluetooth_off_is_said` |  |  | Bluetooth off is said. |
+| `test_main_window.py` | `test_an_unexpected_error_in_the_search_is_shown` |  |  | An unexpected error in the search is shown. |
 | `test_main_window.py` | `test_add_dialog_checks_the_name_and_marks_listed_ones` |  |  | Add dialog checks the name and marks listed ones. |
 | `test_session.py` | `test_the_adapter_and_its_switch` |  |  | The adapter and its switch. |
 | `test_session.py` | `test_known_devices_paired_first_each_name_once` |  |  | Known devices paired first each name once. |
@@ -264,7 +265,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/clb
 
-91 tests in 13 files, 2.8 s in a local run.
+92 tests in 13 files, 2.8 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -312,6 +313,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_streaming_opens_the_window_and_closing_it_frees_the_buttons` |  |  | Streaming opens the window and closing it frees the buttons. |
 | `test_main_window.py` | `test_signing_in_with_a_code` |  |  | Signing in with a code. |
 | `test_main_window.py` | `test_cancelling_the_sign_in` |  | 1.0 s | Cancelling the sign in. |
+| `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
 | `test_main_window.py` | `test_sign_out` |  |  | Sign out. |
 | `test_main_window.py` | `test_without_cloud_gaming_the_consoles_still_show` |  |  | Without cloud gaming the consoles still show. |
 | `test_main_window.py` | `test_a_refused_sign_in_signs_out` |  |  | A refused sign in signs out. |
@@ -470,7 +472,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/controller
 
-164 tests in 13 files, 5.8 s in a local run.
+165 tests in 13 files, 5.8 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -568,6 +570,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_update_downloads_backs_up_and_sends` |  | 0.1 s | Update downloads backs up and sends. |
 | `test_main_window.py` | `test_update_with_the_image_kept_names_its_check` |  | 0.1 s | Update with the image kept names its check. |
 | `test_main_window.py` | `test_a_failed_update_is_shown` |  | 0.1 s | A failed update is shown. |
+| `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
 | `test_main_window.py` | `test_update_refused_while_steam_holds_the_controller` |  | 0.1 s | Update refused while steam holds the controller. |
 | `test_main_window.py` | `test_use_a_file_refuses_one_for_another_controller` |  | 0.1 s | Use a file refuses one for another controller. |
 | `test_main_window.py` | `test_use_a_file` |  | 0.1 s | Use a file. |
@@ -881,7 +884,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/kytyps5
 
-75 tests in 7 files.
+76 tests in 7 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -916,6 +919,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_board_is_read_and_never_set` |  |  | The board is read and never set. |
 | `test_main_window.py` | `test_install_runs_off_the_window_and_uninstall_asks` |  |  | Install runs off the window and uninstall asks. |
 | `test_main_window.py` | `test_a_failed_install_is_said` |  |  | A failed install is said. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_steam_added_and_taken_out` |  |  | Steam added and taken out. |
 | `test_main_window.py` | `test_update_steam_needs_the_emulator_and_the_wrapper` |  |  | Update steam needs the emulator and the wrapper. |
 | `test_main_window.py` | `test_the_gpu_helper_is_an_option` |  |  | Owner, 27-11-2026: the app changes nothing on the board by itself. |
@@ -951,7 +955,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_a_game_gets_the_size_and_full_screen_of_kytys_own_settings` |  |  | A game started with --game alone (the Steam shortcuts) gets the size and full screen of Kyty.ini's [GlobalConfiguration], as KytyPS5-Native's own window gives a game: in a window when fullscreen_enabled is false. |
 | `test_run_wrapper.py` | `test_a_game_gets_the_other_settings_of_kytys_own_window` |  |  | The settings KytyPS5-Native's own window passes to a game it starts (its command line, 28-11-2026), from Kyty.ini's [GlobalConfiguration]: an empty one and an option on the line are left out, the shader cache only when it is on. |
 | `test_run_wrapper.py` | `test_the_game_is_named_as_the_app_names_it` |  |  | With the app installed (its package and core beside it, the suite's Python), the game's title, title ID and version come from its param.json; no controller is a WARNING; a display without an EDID says so. |
-| `test_run_wrapper.py` | `test_a_crash_is_an_error_and_a_stop_is_not` |  |  | The end line's level: a signal other than a stop (here SIGSEGV) is an ERROR, Steam's stop (SIGTERM) INFO. |
+| `test_run_wrapper.py` | `test_a_crash_is_an_error_and_a_stop_is_not` |  |  | The end line's level: a signal other than a stop is an ERROR, Steam's stop (SIGTERM) INFO. |
 | `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
 | `test_shortcuts.py` | `test_an_older_launch_line_is_found` |  |  | A shortcut with another launch line than this version's, such as the full screen one made before, is found for Update Steam; one with this version's line, and one for a game not asked about, is not. |
 | `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
@@ -1018,7 +1022,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/pcsx2
 
-155 tests in 14 files, 19.0 s in a local run.
+151 tests in 13 files, 19.0 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1064,6 +1068,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_apps_own_game_folders` |  | 0.1 s | The games are put in Games/PS2 in the home folder, made with its BIOS folder when the app opens, and in Games/PS2 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); no folder is chosen or remembered any more. |
 | `test_main_window.py` | `test_a_compressed_image_is_marked` |  | 0.1 s | A compressed image is marked. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  | 0.2 s | Install runs off the window. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_steam_added_and_taken_out` |  | 0.5 s | Steam added and taken out. |
 | `test_main_window.py` | `test_update_steam_reads_the_file_back` |  | 0.5 s | Right after the write, while Steam is closed, Steam's file is read back (owner, 03-11-2026): a game written but not found is named on the status line, and a file that cannot be read back is said. |
 | `test_main_window.py` | `test_a_shortcut_named_before_the_system_prefix_is_renamed` |  | 0.4 s | A shortcut named by the title alone, as before "[PS2] ": Update Steam is on for it and renames it, with its play time; the artwork under its old number goes. |
@@ -1071,22 +1076,23 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_no_steam_game_mode_or_no_wrapper` |  | 0.2 s | No steam game mode or no wrapper. |
 | `test_main_window.py` | `test_the_blue_look` |  | 0.1 s | The blue look. |
 | `test_main_window.py` | `test_a_newer_pcsx2_is_mentioned` |  | 0.1 s | A newer pcsx2 is mentioned. |
-| `test_main_window.py` | `test_the_log_tab` |  | 0.1 s | What the window says goes to the Log tab with the time, after what the log file held already; the Settings and Memory cards tabs write there too. |
+| `test_main_window.py` | `test_the_log_tab` |  | 0.1 s | What the window says goes to the Log tab with the time, after what the log file held already. |
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
 | `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, PS5 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more; Play time the last pill of the second row; the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes, Screen setting and Start game do, and Steam in it is a link the app opens itself. |
 | `test_main_window.py` | `test_pcsx2s_window` |  |  | PCSX2 settings, left of Games Uninstall (Remove game… until 20-11-2026; owner, 18-11-2026, as PS5 PPSSPP Manager's): PCSX2's own window, through the run wrapper and without a game; off until PCSX2 is installed. |
 | `test_main_window.py` | `test_pcsx2s_last_run_is_logged_once` |  | 0.2 s | PCSX2's own log of its last run (the game, the play time, the controller) goes into the app's log the next time the window looks, once per run; a run without a game is nothing to say. |
-| `test_main_window.py` | `test_the_tabs_follow_pcsx2s_folder` |  | 0.2 s | The Settings and Memory cards tabs read PCSX2's folder when the window refreshes, and nothing of theirs is written while PCSX2 runs. |
+| `test_main_window.py` | `test_the_tabs_follow_pcsx2s_folder` |  | 0.2 s | The Memory cards tab reads PCSX2's folder when the window refreshes, and nothing of its is written while PCSX2 runs. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 1.0 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts all four pictures in place of the drawn ones, and a game in Steam not looked up yet makes the button do something again. |
-| `test_main_window.py` | `test_bazzites_volume_for_pcsx2` |  | 0.1 s | The volume Bazzite remembers for PCSX2 (WirePlumber's stream-properties, core's sound): in the Settings tab's Sound box, and said once while PCSX2 is muted there (owner, 24-10-2026, as PS5 RPCS3 Manager's). |
+| `test_main_window.py` | `test_bazzites_volume_for_pcsx2` |  | 0.1 s | The volume Bazzite remembers for PCSX2 (WirePlumber's stream-properties, core's sound): said once while PCSX2 is muted there (owner, 24-10-2026, as PS5 RPCS3 Manager's), with Unmute under the games only then (owner, 29-11-2026: the Settings tab went). |
 | `test_main_window.py` | `test_the_tabs_are_not_squeezed_under_the_introduction` |  | 0.1 s | The introduction's lines count in the window's minimum height (core's WrappedLabel; owner, 24-10-2026, from PS5 RPCS3 Manager), so the tabs below get their minimum. |
 | `test_main_window.py` | `test_the_state_lines_links_take_a_click` |  |  | The PCSX2 and BIOS lines hold links (the release notes, PCSX2's BIOS page): a state line takes a click on a link, not only a selection of its text (owner, 24-10-2026: found in PS5 shadPS4 Manager's window, built the same way, where a click on a link did nothing). |
-| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.2 s | Unmute beside Bazzite's volume (owner, 24-10-2026): shown while PCSX2 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red. |
+| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.2 s | Unmute beside PCSX2 settings (owner, 24-10-2026; under the games since 29-11-2026): shown while PCSX2 is muted there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in red. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.2 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  | 0.4 s | The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with the arguments of the game's shortcut, not through Steam, and waits until PCSX2 runs; a game need not be in Steam. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026; owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_game_waits_for_a_steam_that_does_not_run` |  |  | Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
 | `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_pcsx2_is_on_while_pcsx2_runs_and_ends_it_at_once` |  |  | Exit PCSX2 (owner, 22-11-2026): the first button of the row under Your games, on only while PCSX2 runs; a click ends it with no question and the line under the tabs says so. |
@@ -1101,6 +1107,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_memcard_page.py` | `test_the_slot_is_chosen_in_the_tab` |  | 0.3 s | A card into a slot, which takes it from the card there; out of its slot; written in PCSX2's settings and shown in the list; not while PCSX2 runs. |
 | `test_memcard_page.py` | `test_import_export_copy_delete` |  | 1.8 s | Import export copy delete. |
 | `test_memcard_page.py` | `test_new_card_format_and_check` |  | 1.6 s | New card format and check. |
+| `test_memcard_page.py` | `test_an_unexpected_error_frees_the_page` |  |  | A job that raises what it does not catch: the page says so and is free again; the app's log has it. |
+| `test_memcard_page.py` | `test_a_failed_icon_is_the_running_saves` |  |  | An icon job that raised: its own save gets no icon, and a save chosen meanwhile is still drawn. |
 | `test_memcard_page.py` | `test_new_card_dialog` |  |  | New card dialog. |
 | `test_memcard_page.py` | `test_nothing_written_while_pcsx2_runs` |  | 0.2 s | Nothing written while pcsx2 runs. |
 | `test_memcard_page.py` | `test_no_cards_yet` |  | 0.1 s | No cards yet. |
@@ -1143,9 +1151,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pcsx2_settings.py` | `test_the_ini_is_changed_line_by_line` |  |  | The ini is changed line by line. |
 | `test_pcsx2_settings.py` | `test_each_games_screen` |  |  | Each games screen. |
 | `test_pcsx2_settings.py` | `test_game_settings_follow_pcsx2s_folder` |  |  | Game settings follow pcsx2s folder. |
-| `test_pcsx2_settings.py` | `test_the_settings_of_the_tab` |  |  | Each setting read from PCSX2's defaults while there is no file, written one at a time into a file made from them; a switch on keys that are not true/false (the vibration motors' scale) reads and writes as a switch. |
-| `test_pcsx2_settings.py` | `test_player_2_on_the_second_controller` |  |  | Player 2 on the second controller. |
-| `test_pcsx2_settings.py` | `test_quit_with_select_and_start` |  |  | Quit with select and start. |
+| `test_pcsx2_settings.py` | `test_quit_with_select_and_start_is_set_only_without_a_line` |  |  | The quit chord is a default (owner, 29-11-2026: the Settings tab's switch went): prepare() sets it while PCSX2.ini has no ShutdownVM line, and a line PCSX2 holds, empty or another key, stays. |
+| `test_pcsx2_settings.py` | `test_player_2_is_left_as_the_file_holds_it` |  |  | Player 2 is PCSX2's own controller settings' (owner, 29-11-2026): prepare() writes nothing under [Pad2]. |
 | `test_pcsx2_settings.py` | `test_the_memory_card_slots` |  |  | The memory card slots. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
@@ -1158,13 +1165,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
-| `test_settings_page.py` | `test_the_defaults_and_a_change` |  |  | The defaults and a change. |
-| `test_settings_page.py` | `test_player_2` |  |  | Player 2. |
-| `test_settings_page.py` | `test_quit_with_select_and_start` |  |  | The switch binds PCSX2's shutdown to Select + Start on the first controller and turns PCSX2's question before shutting down off; off again takes the binding out. |
-| `test_settings_page.py` | `test_a_value_the_app_does_not_know_is_shown_as_it_is` |  |  | A value the app does not know is shown as it is. |
-| `test_settings_page.py` | `test_nothing_written_while_pcsx2_runs` |  |  | Nothing written while pcsx2 runs. |
-| `test_settings_page.py` | `test_every_setting_has_a_widget_of_its_kind` |  |  | Every setting has a widget of its kind. |
-| `test_settings_page.py` | `test_bazzites_volume_for_pcsx2` |  |  | Beside PCSX2's volume: the volume Bazzite remembers for PCSX2, as the window passes it (core's sound); muted or turned down to nothing is a problem, said in words. |
 | `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
 | `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
 | `test_shortcuts.py` | `test_add_then_take_out` |  | 0.6 s | Add then take out. |
@@ -1180,7 +1180,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ppsspp
 
-104 tests in 11 files, 4.5 s in a local run.
+101 tests in 10 files, 4.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1218,6 +1218,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_rename_files_needs_a_disc_image` |  |  | Rename files needs a disc image. |
 | `test_main_window.py` | `test_a_chd_is_marked` |  |  | A chd is marked. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  | 0.1 s | Install runs off the window. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_ppsspps_window` |  | 0.1 s | PPSSPP settings opens PPSSPP's own window, through the run wrapper and without a game. |
 | `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
 | `test_main_window.py` | `test_steam_added_and_taken_out` |  | 0.3 s | Steam added and taken out. |
@@ -1233,23 +1234,18 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_window_keeps_its_width` |  |  | The window's width (owner, 18-11-2026): 900 when it opens, which is also its narrowest, and what is in it asks for no more than the header's four pills do; the six tabs share the whole width, the last one up to the margin; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.5 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.1 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_the_settings_tab` |  |  | The Settings tab holds PPSSPP's settings in the app (core's settings_page): the values as ppsspp.ini holds them, a change written into it at once, and nothing while PPSSPP runs. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  | 0.3 s | The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_the_screen_setting` |  |  | The Screen setting column (owner, 29-11-2026): Original or Fill screen per game, in the game's own settings beside ppsspp.ini; a game without one follows ppsspp.ini. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the run wrapper with the launch line of the game's Steam shortcut, not through Steam, and waits until PPSSPP runs; a game need not be in Steam. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from the kernel's list of input devices, looked at again every few seconds; Steam's own virtual controller does not count. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_game_waits_for_a_steam_that_does_not_run` |  |  | Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
 | `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_ppsspp_is_on_while_ppsspp_runs_and_ends_it_at_once` |  |  | Exit PPSSPP (owner, 22-11-2026): the first button of the row under Your games, on only while PPSSPP runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_ppsspp_running_and_end_read_proc` |  |  | PPSSPP's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what PPSSPP printed (emulator.log beside it, which the run wrapper writes). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, or a window opened with one, sends none. |
-| `test_ppsspp_settings.py` | `test_the_values_as_ppsspp_writes_them` |  |  | The values as ppsspp writes them. |
-| `test_ppsspp_settings.py` | `test_the_defaults_without_a_file` |  |  | The defaults without a file. |
-| `test_ppsspp_settings.py` | `test_other_forms_of_a_value` |  |  | Other forms of a value. |
-| `test_ppsspp_settings.py` | `test_a_setting_is_written_with_the_rest_of_the_file` |  |  | A setting is written with the rest of the file. |
-| `test_ppsspp_settings.py` | `test_the_on_screen_switches_are_bits_of_one_number` |  |  | The on screen switches are bits of one number. |
-| `test_ppsspp_settings.py` | `test_the_groups_and_the_defaults` |  |  | The groups and the defaults. |
 | `test_rename_dialog.py` | `test_the_table_and_the_template` |  |  | The table and the template. |
 | `test_rename_dialog.py` | `test_another_apps_template_is_not_adopted` |  |  | Another apps template is not adopted. |
 | `test_rename_dialog.py` | `test_translation_and_pictures` |  |  | Translation and pictures. |
@@ -1288,6 +1284,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_the_byte_order_mark_ppsspp_writes_is_kept` |  |  | PPSSPP writes the file with a UTF-8 byte order mark: the first section is still found behind it, and the mark stays. |
 | `test_userdata.py` | `test_ini_lines` |  |  | Ini lines. |
 | `test_userdata.py` | `test_ppsspp_running_sees_the_appimages_process` |  |  | Ppsspp running sees the appimages process. |
+| `test_userdata.py` | `test_a_games_screen_setting` |  |  | The Screen setting (owner, 29-11-2026) in the game's own settings: read as PPSSPP reads it, ppsspp.ini's while the game's file does not name it, [Graphics] while there is no layout section; written with every other line of an existing file kept, nothing brought along then. |
 
 ## apps/quickfix
 
@@ -1343,7 +1340,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/remoteplay
 
-243 tests in 26 files, 9.6 s in a local run.
+244 tests in 26 files, 9.6 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1424,6 +1421,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_history.py` | `test_dialog_lists_newest_first_and_clears` |  |  | Dialog lists newest first and clears. |
 | `test_main_window.py` | `test_opens_empty` |  |  | Opens empty. |
 | `test_main_window.py` | `test_search_lists_both_consoles` |  |  | Search lists both consoles. |
+| `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
 | `test_main_window.py` | `test_search_at_an_address_is_remembered` |  |  | Search at an address is remembered. |
 | `test_main_window.py` | `test_register_needs_a_selection_and_valid_input` |  |  | Register needs a selection and valid input. |
 | `test_main_window.py` | `test_register_stores_the_console` |  |  | Register stores the console. |
@@ -1593,7 +1591,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/rpcs3
 
-127 tests in 12 files, 5.6 s in a local run.
+119 tests in 10 files, 5.6 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1626,9 +1624,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_without_sdl3_the_kernels_names_are_used` |  |  | Without sdl3 the kernels names are used. |
 | `test_main_window.py` | `test_packages_installed_through_rpcs3_without_its_window` |  | 0.1 s | Games Install runs RPCS3 headless once per file (--headless --installpkg; owner, 24-10-2026): the licenses first, then the packages, the updates last (a fake RPCS3 that writes RPCS3's log lines and the files RPCS3 would); the result comes from RPCS3's log and the state follows. |
 | `test_main_window.py` | `test_what_an_install_says` |  |  | The message after an install: RPCS3's log first, the files that came when the log says nothing. |
-| `test_main_window.py` | `test_bazzites_volume_for_rpcs3` |  |  | The volume Bazzite remembers for RPCS3 (WirePlumber's stream-properties): in the Settings tab's Sound box, and said once while RPCS3 is muted there (found on the board, 24-10-2026). |
+| `test_main_window.py` | `test_bazzites_volume_for_rpcs3` |  |  | The volume Bazzite remembers for RPCS3 (WirePlumber's stream-properties): said once while RPCS3 is muted there (found on the board, 24-10-2026), with Unmute in the row under the games (owner, 29-11-2026). |
 | `test_main_window.py` | `test_each_games_screen` |  |  | The Screen setting column: 16:9 (RPCS3's default), 4:3 or Fill screen, kept in the game's own settings in RPCS3 (custom_configs); a file RPCS3 wrote keeps its other lines; nothing is written while RPCS3 runs. |
-| `test_main_window.py` | `test_the_settings_tab_follows_rpcs3s_file` |  |  | The settings tab follows rpcs3s file. |
 | `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes, Screen setting and Start game do, and Steam in it is a link the app opens itself (Steam starts when it does not run). |
 | `test_main_window.py` | `test_the_controller_state` |  |  | Beside the title: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
 | `test_main_window.py` | `test_the_play_time_in_the_header` |  |  | The time spent in all games together, as RPCS3 counts it in persistent_settings.dat (milliseconds per serial), with each game in the tip; a dash while there is none. |
@@ -1653,12 +1650,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_rpcn_set_up_from_the_window` |  |  | Rpcn set up from the window. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.5 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
 | `test_main_window.py` | `test_another_build_installed_than_the_app_brings` |  |  | The RPCS3 line shows the state alone (owner, 07-11-2026), the box the installed version's landmark (owner, 24-10-2026: the box is not wide enough for the build), the advice in the tooltip and the log. |
-| `test_main_window.py` | `test_the_settings_tab_is_not_squeezed_under_the_introduction` |  | 0.1 s | The introduction wraps to several lines and the state lines may too; their minimum heights count, so the tabs below get their minimum and the Sound box's rows keep their height (owner, 24-10-2026: squeezed unreadable on the board). |
-| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute beside Bazzite's volume (owner, 24-10-2026): shown while RPCS3 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red. |
+| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute in the row under the games (owner, 24-10-2026 beside Bazzite's volume, 29-11-2026 in the row): shown while RPCS3 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.1 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  | 0.2 s | The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (owner, 12-11-2026 as Start game, 29-11-2026 its own), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_game_waits_for_a_steam_that_does_not_run` |  |  | Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with what the game's Steam shortcut passes, not through Steam, and waits until RPCS3 runs; a game need not be in Steam. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
 | `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_rpcs3_is_on_while_rpcs3_runs_and_ends_it_at_once` |  |  | Exit RPCS3 (owner, 22-11-2026): the first button of the row under Your games, on only while RPCS3 runs; a click ends it with no question and the line under the tabs says so. |
@@ -1676,9 +1673,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_rpcn.py` | `test_the_account_in_rpcs3s_own_files` |  |  | The account in rpcs3s own files. |
 | `test_rpcn.py` | `test_what_rpcs3s_log_says_of_its_session` |  |  | What rpcs3s log says of its session. |
 | `test_rpcn.py` | `test_the_account_window` |  |  | RPCN Account: the account as RPCS3 has it, a sign-in tried with the kept password, an account created with the typed one (derived, never as typed), and Save into RPCS3's own files, not while RPCS3 runs. |
-| `test_rpcs3_settings.py` | `test_the_defaults_without_a_file` |  |  | The defaults without a file. |
-| `test_rpcs3_settings.py` | `test_a_line_written_and_the_rest_kept` |  |  | A line written and the rest kept. |
-| `test_rpcs3_settings.py` | `test_every_setting_is_one_of_rpcs3s` |  |  | The keys, sections and defaults as RPCS3 0.0.43 writes them (system_config.h); a CHOICE's default is one of its choices. |
+| `test_rpcn.py` | `test_the_account_window_freed_after_an_unexpected_error` |  |  | The account window freed after an unexpected error. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
@@ -1698,11 +1693,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_saves.py` | `test_the_tab_lists_the_saves_with_the_picture` |  |  | The tab lists the saves with the picture. |
 | `test_saves.py` | `test_the_tab_exports_imports_and_deletes` |  |  | The tab exports imports and deletes. |
 | `test_saves.py` | `test_nothing_is_changed_while_rpcs3_runs` |  |  | Nothing is changed while rpcs3 runs. |
-| `test_settings_page.py` | `test_the_defaults_and_a_change` |  |  | The defaults and a change. |
-| `test_settings_page.py` | `test_a_value_the_app_does_not_know_is_shown_as_it_is` |  |  | A value the app does not know is shown as it is. |
-| `test_settings_page.py` | `test_nothing_written_while_rpcs3_runs` |  |  | Nothing written while rpcs3 runs. |
-| `test_settings_page.py` | `test_bazzites_volume_for_rpcs3` |  |  | The Sound box's last row: the volume Bazzite remembers for RPCS3, as the window passes it; muted or turned down to nothing is a problem, said in words. |
-| `test_settings_page.py` | `test_every_setting_has_a_widget_of_its_kind` |  |  | Every setting has a widget of its kind. |
 | `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
 | `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
 | `test_shortcuts.py` | `test_add_then_take_out` |  | 0.4 s | Add then take out. |
@@ -1820,7 +1810,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/shadps4
 
-160 tests in 17 files, 7.7 s in a local run.
+164 tests in 17 files, 7.7 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1886,12 +1876,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_games.py` | `test_a_game_with_its_update_in_it_is_a_game` |  |  | Dumped from a PS4 with the update installed: param.sfo says "gp", and there is no other game with its ID (LUMINES REMASTERED, CUSA11624, on the owner's board, 14-10-2026). |
 | `test_games.py` | `test_the_games_own_pictures` |  | 0.1 s | The games own pictures. |
 | `test_games.py` | `test_a_failing_card_ends_no_scan` |  | 0.1 s | A failing card ends no scan. |
+| `test_games.py` | `test_the_id_of_a_games_own_settings` |  |  | As shadPS4 names custom_configs/<Id>.json: nine characters of CONTENT_ID from the eighth on, else TITLE_ID. |
 | `test_library.py` | `test_fixed_folders` |  |  | Fixed folders. |
 | `test_library.py` | `test_removal_rows` |  |  | Removal rows. |
 | `test_main_window.py` | `test_before_installing` |  | 0.1 s | Before installing. |
 | `test_main_window.py` | `test_installed_with_games` |  |  | Installed with games. |
 | `test_main_window.py` | `test_system_modules_are_taken_from_the_apps_folder` |  |  | The .sprx files put in Games/PS4/Modules are copied into shadPS4's module folder when the window opens and on Refresh, only what is new or changed (owner, 03-11-2026); the state follows at once. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  | 0.1 s | Install runs off the window. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_another_version_installed_than_the_app_brings` |  |  | The line shows the state alone (owner, 07-11-2026), the box the version, the tooltip the build in use. |
 | `test_main_window.py` | `test_steam_added_and_taken_out` |  | 0.3 s | Steam added and taken out. |
 | `test_main_window.py` | `test_a_shortcut_without_its_logo_is_brought_up_to_date` |  | 0.3 s | A shortcut made before the app set a logo: Update Steam is on for it until the logo is there. |
@@ -1900,8 +1892,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
 | `test_main_window.py` | `test_no_steam_game_mode_or_no_wrapper` |  | 0.1 s | No steam game mode or no wrapper. |
 | `test_main_window.py` | `test_the_apps_own_game_folders` |  |  | The games are put in Games/PS4 in the home folder, made with its Modules folder when the app opens, and in Games/PS4 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); shadPS4's own game folders (config.json) are made the same, so its own window lists the games too, not while it runs. |
-| `test_main_window.py` | `test_the_settings_tab_follows_shadps4s_file` |  |  | The Settings tab reads config.json (shadPS4's defaults where a key is missing) and writes one key the moment it is changed, the rest of the file kept; not while shadPS4 runs. |
-| `test_main_window.py` | `test_bazzites_volume_for_shadps4` |  |  | The volume Bazzite remembers for shadPS4 (WirePlumber's stream-properties): in the Settings tab's Sound box, and said once while shadPS4 is muted there (as on the board, 24-10-2026). |
+| `test_main_window.py` | `test_bazzites_volume_for_shadps4` |  |  | The volume Bazzite remembers for shadPS4 (WirePlumber's stream-properties): said once while shadPS4 is muted there (as on the board, 24-10-2026), with Unmute under the games while it is (owner, 29-11-2026). |
+| `test_main_window.py` | `test_the_screen_setting_of_each_game` |  |  | The Screen setting column (owner, 29-11-2026: full-screen mode): what the game's own settings in shadPS4 hold, else config.json's mode; a choice is written into the game's own settings, never while shadPS4 runs. |
 | `test_main_window.py` | `test_the_play_time_in_the_header` |  |  | The time spent in all games together, as shadPS4 counts it in play_time.txt (H:MM:SS and the last start per Id), with each game in the tip; a dash while there is none. |
 | `test_main_window.py` | `test_the_controller_state` |  |  | Beside the title: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
 | `test_main_window.py` | `test_the_quit_hotkeys_are_set_up_and_logged` |  |  | The quit hotkeys are set up and logged. |
@@ -1911,20 +1903,21 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
 | `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, PS5 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more; Play time the last pill of the second row; the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_the_blue_look` |  | 0.1 s | The blue look. |
-| `test_main_window.py` | `test_the_settings_tab_is_not_squeezed` |  |  | The introduction and the state lines may wrap; their minimum heights count, so the tabs below get their minimum and the Settings tab's rows keep their height (as PS5 RPCS3 Manager's). |
 | `test_main_window.py` | `test_a_newer_shadps4_is_mentioned` |  | 0.1 s | GitHub's newest nightly, when it is not the build in use: in the tip and the log, and Install puts it in. |
 | `test_main_window.py` | `test_shadnet_set_up_from_the_window` |  | 0.1 s | Shadnet set up from the window. |
 | `test_main_window.py` | `test_shadnet_not_saved_while_shadps4_runs` |  |  | Shadnet not saved while shadps4 runs. |
+| `test_main_window.py` | `test_shadnet_window_freed_after_an_unexpected_error` |  |  | Shadnet window freed after an unexpected error. |
 | `test_main_window.py` | `test_shadnet_pill_off_online_offline` |  | 0.1 s | Shadnet pill off online offline. |
 | `test_main_window.py` | `test_shadnet_pill_from_shadps4_while_it_runs` |  |  | Shadnet pill from shadps4 while it runs. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.5 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
-| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute beside Bazzite's volume (owner, 24-10-2026): shown while shadPS4 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red. |
+| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute (owner, 24-10-2026; under the games since 29-11-2026): shown while shadPS4 is muted there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in red. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.1 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
 | `test_main_window.py` | `test_remove_game_on_a_package_row_offers_the_package` |  | 0.1 s | Remove game… on a PKG row (owner, 11-11-2026: a package that cannot be unpacked stayed a row with no way out): the keep window offers the .pkg file; Cancel keeps it, Delete marked deletes it and the row goes. |
 | `test_main_window.py` | `test_packages_in_a_game_folder_wait_as_rows_and_unpack_all_takes_the_game_first` |  | 0.2 s | A .pkg put in a game folder (owner, 05-11-2026): a row of its own, PKG or PKG update, after the games; an update whose game still waits says so; Unpack all unpacks the game first and its update beside it, then the keep window offers the packages: kept ones are no longer rows, deleted ones are gone. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 ("multiple entries for the same shadPS4 game in Steam ... |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  | 0.2 s | The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
-| `test_main_window.py` | `test_start_game_waits_for_a_steam_that_does_not_run` |  |  | Start game with Steam closed (owner's board, 20-11-2026: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with the Steam shortcut's arguments, not through Steam, and waits until shadPS4 runs; a game need not be in Steam. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner's board, 20-11-2026: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
 | `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_shadps4_is_on_while_shadps4_runs_and_ends_it_at_once` |  |  | Exit shadPS4 (owner, 22-11-2026): the first button of the row under Your games, on only while shadPS4 runs; a click ends it with no question and the line under the tabs says so. |
@@ -1984,6 +1977,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_play_time_as_shadps4_writes_it` |  |  | play_time.txt as shadPS4 0.20.0 writes it, from the owner's board (24-10-2026). |
 | `test_userdata.py` | `test_sync_modules_copies_what_is_new_or_changed` |  |  | The modules put in Games/PS4/Modules go into shadPS4's folder once (owner, 03-11-2026); a changed one again. |
 | `test_userdata.py` | `test_set_game_folders_writes_install_dirs` |  |  | Set game folders writes install dirs. |
+| `test_userdata.py` | `test_a_games_screen_setting` |  |  | The Screen setting (owner, 29-11-2026) in the game's own settings, custom_configs/<Id>.json: without one the game gets config.json's mode under the shortcut's -f true, Full screen only for shadPS4's "Fullscreen"; a choice writes GPU.full_screen (and the mode) and keeps every other key. |
 
 ## apps/ssd
 
@@ -2047,7 +2041,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/turing
 
-75 tests in 9 files.
+77 tests in 9 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2085,8 +2079,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_no_weather_and_nothing_sent_without_a_place` |  |  | No weather and nothing sent without a place. |
 | `test_main_window.py` | `test_the_weather_says_when_open_meteo_is_unavailable` |  |  | Open-Meteo busy or down (02-11-2026, the Windows Portable Suite's Smart Screen: 503): the tab says so and that it asks again in 30 minutes; the screen says unavailable now without weather, keeps the last otherwise. |
 | `test_main_window.py` | `test_weather_search_choose_and_show` |  |  | Weather search choose and show. |
+| `test_main_window.py` | `test_an_unexpected_error_in_the_search_is_shown` |  |  | An unexpected error in the search is shown. |
 | `test_main_window.py` | `test_weather_tile_off_sends_nothing` |  |  | Weather tile off sends nothing. |
 | `test_main_window.py` | `test_weather_failure_keeps_the_last` |  |  | Weather failure keeps the last. |
+| `test_main_window.py` | `test_an_unexpected_error_in_the_weather_is_shown` |  |  | The weather job raised what it does not catch: the tab says so and when it asks again, as for Open-Meteo down. |
 | `test_main_window.py` | `test_a_chosen_interface_that_is_gone_is_kept` |  |  | A chosen interface that is gone is kept. |
 | `test_main_window.py` | `test_a_theme_is_tried_in_the_preview_only` |  |  | A theme is tried in the preview only. |
 | `test_main_window.py` | `test_own_colours` |  |  | Own colours. |
@@ -2256,7 +2252,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/vita3k
 
-86 tests in 9 files, 4.9 s in a local run.
+85 tests in 8 files, 4.9 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2285,6 +2281,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_no_games_yet` |  | 0.1 s | No games yet. |
 | `test_main_window.py` | `test_the_appimage_updated_itself` |  |  | The appimage updated itself. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  | 0.1 s | Install runs off the window. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_the_firmware_is_taken_from_the_apps_folder` |  | 0.1 s | The PUP files put in Games/Vita/Firmware are given to Vita3K by themselves, the largest first, one after the other, once Vita3K is installed (owner, 03-11-2026): each file once as it is, not while Vita3K runs. |
 | `test_main_window.py` | `test_the_firmware_installed_through_vita3k` |  | 0.3 s | The firmware installed through vita3k. |
 | `test_main_window.py` | `test_a_package_installed_through_vita3k` |  | 0.1 s | A package installed through vita3k. |
@@ -2302,11 +2299,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_play_time_in_the_second_row` |  |  | Play time, the last pill of the second row (owner, 18-11-2026): all games together, as Vita3K counts it in its time.xml, each game's time in the tip under its title. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.6 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.2 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_the_settings_tab` |  |  | The Settings tab holds Vita3K's settings in the app (core's settings_page): the values as config.yml holds them, a change written into it at once, and nothing while Vita3K runs. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  | 0.3 s | The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_the_screen_setting` |  |  | The Screen setting column (owner, 29-11-2026): the game's own file in Vita3K, config.yml's choice without one, the emulator part written alone with config.yml's values beside it, a file's other parts kept, and nothing while Vita3K runs. |
+| `test_main_window.py` | `test_without_its_own_file_a_game_shows_config_yml_s_choice` |  |  | Without its own file a game shows config yml s choice. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | The Start game tab (owner, 29-11-2026, as BC-250 KytyPS5 Manager's): the chosen game started without Steam, with its Steam shortcut's launch line, and the open tab stays open. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026; owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from the kernel's list of input devices, looked at again every few seconds; Steam's own virtual controller does not count. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_game_waits_for_a_steam_that_does_not_run` |  |  | Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
 | `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_vita3k_is_on_while_vita3k_runs_and_ends_it_at_once` |  |  | Exit Vita3K (owner, 22-11-2026): the first button of the row under Your games, on only while Vita3K runs; a click ends it with no question and the line under the tabs says so. |
@@ -2341,15 +2340,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_what_one_install_wrote` |  |  | What one install wrote. |
 | `test_userdata.py` | `test_the_lines_the_app_owns_are_set_in_place` |  |  | The welcome window and the update check off (owner, 03-11-2026): the lines set where build 4464 wrote them, every other line kept; a second run changes nothing; a missing key goes before the end, a missing file is made. |
 | `test_userdata.py` | `test_vita3k_running_sees_the_appimages_process` |  |  | Vita3k running sees the appimages process. |
-| `test_vita3k_settings.py` | `test_the_defaults_without_a_file` |  |  | The defaults without a file. |
-| `test_vita3k_settings.py` | `test_every_default_is_what_build_4464_writes` |  |  | config-4464.yml is the file Vita3K wrote on its first start: each setting's default is the value there. |
-| `test_vita3k_settings.py` | `test_a_line_written_and_the_rest_kept` |  |  | A line written and the rest kept. |
-| `test_vita3k_settings.py` | `test_every_setting_is_one_of_vita3ks` |  |  | A CHOICE's default is one of its choices; the keys are unique; the boxes in order. |
-| `test_vita3k_settings.py` | `test_the_forms_of_a_value` |  |  | The forms of a value. |
+| `test_userdata.py` | `test_a_games_own_file_vita3k_could_not_read_is_left_alone` |  |  | Vita3K deletes a file of its own it cannot read; the app changes nothing in it and says so. |
 
 ## apps/webcam
 
-113 tests in 12 files, 2.5 s in a local run.
+114 tests in 12 files, 2.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2418,6 +2413,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_not_by_itself_when_switched_off` |  |  | Not by itself when switched off. |
 | `test_main_window.py` | `test_download` |  |  | Download. |
 | `test_main_window.py` | `test_download_failure_is_shown` |  |  | Download failure is shown. |
+| `test_main_window.py` | `test_an_unexpected_error_in_a_job_is_shown` |  |  | An unexpected error in a job is shown. |
 | `test_main_window.py` | `test_use_a_file` |  |  | Use a file. |
 | `test_main_window.py` | `test_playstation_camera_gets_its_own_file` |  |  | Playstation camera gets its own file. |
 | `test_main_window.py` | `test_ready_camera_and_its_preview` |  |  | Ready camera and its preview. |
@@ -2469,7 +2465,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/xenia
 
-80 tests in 8 files, 4.2 s in a local run.
+86 tests in 8 files, 4.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2501,6 +2497,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_an_older_build_is_offered_the_pinned_one` |  |  | An older build is offered the pinned one. |
 | `test_main_window.py` | `test_the_apps_own_game_folders` |  |  | The games are put in Games/XBOX360 in the home folder, made when the app opens, and in Games/XBOX360 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); no folder is chosen or remembered any more. |
 | `test_main_window.py` | `test_install_runs_off_the_window` |  | 0.1 s | Install runs off the window. |
+| `test_main_window.py` | `test_an_unexpected_error_frees_the_window` |  |  | A job that raises what it does not catch: the window says so and is free again; the app's log has it. |
 | `test_main_window.py` | `test_a_failed_install_says_so` |  |  | A failed install says so. |
 | `test_main_window.py` | `test_remove` |  |  | Remove. |
 | `test_main_window.py` | `test_xenias_window` |  |  | Xenia settings opens Xenia's own window, through the run wrapper and without a game. |
@@ -2516,11 +2513,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_blueprint_layout` |  |  | The managers' design (owner, 18-11-2026, PS5 PPSSPP Manager's): the window 900 wide when it opens, which is also its narrowest, and what is in it asks for no more (no Play time: Xenia counts none); the six tabs share the whole width, the last one up to the margin, with no line over them; under the header's pills the two links alone, in the type of a pill's caption, each still a link. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.9 s | Steam artwork… keeps the suite's key; Update Steam then looks up the game by its title and puts SteamGridDB's pictures in place of all four drawn ones, and a game in Steam not looked up yet makes the button do something again. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.1 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
-| `test_main_window.py` | `test_the_settings_tab` |  |  | The Settings tab holds Xenia's settings in the app (core's settings_page): Xenia's defaults while there is no file, a change written into Xenia's own folder at once, and nothing while Xenia runs. |
-| `test_main_window.py` | `test_start_game_starts_the_chosen_game_through_steam` |  | 0.3 s | The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
+| `test_main_window.py` | `test_more_settings` |  |  | More settings (owner, 29-11-2026: the Settings tab became a button beside Xenia settings) opens the settings Xenia's own window does not have, in core's SettingsDialog: Xenia's defaults while there is no file, a change written into Xenia's own folder at once, and nothing while Xenia runs. |
+| `test_main_window.py` | `test_each_games_screen` |  |  | The Screen setting column (owner, 29-11-2026): Keep the shape or Fill screen, in the game's own file in Xenia (config/<title ID>.config.toml); Xenia's own file's value for a game without one; off for a game whose title ID the app cannot read; nothing written while Xenia runs. |
+| `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the run wrapper with what the game's shortcut in Steam gives it, not through Steam, and waits until Xenia runs; a game need not be in Steam. |
+| `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_controller_state_beside_the_title` |  |  | Controller connected or No controller (owner, 18-11-2026: as the other managers show it), from the kernel's list of input devices, looked at again every few seconds; Steam's own virtual controller does not count. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_start_game_waits_for_a_steam_that_does_not_run` |  |  | Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
+| `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
 | `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_xenia_is_on_while_xenia_runs_and_ends_it_at_once` |  |  | Exit Xenia (owner, 22-11-2026): the first button of the row under Your games, on only while Xenia runs; a click ends it with no question and the line under the tabs says so. |
@@ -2553,10 +2552,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_xenia_settings.py` | `test_a_key_or_a_section_the_file_lacks` |  |  | A key or a section the file lacks. |
 | `test_xenia_settings.py` | `test_every_setting_is_one_of_xenias` |  |  | The sections and defaults as build e6cd2e4 defines them; a CHOICE's default is one of its choices; the choices the Linux build has. |
 | `test_xenia_settings.py` | `test_the_forms_of_a_value` |  |  | The forms of a value. |
+| `test_xenia_settings.py` | `test_only_what_xenias_own_window_lacks` |  |  | Anti-aliasing and scaling went (owner, 29-11-2026): Xenia's post-processing window (F6) sets them. |
+| `test_xenia_settings.py` | `test_a_games_screen_setting_in_its_own_file` |  |  | <Xenia's folder>/config/<title ID>.config.toml, the ID in capitals (build 078898c's LoadGameConfig); the other lines kept, Xenia's own file left alone. |
+| `test_xenia_settings.py` | `test_a_game_without_its_own_file_shows_xenias_value` |  |  | A game without its own file shows xenias value. |
 
 ## core
 
-218 tests in 30 files, 3.5 s in a local run.
+223 tests in 30 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2588,6 +2590,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_builds.py` | `test_the_version_pill_menu` |  |  | The version pill menu. |
 | `test_builds.py` | `test_the_version_manager` |  |  | The version manager. |
 | `test_builds.py` | `test_the_version_manager_says_what_went_wrong` |  |  | The version manager says what went wrong. |
+| `test_builds.py` | `test_the_version_manager_after_an_unexpected_error` |  |  | The version manager after an unexpected error. |
 | `test_builds.py` | `test_a_custom_build_in_the_version_manager` |  |  | A custom build in the version manager. |
 | `test_card.py` | `test_card_has_the_symbols_in_the_title_row_and_no_pill_there` |  |  | Card has the symbols in the title row and no pill there. |
 | `test_card.py` | `test_card_rows_hold_five_even_places_and_give_the_width` |  |  | Card rows hold five even places and give the width. |
@@ -2678,6 +2681,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_processes.py` | `test_end_kills_the_program_and_everything_under_it_children_first` |  |  | An AppImage's own process stays while the program it unpacked runs under it: both end. |
 | `test_processes.py` | `test_end_passes_over_a_process_that_is_gone_or_not_ours` |  |  | End passes over a process that is gone or not ours. |
 | `test_processes.py` | `test_end_of_nothing_sends_nothing` |  |  | End of nothing sends nothing. |
+| `test_processes.py` | `test_start_runs_in_a_scope_of_its_own_with_nothing_as_input` |  |  | Start runs in a scope of its own with nothing as input. |
+| `test_processes.py` | `test_start_without_systemd_run_starts_the_command_itself` |  |  | Start without systemd run starts the command itself. |
 | `test_renamed.py` | `test_a_game_is_its_code_else_its_size` |  |  | A game is its code else its size. |
 | `test_renamed.py` | `test_the_games_in_steam_are_kept_and_the_ones_no_longer_in_steam_forgotten` |  |  | The games in steam are kept and the ones no longer in steam forgotten. |
 | `test_renamed.py` | `test_a_game_found_again_takes_the_mark_when_it_is_the_only_match` |  |  | A game found again takes the mark when it is the only match. |
@@ -2750,6 +2755,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_updates.py` | `test_unexpected_tag` |  |  | Unexpected tag. |
 | `test_updates.py` | `test_status` | 4 |  | Status. |
 | `test_updates.py` | `test_checker_runs_job_off_thread` |  |  | Checker runs job off thread. |
+| `test_updates.py` | `test_checker_survives_an_error_in_the_job` |  |  | A job that raises: the error goes to sys.excepthook (the app's log), failed(error) is emitted instead of finished, and the checker is free for the next job. |
+| `test_updates.py` | `test_failure_text` |  |  | Failure text. |
 | `test_widgets.py` | `test_status_pill_colours` |  |  | The theme's surface; the state a colored left edge, the edge's color for neutral. |
 | `test_widgets.py` | `test_status_text_colours` |  |  | Status text colours. |
 | `test_widgets.py` | `test_status_text_with_a_name_shows_the_name_alone` |  |  | The dot shows the state (owner, 22-11-2026): the name stays, the state opens the tooltip. |
@@ -3411,7 +3418,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-237 tests in 18 files, 30.2 s in a local run.
+238 tests in 18 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3652,6 +3659,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_touchpad_moves_the_pointer_only_while_the_portal_has_the_focus` |  | 0.2 s | The touchpad moves the pointer only while the portal has the focus. |
 | `test_window.py` | `test_the_touchpad_pill_steps_through_the_speeds` |  | 0.2 s | The Touchpad pill (owner, 05-11-2026): a click for the next speed, at once and kept, round to the slowest. |
 | `test_window.py` | `test_minimize_hides_the_portal_in_the_tray` |  |  | The minimize symbol (owner, 25-11-2026): the portal hides and its icon shows in the system tray; a click on that icon, or a second launch, brings the portal back as it was, and the tray icon goes. |
+| `test_window.py` | `test_an_unexpected_error_while_preparing_frees_the_window` |  |  | An unexpected error while preparing frees the window. |
 
 ## tools
 

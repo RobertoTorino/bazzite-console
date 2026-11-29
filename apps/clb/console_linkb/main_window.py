@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QGridLayout, QHBoxLayout, QHeade
 from bazzite_console_core import SUITE_REPO_URL, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, MetricBox, RefreshButton, StatusText, Terminal, hint_label
 
 from . import APP_NAME, INFO, LOGO_PATH, __version__, auth, privacy, style, xbox
@@ -52,8 +52,10 @@ class MainWindow(QMainWindow):
         self.settings = LinkSettings(INFO, self)
         self.worker = UpdateChecker(self)               # one call to Microsoft at a time, off the GUI thread
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.sign_in_worker = UpdateChecker(self)       # waiting for the code to be entered: up to 15 minutes
         self.sign_in_worker.finished.connect(self._signed_in)
+        self.sign_in_worker.failed.connect(self._sign_in_worker_failed)
         self.code: DeviceCode | None = None
         self.cancel_sign_in = False
         self.gamertag = ""
@@ -284,6 +286,10 @@ class MainWindow(QMainWindow):
             self.say(text)
             self._update_buttons()
 
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done(("", False, failure_text(error)))
+
     def _job_done(self, result) -> None:
         kind, ok, payload = result
         if kind == "code" and ok:
@@ -357,6 +363,10 @@ class MainWindow(QMainWindow):
         self.sign_in_worker.start(wait)
         self.say("Waiting for the code to be entered on Microsoft's page…")
         self._show_state()
+
+    def _sign_in_worker_failed(self, error: BaseException) -> None:
+        """sign_in_worker's job raised (in the app's log): said through _signed_in's failure path."""
+        self._signed_in((False, failure_text(error)))
 
     def _signed_in(self, result) -> None:
         ok, payload = result

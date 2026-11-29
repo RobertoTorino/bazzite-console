@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QGridLayou
 from . import builds, window_title
 from .builds import Build
 from .platform import private
-from .updates import UpdateChecker
+from .updates import UpdateChecker, failure_text
 from .widgets import ActionPill, WrappedLabel
 
 USE, VERSION, NAME, DATE, KIND = range(5)               # the installed list's columns
@@ -76,6 +76,7 @@ class BuildsDialog(QDialog):
         self.remote: list[Build] = []                   # to download; the tested build until the list is asked
         self.worker = UpdateChecker(self)
         self.worker.finished.connect(self._done)
+        self.worker.failed.connect(self._failed)
         self._after = None                              # what to do with the worker's result
 
         self.installed_table = _table(["In use", "Version", "Name", "Date", "Kind"])
@@ -199,6 +200,10 @@ class BuildsDialog(QDialog):
             self._after = after
             self.say(text)
             self._update_buttons()
+
+    def _failed(self, error: BaseException) -> None:
+        """The job raised (it is in the app's log): its *after* says so as a job that failed."""
+        self._done((False, failure_text(error, log_tab=True)))
 
     def _done(self, result) -> None:
         after, self._after = self._after, None

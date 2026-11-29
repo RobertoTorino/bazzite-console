@@ -1,3 +1,18 @@
+Changelog: 29-11-2026 15:07:50
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:19:23
+
+Breaking. The Settings tab is gone (owner, 29-11-2026). Vita3K's own window, under Vita3K settings, has its settings.
+Start game now starts the chosen game directly, without Steam, with the launch line of its Steam shortcut. It runs
+through core's processes.start, in a session scope of its own with nothing as its input. Start in Steam, a new tab,
+starts the game through Steam as Start game did. The table has a Screen setting column with As the PS Vita and Fill
+screen. Vita3K keeps the choice in the game's own file, config/config_<folder>.xml, as
+stretch-the-display-area. The app writes only that file's emulator part, with config.yml's values for its two other
+settings. It reads the choice from config.yml for a game without the file. vita3k_settings.py and its tests went.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 1.13.1.

@@ -4,13 +4,16 @@ managers ends the emulator at once, without a question; a game that runs ends wi
 
 find() gives the processes whose name (comm, the first 15 characters) a test accepts; a finished one not collected
 yet (a zombie) does not count, as in core's steam_running. end() sends SIGKILL to them and to every process they
-started: an AppImage's own process stays while the program it unpacked runs, under it. Standard library only."""
+started: an AppImage's own process stays while the program it unpacked runs, under it. start() starts a game
+directly, without Steam (owner, 29-11-2026: Start game in every game manager). Standard library only."""
 
 from __future__ import annotations
 
 import os
+import shutil
 import signal
-from collections.abc import Callable, Iterable
+import subprocess
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 Match = Callable[[str, Path], bool]     # (comm, the process's folder in /proc) -> whether it is the program's
@@ -74,3 +77,15 @@ def end(pids: Iterable[int], proc: Path = Path("/proc"),
             continue
         sent.append(pid)
     return sent
+
+
+def start(command: Sequence[str], popen: Callable[..., object] | None = None) -> None:
+    """*command* started in a session scope of its own (systemd-run --user --scope), with nothing as its input, as
+    KytyPS5 Manager's Start game since 28-11-2026. Started from a terminal, with the terminal as its input, a game
+    ran out of video memory within seconds on the owner's board (8 of 10 starts, 28-11-2026); without one it ran
+    (6 of 6), as from Steam. Without systemd-run it starts in a session of its own."""
+    command = [str(part) for part in command]
+    if shutil.which("systemd-run"):
+        command = ["systemd-run", "--user", "--scope", "--quiet", "--collect", *command]
+    popen = popen or subprocess.Popen
+    popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)

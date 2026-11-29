@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+import sys
 import time
 from pathlib import Path
 
@@ -22,8 +23,7 @@ from conftest import make_disc_game, make_hdd_game, write_rpcs3_files
 from bazzite_console_core import processes, steam
 from rpcs3_manager import library, LOGO_PATH, emulator, shortcuts, style, userdata
 from rpcs3_manager.games import Game
-from rpcs3_manager.main_window import RUNNING, RUNNING_INSTALL, STEAM_URL, MainWindow, install_message
-from rpcs3_manager.settings_page import SOUND_MUTED
+from rpcs3_manager.main_window import RUNNING, RUNNING_INSTALL, SOUND_MUTED, STEAM_URL, MainWindow, install_message
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -105,7 +105,7 @@ def test_before_installing(qapp, folders):
     assert not window.package_pill.isEnabled()
     assert [window.table.item(r, 1).text() for r in range(window.table.rowCount())] == ["One", "Two"]   # Games/PS3 and RPCS3's own
     assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["Your games", "Start game",
-                                                                            "Memory cards", "Settings",
+                                                                            "Start in Steam", "Memory cards",
                                                                             "View logs", "Clear logs"]
     # The owner's order (20-11-2026), as PS5 shadPS4 Manager's: the version, Install, Uninstall and Refresh in the
     # header, the games' pills, Available in Steam and Play time under it. The Your games box went.
@@ -316,23 +316,23 @@ def test_what_an_install_says(tmp_path):
 
 
 def test_bazzites_volume_for_rpcs3(qapp, folders, tmp_path):
-    """The volume Bazzite remembers for RPCS3 (WirePlumber's stream-properties): in the Settings tab's Sound box,
-    and said once while RPCS3 is muted there (found on the board, 24-10-2026)."""
+    """The volume Bazzite remembers for RPCS3 (WirePlumber's stream-properties): said once while RPCS3 is muted
+    there (found on the board, 24-10-2026), with Unmute in the row under the games (owner, 29-11-2026)."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     window = _window(folders, sound_state=state)
-    assert window.settings_page.system_sound.text() == "— (RPCS3 has not played yet)"
+    assert window.unmute_button.isHidden() and window.running.text() != SOUND_MUTED
     state.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":1.000000, "mute":true, '
                      '"channelVolumes":[1.000000, 1.000000], "channelMap":["FL", "FR"]}\n')
     window.refresh()
-    assert window.settings_page.system_sound.text() == "Muted" and window.running.text() == SOUND_MUTED
-    assert "color:#c62828" in window.settings_page.system_sound.styleSheet()
+    assert window.running.text() == SOUND_MUTED and not window.unmute_button.isHidden()
+    assert "Unmute under Your games" in SOUND_MUTED and "Settings" not in SOUND_MUTED
     window.say("something else")
     window.refresh()
     assert window.running.text() == "something else"                            # said once
     state.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":0.700000, "mute":false}\n')
     window.refresh()
-    assert window.settings_page.system_sound.text() == "70 %" and window.settings_page.system_sound.styleSheet() == ""
+    assert window.unmute_button.isHidden()
     assert window.output.toPlainText().count("muted in Bazzite") == 1
     window.close()
 
@@ -369,19 +369,6 @@ def test_each_games_screen(qapp, folders, tmp_path):
     window.close()
 
 
-def test_the_settings_tab_follows_rpcs3s_file(qapp, folders):
-    _install(folders["home"])
-    window = _window(folders)
-    assert window.settings_page.widgets["scale"].currentData() == "100"
-    (folders["rpcs3_home"] / "config.yml").write_text("Video:\n  Resolution Scale: 200\n")
-    window.refresh()
-    assert window.settings_page.widgets["scale"].currentData() == "200"
-    window.settings_page.widgets["vsync"].setCurrentIndex(1)
-    assert window.settings_page.status.text() == "VSync: On."
-    assert "VSync Mode: Full" in (folders["rpcs3_home"] / "config.yml").read_text()
-    window.close()
-
-
 def test_the_steam_link(qapp, folders):
     """The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the
     boxes, Screen setting and Start game do, and Steam in it is a link the app opens itself (Steam starts when it
@@ -394,8 +381,9 @@ def test_the_steam_link(qapp, folders):
     window.steam_info.click()
     label = window.steam_info.popup.findChild(QLabel)
     assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. Screen setting "
-                                                    "sets how it fills the screen. When the Start game button is "
-                                                    "clicked the game starts from Steam.")
+                                                    "sets how it fills the screen. When you click Start in Steam, the "
+                                                    "game starts from Steam. Start game starts it directly, without "
+                                                    "Steam.")
     assert f"href='{STEAM_URL}'" in label.text() and not label.openExternalLinks()
     label.linkActivated.emit(STEAM_URL)
     assert opened == [STEAM_URL] and "Steam was opened." in window.output.toPlainText()
@@ -768,9 +756,8 @@ def test_the_blueprint_layout(qapp, folders):
     bar = window.tabs.tabBar()
     assert window.width() == 900 == window.minimumWidth()
     assert window.centralWidget().minimumSizeHint().width() <= 900 and window.height() == 606
-    assert window.tabs.widget(3) is window.settings_scroll                      # the Settings tab scrolls: no higher
-    assert window.settings_scroll.widget() is window.settings_page and window.settings_scroll.widgetResizable()
-    assert window.tabs.tabText(2) == "Memory cards" and window.tabs.widget(2) is window.saves_page
+    assert not hasattr(window, "settings_page")                               # the Settings tab went (29-11-2026)
+    assert window.tabs.tabText(3) == "Memory cards" and window.tabs.widget(3) is window.saves_page
     assert window.time_box.caption.text() == "Play time" and window.time_box.y() == window.account_pill.y()
     assert window.time_box.x() > window.account_pill.x() and abs(window.time_box.width()
                                                                  - window.second_row[0].width()) <= 1
@@ -922,66 +909,61 @@ def test_another_build_installed_than_the_app_brings(qapp, folders):
     window.close()
 
 
-def test_the_settings_tab_is_not_squeezed_under_the_introduction(qapp, folders):
-    """The introduction wraps to several lines and the state lines may too; their minimum heights count, so the
-    tabs below get their minimum and the Sound box's rows keep their height (owner, 24-10-2026: squeezed
-    unreadable on the board)."""
-    _install(folders["home"])
-    window = _window(folders)
-    window.tabs.setCurrentIndex(3)                      # Settings
-    window.show()
-    qapp.processEvents()
-    assert window.intro.minimumHeight() == window.intro.heightForWidth(window.intro.width()) > 0
-    assert window.tabs.height() >= window.tabs.minimumSizeHint().height()
-    page = window.settings_page
-    assert page.widgets["volume"].height() >= page.widgets["volume"].sizeHint().height()
-    assert page.widgets["audio"].height() >= page.widgets["audio"].sizeHint().height()
-    window.close()
-
-
-def test_unmute_bazzites_volume(qapp, folders, tmp_path):
-    """Unmute beside Bazzite's volume (owner, 24-10-2026): shown while RPCS3 is muted there only; a click runs
-    core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red."""
+def test_unmute_bazzites_volume(qapp, folders, tmp_path, monkeypatch):
+    """Unmute in the row under the games (owner, 24-10-2026 beside Bazzite's volume, 29-11-2026 in the row): shown
+    while RPCS3 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber
+    stored; a failure is said in red."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     state.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":1.000000, "mute":true}\n')
     window = _window(folders, sound_state=state)
-    page = window.settings_page
-    window.tabs.setCurrentIndex(3)                      # Settings
     window.show()
     qapp.processEvents()
-    assert page.sound_path == state and page.unmute_button.isVisible()
+    assert window.unmute_button.isVisible()
     asked = []
 
     def unmute(name, path):
         asked.append((name, path))
         path.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":1.000000, "mute":false}\n')
         return 1.0, False
-    page.unmute = unmute
-    page.unmute_button.click()
+    window.unmute = unmute
+    window.unmute_button.click()
     deadline = time.monotonic() + 10
-    while page.unmuting.running and time.monotonic() < deadline:
+    while window.unmuting.running and time.monotonic() < deadline:
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
     assert asked == [("RPCS3", state)]
-    assert page.status.text() == "RPCS3's sound is on again in Bazzite's sound settings."
-    assert page.system_sound.text() == "100 %" and not page.unmute_button.isVisible()
+    assert window.running.text() == "RPCS3's sound is on again in Bazzite's sound settings."
+    assert not window.unmute_button.isVisible()
 
     def refused(name, path):
         from bazzite_console_core import sound
         raise sound.SoundError("pactl is not installed: Unmute needs PipeWire's PulseAudio tools (pactl and paplay).")
     state.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":1.000000, "mute":true}\n')
     window.refresh()
-    page.unmute = refused
-    page.unmute_button.click()
+    window.unmute = refused
+    window.unmute_button.click()
     deadline = time.monotonic() + 10
-    while page.unmuting.running and time.monotonic() < deadline:
+    while window.unmuting.running and time.monotonic() < deadline:
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
-    assert page.status.text().startswith("pactl is not installed") and "c62828" in page.status.styleSheet()
-    assert page.unmute_button.isVisible() and page.unmute_button.isEnabled()
+    assert window.running.text().startswith("pactl is not installed") and "c62828" in window.running.styleSheet()
+    assert window.unmute_button.isVisible() and window.unmute_button.isEnabled()
+
+    def broken(name, path):
+        raise RuntimeError("no stream")
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    window.unmute = broken
+    window.unmute_button.click()
+    deadline = time.monotonic() + 10
+    while window.unmuting.running and time.monotonic() < deadline:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+    assert window.running.text() == "It stopped on an error: no stream. The View logs tab has the details."
+    assert window.unmute_button.isVisible() and window.unmute_button.isEnabled()
     window.close()
 
 
@@ -1020,16 +1002,16 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     window.close()
 
 
-def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
-    """The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
-    games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or with one
+def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
+    """The Start in Steam tab (owner, 12-11-2026 as Start game, 29-11-2026 its own), a tab that is a button: a click
+    starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or with one
     that is not in Steam yet, it says what to do first and starts nothing."""
     _install(folders["home"])
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     opened = []
     window = _window(folders, open_url=lambda url: opened.append(url) or True)
-    tabs, start = window.tabs, window.start_tab.index
-    assert start == 1 and tabs.tabText(start) == "Start game" and "Steam" in tabs.tabToolTip(start)
+    tabs, start = window.tabs, window.steam_tab.index
+    assert start == 2 and tabs.tabText(start) == "Start in Steam" and "through Steam" in tabs.tabToolTip(start)
     window.table.clearSelection()
     tabs.tabBarClicked.emit(start)                                           # no game chosen
     assert opened == [] and window.running.text().startswith("Choose a game under Your games first")
@@ -1043,7 +1025,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     _wait(window, qapp)
     window.table.selectRow(0)
     (name,) = shortcuts.in_steam(folders["steam_dir"]).values()
-    tabs.setCurrentIndex(2)
+    tabs.setCurrentIndex(3)
     tabs.tabBarClicked.emit(start)                                           # a click on the tab
     tabs.setCurrentIndex(start)                                              # as the click goes on to select it
     assert window.running.text().startswith(f"Starting {title} through Steam")      # off the window's thread
@@ -1051,10 +1033,10 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     assert opened == [steam.play_url(steam.appid(f'"{folders["run"]}"', name))]
     assert opened[0].startswith("steam://rungameid/")
     assert window.running.text() == f"{title} runs, started through Steam."
-    assert tabs.currentIndex() == 2                                          # Memory cards is still open
+    assert tabs.currentIndex() == 3                                          # Memory cards is still open
     window.table.selectRow(0)
     window.open_url = lambda url: False
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: xdg-open is missing."
     window.close()
@@ -1088,8 +1070,8 @@ def test_the_version_pill(qapp, folders, monkeypatch):
     window.close()
 
 
-def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
-    """Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
+def test_start_in_steam_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
+    """Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
     started, while the line said it did): Steam is started and waited for before the game's address is given, and
     what went wrong is said. While RPCS3 runs, no second one is started."""
     _install(folders["home"])
@@ -1104,7 +1086,7 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
     _wait(window, qapp)
     window.table.selectRow(0)
     title = window.chosen().title
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert ran == [steam.start_command()] and len(opened) == 1
     assert window.running.text() == f"{title} runs, started through Steam."
@@ -1113,13 +1095,41 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
         raise steam.SteamError("Steam did not start within 120 seconds.")
     window.steam_play = never
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: Steam did not start within 120 seconds."
     window.rpcs3_running = lambda: True
     window.table.selectRow(0)
+    window.on_start_in_steam()
+    assert window.running.text() == "RPCS3 is running: close it first, then start the game."
+    window.close()
+
+
+def test_start_game_starts_the_chosen_game_directly(qapp, folders):
+    """Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with what the game's Steam
+    shortcut passes, not through Steam, and waits until RPCS3 runs; a game need not be in Steam."""
+    started: list[list[str]] = []
+    window = _window(folders, game_start=started.append)
+    tabs, start = window.tabs, window.start_tab.index
+    assert start == 1 and tabs.tabText(start) == "Start game" and "without Steam" in tabs.tabToolTip(start)
+    window.on_start_game()
+    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    window.table.selectRow(0)
+    window.on_start_game()
+    assert window.running.text() == "Install RPCS3 first: Start game starts the game in it."
+    _install(folders["home"])
+    window.refresh()
+    window.table.selectRow(0)
+    game = window.chosen()
+    window.rpcs3_running = lambda: bool(started)
+    window.on_start_game()
+    _wait(window, qapp)
+    assert started == [[str(folders["run"]), "--no-gui", "--fullscreen", str(game.eboot)]]
+    assert shortcuts.launch_options(game) == f'--no-gui --fullscreen "{game.eboot}"'     # as the shortcut
+    assert window.running.text() == f"{game.title} runs, started directly."
     window.on_start_game()
     assert window.running.text() == "RPCS3 is running: close it first, then start the game."
+    assert len(started) == 1
     window.close()
 
 

@@ -1,3 +1,21 @@
+Changelog: 29-11-2026 15:02:56
+
+Added. updates.failure_text gives the line a window shows when a job fails. It names the error and points to the
+app's log. In a game manager it points to the View logs tab.
+
+Changelog: 29-11-2026 14:58:12
+
+Fixed. An error raised in an UpdateChecker job no longer aborts the app. The error goes to the app's log, the checker
+emits its new failed signal instead of finished, and it is free for the next job. Before, the error left the job's
+thread, and PyQt6 aborted the app. With the app's log turned on, the checker stayed busy, so that job never ran again.
+
+Changelog: 29-11-2026 14:14:22
+
+Added. processes.start starts a game directly, without Steam, in a session scope of its own and with nothing as its input.
+Every game manager's Start game uses it.
+sound.muted_text points to Unmute under Your games, because the managers' Settings tabs are gone.
+settings_page now names Xenia Manager's More settings as its user.
+
 Changelog: 29-11-2026 00:02:25
 
 Version 4.11.0.

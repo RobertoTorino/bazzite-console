@@ -1,3 +1,18 @@
+Changelog: 29-11-2026 15:07:50
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:52:54
+
+Fixed. The run wrapper's crash test ends its fake emulator with SIGKILL instead of SIGSEGV. A SIGSEGV left a core
+dump on every test run. VRAM Manager then reported a KytyPS5-Native crash when the terminal closed.
+
+Changelog: 29-11-2026 14:16:56
+
+Fixed. Start game starts the game through core's processes.start, which every game manager now shares. The command is
+the same as before.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 0.4.1.

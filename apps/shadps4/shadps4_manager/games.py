@@ -43,6 +43,7 @@ class Game:
     title_id: str = ""
     version: str = ""
     patched: bool = field(default=False, compare=False)     # category "gp": an update, or a game with it in it
+    config_id: str = field(default="", compare=False)       # the name of the game's own settings in shadPS4
 
     @property
     def folder(self) -> Path:
@@ -87,7 +88,14 @@ def read_game(eboot: Path) -> Game | None:
         return None
     title = str(sfo.get("TITLE") or "") or _PREFIX.sub("", eboot.parent.name).strip() or eboot.parent.name
     return Game(eboot, title, str(sfo.get("TITLE_ID") or ""), str(sfo.get("APP_VER") or sfo.get("VERSION") or ""),
-                str(sfo.get("CATEGORY", "")).startswith("gp"))
+                str(sfo.get("CATEGORY", "")).startswith("gp"), config_id(sfo))
+
+
+def config_id(sfo: dict[str, str | int]) -> str:
+    """The ID shadPS4 names a game's own settings after (custom_configs/<ID>.json): nine characters of CONTENT_ID
+    from the eighth on (UP0001-CUSA00001_00-… gives CUSA00001), else TITLE_ID (emulator.cpp, Emulator::Run)."""
+    content = str(sfo.get("CONTENT_ID") or "")
+    return content[7:16] if content else str(sfo.get("TITLE_ID") or "")
 
 
 def _eboots(root: Path, depth: int = MAX_DEPTH):

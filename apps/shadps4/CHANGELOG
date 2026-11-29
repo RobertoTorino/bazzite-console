@@ -1,3 +1,21 @@
+Changelog: 29-11-2026 15:07:50
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:23:52
+
+Breaking. The Settings tab is gone (owner, 29-11-2026). shadPS4's own window, opened with shadPS4 settings, holds
+its settings. The frame rate counter went with the tab.
+Start game now starts the chosen game directly, without Steam, as PS5 KytyPS5 Manager's does. It runs the run
+wrapper with the Steam shortcut's arguments through core's processes.start, in a session of its own, with nothing as
+its input. A game need not be in Steam for it.
+Start in Steam, a new tab beside Start game, starts the game through Steam, as Start game did before.
+Your games has a Screen setting column, as PS5 RPCS3 Manager's. Its choices are Full screen, Borderless and Window.
+The choice goes into the game's own settings in shadPS4, custom_configs/<ID>.json, and the rest of that file stays.
+shadPS4 names that file after the game's CONTENT_ID, and the app does the same (games.config_id).
+A muted shadPS4 is still named in the line under the tabs. Unmute now shows under the games while it is muted.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 1.12.1.

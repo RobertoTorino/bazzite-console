@@ -1,20 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The main window, built as PS5 RPCS3 Manager's (owner, 07-11-2026: PS5 RPCS3 Manager's design is every manager's): the header
 with the Refresh pill and the state boxes, a row of action pills (Install and Uninstall for Xenia), the state of each
-(Xenia, the game folder) in a line, then the tabs: the games found, each with a box for Steam; Xenia's settings (core's
-settings_page over xenia_settings); the saved games it keeps (Memory cards, saves_page.py); and the app's log, with
-Clear logs beside it. Downloading Xenia, asking GitHub for a newer one and changing Steam's files run off the GUI
-thread; nothing here needs root. The look is the app's own blue (style.py). Steam artwork… takes the suite's
-SteamGridDB API key, with which Update Steam looks up each game's pictures first (core's covers).
+(Xenia, the game folder) in a line, then the tabs: the games found, each with a box for Steam and its Screen setting;
+the saved games Xenia keeps (Memory cards, saves_page.py); and the app's log, with Clear logs beside it. Downloading
+Xenia, asking GitHub for a newer one and changing Steam's files run off the GUI thread; nothing here needs root. The
+look is the app's own blue (style.py). Steam artwork… takes the suite's SteamGridDB API key, with which Update Steam
+looks up each game's pictures first (core's covers).
 
-A game runs from Steam: the tab beside Your games, Start game, starts the chosen one there (owner, 12-11-2026). Xenia's
-own window (Xenia settings, under the games) stays for what the Settings tab does not set. What the window says it also
-writes to the app's log (core's applog), shown in the View logs tab.
+Start game starts the chosen game directly, without Steam, and Start in Steam through Steam (owner, 29-11-2026, as
+PS5 KytyPS5 Manager's). Xenia's own window (Xenia settings, under the games) holds Xenia's settings; More settings
+beside it opens a window with the ones Xenia's own window does not offer (owner, 29-11-2026: in place of the Settings
+tab, core's SettingsDialog over xenia_settings). What the window says it also writes to the app's log (core's applog),
+shown in the View logs tab.
 
 The owner's order of 20-11-2026, PS5 shadPS4 Manager's, replaces the one above: the header's pills are Xenia's (its
 version, Install, Uninstall) and Refresh; the row under them the games' pills and Available in Steam, with Play
 time where the emulator counts it; then two columns, the state lines and the installed version beside them; then the
-tabs, Memory cards before Settings and the log's as View logs."""
+tabs, Memory cards before the log's, View logs."""
 
 from __future__ import annotations
 
@@ -25,13 +27,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QResizeEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
-                             QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTabWidget,
-                             QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+                             QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTabWidget, QTableWidget,
+                             QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core import keep, renamed
+from bazzite_console_core import keep, processes, renamed
 from bazzite_console_core import builds
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
@@ -39,8 +41,8 @@ from bazzite_console_core.keep_dialog import KeepDialog
 from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.settings_page import SettingsPage
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker
+from bazzite_console_core.settings_page import SettingsDialog
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, shortcuts, style,
@@ -50,23 +52,29 @@ from .saves_page import SavesPage
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/xenia/"
 STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
-START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_TIP = "Start the game chosen under Your games directly, without Steam"
+START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+MORE_TIP = "Open the settings Xenia's own window does not have, such as the resolution scale, VSync and the frame limit"
 EXIT_TIP = "End Xenia at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, with the older ones kept beside it, and the View logs tab"
 STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
 STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
 STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
 KINDS = {"iso": "ISO", "xex": "XEX", "zar": "ZAR", "god": "Games on Demand", "xbla": "Arcade"}
-STEAM, GAME, SERIAL, KIND, FILE = range(5)                  # the table's columns
+STEAM, GAME, SERIAL, KIND, FILE, SCREEN = range(6)          # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, SAVES, SETTINGS, LOG = range(5)               # the tabs
+GAMES, START, START_STEAM, SAVES, LOG = range(5)            # the tabs
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
 INSTALLED = "Installed. Uninstall with the Uninstall button."
 VERSIONS_TIP = "Put another installed Xenia build in use, or download one in the version manager"
 RUNNING_START = "Xenia is running: close it first, then start the game."
+RUNNING_SETTINGS = ("Xenia is running. Close it first with Exit Xenia, because it writes its own settings when it "
+                    "closes.")
+MORE_LEAD = "The settings Xenia's own window does not have. Xenia reads them when it starts."
+START_WAIT = 30                         # seconds Start game waits for Xenia to run
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk: a window lists what would go, and you "
                       "uncheck what to keep; nothing is deleted before you confirm")
 
@@ -102,7 +110,7 @@ class MainWindow(QMainWindow):
                  log_path: Path | None = None,
                  open_url=xdg_open,
                  devices: Path = controllers.DEVICES,
-                 steam_play=steam.play):
+                 steam_play=steam.play, game_start=processes.start):
         """*home*: where the app installs Xenia; *xenia_home*: Xenia's own folder, with its settings file;
         *xenia_running*: whether Xenia runs (its settings are left alone then); *steam_dir*: Steam's folder (None:
         looked up); *run*: the run wrapper the shortcuts start; *fetch*: the download of Xenia; *steam_closed* and
@@ -112,7 +120,8 @@ class MainWindow(QMainWindow):
         with the app's own game folder (library.fixed); *drives*: the removable drives looked at for one;
         *log_path*: the app's log file, as the View logs tab shows it (__main__ set it up); *open_url*: opens a URL on the
         desktop (the Steam link).
-        *steam_play*: starts a game by its Steam address and waits until it runs (Start game)."""
+        *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam); *game_start*:
+        starts a command directly, without Steam (Start game)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
@@ -133,6 +142,7 @@ class MainWindow(QMainWindow):
         self.log_path = log_path or applog.log_file(APP_ID)
         self.open_url = open_url
         self.steam_play = steam_play
+        self.game_start = game_start
         self.devices = devices                          # the kernel's list of input devices, for the controller state
         self.controllers: list[str] | None = None       # the controllers last seen; None before the first look
         self.log = applog.logger(APP_ID)
@@ -140,9 +150,11 @@ class MainWindow(QMainWindow):
         self.newer: ReleaseInfo | None = None           # Xenia's newest release, when newer than the pinned one
         self.release_check = UpdateChecker(self)        # apart from the worker: it runs while the window opens
         self.release_check.finished.connect(self._release_found)
+        self.release_check.failed.connect(self._release_check_failed)
         self.settings = XeniaSettings(INFO, self)
         self.worker = UpdateChecker(self)            # one job at a time off the GUI thread: a download or Steam
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
         self.in_steam: dict[str, str] = {}
         self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
@@ -239,8 +251,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "Title ID", "Kind", "File"])
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "Title ID", "Kind", "File", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -250,7 +262,8 @@ class MainWindow(QMainWindow):
         head = self.table.horizontalHeader()
         for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents,
-                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch)):
+                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
+                                       QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
         self.table.itemChanged.connect(lambda _item: self._update_buttons())
         self.table.itemSelectionChanged.connect(self._update_buttons)
@@ -261,9 +274,13 @@ class MainWindow(QMainWindow):
         self.exit_button.clicked.connect(self.on_exit_xenia)
         self.show_exit()
         self.xenia_button = QPushButton("Xenia settings")
-        self.xenia_button.setToolTip("Open Xenia's own window for what the Settings tab does not set: its other "
-                                     "settings, profiles and installed content")
+        self.xenia_button.setToolTip("Open Xenia's own window. It has Xenia's settings, profiles and installed content")
         self.xenia_button.clicked.connect(self.on_open_xenia)
+        # More settings (owner, 29-11-2026): the Settings tab became a button, so the tabs row keeps six. It holds
+        # the settings Xenia's own window does not offer (xenia_settings).
+        self.more_button = QPushButton("More settings")
+        self.more_button.setToolTip(MORE_TIP)
+        self.more_button.clicked.connect(self.on_more_settings)
         self.covers_button = QPushButton("Steam artwork…")
         self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite: with it, Update Steam "
                                       "gives each game its cover, banner and logo from SteamGridDB in Steam")
@@ -272,14 +289,17 @@ class MainWindow(QMainWindow):
         self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
         # What the boxes and Start game do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When the Start game button "
-                                     f"is clicked the game starts from {style.link(self, STEAM_URL, 'Steam')}.",
-                                     "About the games and Steam")
+        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When you click Start in "
+                                     f"Steam, the game starts from {style.link(self, STEAM_URL, 'Steam')}. Start "
+                                     "game starts it directly, without Steam. Screen setting sets how a game fills "
+                                     "the screen. Keep the shape adds bars where the screen's shape differs. Fill "
+                                     "screen stretches the picture.", "About the games and Steam")
         self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
         buttons.addWidget(self.steam_info)
         buttons.addStretch(1)
         buttons.addWidget(self.exit_button)
         buttons.addWidget(self.xenia_button)
+        buttons.addWidget(self.more_button)
         buttons.addWidget(self.covers_button)
         buttons.addWidget(self.steam_button)
         games_page = QWidget()
@@ -288,11 +308,6 @@ class MainWindow(QMainWindow):
         games.addWidget(self.table, 1)
         games.addLayout(buttons)
 
-        self.settings_page = SettingsPage("Xenia", xenia_settings.SETTINGS,
-                                          lambda: xenia_settings.read_settings(self.xenia_home),
-                                          lambda setting, value: xenia_settings.write_setting(self.xenia_home, setting,
-                                                                                              value),
-                                          self.xenia_running, log=self.log)
         # View logs (owner, 26-11-2026): the app's own log or what Xenia printed, chosen above it (core's
         # log_page)
         self.log_page = LogPage(APP_NAME, "Xenia", self.log_path,
@@ -304,23 +319,17 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game (owner, 12-11-2026): a tab that is a button, which starts the chosen game in Steam; beside
-        # Your games, where the game is chosen (owner, 18-11-2026)
+        # Start game starts the chosen game directly, Start in Steam through Steam (owner, 29-11-2026, as PS5
+        # KytyPS5 Manager's); beside Your games, where the game is chosen (owner, 18-11-2026)
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        # The Settings tab scrolls when it is higher than the window (owner, 18-11-2026): it never makes the window
-        # higher than it opens.
-        self.settings_scroll = QScrollArea()
-        self.settings_scroll.setWidgetResizable(True)
-        self.settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.settings_scroll.setWidget(self.settings_page)
+        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards (owner, 18-11-2026): the saved games Xenia keeps, each under its game's title
         # (saves_page.py)
         self.saves_page = SavesPage(self.xenia_home,
                                     lambda: {g.title_id.upper(): g.title for g in self.games if g.title_id},
                                     self.xenia_running, self.log)
         self.tabs.addTab(self.saves_page, "Memory cards")
-        # Memory cards before Settings, and the log's tab is View logs (owner, 20-11-2026)
-        self.tabs.addTab(self.settings_scroll, "Settings")
+        # The log's tab is View logs (owner, 20-11-2026)
         self.tabs.addTab(self.log_page, "View logs")
         # Clear logs (owner, 18-11-2026): beside the View logs tab, a tab that is a button and empties the log
         self.clear_tab = ActionTab(self.tabs, "Clear logs", CLEAR_TIP, self.on_clear_logs)
@@ -403,7 +412,6 @@ class MainWindow(QMainWindow):
             titles = [g.title for g in self.games if str(g.file) in self.moved]
             self.say(f"Found again under a new name or in another folder, with its Steam mark: {', '.join(titles)}. "
                      "Update Steam brings the shortcut in Steam up to date.")
-        self.settings_page.load()
         self.saves_page.load()
 
     def show_steam(self) -> None:
@@ -502,6 +510,10 @@ class MainWindow(QMainWindow):
         else:
             self.pill.set_status("Ready", "ok", "Xenia is installed and games were found.")
 
+    def _release_check_failed(self, _error: BaseException) -> None:
+        """release_check's check raised (in the app's log): quiet, as when it finds nothing."""
+        self._release_found(None)
+
     def _release_found(self, release: ReleaseInfo | None) -> None:
         self.newer = release
         if release is not None:
@@ -524,8 +536,26 @@ class MainWindow(QMainWindow):
             kind = KINDS.get(game.kind, game.kind)
             for column, text in ((GAME, game.title), (SERIAL, game.title_id), (KIND, kind), (FILE, str(game.file))):
                 self.table.setItem(row, column, QTableWidgetItem(text))
+            self.table.setCellWidget(row, SCREEN, self._screen_box(game))
         self.table.blockSignals(False)
         self._update_buttons()
+
+    def _screen_box(self, game: Game) -> QComboBox:
+        """How the game fills the screen: its picture's shape kept, with bars where the screen's differs, or
+        stretched to fill it; kept in the game's own file in Xenia (owner, 29-11-2026: as PS5 RPCS3 Manager's)."""
+        box = QComboBox()
+        for key, text in xenia_settings.SCREENS.items():
+            box.addItem(text, key)
+        if not game.title_id:
+            box.setEnabled(False)
+            box.setToolTip("The app cannot read this game's title ID, which names its own file in Xenia")
+            return box
+        current = xenia_settings.read_screen(self.xenia_home, game.title_id)
+        box.setCurrentIndex(max(box.findData(current), 0))
+        box.setToolTip("Keep the shape adds bars where the screen's shape differs from the game's. Fill screen "
+                       "stretches the picture to fill the screen.")
+        box.currentIndexChanged.connect(lambda _index, g=game, b=box: self.set_screen(g, b.currentData()))
+        return box
 
     def ticked(self) -> list[Game]:
         return [g for row, g in enumerate(self.games)
@@ -554,6 +584,7 @@ class MainWindow(QMainWindow):
         self.covers_button.setEnabled(idle)
         self.remove_game_pill.setEnabled(idle and self.chosen() is not None)
         self.xenia_button.setEnabled(idle and installed_)
+        self.more_button.setEnabled(idle)
         add, remove = self.steam_plan()
         named = shortcuts.names(add)        # a name in Steam that differs is renamed
         changed = bool(remove) or bool(self.doubles) or any(self.in_steam.get(str(g.file)) != named[g.file]
@@ -578,6 +609,10 @@ class MainWindow(QMainWindow):
             self.running.setText(text)
             self.log.info(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True)))
 
     def _job_done(self, result: tuple[bool, str]) -> None:
         ok, message = result[0], private(result[1])     # a path in an error: the user's folders as ~
@@ -708,15 +743,74 @@ class MainWindow(QMainWindow):
             return not failed, text
         self._start(f"Deleting {title}…", job)
 
+    def set_screen(self, game: Game, screen: str) -> None:
+        """A game's Screen setting written into its own file in Xenia, never while Xenia runs (it writes its own
+        settings when it closes)."""
+        if self.xenia_running():
+            self.say(f"{game.title}'s screen setting was not changed. {RUNNING_SETTINGS}", ok=False)
+            self._fill_table()
+            return
+        try:
+            xenia_settings.write_screen(self.xenia_home, game.title_id, screen)
+        except OSError as error:
+            self.say(f"{game.title}'s screen setting was not changed: {error}", ok=False)
+            self._fill_table()
+            return
+        self.say(f"{game.title}: {xenia_settings.SCREENS[screen]}.")
+
+    def on_more_settings(self) -> None:
+        """More settings (owner, 29-11-2026): the settings Xenia's own window does not offer, in core's
+        SettingsDialog, each written the moment it changes while Xenia does not run."""
+        dialog = SettingsDialog(window_title("More settings"), "Xenia", xenia_settings.SETTINGS,
+                                lambda: xenia_settings.read_settings(self.xenia_home),
+                                lambda setting, value: xenia_settings.write_setting(self.xenia_home, setting, value),
+                                self.xenia_running, MORE_LEAD, self.log, self)
+        style.apply(dialog)
+        dialog.exec()
+        self._fill_table()                  # Keep the picture's shape is the Screen setting of a game without its own
+
     def on_start_game(self) -> None:
-        """The Start game tab (owner, 12-11-2026): the chosen game started through Steam, as its shortcut there
-        starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
-        Steam that does not run is started and waited for before the game's address is given, and the line says
-        the game runs only once Xenia does (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam, started with
+        """The Start game tab (owner, 29-11-2026, as PS5 KytyPS5 Manager's): the chosen game started directly,
+        without Steam, with what its shortcut in Steam gives the run wrapper (core's processes.start). Off the
+        window's thread, the line says the game runs once Xenia does."""
+        game = self.chosen()
+        if game is None:
+            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            return
+        if self.worker.running:
+            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            return
+        if not self.version:
+            self.say("Install Xenia first: Start game starts the game in it.", ok=False)
+            return
+        if self.xenia_running():
+            self.say(RUNNING_START, ok=False)
+            return
+        command = self.xenia_command(shortcuts.FULLSCREEN, str(game.file))
+        start, started, title = self.game_start, self.xenia_running, game.title
+
+        def job() -> tuple[bool, str]:
+            try:
+                start(command)
+            except OSError as error:
+                return False, f"{title} was not started: {error}"
+            for _ in range(START_WAIT):
+                if started():
+                    return True, f"{title} runs, started directly."
+                time.sleep(1)
+            return False, (f"{title} did not start within {START_WAIT} seconds. The emulator log under View logs "
+                           "says why.")
+        self._start(f"Starting {title}…", job)
+
+    def on_start_in_steam(self) -> None:
+        """The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026): the chosen game started through Steam,
+        as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's thread,
+        with core's play(): a Steam that does not run is started and waited for before the game's address is given,
+        and the line says the game runs only once Xenia does (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam, started with
         the address, came up and never started the game)."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one in Steam.", ok=False)
+            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
             return
         if self.worker.running:
             self.say("Wait until what runs now has finished, then start the game.", ok=False)

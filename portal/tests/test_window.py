@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import sys
 
 from dataclasses import replace
 from html import escape
@@ -1647,3 +1648,20 @@ def test_minimize_hides_the_portal_in_the_tray(window, monkeypatch):
     monkeypatch.setattr(window, "showMinimized", lambda: minimized.append(True))
     window.minimize_button.click()
     assert minimized == [True] and window.tray is None and window.isVisible()
+
+
+def test_an_unexpected_error_while_preparing_frees_the_window(window, monkeypatch):
+    def broken(entry):
+        raise RuntimeError("no folder")
+    said = []
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the portal's log takes it: not in a test
+    monkeypatch.setattr(QMessageBox, "critical", lambda _parent, _title, text: said.append(text))
+    monkeypatch.setattr(window, "_confirm_board_change", lambda *args: True)
+    window.sources.prepare = broken
+    entry = entry_of(window, "rpcs3")
+    window.install(entry)
+    assert window.busy()
+    assert wait_for(lambda: not window.worker.running and said)
+    assert said == [f"{entry.name} could not be prepared:\n\nIt stopped on an error: no folder. The app's log has "
+                    "the details."]
+    assert not window.busy() and not window.progress_timer.isActive()

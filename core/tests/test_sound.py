@@ -37,7 +37,7 @@ def test_the_words():
     assert sound.describe("PCSX2", (0.7, False)) == ("70 %", "")
     assert sound.describe("PCSX2", (1.0, True)) == ("Muted", sound.muted_text("PCSX2"))
     assert sound.describe("PCSX2", (0.0, False)) == ("0 %", sound.down_text("PCSX2"))
-    assert "Unmute beside it in the Settings tab" in sound.muted_text("PCSX2")
+    assert "Unmute under Your games" in sound.muted_text("PCSX2")
     assert "turn PCSX2 up" in sound.down_text("PCSX2") and "PCSX2's own volume" in sound.tip("PCSX2")
 
 

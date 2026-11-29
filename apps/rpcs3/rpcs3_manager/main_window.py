@@ -3,8 +3,8 @@
 the header with the Refresh pill and the state boxes, a row of action pills (Install and Uninstall for RPCS3, Install
 for the firmware, Install for the games, Account for RPCN) in place of the three numbered steps with buttons, the state of each (RPCS3,
 the firmware, the disc games, the PKG games) in a line, then the tabs: the games found, each with a box for Steam and
-how it fills the screen; RPCS3's settings (settings_page.py); the saves on its hard disk (Memory cards, saves_page.py);
-and the app's log, with Clear logs beside it. Downloading RPCS3, asking GitHub for a newer one and changing Steam's
+how it fills the screen; the saves on its hard disk (Memory cards, saves_page.py); and the app's log, with Clear logs
+beside it. Downloading RPCS3, asking GitHub for a newer one and changing Steam's
 files run off the GUI thread; nothing here needs root. The look is the app's own blue (style.py). Steam artwork… takes
 the suite's SteamGridDB API key, with which Update Steam looks up the cover for each game first (core's covers).
 
@@ -20,7 +20,11 @@ board). What the window says it also writes to the app's log (core's applog), sh
 The owner's order of 20-11-2026, PS5 shadPS4 Manager's, replaces the one above: the header's pills are RPCS3's (its
 version, Install, Uninstall) and Refresh; the row under them the games' pills and Available in Steam, with Play
 time where the emulator counts it; then two columns, the state lines and the installed version beside them; then the
-tabs, Memory cards before Settings and the log's as View logs."""
+tabs, Memory cards before Settings and the log's as View logs.
+
+The owner's change of 29-11-2026, as PS5 KytyPS5 Manager's: the Settings tab went, RPCS3's own window (RPCS3
+settings) holds its settings; Start game starts the chosen game directly, without Steam, and Start in Steam through
+Steam; Unmute is in the row under the games, while RPCS3 is muted in Bazzite's sound settings."""
 
 from __future__ import annotations
 
@@ -32,13 +36,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer
 from PyQt6.QtGui import QBrush, QCloseEvent, QColor, QResizeEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
-                             QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton, QScrollArea,
+from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout,
+                             QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox, QPushButton,
                              QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, sound, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core import keep, renamed
+from bazzite_console_core import keep, processes, renamed
 from bazzite_console_core import builds
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
@@ -46,20 +50,20 @@ from bazzite_console_core.keep_dialog import KeepDialog
 from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, rpcn, shortcuts,
                style, userdata)
 from .games import Game, installed, scan
-from . import settings_page
-from .settings_page import SettingsPage
 from .rpcn_dialog import RpcnDialog
 from .saves_page import SavesPage
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/rpcs3/"
 STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
-START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_TIP = "Start the game chosen under Your games directly, without Steam"
+START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_WAIT = 30                         # seconds Start game waits for RPCS3 to run
 EXIT_TIP = "End RPCS3 at once, with no question. A game that is running ends without saving"
 RPCN_WATCH_MS = 5000
 CLEAR_TIP = "Empty the app's log file, with the older ones kept beside it, and the View logs tab"
@@ -72,7 +76,7 @@ STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it 
 STEAM, GAME, SERIAL, VERSION, FOLDER, SCREEN = range(6)     # the table's columns (the screen last; owner)
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, SAVES, SETTINGS, LOG = range(5)               # the tabs
+GAMES, START, START_STEAM, SAVES, LOG = range(5)            # the tabs
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
@@ -116,6 +120,10 @@ def install_message(report: userdata.InstallReport, new_games: int, new_licenses
 
 RUNNING_REMOVE = "RPCS3 is running: close it first, then remove the game."
 RUNNING_START = "RPCS3 is running: close it first, then start the game."
+STREAM = "RPCS3"                        # RPCS3's sound stream, as PipeWire names it (core's sound)
+SOUND_MUTED = sound.muted_text(STREAM)
+UNMUTE_TIP = ("Turn RPCS3's sound on again in Bazzite's sound settings, which keep it muted for every game until it "
+              "is turned on")
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk: a window lists what would go, and you "
                       "uncheck what to keep; nothing is deleted before you confirm")
 
@@ -160,7 +168,7 @@ class MainWindow(QMainWindow):
                  sdl_names=controllers.sdl_names, open_url=xdg_open,
                  rpcs3_log: Path | None = None, sound_state: Path | None = None,
                  user_home: Path | None = None, drives: Callable[[], list[Path]] = library.removable_drives,
-                 steam_play=steam.play):
+                 steam_play=steam.play, game_start=processes.start):
         """*home*: where the app installs RPCS3; *rpcs3_home*: RPCS3's own folder; *steam_dir*: Steam's folder
         (None: looked up); *run*: the run wrapper the shortcuts start; *fetch*: the download; *steam_closed* and
         *steam_running*: closing Steam for a change and asking whether it runs; *newer_release*: asks GitHub for a
@@ -173,7 +181,8 @@ class MainWindow(QMainWindow):
         the desktop remembers for RPCS3 (tests pass their own); *user_home*: the home
         folder with the app's own game folder, Games/PS3 (library.fixed); *drives*: the removable drives looked at
         for one.
-        *steam_play*: starts a game by its Steam address and waits until it runs (Start game)."""
+        *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam); *game_start*:
+        starts a command directly, without Steam (Start game)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
@@ -196,8 +205,13 @@ class MainWindow(QMainWindow):
         self.sdl_names = sdl_names
         self.open_url = open_url
         self.steam_play = steam_play
+        self.game_start = game_start
         self.rpcs3_log = rpcs3_log or userdata.rpcs3_log()
         self.sound_state = sound_state or sound.stream_properties()
+        self.unmute = sound.unmute                      # tests pass their own
+        self.unmuting = UpdateChecker(self)             # off the window's thread: it takes a moment or two
+        self.unmuting.finished.connect(self._unmuted)
+        self.unmuting.failed.connect(self._unmuting_failed)
         self.sound: tuple[float, bool] | None = None    # (volume, muted) Bazzite remembers for RPCS3; None: unknown
         self._sound_said = False                        # said once while it stays off
         self._pin_noted = False                         # another build installed than the app brings: logged once
@@ -210,15 +224,18 @@ class MainWindow(QMainWindow):
         self._rpcs3_was_running = False
         self.rpcn_check = UpdateChecker(self)           # whether the RPCN server answers, off the GUI thread
         self.rpcn_check.finished.connect(self._rpcn_checked)
+        self.rpcn_check.failed.connect(self._rpcn_check_failed)
         self.rpcn_watch = QTimer(self)                  # while RPCS3 runs: its log says whether it signed in
         self.rpcn_watch.setInterval(RPCN_WATCH_MS)
         self.rpcn_watch.timeout.connect(self._watch_rpcn)
         self.release_check = UpdateChecker(self)        # apart from the worker: it runs while the window opens
         self.release_check.finished.connect(self._release_found)
+        self.release_check.failed.connect(self._release_check_failed)
         self.settings = RpcsSettings(INFO, self)
         self.worker = UpdateChecker(self)            # one job at a time off the GUI thread: a download, an
         #                                              install of packages or Steam
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
         self.in_steam: dict[str, str] = {}
         self.moved: dict[str, str] = {}               # a game found again under another name: its file in Steam
@@ -361,9 +378,14 @@ class MainWindow(QMainWindow):
         self.exit_button.clicked.connect(self.on_exit_rpcs3)
         self.show_exit()
         self.rpcs3_button = QPushButton("RPCS3 settings")
-        self.rpcs3_button.setToolTip("Open RPCS3's own window for what the app does not set yet: its settings, "
-                                     "the controllers (Pads) and game updates (File > Install Packages)")
+        self.rpcs3_button.setToolTip("Open RPCS3's own window for its settings, the controllers (Pads) and game "
+                                     "updates (File > Install Packages)")
         self.rpcs3_button.clicked.connect(self.on_open_rpcs3)
+        # Unmute (owner, 29-11-2026: from the Settings tab into this row): shown while RPCS3 is muted only
+        self.unmute_button = QPushButton("Unmute")
+        self.unmute_button.setToolTip(UNMUTE_TIP)
+        self.unmute_button.clicked.connect(self.on_unmute)
+        self.unmute_button.hide()
         self.covers_button = QPushButton("Steam artwork…")
         self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite: with it, Update Steam "
                                       "gives each game its cover from SteamGridDB in Steam; the wide picture, the "
@@ -375,13 +397,15 @@ class MainWindow(QMainWindow):
         # What the boxes, Screen setting and Start game do, behind an info symbol (owner, 18-11-2026, in place of a
         # line of text)
         self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. Screen setting sets how it "
-                                     "fills the screen. When the Start game button is clicked the game starts from "
-                                     f"{style.link(self, STEAM_URL, 'Steam')}.", "About the games and Steam")
+                                     "fills the screen. When you click Start in Steam, the game starts from "
+                                     f"{style.link(self, STEAM_URL, 'Steam')}. Start game starts it directly, without "
+                                     "Steam.", "About the games and Steam")
         self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
         buttons.addWidget(self.steam_info)
         buttons.addStretch(1)
         buttons.addWidget(self.exit_button)
         buttons.addWidget(self.rpcs3_button)
+        buttons.addWidget(self.unmute_button)
         buttons.addWidget(self.covers_button)
         buttons.addWidget(self.steam_button)
         games_page = QWidget()
@@ -390,9 +414,6 @@ class MainWindow(QMainWindow):
         games.addWidget(self.table, 1)
         games.addLayout(buttons)
 
-        self.settings_page = SettingsPage(self.rpcs3_home, self.rpcs3_running, self.log)
-        self.settings_page.sound_path = self.sound_state
-        self.settings_page.sound_changed.connect(self.show_sound)
         # View logs (owner, 26-11-2026): the app's own log or what RPCS3 printed, chosen above it (core's
         # log_page)
         self.log_page = LogPage(APP_NAME, "RPCS3", self.log_path,
@@ -404,21 +425,16 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game (owner, 12-11-2026): a tab that is a button, which starts the chosen game in Steam; beside
-        # Your games, where the game is chosen (owner, 18-11-2026)
+        # Start game (owner, 12-11-2026): a tab that is a button, beside Your games, where the game is chosen (owner,
+        # 18-11-2026). It starts the game directly, Start in Steam through Steam (owner, 29-11-2026, as PS5 KytyPS5
+        # Manager's).
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        # The Settings tab scrolls when it is higher than the window (owner, 18-11-2026): it never makes the window
-        # higher than it opens.
-        self.settings_scroll = QScrollArea()
-        self.settings_scroll.setWidgetResizable(True)
-        self.settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.settings_scroll.setWidget(self.settings_page)
+        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards (owner, 18-11-2026): the saves on RPCS3's hard disk (saves_page.py)
         self.saves_page = SavesPage(lambda: getattr(self, "hdd0_game", self.rpcs3_home / "dev_hdd0" / "game").parent,
                                     self.rpcs3_running, self.log)
         self.tabs.addTab(self.saves_page, "Memory cards")
-        # Memory cards before Settings, and the log's tab is View logs (owner, 20-11-2026)
-        self.tabs.addTab(self.settings_scroll, "Settings")
+        # The log's tab is View logs (owner, 20-11-2026); the Settings tab went (owner, 29-11-2026)
         self.tabs.addTab(self.log_page, "View logs")
         # Clear logs (owner, 18-11-2026): beside the View logs tab, a tab that is a button and empties the log
         self.clear_tab = ActionTab(self.tabs, "Clear logs", CLEAR_TIP, self.on_clear_logs)
@@ -510,19 +526,49 @@ class MainWindow(QMainWindow):
             titles = [g.title for g in self.games if str(g.eboot) in self.moved]
             self.say(f"Found again under a new name or in another folder, with its Steam mark: {', '.join(titles)}. "
                      "Update Steam brings the shortcut in Steam up to date.")
-        self.settings_page.load()
         self.saves_page.load()
         self.show_controller()
         self.show_sound()
 
     def show_sound(self) -> None:
-        """The volume Bazzite remembers for RPCS3 (muted or turned down, a game plays without a sound): in the
-        Settings tab's Sound box, and said once while it stays off."""
-        self.sound = sound.stream_sound(settings_page.STREAM, self.sound_state)
-        text, off = self.settings_page.show_sound(self.sound)
-        if off and not self._sound_said:
+        """The volume Bazzite remembers for RPCS3 (muted or turned down, a game plays without a sound): said once
+        while it stays off, with Unmute in the row under the games while it is muted (owner, 29-11-2026)."""
+        self.sound = sound.stream_sound(STREAM, self.sound_state)
+        muted = bool(self.sound and self.sound[1])
+        text = SOUND_MUTED if muted else sound.describe(STREAM, self.sound)[1]
+        self.unmute_button.setVisible(muted)
+        if text and not self._sound_said:
             self.say(text, ok=False)
-        self._sound_said = off
+        self._sound_said = bool(text)
+
+    def on_unmute(self) -> None:
+        """Unmute: RPCS3's sound on again in Bazzite's sound settings (core's sound.unmute), off the window's
+        thread."""
+        name, path, unmute = STREAM, self.sound_state, self.unmute
+
+        def job():
+            try:
+                return True, unmute(name, path)
+            except sound.SoundError as error:
+                return False, str(error)
+        if self.unmuting.start(job):
+            self.unmute_button.setEnabled(False)
+            self.say(f"Unmuting {STREAM}…")
+
+    def _unmuting_failed(self, error: BaseException) -> None:
+        """unmuting's job raised (in the app's log): said through _unmuted's failure path."""
+        self._unmuted((False, failure_text(error, log_tab=True)))
+
+    def _unmuted(self, result: tuple[bool, object]) -> None:
+        ok, detail = result
+        self.unmute_button.setEnabled(True)
+        if ok and detail is not None and not detail[1]:
+            self.say(f"{STREAM}'s sound is on again in Bazzite's sound settings.")
+        else:
+            self.say(str(detail if not ok else f"{STREAM}'s sound did not come on in Bazzite's sound settings."),
+                     ok=False)
+        self._sound_said = True                         # the line says it now
+        self.show_sound()
 
     def show_steam(self) -> None:
         """Steam's state beside the title, green while it runs and is signed in, red otherwise."""
@@ -720,6 +766,10 @@ class MainWindow(QMainWindow):
         self.time_box.set_value(userdata.played(total), "The time spent in each game, as RPCS3 counts it:\n"
                                 + "\n".join(lines))
 
+    def _release_check_failed(self, _error: BaseException) -> None:
+        """release_check's check raised (in the app's log): quiet, as when it finds nothing."""
+        self._release_found(None)
+
     def _release_found(self, release: ReleaseInfo | None) -> None:
         self.newer = release
         if release is not None:
@@ -824,6 +874,10 @@ class MainWindow(QMainWindow):
             self.running.setText(text)
             self.log.info(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True)))
 
     def _job_done(self, result: tuple[bool, str]) -> None:
         ok, message = result[0], private(result[1])     # a path in an error: the user's folders as ~
@@ -1047,6 +1101,10 @@ class MainWindow(QMainWindow):
         if self.rpcn_check.start(job) and self.rpcn_pill.kind not in ("ok", "bad"):
             self.rpcn_pill.set_status("RPCN …", "neutral", f"Asking {target}…")
 
+    def _rpcn_check_failed(self, error: BaseException) -> None:
+        """rpcn_check's job raised (in the app's log): said through _rpcn_checked's failure path."""
+        self._rpcn_checked((False, failure_text(error, log_tab=True)))
+
     def _rpcn_checked(self, result: tuple[bool, str]) -> None:
         if self._rpcs3_was_running or not self.rpcn_account.signs_in:
             return                                      # RPCS3's own session says more, or RPCN is off now
@@ -1130,14 +1188,47 @@ class MainWindow(QMainWindow):
         self._start(f"Deleting {title}…", job)
 
     def on_start_game(self) -> None:
-        """The Start game tab (owner, 12-11-2026): the chosen game started through Steam, as its shortcut there
-        starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
+        """The Start game tab (owner, 29-11-2026, as PS5 KytyPS5 Manager's): the chosen game started directly,
+        without Steam, through the run wrapper with what its Steam shortcut passes (core's processes.start). Off the
+        window's thread, the line says the game runs once RPCS3 does."""
+        game = self.chosen()
+        if game is None:
+            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            return
+        if self.worker.running:
+            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            return
+        if not self.version:
+            self.say("Install RPCS3 first: Start game starts the game in it.", ok=False)
+            return
+        if self.rpcs3_running():
+            self.say(RUNNING_START, ok=False)
+            return
+        command = self.rpcs3_command("--no-gui", "--fullscreen", str(game.eboot))
+        start, started, title = self.game_start, self.rpcs3_running, game.title
+
+        def job() -> tuple[bool, str]:
+            try:
+                start(command)
+            except OSError as error:
+                return False, f"{title} was not started: {error}"
+            for _ in range(START_WAIT):
+                if started():
+                    return True, f"{title} runs, started directly."
+                time.sleep(1)
+            return False, (f"{title} did not start within {START_WAIT} seconds. The emulator log under View logs "
+                           "says why.")
+        self._start(f"Starting {title}…", job)
+
+    def on_start_in_steam(self) -> None:
+        """The Start in Steam tab (owner, 12-11-2026, Start game until 29-11-2026): the chosen game started through
+        Steam, as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
         Steam that does not run is started and waited for before the game's address is given, and the line says
         the game runs only once RPCS3 does (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam, started with
         the address, came up and never started the game)."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one in Steam.", ok=False)
+            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
             return
         if self.worker.running:
             self.say("Wait until what runs now has finished, then start the game.", ok=False)
@@ -1243,7 +1334,7 @@ class MainWindow(QMainWindow):
         self.controller_timer.stop()
         self.rpcn_watch.stop()
         self.rpcn_check.stop()
-        self.settings_page.unmuting.stop()
+        self.unmuting.stop()
         self.settings.set_window_state("geometry", self.saveGeometry())
         self.settings.sync()
         super().closeEvent(event)

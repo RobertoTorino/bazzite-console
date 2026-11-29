@@ -13,7 +13,7 @@ run wrapper (~/.local/bin/ps5-xenia-run) starts "current", so the Steam shortcut
 changes. The AppImage does not update itself (its AppRun is the program).
 
 Xenia keeps its settings (CONFIG, xenia-canary.config.toml), saves and installed content in $XDG_DATA_HOME/Xenia,
-~/.local/share/Xenia by default. running() says whether the installed Xenia runs (the app's Settings window leaves
+~/.local/share/Xenia by default. running() says whether the installed Xenia runs (the app's More settings window leaves
 its settings alone then; owner, 03-11-2026)."""
 
 from __future__ import annotations

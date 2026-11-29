@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window on folders made in a temp folder: the states before and after installing, the firmware's three parts,
 the games in the table, the firmware and games installed through a fake Vita3K, the plan for Steam, installing
-through the worker, Steam's shortcuts changed with a fake "close Steam", the Settings and Log tabs, and the blue look
-of PS5 RPCS3 Manager's design."""
+through the worker, Steam's shortcuts changed with a fake "close Steam", the Screen setting, the Log tab, and the blue
+look of PS5 RPCS3 Manager's design."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -201,6 +202,22 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     window.close()
 
 
+def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
+    """A job that raises what it does not catch: the window says so and is free again; the app's log has it."""
+    def broken(*args, **kwargs):
+        raise RuntimeError("no network")
+    monkeypatch.setattr(emulator, "install", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window = _window(folders)
+    window.on_install()
+    _wait(window, qapp)
+    assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
+    assert "c62828" in window.running.styleSheet()
+    assert window.install_pill.isEnabled() and not window.worker.running
+    window.close()
+
+
 def test_the_firmware_is_taken_from_the_apps_folder(qapp, folders, tmp_path, monkeypatch):
     """The PUP files put in Games/Vita/Firmware are given to Vita3K by themselves, the largest first, one after the
     other, once Vita3K is installed (owner, 03-11-2026): each file once as it is, not while Vita3K runs."""
@@ -338,8 +355,9 @@ def test_the_steam_link(qapp, folders):
     window.show()
     window.steam_info.click()
     label = window.steam_info.popup.findChild(QLabel)
-    assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. When the Start "
-                                                    "game button is clicked the game starts from Steam.")
+    assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. Screen setting sets "
+                                                    "how it fills the screen. When you click Start in Steam, the game "
+                                                    "starts from Steam. Start game starts it directly, without Steam.")
     assert ">Steam</a>" in label.text() and not label.openExternalLinks()
     label.linkActivated.emit("steam://open/games")
     assert opened == ["steam://open/games"] and "Steam was opened." in window.output.toPlainText()
@@ -424,7 +442,7 @@ def test_the_blue_look(qapp, folders, monkeypatch):
         assert style.HOVER_SHEEN in sheet and style.BLUE_TINT not in sheet
     assert "QTabBar::tab" in window.styleSheet() and "QComboBox" in window.styleSheet()
     assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["Your games", "Start game",
-                                                                            "Memory cards", "Settings",
+                                                                            "Start in Steam", "Memory cards",
                                                                             "View logs", "Clear logs"]
     shown = []
     monkeypatch.setattr(QMenu, "popup", lambda menu, point, *a: shown.append(menu))
@@ -499,9 +517,7 @@ def test_the_blueprint_layout(qapp, folders):
     assert window.centralWidget().minimumSizeHint().width() <= 900 and window.height() == 606
     assert [b.caption.text() for b in window.header_pills] == ["Vita3K version", "Install", "Uninstall",
                                                                "Click to refresh"]      # no Firmware box
-    assert window.tabs.widget(3) is window.settings_scroll                      # the Settings tab scrolls: no higher
-    assert window.settings_scroll.widget() is window.settings_page and window.settings_scroll.widgetResizable()
-    assert window.tabs.tabText(2) == "Memory cards" and window.tabs.widget(2) is window.saves_page
+    assert window.tabs.tabText(3) == "Memory cards" and window.tabs.widget(3) is window.saves_page
     assert window.time_box.caption.text() == "Play time" and window.time_box.y() == window.game_pill.y()
     assert window.time_box.x() > window.game_pill.x() and abs(window.time_box.width()
                                                                      - window.second_row[0].width()) <= 1
@@ -611,33 +627,91 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     window.close()
 
 
-def test_the_settings_tab(qapp, folders):
-    """The Settings tab holds Vita3K's settings in the app (core's settings_page): the values as config.yml holds
-    them, a change written into it at once, and nothing while Vita3K runs."""
-    path = folders["vita3k_config"] / "config.yml"
+def test_the_screen_setting(qapp, folders):
+    """The Screen setting column (owner, 29-11-2026): the game's own file in Vita3K, config.yml's choice without one,
+    the emulator part written alone with config.yml's values beside it, a file's other parts kept, and nothing while
+    Vita3K runs."""
+    from xml.etree import ElementTree
+    from vita3k_manager import userdata
+    config = folders["vita3k_config"]
+    path = config / "config" / "config_PCSE00002.xml"
     running = [False]
     window = _window(folders, vita3k_running=lambda: running[0])
-    page = window.settings_page
-    assert window.tabs.widget(3).widget() is page and page.widgets["scale"].currentData() == "1"
-    assert page.widgets["renderer"].currentText() == "Vulkan" and page.widgets["vsync"].isChecked()
-    page.widgets["scale"].setCurrentIndex(page.widgets["scale"].findData("2"))
-    assert "resolution-multiplier: 2" in path.read_text() and page.status.text() == "Resolution: 2x (1088p)."
+    assert window.table.horizontalHeaderItem(5).text() == "Screen setting"
+    box = window.table.cellWidget(0, 5)
+    assert [box.itemText(i) for i in range(box.count())] == ["As the PS Vita", "Fill screen"]
+    assert box.currentData() == userdata.FIT and not path.exists()
+    box.setCurrentIndex(box.findData(userdata.FILL))
+    root = ElementTree.parse(path).getroot()
+    assert root.tag == "config" and [child.tag for child in root] == ["emulator"]
+    assert root.find("emulator").attrib == {"file-loading-delay": "0", "stretch-the-display-area": "true",
+                                            "fullscreen-hd-res-pixel-perfect": "false"}
+    assert path.read_text().startswith("<?xml") and window.running.text() == "Two: Fill screen."
+    gpu = ElementTree.SubElement(root, "gpu", {"v-sync": "false"})
+    ElementTree.ElementTree(root).write(path)
+    window.refresh()
+    box = window.table.cellWidget(0, 5)
+    assert box.currentData() == userdata.FILL
+    box.setCurrentIndex(box.findData(userdata.FIT))
+    root = ElementTree.parse(path).getroot()
+    assert root.find("gpu").attrib == gpu.attrib and root.find("emulator").get("stretch-the-display-area") == "false"
     running[0] = True
-    page.widgets["stretch"].setChecked(True)
-    assert "stretch_the_display_area: false" in path.read_text() and "Vita3K is running" in page.status.text()
+    window.table.cellWidget(0, 5).setCurrentIndex(1)
+    assert "stretch-the-display-area=\"false\"" in path.read_text()
+    assert window.running.text() == "Vita3K is running: close it first, then change the screen setting."
+    assert window.table.cellWidget(0, 5).currentData() == userdata.FIT
     window.close()
 
 
-def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
-    """The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
+def test_without_its_own_file_a_game_shows_config_yml_s_choice(qapp, folders):
+    from vita3k_manager import userdata
+    config = folders["vita3k_config"] / "config.yml"
+    config.write_text(config.read_text().replace("stretch_the_display_area: false", "stretch_the_display_area: true"))
+    window = _window(folders)
+    assert window.table.cellWidget(0, 5).currentData() == userdata.FILL
+    window.close()
+
+
+def test_start_game_starts_the_chosen_game_directly(qapp, folders):
+    """The Start game tab (owner, 29-11-2026, as BC-250 KytyPS5 Manager's): the chosen game started without Steam,
+    with its Steam shortcut's launch line, and the open tab stays open. Without a chosen game, without Vita3K or
+    while Vita3K runs, it says what to do first and starts nothing."""
+    started, running = [], [False]
+    window = _window(folders, game_start=started.append, vita3k_running=lambda: running[0])
+    tabs, start = window.tabs, window.start_tab.index
+    assert start == 1 and tabs.tabText(start) == "Start game" and "without Steam" in tabs.tabToolTip(start)
+    window.table.clearSelection()
+    tabs.tabBarClicked.emit(start)
+    assert started == [] and window.running.text().startswith("Choose a game under Your games first")
+    window.table.selectRow(0)
+    tabs.tabBarClicked.emit(start)
+    assert started == [] and window.running.text() == "Install Vita3K first: Start game starts the game in it."
+    _install(folders["home"])
+    window.refresh()
+    window.table.selectRow(0)
+    running[0] = True
+    window.on_start_game()
+    assert started == [] and window.running.text() == "Vita3K is running: close it first, then start the game."
+    window.vita3k_running = lambda: bool(started)
+    tabs.setCurrentIndex(3)
+    tabs.tabBarClicked.emit(start)
+    tabs.setCurrentIndex(start)
+    _wait(window, qapp)
+    assert started == [[str(folders["run"]), "--frontend", "sdl", "-r", "PCSE00002"]]
+    assert window.running.text() == "Two runs, started directly." and tabs.currentIndex() == 3
+    window.close()
+
+
+def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
+    """The Start in Steam tab (Start game until 29-11-2026; owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
     games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or with one
     that is not in Steam yet, it says what to do first and starts nothing."""
     _install(folders["home"])
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     opened = []
     window = _window(folders, open_url=lambda url: opened.append(url) or True)
-    tabs, start = window.tabs, window.start_tab.index
-    assert start == 1 and tabs.tabText(start) == "Start game" and "Steam" in tabs.tabToolTip(start)
+    tabs, start = window.tabs, window.steam_tab.index
+    assert start == 2 and tabs.tabText(start) == "Start in Steam" and "Steam" in tabs.tabToolTip(start)
     window.table.clearSelection()
     tabs.tabBarClicked.emit(start)                                           # no game chosen
     assert opened == [] and window.running.text().startswith("Choose a game under Your games first")
@@ -651,7 +725,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     _wait(window, qapp)
     window.table.selectRow(0)
     (name,) = shortcuts.in_steam(folders["steam_dir"]).values()
-    tabs.setCurrentIndex(2)
+    tabs.setCurrentIndex(3)
     tabs.tabBarClicked.emit(start)                                           # a click on the tab
     tabs.setCurrentIndex(start)                                              # as the click goes on to select it
     assert window.running.text().startswith(f"Starting {title} through Steam")      # off the window's thread
@@ -659,10 +733,10 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     assert opened == [steam.play_url(steam.appid(f'"{folders["run"]}"', name))]
     assert opened[0].startswith("steam://rungameid/")
     assert window.running.text() == f"{title} runs, started through Steam."
-    assert tabs.currentIndex() == 2                                          # Memory cards is still open
+    assert tabs.currentIndex() == 3                                          # Memory cards is still open
     window.table.selectRow(0)
     window.open_url = lambda url: False
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: xdg-open is missing."
     window.close()
@@ -719,8 +793,8 @@ def test_the_version_pill(qapp, folders, monkeypatch):
     window.close()
 
 
-def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
-    """Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
+def test_start_in_steam_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
+    """Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
     started, while the line said it did): Steam is started and waited for before the game's address is given, and
     what went wrong is said. While Vita3K runs, no second one is started."""
     _install(folders["home"])
@@ -735,7 +809,7 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
     _wait(window, qapp)
     window.table.selectRow(0)
     title = window.chosen().title
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert ran == [steam.start_command()] and len(opened) == 1
     assert window.running.text() == f"{title} runs, started through Steam."
@@ -744,12 +818,12 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
         raise steam.SteamError("Steam did not start within 120 seconds.")
     window.steam_play = never
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: Steam did not start within 120 seconds."
     window.vita3k_running = lambda: True
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     assert window.running.text() == "Vita3K is running: close it first, then start the game."
     window.close()
 

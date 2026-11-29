@@ -100,7 +100,7 @@ from bazzite_console_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, 
 from bazzite_console_core.platform import bin_home, expand, launch_in_terminal
 from bazzite_console_core.settings import open_settings
 from bazzite_console_core.theme import BLUE, ORANGE, RED, THEMES, muted, save_theme_name, theme_name
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, version_tuple
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text, version_tuple
 from bazzite_console_core.app import switch_theme
 from bazzite_console_core.widgets import Pill, current_theme
 
@@ -437,6 +437,7 @@ class PlaceDialog(QDialog):
         layout.addWidget(buttons)
         self.job = UpdateChecker(self)
         self.job.finished.connect(self._found)
+        self.job.failed.connect(self._search_failed)
         self.setMinimumWidth(520)
 
     def search(self) -> None:
@@ -451,6 +452,10 @@ class PlaceDialog(QDialog):
         if name and self.job.start(find):
             self.search_button.setEnabled(False)
             self.note.setText(f"Looking for {name}…")
+
+    def _search_failed(self, error: BaseException) -> None:
+        """The search raised (it is in the portal's log): said as Open-Meteo's own errors are."""
+        self._found(weather.WeatherError(failure_text(error)))
 
     def _found(self, result: object) -> None:
         self.search_button.setEnabled(True)
@@ -513,6 +518,7 @@ class MainWindow(QMainWindow):
         self.progress_timer.timeout.connect(self.refresh)
         self.worker = UpdateChecker(self)               # generic: runs one job off the GUI thread
         self.worker.finished.connect(self._prepared)
+        self.worker.failed.connect(self._prepare_failed)
         self._job: tuple[AppEntry, str] | None = None
         self._withdrawal_tried: set[str] = set()        # withdrawn apps the portal tried to remove this time
         self.portal_update: PortalUpdate | None = None  # a newer portal release, or a new build of this version
@@ -520,6 +526,7 @@ class MainWindow(QMainWindow):
         self.portal_exit: Path | None = None            # the exit file of its install.sh's terminal
         self.portal_fetcher = UpdateChecker(self)       # downloads and checks it off the GUI thread
         self.portal_fetcher.finished.connect(self._portal_fetched)
+        self.portal_fetcher.failed.connect(self._portal_fetch_failed)
         self.batch: list[AppEntry] | None = None        # Install all updates: the apps still to go; None: no batch
         self.batch_what = "updates"                     # the batch's word: "updates" or "apps" (Install all apps)
         self.batch_button: SymbolButton | None = None   # the symbol that shows the batch's progress
@@ -694,6 +701,7 @@ class MainWindow(QMainWindow):
         self.weather_timer.timeout.connect(self.update_weather)
         self.weather_job = UpdateChecker(self)
         self.weather_job.finished.connect(self._weather_came)
+        self.weather_job.failed.connect(self._weather_failed)
         self.setting_pills = [self.icons_box, self.sound_box, self.music_box, self.track_pill, self.theme_pill,
                               self.wallpaper_pill, self.clock_pill, self.weather_pill, self.touch_pill]
         self.big.place_settings(list(zip(self.setting_pills, SETTING_LINES)))
@@ -716,6 +724,7 @@ class MainWindow(QMainWindow):
         self.refresh()
         self.portal_checker = UpdateChecker(self)
         self.portal_checker.finished.connect(self._portal_checked)
+        self.portal_checker.failed.connect(self._portal_check_failed)
         if portal_check is not None:
             self.portal_checker.start(portal_check)
         QTimer.singleShot(0, self.settle_icons)          # once the window shows: it may ask
@@ -976,6 +985,9 @@ class MainWindow(QMainWindow):
         menu.exec(under.mapToGlobal(under.rect().bottomLeft()))
         menu.deleteLater()
 
+    def _portal_check_failed(self, _error: BaseException) -> None:
+        self._portal_checked(None)                      # in the log: no newer one
+
     def _portal_checked(self, result: object) -> None:
         """A newer portal release (newer pinned app versions come with it), or a new build of this version: the
         orange banner, on the intro too while it plays."""
@@ -1072,6 +1084,10 @@ class MainWindow(QMainWindow):
             except (SourceError, OSError) as exc:
                 return exc
         self.portal_fetcher.start(fetch)
+
+    def _portal_fetch_failed(self, error: BaseException) -> None:
+        """The download raised (it is in the portal's log): said as an update that could not be prepared."""
+        self._portal_fetched(RuntimeError(failure_text(error)))
 
     def _portal_fetched(self, result: object) -> None:
         if self.portal_stage != "download":
@@ -1523,6 +1539,9 @@ class MainWindow(QMainWindow):
             except weather.WeatherError as exc:
                 return exc
         self.weather_job.start(ask)
+
+    def _weather_failed(self, _error: BaseException) -> None:
+        self._weather_came(None)                        # in the log: the last weather stays
 
     def _weather_came(self, result: object) -> None:
         if self.place is None:
@@ -2028,6 +2047,10 @@ class MainWindow(QMainWindow):
             return self.sources.prepare(entry)
         except (SourceError, OSError) as exc:
             return exc
+
+    def _prepare_failed(self, error: BaseException) -> None:
+        """Preparing raised (it is in the portal's log): said as an app that could not be prepared."""
+        self._prepared(RuntimeError(failure_text(error)))
 
     def _prepared(self, result: object) -> None:
         entry, action = self._job or (None, "")

@@ -1,3 +1,24 @@
+Changelog: 29-11-2026 15:07:50
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:24:30
+
+Breaking. The Settings tab is gone (owner, 29-11-2026). PCSX2's own window sets PCSX2's settings, through PCSX2
+settings under the games. Player 2 and Select + Start stay as defaults. The app still sets Select + Start while
+PCSX2.ini has no line for it, and leaves player 2 as PCSX2.ini holds it. Unmute now stands beside PCSX2 settings, only
+while Bazzite keeps PCSX2 muted. The line under the tabs says a muted PCSX2 once, as before. settings_page.py and the
+settings only it used in pcsx2_settings.py are gone.
+
+Changelog: 29-11-2026 14:24:29
+
+Added. Start game starts the chosen game directly, without Steam, as PS5 KytyPS5 Manager's does (owner, 29-11-2026).
+It runs the run wrapper with the arguments of the game's shortcut, through core's processes.start. The game runs in
+a session scope of its own, with nothing as its input. The game need not be in Steam. The new Start in Steam tab starts the
+game through Steam, as Start game did before. The tabs are Your games, Start game, Start in Steam, Memory cards, View
+logs and Clear logs.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 1.12.1.

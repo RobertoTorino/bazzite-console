@@ -7,7 +7,8 @@
 Plays **PS3 games** on the board with [RPCS3](https://rpcs3.net), an open-source PS3 emulator. The app installs
 the RPCS3 build pinned for this version of the app, takes the PS3's firmware, finds your games and adds them to
 Steam, so a game starts straight away, on the desktop, from Steam's **Big Picture Mode** or in Game Mode. A game
-runs from Steam: [**Start game**](#start-game) starts the chosen one there. The app sets RPCS3 up for that: its
+starts directly with [**Start game**](#start-game), or from Steam with [**Start in Steam**](#start-in-steam). The
+app sets RPCS3 up for that: its
 welcome dialog and its own update check off, player 1 on your controller, each game's screen. RPCS3 installs the
 firmware and the packages itself, without opening its window; its own window opens only for
 [RPCS3's settings](#rpcs3s-settings). Use firmware and game files that you are entitled to use.
@@ -67,7 +68,7 @@ so in a desktop notification. A game in Steam starts only while Steam is signed 
 before you start a game.
 
 Under the links to **RPCS3's release notes** and to this wiki, a second row of five pills follows, each with what it is for on top and what it does under it: **Games Install** and **Games Uninstall**, **Available in Steam** (how many of your games are in Steam), **RPCN Account** (see [RPCN](#rpcn)) and **Play time**: the time spent in all your games together, as RPCS3 counts it, with each game's time in the tooltip. Your disc games and the firmware go into the app's own folder (see [Where your games
-go](#where-your-games-go)); nothing is chosen or browsed to for them. Below the pills are two columns. The first says in five lines where each stands (**RPCS3:**, **Firmware:**, **Disc games:**, **PKG games:**, **RPCN:**), short, with more in their tooltips. The second shows the **Installed version:** of RPCS3. Then comes a row of six tabs: **Your games**, **Start game**, **Memory cards**, **Settings**, **View logs** and **Clear logs**. Start game and Clear logs are buttons.
+go](#where-your-games-go)); nothing is chosen or browsed to for them. Below the pills are two columns. The first says in five lines where each stands (**RPCS3:**, **Firmware:**, **Disc games:**, **PKG games:**, **RPCN:**), short, with more in their tooltips. The second shows the **Installed version:** of RPCS3. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
 
 - **RPCS3**: **Not installed.** or **Installed.**, with the button to use after it, on one line; the version box in
   the header shows the version installed. The tooltip says which build is installed, or what Install takes, and when
@@ -160,7 +161,7 @@ window writes for a game's custom configuration; the app changes its two lines a
 - **Fill screen**: the picture stretched to fill the window, whatever its shape.
 
 The choice is written the moment you change it, while RPCS3 does not run (RPCS3 writes its own settings when it
-closes, over any change made meanwhile). A game is started full screen from Steam; `ps5-rpcs3-run` without
+closes, over any change made meanwhile). Steam and **Start game** start a game full screen; `ps5-rpcs3-run` without
 `--fullscreen` starts it in a window (see [From a terminal](#from-a-terminal)).
 
 #### Steam
@@ -169,7 +170,7 @@ Check the games you want in Steam and press **Update Steam**. The app adds them 
 the game's own icon and background as their pictures and its icon (`ICON0.PNG`) as the logo on the banner, and
 takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it closes for
 the change and starts again in the background. The info symbol under the list
-says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
+says in short what the boxes, **Start in Steam** and **Start game** do; **Steam** in its text opens Steam's library.
 
 In Steam each game's name starts with its system, for example **[PS3] Lumines**, so it stands apart from the same
 title on Steam or on another system in Steam's menus. A game whose name in Steam differs from its title in the app
@@ -208,8 +209,23 @@ says how many double shortcuts go.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it: the game starts through Steam,
-as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
+**Start game**, the tab beside Your games, is a button. Choose a game in the table and click it. The game starts
+directly, without Steam. The app runs `ps5-rpcs3-run` with what the game's shortcut in Steam passes. So the game
+runs full screen, as from Steam. The game need not be in Steam.
+
+- RPCS3 runs in a session of its own, with no terminal as its input.
+- The line under the tabs says **Starting…** until RPCS3 runs. It says so when RPCS3 did not start within 30 seconds.
+  The emulator log under **View logs** then says why.
+- While RPCS3 runs already, the app starts no second game.
+- The tab you were on stays open.
+
+A game started this way runs without Steam's overlay. Close it with **Share + Options**, RPCS3's own menu. See
+[Controllers](#controllers).
+
+#### Start in Steam
+
+**Start in Steam**, the tab beside Start game, is a button. Choose a game in the table and click it. The game
+starts through Steam, as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until RPCS3 runs, and
 says so when Steam did not start the game. While RPCS3 runs already, no second game is started. The tab you were
 on stays open. A
@@ -224,36 +240,26 @@ reach its own window. It is the first button under the table. It turns on only w
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **RPCS3 was ended.**
 
-### Settings
+### Bazzite's volume for RPCS3
 
-The tab scrolls when it is higher than the window.
+Bazzite's sound settings remember a volume and a mute per application, also once the application is closed. So a
+game plays without sound while RPCS3 is muted there. It is not RPCS3's own volume.
 
-RPCS3's settings that matter for playing, each written into RPCS3's own settings file (`config.yml`) the moment
-you change it, while RPCS3 does not run; RPCS3 reads them when a game starts, and a game's own settings in RPCS3
-(the Screen setting, or settings made for the game in RPCS3's window) come before them. The tooltips say what
-each does.
+- The line under the tabs says so in red when RPCS3 is muted or turned down to nothing.
+- **Unmute**, in the row under the games, turns a muted RPCS3 on again. It shows only while RPCS3 is muted. Bazzite
+  keeps it on from then on.
+- To change a volume that is turned down, use the sound applet while a game plays. That is the speaker in the panel,
+  under Applications.
 
-- **Picture**: the renderer (Vulkan; OpenGL is slower and helps only when Vulkan fails), the resolution scale in
-  percent of the PS3's 1280 × 720 (150 % fills a 1080p screen, 300 % a 4K one; a higher one asks more of the GPU
-  and breaks some games), anisotropic filtering, anti-aliasing, VSync, the frame limit, output scaling (bilinear,
-  nearest or AMD's FidelityFX Super Resolution) and **Fill the screen**, the stretch for every game without a
-  Screen setting of its own.
-- **Emulation**: the PPU and SPU decoders (the recompilers are the fast ones, the interpreters exact and slow).
-- **Sound**: the sound output library, the volume (up to 200 %) and buffering. Beside the volume stands **Bazzite's
-  volume for RPCS3**, which is not RPCS3's: Bazzite's sound settings remember a volume and a mute per application,
-  also once it is closed, so a game plays without a sound while RPCS3 is muted there. The app says so, in red, when
-  RPCS3 is muted or turned down to nothing. **Unmute** beside it turns a muted RPCS3 on again, and Bazzite keeps it
-  on from then on; a volume turned down is changed in the sound applet (the speaker in the panel, under
-  Applications) while a game plays.
-- **Messages in a game**: the trophy message and the shader compilation message.
+### RPCS3's settings
 
-A value RPCS3 knows and the app does not is shown as it is. Everything else RPCS3 can set stays in RPCS3's own
-window (**RPCS3 settings**).
+**RPCS3 settings**, under the games, opens RPCS3's own window. You set RPCS3 there:
 
-#### RPCS3's settings
+- its settings, such as the renderer, the resolution scale, the frame limit and the sound
+- its controllers beyond player 1 and 2 (**Pads**)
+- its online service (RPCN)
 
-**RPCS3 settings** opens RPCS3's own window for what the app does not set: its other settings, its controllers
-beyond player 1 and 2 (**Pads**) and its online service (RPCN). What the app sets by itself, before RPCS3's
+What the app sets by itself, before RPCS3's
 window first opens: RPCS3's welcome dialog off (it would wait for a check mark in "I have read the Quickstart guide"
 first), RPCS3's question before a game's window closes off ("Exit Game?": a game closed from Steam would stop at
 it), RPCS3's own update check off (see [New RPCS3 builds](#new-rpcs3-builds)), RPCS3's dark style when the
@@ -262,8 +268,7 @@ suite's theme is dark (the welcome dialog would have offered it) and player 1 on
 
 When RPCS3's Settings open with a `config.yml` another build of RPCS3 wrote, RPCS3 asks **Remove obsolete
 settings?**: the two builds know different settings. That happens after RPCS3 updated itself in its own window;
-with its update check off it does not. Answer **Yes** to let RPCS3 tidy its file for the build that runs; the app's
-settings are not in it.
+with its update check off it does not. Answer **Yes** to let RPCS3 tidy its file for the build that runs.
 
 ### Memory cards
 
@@ -387,6 +392,8 @@ game started from Steam never asks.
 The Steam shortcuts start `ps5-rpcs3-run`, which starts RPCS3. Two things change because Steam is the one that
 starts it.
 
+**Start game** starts `ps5-rpcs3-run` too, but not through Steam. Neither change applies to a game started that way.
+
 ### Controllers
 
 When Steam starts a game, it tells the game's controller library (SDL) to ignore the controllers Steam handles
@@ -434,7 +441,7 @@ already.
 | RPCS3 | `~/.local/share/ps5-rpcs3-manager/emulator` |
 | RPCS3's firmware, saves, settings, installed games | `~/.config/rpcs3` (RPCS3's own folder) |
 | RPCS3's play time per game | `~/.config/rpcs3/GuiConfigs/persistent_settings.dat`, RPCS3's own |
-| RPCS3's settings (the Settings tab) | `~/.config/rpcs3/config.yml`, RPCS3's own |
+| RPCS3's settings (**RPCS3 settings**) | `~/.config/rpcs3/config.yml`, RPCS3's own |
 | RPCS3's GUI settings (the welcome dialog, the exit question, the update check, the style) | `~/.config/rpcs3/GuiConfigs/CurrentSettings.ini`, RPCS3's own |
 | Player 1 and 2 on your controllers | `~/.config/rpcs3/input_configs/global/Default.yml`, RPCS3's own |
 | Each game's screen setting | `~/.config/rpcs3/custom_configs/config_<Id>.yml`, RPCS3's own |

@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLa
                              QPushButton, QVBoxLayout, QWidget)
 
 from bazzite_console_core import window_title
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import hint_label
 
 from . import shadnet, style, userdata
@@ -32,6 +32,7 @@ class ShadNetDialog(QDialog):
         self.running = running
         self.worker = UpdateChecker(self)
         self.worker.finished.connect(self._done)
+        self.worker.failed.connect(self._worker_failed)
 
         self.use = QCheckBox("Sign in to shadNet when a game starts")
         self.server = QLineEdit(userdata.shadnet_server(config))
@@ -132,6 +133,10 @@ class ShadNetDialog(QDialog):
         if self.worker.start(job):
             self._say(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _done's failure path."""
+        self._done((False, failure_text(error, log_tab=True)))
 
     def _done(self, result: tuple[bool, str]) -> None:
         ok, message = result

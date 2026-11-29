@@ -2,7 +2,7 @@
 """shadPS4's own folder, ~/.local/share/shadPS4 (its saves, settings and system modules): the game folders and the
 system module folder from its config.json, which system modules are there, the time spent in each game (its
 play_time.txt), and the users and shadNet settings (its users.json). shadPS4 writes these files; the app writes the
-shadNet settings, which shadPS4 has no place for, the settings of the Settings tab (shadps4_settings.py), a game
+shadNet settings, which shadPS4 has no place for, a game's Screen setting (custom_configs/<Id>.json), a game
 folder taken out (one is added through shadPS4's own --add-game-folder), and the quit hotkeys in
 input_config/global.ini. Both JSON files are written as shadPS4 writes them (indented by two, no newline at the
 end), and every other setting in them stays as it is; never while shadPS4 runs, which writes its own copy back.
@@ -317,6 +317,61 @@ def write_config(home: Path, section: str, name: str, value) -> None:
     try:
         home.mkdir(parents=True, exist_ok=True)
         _write_json(path, config)
+    except OSError as error:
+        raise UserDataError(f"shadPS4's settings could not be written: {error}") from error
+
+
+# A game's Screen setting (owner, 29-11-2026: full-screen mode), in the game's own settings file, which shadPS4 reads
+# when the game starts, over config.json, the keys that file holds only (emulator_settings.cpp, Load with a serial;
+# ApplyGroupOverrides). A game's own full_screen also wins over the shortcut's -f true (Setting::get).
+CUSTOM_CONFIGS = "custom_configs"
+FULL, BORDERLESS, WINDOW = "full", "borderless", "window"
+SCREENS = {FULL: "Full screen", BORDERLESS: "Borderless", WINDOW: "Window"}
+# What each screen choice sets under GPU: (full_screen, full_screen_mode), with full_screen_mode's values in
+# shadPS4's own list (settings_dialog_imgui.h). Only "Fullscreen" takes the screen's own mode (sdl_window.cpp).
+# Window sets full_screen alone.
+SCREEN_VALUES = {FULL: (True, "Fullscreen"), BORDERLESS: (True, "Fullscreen (Borderless)"), WINDOW: (False, None)}
+
+
+def game_config(home: Path, serial: str) -> Path:
+    """A game's own settings in shadPS4, made in its Big Picture window or by the Screen setting."""
+    return home / CUSTOM_CONFIGS / f"{serial}.json"
+
+
+def _gpu(config: dict) -> dict:
+    gpu = config.get("GPU")
+    return gpu if isinstance(gpu, dict) else {}
+
+
+def read_screen(path: Path, config: dict) -> str:
+    """The screen a game gets from its shortcut (-f true): from the game's own settings, else config.json's
+    (*config*). Full screen only with shadPS4's "Fullscreen" mode; any other mode fills the screen as a borderless
+    window (sdl_window.cpp)."""
+    try:
+        game = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        game = {}
+    own = _gpu(game if isinstance(game, dict) else {})
+    if own.get("full_screen") is False:
+        return WINDOW
+    mode = own.get("full_screen_mode", _gpu(config).get("full_screen_mode"))
+    return FULL if mode == "Fullscreen" else BORDERLESS
+
+
+def write_screen(path: Path, screen: str) -> None:
+    """The screen choice written into the game's own settings, every other key kept; the file made when there is
+    none. UserDataError when it cannot be read or written; the caller makes sure shadPS4 does not run."""
+    full, mode = SCREEN_VALUES[screen]
+    data = _read_for_writing(path)
+    gpu = data.setdefault("GPU", {})
+    if not isinstance(gpu, dict):
+        raise UserDataError("shadPS4's settings are not what shadPS4 writes.")
+    gpu["full_screen"] = full
+    if mode is not None:
+        gpu["full_screen_mode"] = mode
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _write_json(path, data)
     except OSError as error:
         raise UserDataError(f"shadPS4's settings could not be written: {error}") from error
 

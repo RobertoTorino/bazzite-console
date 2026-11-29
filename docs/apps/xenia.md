@@ -60,7 +60,16 @@ controller on or wake it.
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
 
-Under the links to **Xenia's release notes** and to this wiki, a second row of two pills follows, each with what it is for on top and what it does under it: **Games Uninstall** and **Available in Steam** (how many of your games are in Steam). Below the pills are two columns. The first says in two lines where each stands (**Xenia:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of Xenia. Then comes a row of six tabs: **Your games**, **Start game**, **Memory cards**, **Settings**, **View logs** and **Clear logs**. Start game and Clear logs are buttons.
+Under the links to **Xenia's release notes** and to this wiki, a second row of two pills follows, each with what it is for on top and what it does under it: **Games Uninstall** and **Available in Steam** (how many of your games are in Steam). Below the pills are two columns. The first says in two lines where each stands (**Xenia:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of Xenia. Then comes a row of six tabs:
+
+- **Your games**
+- **Start game**
+- **Start in Steam**
+- **Memory cards**
+- **View logs**
+- **Clear logs**
+
+**Start game**, **Start in Steam** and **Clear logs** are buttons.
 
 - **Xenia**: **Not installed.** or **Installed.**, with the button to use under it. The tooltip says which build
   is installed, or what Install takes, and when a newer build is out. **Install** asks first, then downloads Xenia
@@ -113,6 +122,16 @@ The table lists every game found, with its kind (ISO, XEX, ZAR, Games on Demand 
 
 The **Title ID** column shows the game's ID (4D5307E6), from the `.xex` or the package, where the app can read it.
 
+The **Screen setting** column sets how each game fills the screen:
+
+- **Keep the shape** keeps the game's picture shape. Bars fill the rest where the screen's shape differs.
+- **Fill screen** stretches the picture to fill the screen.
+
+The app writes the choice into the game's own settings file in Xenia. That file is `config/<title ID>.config.toml` in
+Xenia's folder. Xenia reads it when the game starts. A game without that file shows **Keep the picture's shape** from
+[**More settings**](#more-settings). The box is off for a game whose title ID the app cannot read, such as a disc
+image. The app changes nothing while Xenia runs.
+
 **Games Uninstall**, the pill above, deletes the chosen game from the disk. A window first lists what would go, a row each with its
 size: the game's file or folder; for a Games on Demand or Arcade title in the console's layout a row per part of its
 title ID folder (the game, its title updates, its add-ons), so the add-ons can stay; and its Steam shortcut when it
@@ -120,8 +139,10 @@ is in Steam. Every row is checked; uncheck what you want to keep, then **Delete 
 Xenia's content folder, with the saves, stays. A game the app will not delete (one at the top of a drive, or in a
 folder that holds another game) is said so under the tabs: delete it by hand.
 
-**Xenia settings** opens Xenia's own window, with its other settings, profiles and installed content. A game runs
-from Steam: [**Start game**](#start-game) starts the chosen one there.
+**Xenia settings**, under the games, opens Xenia's own window. It has Xenia's settings, its profiles and its
+installed content. [**More settings**](#more-settings) beside it has the settings Xenia's own window lacks.
+[**Start game**](#start-game) starts the chosen game directly. [**Start in Steam**](#start-in-steam) starts it through
+Steam.
 
 #### Steam
 
@@ -129,7 +150,8 @@ Check the games you want in Steam and press **Update Steam**. The app adds them 
 takes out the games you unchecked and games it no longer finds. Steam keeps these files in memory, so it closes for
 the change and starts again in the background. The pictures on the tiles are drawn from the app's icon, with the
 game's title, and the icon is the logo on the banner. Xenia has to be installed first: the games in Steam start it. The info symbol under the list
-says in short what the boxes and **Start game** do; **Steam** in its text opens Steam's library.
+says in short what the boxes, the two start tabs and **Screen setting** do. **Steam** in its text opens Steam's
+library.
 
 In Steam each game's name starts with its system, for example **[X360] Halo 3**, so it stands apart from the same
 title on Steam or on another system in Steam's menus.
@@ -163,7 +185,16 @@ says how many double shortcuts go.
 
 #### Start game
 
-The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it: the game starts through Steam,
+The tab beside Your games, **Start game**, is a button. Choose a game in the table and click it. The game starts
+directly in Xenia, without Steam. It starts full screen, as its shortcut in Steam starts it. The game need not be in
+Steam.
+
+The line under the tabs says **Starting…** until Xenia runs. When Xenia does not run within 30 seconds, the line says
+so. The emulator's log under **View logs** then says why. While Xenia already runs, the app starts no second game.
+
+#### Start in Steam
+
+The tab beside Start game, **Start in Steam**, is a button. Choose a game in the table and click it: the game starts through Steam,
 as its shortcut in Steam starts it. When Steam does not run, the app starts Steam first and waits until it is up,
 which takes a while, and then starts the game. The line under the tabs says **Starting…** until Xenia runs, and
 says so when Steam did not start the game. While Xenia runs already, no second game is started. The tab you were
@@ -179,28 +210,37 @@ reach its own window. It is the first button under the table. It turns on only w
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **Xenia was ended.**
 
-### Settings
+### More settings
 
-The tab scrolls when it is higher than the window.
+**More settings**, under the games, opens a window with the settings Xenia's own window does not have. The app writes
+each one into Xenia's own settings file the moment you change it. That file is `xenia-canary.config.toml` in Xenia's
+folder. Xenia reads it when it starts. A game's own settings file in Xenia comes before these. Everything else is in
+Xenia's own window, under **Xenia settings** below the games. Xenia sets anti-aliasing and scaling in its
+**Post-processing settings** window. Press **F6** in a game to open it.
 
-Xenia's settings that matter for playing, each written into Xenia's own settings file (`xenia-canary.config.toml`
-in its folder) the moment you change it; Xenia reads it when it starts. A game's own settings file in Xenia comes
-before these; everything else is in Xenia's own window (**Xenia settings**, under the games).
+- **Picture** holds these settings:
+    - **Graphics**: Vulkan is the Linux build's, and Automatic picks it.
+    - **Resolution scale**: a multiple of the game's own picture, mostly 1280 × 720. A higher one asks much more of
+      the GPU, and breaks some games.
+    - **Keep the picture's shape**: bars where the screen's shape differs. Off, Xenia stretches the picture. A game's
+      own **Screen setting** comes first.
+    - **VSync**
+- **Speed** holds two settings:
+    - **Frame limit**: with VSync on, **As the game** means 60.
+    - **Readback resolve**: for a game that shows wrong or missing effects. Fast reads them a frame late. Full reads
+      them exactly and slowly.
+- **Sound** holds two settings:
+    - **Sound output**: SDL is the Linux build's, and Automatic picks it.
+    - **Mute**
+- **Console** holds three settings:
+    - **Arcade license**: for an XBOX Live Arcade game. Full version unlocks the whole game where its package licenses
+      only the trial. All licenses also unlocks its other content.
+    - **Achievement messages**
+    - **Guide button to the game**: the controller's guide button reaches the game. Off, Steam keeps it.
 
-- **Picture**: **Graphics** (Vulkan, the Linux build's; Automatic picks it), the **Resolution scale** (a multiple
-  of the game's own picture, mostly 1280 × 720; a higher one asks much more of the GPU, and breaks some games),
-  **Anti-aliasing** (FXAA smooths jagged edges after the game has drawn), **Scaling and sharpening** (Bilinear,
-  Contrast Adaptive Sharpening or FidelityFX Super Resolution), **Keep the picture's shape** (bars where the
-  screen's shape differs; off, the picture is stretched) and **VSync**.
-- **Speed**: the **Frame limit** (As the game is 60 with VSync on) and **Readback resolve** (for a game that shows
-  wrong or missing effects: Fast reads them a frame late, Full exactly and slowly).
-- **Sound**: the **Sound output** (SDL, the Linux build's; Automatic picks it) and **Mute**.
-- **Console**: the **Arcade license** (for an XBOX Live Arcade game: Full version unlocks the whole game where its
-  package has the trial alone licensed; All licenses also its other content), **Achievement messages** and **Guide
-  button to the game** (the controller's guide button reaches the game; off, Steam keeps it).
-
-Each setting shows what Xenia's settings file holds, or Xenia's own default while there is no file or line; a value
-set in Xenia that the app does not offer is shown as it is. Nothing is written while Xenia runs.
+Each setting shows what Xenia's settings file holds. While there is no file or no line for a setting, you see
+Xenia's own default. A value set in Xenia that the app does not offer is shown as it is. The app writes nothing
+while Xenia runs.
 
 ### Memory cards
 

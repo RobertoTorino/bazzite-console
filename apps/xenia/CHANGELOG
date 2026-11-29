@@ -1,3 +1,25 @@
+Changelog: 29-11-2026 15:07:50
+
+Fixed. An unexpected error in a job no longer leaves the window busy. The window says it stopped on an error, and the
+View logs tab has the details.
+
+Changelog: 29-11-2026 14:24:10
+
+Breaking. The Settings tab is gone (owner, 29-11-2026). Its settings that Xenia's own window does not have moved to
+More settings, a button beside Xenia settings under the games. Anti-aliasing and Scaling and sharpening went, because
+Xenia's own Post-processing settings window (F6) sets them.
+
+Changelog: 29-11-2026 14:24:10
+
+Added. Start game starts the chosen game directly, without Steam, as PS5 KytyPS5 Manager's does. It runs the run
+wrapper with what the game's Steam shortcut gives it, through core's processes.start. Start in Steam, the tab beside
+it, starts the game through Steam as Start game did before.
+
+Changelog: 29-11-2026 14:24:10
+
+Added. The Screen setting column sets how each game fills the screen: Keep the shape or Fill screen. The app writes
+present_letterbox into the game's own file in Xenia, config/<title ID>.config.toml, never while Xenia runs.
+
 Changelog: 29-11-2026 13:43:11
 
 Release 1.13.1.

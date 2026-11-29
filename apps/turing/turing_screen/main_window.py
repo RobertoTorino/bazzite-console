@@ -23,7 +23,7 @@ from bazzite_console_core import window_title
 from bazzite_console_core.sensors import Sensors
 from bazzite_console_core.settings import SettingsStore, restore_geometry, save_geometry
 from bazzite_console_core.theme import ACCENT
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
 
 from . import APP_NAME, INFO, LOGO_PATH, __version__, access, autostart, network, render, runner, screen, weather
@@ -157,8 +157,10 @@ class MainWindow(QWidget):
 
         self.weather_job = UpdateChecker(self)
         self.weather_job.finished.connect(self._weather_done)
+        self.weather_job.failed.connect(self._weather_job_failed)
         self.search_job = UpdateChecker(self)
         self.search_job.finished.connect(self._search_done)
+        self.search_job.failed.connect(self._search_job_failed)
         self.weather_timer = QTimer(self, interval=weather.INTERVAL_S * 1000)
         self.weather_timer.timeout.connect(self.update_weather)
         self.weather_timer.start()
@@ -551,6 +553,10 @@ class MainWindow(QWidget):
         self.search_button.setEnabled(False)
         self.weather_status.setText(f"Looking for {name}…")
 
+    def _search_job_failed(self, error: BaseException) -> None:
+        """search_job's job raised (in the app's log): said through _search_done's failure path."""
+        self._search_done(weather.WeatherError(failure_text(error)))
+
     def _search_done(self, result) -> None:
         self.search_button.setEnabled(True)
         if isinstance(result, weather.WeatherError):
@@ -583,6 +589,10 @@ class MainWindow(QWidget):
         if self.place is None or "weather" not in self.shown_tiles():
             return
         self.weather_job.start(_job(weather.current, self.place, self.fetch))
+
+    def _weather_job_failed(self, error: BaseException) -> None:
+        """weather_job's job raised (in the app's log): said through _weather_done's failure path."""
+        self._weather_done(weather.WeatherError(failure_text(error)))
 
     def _weather_done(self, result) -> None:
         if isinstance(result, weather.WeatherError):

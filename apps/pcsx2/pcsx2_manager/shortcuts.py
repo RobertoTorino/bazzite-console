@@ -24,6 +24,7 @@ RUN = "~/.local/bin/ps5-pcsx2-run"
 RUN_NAME = "ps5-pcsx2-run"
 TAGS = ("PS2", "PCSX2 Manager")
 PREFIX = f"[{TAGS[0]}] "    # before each name, so the same title on another system or on Steam itself is told apart
+ARGUMENTS = ("-nogui", "-fullscreen", "--")  # before the game: PCSX2 alone, full screen
 COVERS = covers.ALL         # from SteamGridDB: all four, in place of the drawn ones
 
 
@@ -32,7 +33,12 @@ def launch_options(game: Game) -> str:
     single quotes instead."""
     path = str(game.file)
     quoted = f'"{path}"' if not any(c in path for c in '"$`\\') else shlex.quote(path)
-    return f"-nogui -fullscreen -- {quoted}"
+    return f"{' '.join(ARGUMENTS)} {quoted}"
+
+
+def arguments(game: Game) -> list[str]:
+    """The run wrapper's arguments for *game*, as its shortcut passes them (Start game starts it so too)."""
+    return [*ARGUMENTS, str(game.file)]
 
 
 def _file(item: dict) -> str:

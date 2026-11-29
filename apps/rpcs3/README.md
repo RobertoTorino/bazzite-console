@@ -13,7 +13,7 @@ performance vary by title and are not guaranteed on this hardware.
 
 How to install and use it: [PS5 RPCS3 Manager in the wiki](https://robertotorino.github.io/bazzite-console/apps/rpcs3/).
 
-Select a game in **Your games** and use **Start game** to launch its existing Steam shortcut. Press Escape or the controller’s B/back button to close the active window or dialog. Firmware installation results are read from the RPCS3 log.
+Select a game in **Your games** and use **Start game** to start it directly, or **Start in Steam** to start its Steam shortcut. Press Escape or the controller’s B/back button to close the active window or dialog. Firmware installation results are read from the RPCS3 log.
 
 ## Disclaimer
 

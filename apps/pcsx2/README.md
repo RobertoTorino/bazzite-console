@@ -8,12 +8,13 @@
 # PS5 PCSX2 Manager
 
 PS5 PCSX2 Manager installs and configures [PCSX2](https://pcsx2.net) on **Bazzite** running on PlayStation 5 hardware.
-It manages PS2 BIOS files, game folders, Steam entries, emulator settings, per-game display options, and memory
-cards. Game compatibility and performance vary by title and are not guaranteed on this hardware.
+It manages PS2 BIOS files, game folders, Steam entries, per-game display options, and memory cards. PCSX2's own
+window holds its settings. Game compatibility and performance vary by title and are not guaranteed on this hardware.
 
 How to install and use it: [PS5 PCSX2 Manager in the wiki](https://robertotorino.github.io/bazzite-console/apps/pcsx2/).
 
-Select a game in **Your games** and use **Start game** to launch its existing Steam shortcut. Press Escape or the controller’s B/back button to close the active window or dialog.
+Select a game in **Your games** and use **Start game** to start it directly, or **Start in Steam** to start its Steam
+shortcut. Press Escape or the controller’s B/back button to close the active window or dialog.
 
 ## Disclaimer
 

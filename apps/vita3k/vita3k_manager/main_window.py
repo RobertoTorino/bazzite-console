@@ -2,19 +2,20 @@
 """The main window, built as PS5 RPCS3 Manager's (owner, 07-11-2026: PS5 RPCS3 Manager's design is every manager's): the header
 with the Refresh pill and the state boxes, a row of action pills (Install and Uninstall for Vita3K, Install for the
 games), the state of each (Vita3K, the PS Vita firmware, the games) in a line, then the tabs: the games Vita3K has
-installed, each with a box for Steam; Vita3K's settings (core's settings_page over vita3k_settings); the saves it keeps
-(Memory cards, saves_page.py); and the app's log, with Clear logs beside it. Downloading Vita3K, asking GitHub for a
+installed, each with a box for Steam and its Screen setting; the saves it keeps (Memory cards, saves_page.py); and the
+app's log, with Clear logs beside it. Downloading Vita3K, asking GitHub for a
 newer one, installing the firmware or a package through Vita3K and changing Steam's files run off the GUI thread;
 nothing here needs root. The look is the app's own blue (style.py).
 
 A game runs from Steam: the tab beside Your games, Start game, starts the chosen one there (owner, 12-11-2026).
-Vita3K's own window (Vita3K settings, under the games) stays for what the Settings tab does not set. What the window
-says it also writes to the app's log (core's applog), shown in the View logs tab.
+Since 29-11-2026 (owner) Start game starts it directly, without Steam, and Start in Steam through Steam; the Settings
+tab went, and Vita3K's own window (Vita3K settings, under the games) has its settings. What the window says it also
+writes to the app's log (core's applog), shown in the View logs tab.
 
 The owner's order of 20-11-2026, PS5 shadPS4 Manager's, replaces the one above: the header's pills are Vita3K's (its
 version, Install, Uninstall) and Refresh; the row under them the games' pills and Available in Steam, with Play
 time where the emulator counts it; then two columns, the state lines and the installed version beside them; then the
-tabs, Memory cards before Settings and the log's as View logs."""
+tabs, with the log's as View logs."""
 
 from __future__ import annotations
 
@@ -26,14 +27,14 @@ from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer
 from PyQt6.QtGui import QCloseEvent, QResizeEvent
-from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView,
-                             QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox, QPushButton,
-                             QScrollArea, QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout,
+from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog, QGridLayout, QHBoxLayout,
+                             QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QMessageBox,
+                             QPushButton, QSizePolicy, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout,
                              QWidget)
 
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core import keep
+from bazzite_console_core import keep, processes
 from bazzite_console_core import builds
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
@@ -41,12 +42,11 @@ from bazzite_console_core.keep_dialog import KeepDialog
 from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.settings_page import SettingsPage
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker
+from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, shortcuts, style,
-               userdata, vita3k_settings)
+               userdata)
 from .games import Game, installed, names
 from .saves_page import SavesPage
 
@@ -55,16 +55,18 @@ INSTALL_WATCH_MS = 2000
 INSTALL_WATCH_LIMIT = 300               # checks, so 10 minutes: Vita3K's own window does the installing
 INSTALL_TIMEOUT = 900                   # seconds for Vita3K to install a firmware file or a package without a window
 STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
-START_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_TIP = "Start the game chosen under Your games directly, without Steam"
+START_STEAM_TIP = "Start the game chosen under Your games through Steam, as its shortcut in Steam does"
+START_WAIT = 30                         # seconds Start game waits for Vita3K to run
 EXIT_TIP = "End Vita3K at once, with no question. A game that is running ends without saving"
 CLEAR_TIP = "Empty the app's log file, with the older ones kept beside it, and the View logs tab"
 STEAM_ON = "Steam runs and is signed in. The games in Steam can start."
 STEAM_OFF = "Steam does not run or is not signed in. Start Steam and sign in before you start a game."
 STEAM_URL = "steam://open/games"        # Steam's library; Steam starts when it does not run
-STEAM, GAME, SERIAL, VERSION, FOLDER = range(5)             # the table's columns
+STEAM, GAME, SERIAL, VERSION, FOLDER, SCREEN = range(6)     # the table's columns
 WIDTH = 900                             # the window opens this wide, and is never narrower (owner, 18-11-2026)
 HEIGHT = 606                            # the window opens this high (owner, 18-11-2026); it was 800
-GAMES, START, SAVES, SETTINGS, LOG = range(5)               # the tabs
+GAMES, START, START_STEAM, SAVES, LOG = range(5)            # the tabs
 # The emulator's line: the state alone, the same words in every manager (owner, 07-11-2026); the version and the
 # advice are in its tip.
 NOT_INSTALLED = "Not installed. Install it with the Install button."
@@ -109,7 +111,7 @@ class MainWindow(QMainWindow):
                  drives: Callable[[], list[Path]] = library.removable_drives, log_path: Path | None = None,
                  open_url=xdg_open,
                  devices: Path = controllers.DEVICES,
-                 steam_play=steam.play):
+                 steam_play=steam.play, game_start=processes.start):
         """*home*: where the app installs Vita3K; *vita3k_config*: Vita3K's settings folder (its config.yml says
         where its storage is); *steam_dir*: Steam's folder (None: looked up); *run*: the run wrapper the shortcuts
         start; *fetch*: the download; *steam_closed* and *steam_running*: closing Steam for a change and asking
@@ -119,7 +121,8 @@ class MainWindow(QMainWindow):
         home folder with the app's own folder, Games/Vita (library.fixed); *drives*: the removable drives looked at
         for one; *log_path*: the app's log file, as the View logs tab shows it (__main__ set it up); *open_url*: opens a
         URL on the desktop (the Steam link).
-        *steam_play*: starts a game by its Steam address and waits until it runs (Start game)."""
+        *steam_play*: starts a game by its Steam address and waits until it runs (Start in Steam); *game_start*:
+        starts a game directly, without Steam (Start game)."""
         super().__init__()
         self.setMinimumWidth(WIDTH)                     # never narrower (owner, 18-11-2026)
         self.resize(WIDTH, HEIGHT)
@@ -141,6 +144,7 @@ class MainWindow(QMainWindow):
         self.log_path = log_path or applog.log_file(APP_ID)
         self.open_url = open_url
         self.steam_play = steam_play
+        self.game_start = game_start
         self.devices = devices                          # the kernel's list of input devices, for the controller state
         self.controllers: list[str] | None = None       # the controllers last seen; None before the first look
         self.log = applog.logger(APP_ID)
@@ -148,6 +152,7 @@ class MainWindow(QMainWindow):
         self.newer: ReleaseInfo | None = None           # Vita3K's newest build, when newer than the pinned one
         self.release_check = UpdateChecker(self)        # apart from the worker: it runs while the window opens
         self.release_check.finished.connect(self._release_found)
+        self.release_check.failed.connect(self._release_check_failed)
         self.install_watch = QTimer(self)               # while Vita3K installs a game in its own window
         self.install_watch.setInterval(INSTALL_WATCH_MS)
         self.install_watch.timeout.connect(self._watch_install)
@@ -156,6 +161,7 @@ class MainWindow(QMainWindow):
         self.settings = Vita3kSettings(INFO, self)
         self.worker = UpdateChecker(self)            # one job at a time off the GUI thread
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.games: list[Game] = []
         self.in_steam: dict[str, str] = {}
         self.no_cover: set[str] = set()               # games in Steam not yet looked up on SteamGridDB, with a key
@@ -265,8 +271,8 @@ class MainWindow(QMainWindow):
         columns.addLayout(grid, 1)
         columns.addLayout(second, 1)
 
-        self.table = QTableWidget(0, 5)
-        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder"])
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(["In Steam", "Game title", "ID", "Version", "Folder", "Screen setting"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -276,7 +282,8 @@ class MainWindow(QMainWindow):
         head = self.table.horizontalHeader()
         for column, mode in enumerate((QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
                                        QHeaderView.ResizeMode.ResizeToContents,
-                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch)):
+                                       QHeaderView.ResizeMode.ResizeToContents, QHeaderView.ResizeMode.Stretch,
+                                       QHeaderView.ResizeMode.ResizeToContents)):
             head.setSectionResizeMode(column, mode)
         self.table.itemChanged.connect(lambda _item: self._update_buttons())
         self.table.itemSelectionChanged.connect(self._update_buttons)
@@ -287,8 +294,7 @@ class MainWindow(QMainWindow):
         self.exit_button.clicked.connect(self.on_exit_vita3k)
         self.show_exit()
         self.vita3k_button = QPushButton("Vita3K settings")
-        self.vita3k_button.setToolTip("Open Vita3K's own window for what the Settings tab does not set: its other "
-                                      "settings, the controls and its game list")
+        self.vita3k_button.setToolTip("Open Vita3K's own window: its settings, the controls and its game list")
         self.vita3k_button.clicked.connect(self.on_open_vita3k)
         self.covers_button = QPushButton("Steam artwork…")
         self.covers_button.setToolTip("The SteamGridDB API key, one for the whole suite: with it, Update Steam "
@@ -297,10 +303,12 @@ class MainWindow(QMainWindow):
         self.steam_button = style.primary_button("Update Steam", STEAM_TIP)
         self.steam_button.clicked.connect(self.on_update_steam)
         buttons = QHBoxLayout()
-        # What the boxes and Start game do, behind an info symbol (owner, 18-11-2026, in place of a line of text)
-        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. When the Start game button "
-                                     f"is clicked the game starts from {style.link(self, STEAM_URL, 'Steam')}.",
-                                     "About the games and Steam")
+        # What the boxes, Screen setting and Start game do, behind an info symbol (owner, 18-11-2026, in place of a
+        # line of text)
+        self.steam_info = InfoButton("A checkmark before a game adds the game to Steam. Screen setting sets how it "
+                                     "fills the screen. When you click Start in Steam, the game starts from "
+                                     f"{style.link(self, STEAM_URL, 'Steam')}. Start game starts it directly, "
+                                     "without Steam.", "About the games and Steam")
         self.steam_info.opens = lambda _url: self.open_steam()      # the app opens Steam itself (open_steam)
         buttons.addWidget(self.steam_info)
         buttons.addStretch(1)
@@ -314,11 +322,6 @@ class MainWindow(QMainWindow):
         games.addWidget(self.table, 1)
         games.addLayout(buttons)
 
-        self.settings_page = SettingsPage("Vita3K", vita3k_settings.SETTINGS,
-                                          lambda: vita3k_settings.read_settings(self.vita3k_config),
-                                          lambda setting, value: vita3k_settings.write_setting(self.vita3k_config,
-                                                                                               setting, value),
-                                          self.vita3k_running, log=self.log)
         # View logs (owner, 26-11-2026): the app's own log or what Vita3K printed, chosen above it (core's
         # log_page)
         self.log_page = LogPage(APP_NAME, "Vita3K", self.log_path,
@@ -330,21 +333,16 @@ class MainWindow(QMainWindow):
         self.tabs.tabBar().setExpanding(True)
         self.tabs.tabBar().setDrawBase(False)           # no line over the tabs, which that mode draws
         self.tabs.addTab(games_page, "Your games")
-        # Start game (owner, 12-11-2026): a tab that is a button, which starts the chosen game in Steam; beside
-        # Your games, where the game is chosen (owner, 18-11-2026)
+        # Start game (owner, 12-11-2026): a tab that is a button, beside Your games, where the game is chosen (owner,
+        # 18-11-2026). It starts the chosen game directly, and Start in Steam through Steam (owner, 29-11-2026: as
+        # PS5 KytyPS5 Manager's, in the place of the Settings tab; Vita3K's own window has its settings).
         self.start_tab = ActionTab(self.tabs, "Start game", START_TIP, self.on_start_game)
-        # The Settings tab scrolls when it is higher than the window (owner, 18-11-2026): it never makes the window
-        # higher than it opens.
-        self.settings_scroll = QScrollArea()
-        self.settings_scroll.setWidgetResizable(True)
-        self.settings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        self.settings_scroll.setWidget(self.settings_page)
+        self.steam_tab = ActionTab(self.tabs, "Start in Steam", START_STEAM_TIP, self.on_start_in_steam)
         # Memory cards (owner, 18-11-2026): the saves Vita3K keeps, each under its game's title (saves_page.py)
         self.saves_page = SavesPage(lambda: self.vita_fs, lambda: {g.name: g.title for g in self.games},
                                     self.vita3k_running, self.log)
         self.tabs.addTab(self.saves_page, "Memory cards")
-        # Memory cards before Settings, and the log's tab is View logs (owner, 20-11-2026)
-        self.tabs.addTab(self.settings_scroll, "Settings")
+        # The log's tab is View logs (owner, 20-11-2026)
         self.tabs.addTab(self.log_page, "View logs")
         # Clear logs (owner, 18-11-2026): beside the View logs tab, a tab that is a button and empties the log
         self.clear_tab = ActionTab(self.tabs, "Clear logs", CLEAR_TIP, self.on_clear_logs)
@@ -421,7 +419,6 @@ class MainWindow(QMainWindow):
                      for key, extra in self.doubles.items()]
             self.say(f"In Steam more than once: {', '.join(names)}. Update Steam leaves one of each.", ok=False)
         self._doubles_said = dict(self.doubles)
-        self.settings_page.load()
         self.saves_page.load()
 
     def prepare_vita3k(self) -> None:
@@ -574,6 +571,10 @@ class MainWindow(QMainWindow):
         else:
             self.pill.set_status("Ready", "ok", "Vita3K and its firmware are installed and games were found.")
 
+    def _release_check_failed(self, _error: BaseException) -> None:
+        """release_check's check raised (in the app's log): quiet, as when it finds nothing."""
+        self._release_found(None)
+
     def _release_found(self, release: ReleaseInfo | None) -> None:
         self.newer = release
         if release is not None:
@@ -595,8 +596,33 @@ class MainWindow(QMainWindow):
             for column, text in ((GAME, game.title), (SERIAL, game.title_id), (VERSION, game.version),
                                  (FOLDER, str(game.folder))):
                 self.table.setItem(row, column, QTableWidgetItem(text))
+            self.table.setCellWidget(row, SCREEN, self._screen_box(game))
         self.table.blockSignals(False)
         self._update_buttons()
+
+    def _screen_box(self, game: Game) -> QComboBox:
+        """How the game fills the screen: the PS Vita's picture with its own shape, or stretched to fill the window;
+        kept in the game's own settings in Vita3K (owner, 29-11-2026: as PS5 RPCS3 Manager's)."""
+        box = QComboBox()
+        for key, text in userdata.SCREENS.items():
+            box.addItem(text, key)
+        box.setCurrentIndex(max(box.findData(userdata.read_screen(self.vita3k_config, game.name)), 0))
+        box.setToolTip("As the PS Vita: the PS Vita's picture shape, with borders where the screen is wider. "
+                       "Fill screen: the picture stretched to fill the window.")
+        box.currentIndexChanged.connect(lambda _index, g=game, b=box: self.set_screen(g, b.currentData()))
+        return box
+
+    def set_screen(self, game: Game, screen: str) -> None:
+        if self.vita3k_running():
+            self.say("Vita3K is running: close it first, then change the screen setting.", ok=False)
+            self._fill_table()
+            return
+        try:
+            userdata.write_screen(self.vita3k_config, game.name, screen)
+        except OSError as error:
+            self.say(f"{game.title}'s screen was not changed: {error}", ok=False)
+            return
+        self.say(f"{game.title}: {userdata.SCREENS[screen]}.")
 
     def ticked(self) -> list[Game]:
         return [g for row, g in enumerate(self.games)
@@ -650,6 +676,10 @@ class MainWindow(QMainWindow):
             self.running.setText(text)
             self.log.info(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True)))
 
     def _job_done(self, result: tuple[bool, str]) -> None:
         ok, message = result[0], private(result[1])     # a path in an error: the user's folders as ~
@@ -894,14 +924,47 @@ class MainWindow(QMainWindow):
         self._start(f"Deleting {title}…", job)
 
     def on_start_game(self) -> None:
-        """The Start game tab (owner, 12-11-2026): the chosen game started through Steam, as its shortcut there
-        starts it (steam://rungameid/ with the shortcut's number). Off the window's thread, with core's play(): a
-        Steam that does not run is started and waited for before the game's address is given, and the line says
-        the game runs only once Vita3K does (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam, started with
-        the address, came up and never started the game)."""
+        """The Start game tab (owner, 29-11-2026, as PS5 KytyPS5 Manager's): the chosen game started directly,
+        without Steam, with the launch line of its Steam shortcut (core's processes.start). Off the window's thread,
+        the line says the game runs once Vita3K does."""
         game = self.chosen()
         if game is None:
-            self.say("Choose a game under Your games first: Start game starts the chosen one in Steam.", ok=False)
+            self.say("Choose a game under Your games first: Start game starts the chosen one.", ok=False)
+            return
+        if self.worker.running:
+            self.say("Wait until what runs now has finished, then start the game.", ok=False)
+            return
+        if not self.version:
+            self.say("Install Vita3K first: Start game starts the game in it.", ok=False)
+            return
+        if self.vita3k_running():
+            self.say(RUNNING_START, ok=False)
+            return
+        command = self.vita3k_command("--frontend", "sdl", "-r", game.name)
+        start, started, title = self.game_start, self.vita3k_running, game.title
+
+        def job() -> tuple[bool, str]:
+            try:
+                start(command)
+            except OSError as error:
+                return False, f"{title} was not started: {error}"
+            for _ in range(START_WAIT):
+                if started():
+                    return True, f"{title} runs, started directly."
+                time.sleep(1)
+            return False, (f"{title} did not start within {START_WAIT} seconds. The emulator log under View logs "
+                           "says why.")
+        self._start(f"Starting {title}…", job)
+
+    def on_start_in_steam(self) -> None:
+        """The Start in Steam tab (Start game until 29-11-2026; owner, 12-11-2026): the chosen game started through
+        Steam, as its shortcut there starts it (steam://rungameid/ with the shortcut's number). Off the window's
+        thread, with core's play(): a Steam that does not run is started and waited for before the game's address is
+        given, and the line says the game runs only once Vita3K does (owner, 20-11-2026, first in PS5 shadPS4
+        Manager: Steam, started with the address, came up and never started the game)."""
+        game = self.chosen()
+        if game is None:
+            self.say("Choose a game under Your games first: Start in Steam starts the chosen one in Steam.", ok=False)
             return
         if self.worker.running:
             self.say("Wait until what runs now has finished, then start the game.", ok=False)

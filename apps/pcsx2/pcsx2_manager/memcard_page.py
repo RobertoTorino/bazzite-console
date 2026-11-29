@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog,
 
 from bazzite_console_core import window_title
 from bazzite_console_core.theme import surface_style
-from bazzite_console_core.updates import UpdateChecker
+from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import hint_label
 
 from . import memcard_icon, memcards, pcsx2_settings, style
@@ -90,10 +90,13 @@ class MemcardPage(QWidget):
         self.cards: list[Card] = []
         self.worker = UpdateChecker(self)               # one change or check at a time
         self.worker.finished.connect(self._job_done)
+        self.worker.failed.connect(self._worker_failed)
         self.pictures = UpdateChecker(self)             # the selected save's icon, apart from the changes
         self.pictures.finished.connect(self._picture_done)
+        self.pictures.failed.connect(self._pictures_failed)
         self._picture_cache: dict[tuple[str, str, float], QPixmap | None] = {}
         self._picture_wanted: tuple[str, str, float] | None = None
+        self._picture_running: tuple[str, str, float] | None = None     # the save the running job draws
 
         self.card_combo = QComboBox()
         self.card_combo.setMinimumWidth(260)
@@ -340,7 +343,12 @@ class MemcardPage(QWidget):
                 return key, memcard_icon.render(*data) if data else None
             except Exception:                           # a picture never stops the window; "no picture" instead
                 return key, None
-        self.pictures.start(job)
+        if self.pictures.start(job):
+            self._picture_running = key
+
+    def _pictures_failed(self, _error: BaseException) -> None:
+        """pictures' check raised (in the app's log): quiet, as when it finds nothing."""
+        self._picture_done((self._picture_running, None))
 
     def _picture_done(self, result) -> None:
         key, image = result
@@ -381,6 +389,10 @@ class MemcardPage(QWidget):
             self.status.setStyleSheet("")
             self.status.setText(text)
             self._update_buttons()
+
+    def _worker_failed(self, error: BaseException) -> None:
+        """worker's job raised (in the app's log): said through _job_done's failure path."""
+        self._job_done((False, failure_text(error, log_tab=True), ""))
 
     def _job_done(self, result: tuple[bool, str, str]) -> None:
         ok, message, keep = result

@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window on folders made in a temp folder: the states before and after installing, the games in the table, the
 game folders, the plan for Steam, installing through the worker, Steam's shortcuts changed with a fake "close
-Steam", a newer Xenia build, the Settings and Log tabs, and the blue look of PS5 RPCS3 Manager's design."""
+Steam", a newer Xenia build, the Screen setting column, the More settings window, the Log tab, Start game and Start
+in Steam, and the blue look of PS5 RPCS3 Manager's design."""
 
 from __future__ import annotations
 
 import hashlib
+import sys
 import time
 from pathlib import Path
 
@@ -16,9 +18,9 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 from conftest import make_iso, make_package
 
 from bazzite_console_core import processes, steam
-from xenia_manager import emulator, shortcuts, style
+from xenia_manager import emulator, shortcuts, style, xenia_settings
 from xenia_manager.games import Game
-from xenia_manager.main_window import MainWindow
+from xenia_manager.main_window import RUNNING_SETTINGS, MainWindow
 
 
 @pytest.fixture
@@ -144,6 +146,22 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     window.close()
 
 
+def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
+    """A job that raises what it does not catch: the window says so and is free again; the app's log has it."""
+    def broken(*args, **kwargs):
+        raise RuntimeError("no network")
+    monkeypatch.setattr(emulator, "install", broken)
+    monkeypatch.setattr(sys, "excepthook", lambda *exc: None)      # the app's log takes it: not in a test
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window = _window(folders)
+    window.on_install()
+    _wait(window, qapp)
+    assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
+    assert "c62828" in window.running.styleSheet()
+    assert window.install_pill.isEnabled() and not window.worker.running
+    window.close()
+
+
 def test_a_failed_install_says_so(qapp, folders, monkeypatch):
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     window = _window(folders, fetch=lambda url, dest, progress=None: dest.write_bytes(b"other"))
@@ -189,8 +207,10 @@ def test_the_steam_link(qapp, folders):
     window.show()
     window.steam_info.click()
     label = window.steam_info.popup.findChild(QLabel)
-    assert re.sub(r"<[^>]+>", "", label.text()) == ("A checkmark before a game adds the game to Steam. When the Start "
-                                                    "game button is clicked the game starts from Steam.")
+    assert re.sub(r"<[^>]+>", "", label.text()) == (
+        "A checkmark before a game adds the game to Steam. When you click Start in Steam, the game starts from Steam. "
+        "Start game starts it directly, without Steam. Screen setting sets how a game fills the screen. Keep the "
+        "shape adds bars where the screen's shape differs. Fill screen stretches the picture.")
     assert ">Steam</a>" in label.text() and not label.openExternalLinks()
     label.linkActivated.emit("steam://open/games")
     assert opened == ["steam://open/games"] and "Steam was opened." in window.output.toPlainText()
@@ -281,7 +301,7 @@ def test_the_blue_look(qapp, folders):
         assert style.HOVER_SHEEN in sheet and style.BLUE_TINT not in sheet
     assert "QTabBar::tab" in window.styleSheet() and "QComboBox" in window.styleSheet()
     assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["Your games", "Start game",
-                                                                            "Memory cards", "Settings",
+                                                                            "Start in Steam", "Memory cards",
                                                                             "View logs", "Clear logs"]
     window.show()
     qapp.processEvents()
@@ -353,9 +373,8 @@ def test_the_blueprint_layout(qapp, folders):
     bar = window.tabs.tabBar()
     assert window.width() == 900 == window.minimumWidth()
     assert window.centralWidget().minimumSizeHint().width() <= 900 and window.height() == 606
-    assert window.tabs.widget(3) is window.settings_scroll                      # the Settings tab scrolls: no higher
-    assert window.settings_scroll.widget() is window.settings_page and window.settings_scroll.widgetResizable()
-    assert window.tabs.tabText(2) == "Memory cards" and window.tabs.widget(2) is window.saves_page
+    assert window.tabs.tabText(3) == "Memory cards" and window.tabs.widget(3) is window.saves_page
+    assert not hasattr(window, "settings_page") and not hasattr(window, "settings_scroll")    # a button now
     assert not hasattr(window, "time_box")
     assert bar.count() == 6 and len({bar.tabRect(i).width() for i in range(6)}) <= 2    # equal but for a pixel
     assert not bar.drawBase()
@@ -458,35 +477,104 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     window.close()
 
 
-def test_the_settings_tab(qapp, folders, tmp_path):
-    """The Settings tab holds Xenia's settings in the app (core's settings_page): Xenia's defaults while there is no
-    file, a change written into Xenia's own folder at once, and nothing while Xenia runs."""
+def test_more_settings(qapp, folders, tmp_path, monkeypatch):
+    """More settings (owner, 29-11-2026: the Settings tab became a button beside Xenia settings) opens the settings
+    Xenia's own window does not have, in core's SettingsDialog: Xenia's defaults while there is no file, a change
+    written into Xenia's own folder at once, and nothing while Xenia runs."""
+    from bazzite_console_core.settings_page import SettingsDialog
     xenia_home = tmp_path / "Xenia"
     running = [False]
     window = _window(folders, xenia_home=xenia_home, xenia_running=lambda: running[0])
-    page = window.settings_page
-    assert window.tabs.widget(3).widget() is page and page.widgets["gpu"].currentText() == "Automatic (Vulkan)"
-    assert page.widgets["letterbox"].isChecked() and page.widgets["license"].currentData() == "0"
-    page.widgets["scale"].setCurrentIndex(page.widgets["scale"].findData("2"))
-    text = (xenia_home / emulator.CONFIG).read_text()
-    assert "draw_resolution_scale_x = 2" in text and "draw_resolution_scale_y = 2" in text
-    assert page.status.text() == "Resolution scale: 2x (1440p)."
-    running[0] = True
-    page.widgets["mute"].setChecked(True)
-    assert "mute" not in (xenia_home / emulator.CONFIG).read_text() and "Xenia is running" in page.status.text()
+    assert window.more_button.text() == "More settings" and window.more_button.isEnabled()
+    assert "Xenia's own window does not have" in window.more_button.toolTip()
+    opened = []
+
+    def exec_(dialog):
+        opened.append(dialog)
+        page = dialog.page
+        assert "antialiasing" not in page.widgets and "scaling" not in page.widgets
+        assert page.widgets["gpu"].currentText() == "Automatic (Vulkan)"
+        assert page.widgets["letterbox"].isChecked() and page.widgets["license"].currentData() == "0"
+        page.widgets["scale"].setCurrentIndex(page.widgets["scale"].findData("2"))
+        text = (xenia_home / emulator.CONFIG).read_text()
+        assert "draw_resolution_scale_x = 2" in text and "draw_resolution_scale_y = 2" in text
+        assert page.status.text() == "Resolution scale: 2x (1440p)."
+        running[0] = True
+        page.widgets["mute"].setChecked(True)
+        assert "mute" not in (xenia_home / emulator.CONFIG).read_text() and "Xenia is running" in page.status.text()
+        return 0
+    monkeypatch.setattr(SettingsDialog, "exec", exec_)
+    window.more_button.click()
+    assert len(opened) == 1 and opened[0].windowTitle().endswith("More settings")
     window.close()
 
 
-def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
-    """The Start game tab (owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your
-    games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or with one
-    that is not in Steam yet, it says what to do first and starts nothing."""
+def test_each_games_screen(qapp, folders, tmp_path):
+    """The Screen setting column (owner, 29-11-2026): Keep the shape or Fill screen, in the game's own file in Xenia
+    (config/<title ID>.config.toml); Xenia's own file's value for a game without one; off for a game whose title ID
+    the app cannot read; nothing written while Xenia runs."""
+    xenia_home = tmp_path / "Xenia"
+    running = [False]
+    window = _window(folders, xenia_home=xenia_home, xenia_running=lambda: running[0])
+    assert window.table.horizontalHeaderItem(5).text() == "Screen setting"
+    rows = {g.title: r for r, g in enumerate(window.games)}
+    disc = window.table.cellWidget(rows["One"], 5)                          # an ISO: no title ID read
+    assert not disc.isEnabled() and "title ID" in disc.toolTip()
+    box = window.table.cellWidget(rows["Two"], 5)
+    assert [box.itemText(i) for i in range(box.count())] == ["Keep the shape", "Fill screen"]
+    assert box.isEnabled() and box.currentData() == xenia_settings.KEEP
+    path = xenia_settings.game_config(xenia_home, window.games[rows["Two"]].title_id)
+    box.setCurrentIndex(box.findData(xenia_settings.FILL))
+    assert path.read_text() == "[Display]\npresent_letterbox = false\n"
+    assert window.running.text() == "Two: Fill screen."
+    assert not (xenia_home / emulator.CONFIG).exists()                     # Xenia's own file left alone
+    running[0] = True
+    box = window.table.cellWidget(rows["Two"], 5)
+    box.setCurrentIndex(box.findData(xenia_settings.KEEP))
+    assert window.running.text() == f"Two's screen setting was not changed. {RUNNING_SETTINGS}"
+    assert path.read_text() == "[Display]\npresent_letterbox = false\n"
+    assert window.table.cellWidget(rows["Two"], 5).currentData() == xenia_settings.FILL
+    window.close()
+
+
+def test_start_game_starts_the_chosen_game_directly(qapp, folders):
+    """Start game (owner, 29-11-2026, as BC-250 KytyPS5 Manager's) runs the run wrapper with what the game's shortcut
+    in Steam gives it, not through Steam, and waits until Xenia runs; a game need not be in Steam."""
+    started: list[list[str]] = []
+    window = _window(folders, game_start=started.append)
+    tabs, start = window.tabs, window.start_tab.index
+    assert start == 1 and tabs.tabText(start) == "Start game" and "without Steam" in tabs.tabToolTip(start)
+    window.table.clearSelection()
+    tabs.tabBarClicked.emit(start)                                           # no game chosen
+    assert window.running.text() == "Choose a game under Your games first: Start game starts the chosen one."
+    window.table.selectRow(0)
+    window.on_start_game()
+    assert window.running.text() == "Install Xenia first: Start game starts the game in it."
+    _install(folders["home"])
+    window.refresh()
+    window.table.selectRow(0)
+    window.xenia_running = lambda: bool(started)
+    game = window.chosen()
+    window.on_start_game()
+    _wait(window, qapp)
+    assert started == [[str(folders["run"]), "--fullscreen=true", str(game.file)]]
+    assert window.running.text() == f"{game.title} runs, started directly."
+    window.on_start_game()
+    assert window.running.text() == "Xenia is running: close it first, then start the game."
+    assert len(started) == 1
+    window.close()
+
+
+def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monkeypatch):
+    """The Start in Steam tab (Start game until 29-11-2026), a tab that is a button: a click starts the game chosen
+    under Your games through Steam, by its shortcut's number, and the open tab stays open. Without a chosen game, or
+    with one that is not in Steam yet, it says what to do first and starts nothing."""
     _install(folders["home"])
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     opened = []
     window = _window(folders, open_url=lambda url: opened.append(url) or True)
-    tabs, start = window.tabs, window.start_tab.index
-    assert start == 1 and tabs.tabText(start) == "Start game" and "Steam" in tabs.tabToolTip(start)
+    tabs, start = window.tabs, window.steam_tab.index
+    assert start == 2 and tabs.tabText(start) == "Start in Steam" and "Steam" in tabs.tabToolTip(start)
     window.table.clearSelection()
     tabs.tabBarClicked.emit(start)                                           # no game chosen
     assert opened == [] and window.running.text().startswith("Choose a game under Your games first")
@@ -500,7 +588,7 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     _wait(window, qapp)
     window.table.selectRow(1)
     (name,) = shortcuts.in_steam(folders["steam_dir"]).values()
-    tabs.setCurrentIndex(2)
+    tabs.setCurrentIndex(3)
     tabs.tabBarClicked.emit(start)                                           # a click on the tab
     tabs.setCurrentIndex(start)                                              # as the click goes on to select it
     assert window.running.text().startswith(f"Starting {title} through Steam")      # off the window's thread
@@ -508,10 +596,10 @@ def test_start_game_starts_the_chosen_game_through_steam(qapp, folders, monkeypa
     assert opened == [steam.play_url(steam.appid(f'"{folders["run"]}"', name))]
     assert opened[0].startswith("steam://rungameid/")
     assert window.running.text() == f"{title} runs, started through Steam."
-    assert tabs.currentIndex() == 2                                          # Memory cards is still open
+    assert tabs.currentIndex() == 3                                          # Memory cards is still open
     window.table.selectRow(1)
     window.open_url = lambda url: False
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: xdg-open is missing."
     window.close()
@@ -568,8 +656,8 @@ def test_the_version_pill(qapp, folders, monkeypatch):
     window.close()
 
 
-def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
-    """Start game with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
+def test_start_in_steam_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypatch):
+    """Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never
     started, while the line said it did): Steam is started and waited for before the game's address is given, and
     what went wrong is said. While Xenia runs, no second one is started."""
     _install(folders["home"])
@@ -584,7 +672,7 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
     _wait(window, qapp)
     window.table.selectRow(0)
     title = window.chosen().title
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert ran == [steam.start_command()] and len(opened) == 1
     assert window.running.text() == f"{title} runs, started through Steam."
@@ -593,12 +681,12 @@ def test_start_game_waits_for_a_steam_that_does_not_run(qapp, folders, monkeypat
         raise steam.SteamError("Steam did not start within 120 seconds.")
     window.steam_play = never
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     _wait(window, qapp)
     assert window.running.text() == f"{title} was not started: Steam did not start within 120 seconds."
     window.xenia_running = lambda: True
     window.table.selectRow(0)
-    window.on_start_game()
+    window.on_start_in_steam()
     assert window.running.text() == "Xenia is running: close it first, then start the game."
     window.close()
 
