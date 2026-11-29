@@ -86,8 +86,8 @@ launch = [["Open", "~/.local/bin/ps5-shadps4-manager"]]
 [apps.datstation]
 name = "PS5 DatStation"
 summary = "Play a PlayStation quiz and explore console history, system versions, region codes, manuals, and news."
-tag = "ps5-datstation-v1.12.0"
-sha256 = "d23a41ff81c60819807f046d500db56ce3a4ba91455e8a1f2ea0256a1c1a1740"
+tag = "ps5-datstation-v1.13.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
