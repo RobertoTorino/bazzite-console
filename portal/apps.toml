@@ -8,8 +8,8 @@
 [apps.board]
 name = "PS5 Board Test"
 summary = "Read-only system details for PlayStation 5 hardware running Bazzite."
-tag = "ps5-board-v0.18.0"
-sha256 = "02bd63e9a0b7e70b2205d07d9d4b0eb046ac47353ed7cab0565d1914f8615bed"
+tag = "ps5-board-v0.18.1"
+sha256 = ""
 required = true
 changes_board = false
 category = "sustainable"
@@ -86,8 +86,8 @@ launch = [["Open", "~/.local/bin/ps5-shadps4-manager"]]
 [apps.datstation]
 name = "PS5 DatStation"
 summary = "Play a PlayStation quiz and explore console history, system versions, region codes, manuals, and news."
-tag = "ps5-datstation-v1.14.0"
-sha256 = "91eb1d8dbef5cdedac6972076d2aefa5cc894b9b2c1a847a630d5bc76b4de169"
+tag = "ps5-datstation-v1.14.1"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -205,8 +205,8 @@ launch = [["Open", "~/.local/bin/ps5-ssd-check"]]
 [apps.overlay]
 name = "PS5 System Overlay"
 summary = "A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values."
-tag = "ps5-overlay-v1.12.1"
-sha256 = "4fe8bd3c69b4295f92740691fa0ea500d72defd61ecb6ae48e93013ba0614382"
+tag = "ps5-overlay-v1.12.2"
+sha256 = ""
 required = false
 changes_board = false
 category = "sustainable"
@@ -218,8 +218,8 @@ launch = [["Open", "~/.local/bin/ps5-system-overlay"]]
 [apps.fan]
 name = "PS5 Fan Controller"
 summary = "The PS5's temperatures and fan, and a thermal guard that warns, cools and shuts down cleanly at a critical temperature."
-tag = "ps5-fan-v3.0.0"
-sha256 = "ff803735fcd2faa8304c45f23ed1dec422f22f0b888c4ffe01d4f365cff16c29"
+tag = "ps5-fan-v3.0.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -241,8 +241,8 @@ launch = [["Open", "~/.local/bin/ps5-fan-controller"]]
 [apps.compute]
 name = "PS5 CU Unlock"
 summary = "Tell bad CUs apart from an unstable CU unlock, and apply a tested unlock."
-tag = "ps5-compute-v1.4.0"
-sha256 = "6ee10df47803cb3ea332bafaddfed1420d456e4b43d25c47119336de54332a9d"
+tag = "ps5-compute-v1.4.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -266,8 +266,8 @@ launch = [["Open", "~/.local/bin/ps5-bisect-gui"]]
 [apps.cores]
 name = "PS5 Core Unlock"
 summary = "Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock."
-tag = "ps5-cores-v1.2.0"
-sha256 = "4c20fd20916833fb5a058845e24df49e2580d0630b867bd3e2b2910691878412"
+tag = "ps5-cores-v1.2.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -290,8 +290,8 @@ launch = [["Open", "~/.local/bin/ps5-cores-bisect-gui"]]
 [apps.gpu]
 name = "PS5 GPU Manager"
 summary = "Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups."
-tag = "ps5-gpu-v0.2.0"
-sha256 = "5a4f1f0393d88ae3ab81688e714d25adb97e28d177c992b5d7cab56a046dc3d8"
+tag = "ps5-gpu-v0.2.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
