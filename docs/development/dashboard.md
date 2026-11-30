@@ -318,7 +318,8 @@ The app remembers the voice file, the silence level, the background, the mix, th
 **Nexus Dependencies for PS5** (`dev/deps/`) lists the Python packages and external tools of the suite's apps installed on this
 machine, which apps and features use them, and what is missing or must be updated; **Fix** installs that. On top,
 it shows whether a Bazzite update waits for you and every update the machine has: Bazzite's image, the Flatpaks,
-Homebrew, Rust, the development venv and Prime95's mprime when it is in `~/mprime`. It runs from the checkout, like every development app; its catalog of the
+Homebrew, Rust, the development venv, Prime95's mprime when it is in `~/mprime` and Xtreme Download Manager when it
+is in `~/.local/opt/xdm-app`. It runs from the checkout, like every development app; its catalog of the
 suite is `dev/deps/nexus_deps/catalogs/bazzite-console.toml`. The catalog lists the programs that the portal, the
 apps and core run. Every app carries core, so core's programs count while any app is installed.
 
@@ -356,6 +357,12 @@ stays, since `uupd` still updates the Flatpaks, Homebrew and distroboxes.
 | Homebrew | `brew update`, then `brew outdated` (formulae and casks) | `brew upgrade` |
 | Rust | `rustup check` (the toolchains and rustup) | `rustup update` |
 | Python venv (.venv-linux) | `pip list --outdated` and a dry run of `requirements-dev.txt` | `pip install --upgrade` of the outdated packages within `requirements-dev.txt` |
+| Xtreme Download Manager, when it is in `~/.local/opt/xdm-app` | GitHub's latest release of `subhra74/xdm`, against the version in `lib/app/xdm-app.cfg` | `xdm_update.sh`: the release's Linux x64 archive, checked against GitHub's SHA-256, in place of the folder |
+
+Xtreme Download Manager (XDM) is no package. Its Linux release is one folder. Unpack the whole folder into
+`~/.local/opt/xdm-app` and link `~/.local/bin/xdm-app` to its `bin/xdm-app`. The card shows up when that folder is
+there. Quit XDM before **Update**, from its tray icon too. Update stops while XDM runs. XDM keeps its settings in
+`~/.local/share/xdm-app`, which Update leaves alone.
 
 **Update** on a card asks with its command and runs it in a window with its output; **Fix** runs every card's with
 the packages' and tools' fixes. A source whose tool is missing has no card; one that could not be checked (offline)

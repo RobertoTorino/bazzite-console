@@ -24,10 +24,10 @@ The categories are also the [portal's](../portal.md) categories: an app's tile i
 
 | Icon | Category | What it stands for |
 |---|---|---|
-| ![](../assets/categories/sustainable.webp){ .app-icon } | **Sustainable** | The board itself: test it, watch it and keep it cool, so it runs well for a long time. |
+| ![](../assets/categories/sustainable.webp){ .app-icon } | **Sustainable** | The board itself. Test it, watch it, check its drives and keep it cool, so it runs well for a long time. |
 | ![](../assets/categories/graphics.webp){ .app-icon } | **Graphics** | Better pictures in games: an upscaler put into the games that can use one. |
 | ![](../assets/categories/gaming.webp){ .app-icon } | **Gaming** | Playing: emulators, Remote Play with your consoles, and PlayStation trivia. |
-| ![](../assets/categories/utilities.webp){ .app-icon } | **Utilities** | Handy tools around the board: Bluetooth devices paired at boot, the controllers, a PlayStation camera as a webcam, the TV over HDMI-CEC, file transfer, the drives, small quickfixes, a USB status screen and a password generator. |
+| ![](../assets/categories/utilities.webp){ .app-icon } | **Utilities** | Handy tools around the board. They include Bluetooth devices paired at boot, the controllers, a PlayStation camera as a webcam and the TV over HDMI-CEC. Others cover file transfer, small quickfixes, a USB status screen and a password generator. |
 
 ## Apps by category
 
@@ -41,6 +41,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/cores.webp){ .app-icon } [PS5 Core Unlock](cores.md) | Sustainable |
 | ![](../assets/apps/gpu.webp){ .app-icon } [PS5 GPU Manager](gpu.md) | Sustainable |
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | Sustainable |
+| ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [PS5 Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/datstation.webp){ .app-icon } [PS5 DatStation](datstation.md) | Gaming |
 | ![](../assets/apps/pcsx2.webp){ .app-icon } [PS5 PCSX2 Manager](pcsx2.md) | Gaming |
@@ -56,7 +57,6 @@ Every app with its icon and its category.
 | ![](../assets/apps/controller.webp){ .app-icon } [PS5 Controller](controller.md) | Utilities |
 | ![](../assets/apps/cec.webp){ .app-icon } [PS5 CEC Manager](cec.md) | Utilities |
 | ![](../assets/apps/sftp.webp){ .app-icon } [PS5 SFTP Tools](sftp.md) | Utilities |
-| ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Utilities |
 | ![](../assets/apps/webcam.webp){ .app-icon } [PS5 Webcam](webcam.md) | Utilities |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | Utilities |
 | ![](../assets/apps/password.webp){ .app-icon } [PS5 Password Generator](password.md) | Utilities |

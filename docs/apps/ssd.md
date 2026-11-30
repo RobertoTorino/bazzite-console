@@ -194,7 +194,7 @@ The serial number shows only when you click its pill, and is never written to a 
 
 ## Install
 
-Install it from the portal (the **Utilities** tab), or from a checkout of the repository:
+Install it from the portal (the **Sustainable** tab), or from a checkout of the repository:
 
 ```bash
 apps/ssd/install.sh                         # the app, its launcher, a menu entry and a Desktop icon

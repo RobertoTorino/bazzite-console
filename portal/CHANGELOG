@@ -1,3 +1,12 @@
+Changelog: 30-11-2026 15:03:56
+
+Release 7.0.2.
+
+Changelog: 30-11-2026 14:24:34
+
+Fixed. SSD Check moves from the Utilities tab to the Sustainable tab.
+The Sustainable, Graphics and Utilities tabs and their tiles show the categories' new icons.
+
 Changelog: 30-11-2026 00:12:07
 
 Release 7.0.1. Pins ps5-board-v0.18.1, ps5-datstation-v1.14.1, ps5-overlay-v1.12.2, ps5-fan-v3.0.1, ps5-compute-v1.4.1, ps5-cores-v1.2.1, ps5-gpu-v0.2.1.

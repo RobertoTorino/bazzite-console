@@ -68,7 +68,7 @@ icons = ["apps/controller/images/ps5-controller"]
 tile = "portal/images/apps/controller.webp"
 
 [ssd]
-category = "utilities"
+category = "sustainable"
 icons = ["apps/ssd/images/ps5-ssd-check"]
 tile = "portal/images/apps/ssd.webp"
 

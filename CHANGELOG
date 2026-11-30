@@ -1,3 +1,15 @@
+Changelog: 30-11-2026 14:41:04
+
+Fixed. tools/text_check/words.txt knows Xtreme, the name of Xtreme Download Manager.
+
+Changelog: 30-11-2026 14:24:34
+
+Fixed. The Sustainable, Utilities and Graphics categories have new icons in icons/<category>/.
+Each comes from one 1024 px PNG, made into the four sizes: WebP, and PNG at 128 px.
+tools/sync_icons.py copied them to the categories' apps and the portal. Their CHANGELOGs say so.
+SSD Check moves to the Sustainable category in portal/apps.toml and icons/categories.toml.
+The wiki's App categories, the apps list, the navigation and the READMEs follow.
+
 Changelog: 29-11-2026 23:30:09
 
 Fixed. The Sustainable category has a new icon, a teal board in place of the steel one (icons/sustainable/, its

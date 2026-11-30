@@ -19,6 +19,7 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/compute.webp" width="20" height="20" alt=""/> **[PS5 CU Unlock](apps/compute)**: Tell bad CUs apart from an unstable CU unlock, and apply a tested unlock.
 - <img src="portal/images/apps/cores.webp" width="20" height="20" alt=""/> **[PS5 Core Unlock](apps/cores)**: Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock.
 - <img src="portal/images/apps/gpu.webp" width="20" height="20" alt=""/> **[PS5 GPU Manager](apps/gpu)**: Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups.
+- <img src="portal/images/apps/ssd.webp" width="20" height="20" alt=""/> **[PS5 SSD Check](apps/ssd)**: Inspect storage health and drive information when supported.
 
 **Graphics**: Graphics features and tools for games.
 
@@ -37,12 +38,11 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[PS5 Xenia Manager](apps/xenia)**: Install Xenia Canary for XBOX 360 games and add games to Game Mode.
 - <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[PS5 KytyPS5 Manager](apps/kytyps5)**: PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam.
 
-**Utilities**: Tools for files, peripherals, and storage.
+**Utilities**: Tools for files and peripherals.
 
 - <img src="portal/images/apps/sftp.webp" width="20" height="20" alt=""/> **[PS5 SFTP Tools](apps/sftp)**: Transfer files over SFTP and manage SSH servers on Bazzite hosts.
 - <img src="portal/images/apps/webcam.webp" width="20" height="20" alt=""/> **[PS5 Webcam](apps/webcam)**: Use a compatible PlayStation camera as a webcam.
 - <img src="portal/images/apps/controller.webp" width="20" height="20" alt=""/> **[PS5 Controller](apps/controller)**: Manage DualSense and DualSense Edge controllers.
-- <img src="portal/images/apps/ssd.webp" width="20" height="20" alt=""/> **[PS5 SSD Check](apps/ssd)**: Inspect storage health and drive information when supported.
 - <img src="portal/images/apps/cec.webp" width="20" height="20" alt=""/> **[PS5 CEC Manager](apps/cec)**: Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC.
 - <img src="portal/images/apps/bluetooth.webp" width="20" height="20" alt=""/> **[PS5 Bluetooth](apps/bluetooth)**: Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed.
 - <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[PS5 Quickfix](apps/quickfix)**: Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal and the boot command line. Always installed.

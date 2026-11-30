@@ -37,6 +37,7 @@ of it.
 | ![](../assets/apps/cores.webp){ .app-icon } [PS5 Core Unlock](cores.md) | Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock. |
 | ![](../assets/apps/gpu.webp){ .app-icon } [PS5 GPU Manager](gpu.md) | Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups. **Changes the board.** |
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values. |
+| ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Inspect storage health and drive information when supported. |
 
 **Graphics**: Graphics features and tools for games.
 
@@ -59,7 +60,7 @@ of it.
 | ![](../assets/apps/xenia.webp){ .app-icon } [PS5 Xenia Manager](xenia.md) | Install Xenia Canary for XBOX 360 games and add games to Game Mode. |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [PS5 KytyPS5 Manager](kytyps5.md) | PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam. |
 
-**Utilities**: Tools for files, peripherals, and storage.
+**Utilities**: Tools for files and peripherals.
 
 | App | What it does |
 |---|---|
@@ -67,7 +68,6 @@ of it.
 | ![](../assets/apps/controller.webp){ .app-icon } [PS5 Controller](controller.md) | Manage DualSense and DualSense Edge controllers. |
 | ![](../assets/apps/cec.webp){ .app-icon } [PS5 CEC Manager](cec.md) | Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC. |
 | ![](../assets/apps/sftp.webp){ .app-icon } [PS5 SFTP Tools](sftp.md) | Transfer files over SFTP and manage SSH servers on Bazzite hosts. |
-| ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Inspect storage health and drive information when supported. |
 | ![](../assets/apps/webcam.webp){ .app-icon } [PS5 Webcam](webcam.md) | Use a compatible PlayStation camera as a webcam. |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed. |
 | ![](../assets/apps/password.webp){ .app-icon } [PS5 Password Generator](password.md) | Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere. |
