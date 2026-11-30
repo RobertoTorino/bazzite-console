@@ -38,6 +38,7 @@ of it.
 | ![](../assets/apps/gpu.webp){ .app-icon } [PS5 GPU Manager](gpu.md) | Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups. **Changes the board.** |
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | A small always-on-top window with the PS5's live CPU, GPU, memory, fan and temperature values. |
 | ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Inspect storage health and drive information when supported. |
+| ![](../assets/apps/vram.webp){ .app-icon } [PS5 Memory Manager](vram.md) | The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it. **Changes the board.** |
 
 **Graphics**: Graphics features and tools for games.
 

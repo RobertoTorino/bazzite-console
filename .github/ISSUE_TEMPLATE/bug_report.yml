@@ -35,6 +35,7 @@ body:
         - password
         - turing
         - kytyps5
+        - vram
     validations:
       required: true
   - type: textarea

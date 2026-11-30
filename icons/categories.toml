@@ -131,3 +131,8 @@ tile = "portal/images/apps/turing.webp"
 category = "gaming"
 icons = ["apps/kytyps5/images/ps5-kytyps5"]
 tile = "portal/images/apps/kytyps5.webp"
+
+[vram]
+category = "sustainable"
+icons = ["apps/vram/images/ps5-memory-manager"]
+tile = "portal/images/apps/vram.webp"

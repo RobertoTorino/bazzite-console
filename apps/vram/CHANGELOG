@@ -1,0 +1,12 @@
+Changelog: 30-11-2026 20:15:34
+
+Added. PS5 Memory Manager, the twin of BC-250 Memory Manager, came over with its learning steps, profiles, swap layout,
+memory guard, recording and log.
+The split goes to the PS5 loader's vram.txt instead of the board's CMOS, through a new root helper, loader.py.
+The GTT limit and the PS5 emulator profile's driver options go to the loader's cmdline.txt instead of rpm-ostree kargs.
+The app reads the next boot's limit from cmdline.txt without a password.
+Each write keeps a dated copy of the old file beside it, as PS5 Quickfix's Boot Command Line does.
+The app never writes a cmdline.txt without root=.
+Read files shows vram.txt and cmdline.txt through the helper, for a user who may not read the partition.
+A reason line under a setting shows an apostrophe as it is, where it showed the HTML code.
+The profiles' splits and limits are the BC-250 twin's values and are not tested on a PS5 yet.

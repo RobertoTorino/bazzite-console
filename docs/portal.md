@@ -356,6 +356,7 @@ app before you uninstall it, and **your settings and results**, which `--purge` 
 | App | Still active after its uninstall | Undo it with |
 |---|---|---|
 | SFTP Tools | An SSH server you started: `sshd` enabled at boot, and the firewall's rule for SSH | Stop the server in the app; review the firewall's rule yourself |
+| Memory Manager | The VRAM split in `vram.txt` and the GTT limit in `cmdline.txt` | Set them back in the app, or press **Undo**. Then restart |
 
 Fan Controller's uninstall removes its thermal guard, and Webcam's removes its camera rule.
 

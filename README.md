@@ -20,6 +20,7 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/cores.webp" width="20" height="20" alt=""/> **[PS5 Core Unlock](apps/cores)**: Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock.
 - <img src="portal/images/apps/gpu.webp" width="20" height="20" alt=""/> **[PS5 GPU Manager](apps/gpu)**: Manage the cyan-skillfish GPU governor, with tuning, safe points, profiles and backups.
 - <img src="portal/images/apps/ssd.webp" width="20" height="20" alt=""/> **[PS5 SSD Check](apps/ssd)**: Inspect storage health and drive information when supported.
+- <img src="portal/images/apps/vram.webp" width="20" height="20" alt=""/> **[PS5 Memory Manager](apps/vram)**: The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it.
 
 **Graphics**: Graphics features and tools for games.
 

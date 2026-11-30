@@ -1,3 +1,12 @@
+Changelog: 30-11-2026 20:58:31
+
+Release 7.1.0. Pins ps5-vram-v0.1.0.
+
+Changelog: 30-11-2026 20:15:34
+
+Added. PS5 Memory Manager is in the portal's list (portal/apps.toml), in Sustainable. It changes the board, so the
+portal asks first, and its tooltip shows what it writes.
+
 Changelog: 30-11-2026 15:06:54
 
 Release 7.0.2. Pins ps5-board-v0.18.2, ps5-quickfix-v0.14.1, ps5-upscaler-v0.14.1, ps5-sftp-v1.14.1, ps5-webcam-v1.13.2, ps5-controller-v1.13.2, ps5-ssd-v1.15.1, ps5-overlay-v1.12.3, ps5-fan-v3.0.2, ps5-compute-v1.4.2, ps5-cores-v1.2.2, ps5-gpu-v0.2.2, ps5-cec-v3.0.1, ps5-bluetooth-v0.14.1, ps5-password-v0.11.1, ps5-turing-v0.8.1.

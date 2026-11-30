@@ -42,6 +42,7 @@ board down cleanly at a critical temperature.
 #### :material-speedometer: Tuning
 
 [PS5 GPU Manager](apps/gpu.md) tunes the GPU governor. Its GPU sweep finds your board's safe overclock and undervolt.
+[PS5 Memory Manager](apps/vram.md) sets the VRAM split and the GTT limit in the loader's files.
 </div>
 <div class="home-card" markdown>
 #### :material-lock-open-variant: Unlocks

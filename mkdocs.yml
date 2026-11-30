@@ -71,6 +71,7 @@ nav:
           - PS5 CU Unlock: apps/compute.md
           - PS5 Fan Controller: apps/fan.md
           - PS5 GPU Manager: apps/gpu.md
+          - PS5 Memory Manager: apps/vram.md
           - PS5 SSD Check: apps/ssd.md
           - PS5 System Overlay: apps/overlay.md
       - Graphics:

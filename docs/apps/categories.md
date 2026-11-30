@@ -42,6 +42,7 @@ Every app with its icon and its category.
 | ![](../assets/apps/gpu.webp){ .app-icon } [PS5 GPU Manager](gpu.md) | Sustainable |
 | ![](../assets/apps/overlay.webp){ .app-icon } [PS5 System Overlay](overlay.md) | Sustainable |
 | ![](../assets/apps/ssd.webp){ .app-icon } [PS5 SSD Check](ssd.md) | Sustainable |
+| ![](../assets/apps/vram.webp){ .app-icon } [PS5 Memory Manager](vram.md) | Sustainable |
 | ![](../assets/apps/upscaler.webp){ .app-icon } [PS5 Upscaler Manager](upscaler.md) | Graphics |
 | ![](../assets/apps/datstation.webp){ .app-icon } [PS5 DatStation](datstation.md) | Gaming |
 | ![](../assets/apps/pcsx2.webp){ .app-icon } [PS5 PCSX2 Manager](pcsx2.md) | Gaming |

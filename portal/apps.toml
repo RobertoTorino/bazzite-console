@@ -469,3 +469,38 @@ install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-kytyps5"]
 launch = [["Open", "~/.local/bin/ps5-kytyps5"]]
+
+[apps.vram]
+name = "PS5 Memory Manager"
+summary = "The VRAM split in the loader's vram.txt, with the GTT, TTM limit and swap layout that go with it."
+tag = "ps5-vram-v0.1.0"
+sha256 = ""
+required = false
+changes_board = true
+board_change = """
+The app writes the VRAM split into vram.txt and the GTT limit into cmdline.txt. Both files are on the PS5
+loader's partition, /boot/efi. In cmdline.txt it changes only ttm.pages_limit and its own three GPU driver
+options. Every other word of the line stays. Before each write, the app keeps a dated copy of the old file beside
+it. The loader reads both files at the next boot. They stay across reboots and power offs until they are written
+again. The app never writes a command line without root=. Nothing else on the partition is written. Undo writes
+the previous split back. The Default profile writes 512 MB and removes ttm.pages_limit. Both take effect after a
+restart. When Linux does not start after a change, put the dated copy back on another computer. The partition is
+FAT, so any computer can open it.
+The PS5 emulator profile also writes three GPU driver options into cmdline.txt. They
+change the GPU driver for every program. The other profiles remove exactly these three. They take effect after a
+restart. The swap layout is a few files of the app's own
+in /etc. They are a zram-generator drop-in, a sysctl file, a tmpfiles line for zswap and a swap unit. The zswap
+layout also makes the swap file /var/swap/swapfile. They stay across reboots and power offs. Nothing is started or
+stopped before the next boot. Bazzite's own layout removes the files, and Delete swap file removes the swap file.
+The memory guard is four systemd-oomd drop-ins of the app's own in /etc. They take effect at once, because
+systemd-oomd restarts with them. They stay across reboots and power offs. Bazzite's own guard removes them.
+Recording is a user service that writes the sessions in the app's own folder. The app turns it on and off without a
+password. A learning step that needs a restart restarts the board after a countdown of 15 seconds. Until that
+restart, an autostart entry of the app's own opens the window after the login. The app removes it after the restart.
+While a game runs and the board stalls for memory, the recording service ends the game with SIGKILL.
+"""
+category = "sustainable"
+install = ["bash install.sh"]
+uninstall = ["bash install.sh --uninstall"]
+detect = ["~/.local/bin/ps5-memory-manager"]
+launch = [["Open", "~/.local/bin/ps5-memory-manager"]]

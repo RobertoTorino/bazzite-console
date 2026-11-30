@@ -29,6 +29,7 @@
 -r apps/turing/requirements-dev.txt
 -r apps/upscaler/requirements-dev.txt
 -r apps/vita3k/requirements-dev.txt
+-r apps/vram/requirements-dev.txt
 -r apps/webcam/requirements-dev.txt
 -r apps/xenia/requirements-dev.txt
 -r dev/dash/requirements-dev.txt

@@ -105,6 +105,10 @@ launchers = ["~/.local/bin/ps5-turing-screen"]
 name = "PS5 KytyPS5 Manager"
 launchers = ["~/.local/bin/ps5-kytyps5"]
 
+[app.vram]
+name = "PS5 Memory Manager"
+launchers = ["~/.local/bin/ps5-memory-manager"]
+
 [[tool]]
 name = "umr"
 rpm = "umr"
@@ -514,6 +518,10 @@ specifier = ">=6.11,<7"
 
 [[dependency.source]]
 owner = "kytyps5"
+specifier = ">=6.11,<7"
+
+[[dependency.source]]
+owner = "vram"
 specifier = ">=6.11,<7"
 
 [[dependency]]

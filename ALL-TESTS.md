@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3544 test functions (3930 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3646 test functions (4032 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -34,6 +34,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/turing](#appsturing) | 9 | 77 |  |
 | [apps/upscaler](#appsupscaler) | 12 | 120 | 1.6 s |
 | [apps/vita3k](#appsvita3k) | 8 | 85 | 4.9 s |
+| [apps/vram](#appsvram) | 12 | 102 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 8 | 86 | 4.2 s |
 | [core](#core) | 30 | 223 | 3.5 s |
@@ -51,7 +52,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 248 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3544** | **153 s** |
+| **All** | | **3646** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -101,6 +102,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `turing.sh` | Exercise apps/turing/install.sh. |
 | `upscaler.sh` | Exercise apps/upscaler/install.sh. |
 | `vita3k.sh` | Exercise apps/vita3k/install.sh. |
+| `vram.sh` | Exercise apps/vram/install.sh. |
 | `webcam.sh` | Exercise apps/webcam/install.sh. |
 | `xenia.sh` | Exercise apps/xenia/install.sh. |
 
@@ -2342,6 +2344,115 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_userdata.py` | `test_the_lines_the_app_owns_are_set_in_place` |  |  | The welcome window and the update check off (owner, 03-11-2026): the lines set where build 4464 wrote them, every other line kept; a second run changes nothing; a missing key goes before the end, a missing file is made. |
 | `test_userdata.py` | `test_vita3k_running_sees_the_appimages_process` |  |  | Vita3k running sees the appimages process. |
 | `test_userdata.py` | `test_a_games_own_file_vita3k_could_not_read_is_left_alone` |  |  | Vita3K deletes a file of its own it cannot read; the app changes nothing in it and says so. |
+
+## apps/vram
+
+102 tests in 12 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_guard.py` | `test_the_suites_guard_is_written_and_read_back` |  |  | The suites guard is written and read back. |
+| `test_guard.py` | `test_bazzites_own_removes_the_files_and_their_folders` |  |  | Bazzites own removes the files and their folders. |
+| `test_guard.py` | `test_a_changed_file_is_not_the_suites_guard` |  |  | A changed file is not the suites guard. |
+| `test_guard.py` | `test_oomd_that_does_not_restart_is_an_error` |  |  | Oomd that does not restart is an error. |
+| `test_guard.py` | `test_the_helper_refuses_without_root` |  |  | The helper refuses without root. |
+| `test_kargs.py` | `test_pages_in` |  |  | Pages in. |
+| `test_kargs.py` | `test_read_next_boot` |  |  | Read next boot. |
+| `test_kargs.py` | `test_apply` |  |  | Apply. |
+| `test_kargs.py` | `test_apply_checks_the_line_afterwards` |  |  | The helper's answer is not taken for done: the line is read again and must hold what was asked. |
+| `test_kargs.py` | `test_the_ps5_emulators_driver_options_go_in_and_out_in_one_call` |  |  | The ps5 emulators driver options go in and out in one call. |
+| `test_learn.py` | `test_a_failed_game_points_at_once_otherwise_three_sessions_and_a_reason` |  |  | Owner, 26-11-2026: a freeze means something needs adjustment, at once. |
+| `test_learn.py` | `test_a_full_swap_points_to_one_zram_size_up_with_the_running_compressor_and_swappiness` |  |  | A full swap points to one zram size up with the running compressor and swappiness. |
+| `test_learn.py` | `test_a_gpu_kill_points_to_a_lower_gtt_limit_then_the_guard` |  |  | A gpu kill points to a lower gtt limit then the guard. |
+| `test_learn.py` | `test_the_comparison_counts_the_games_of_both_rounds` |  |  | The comparison counts the games of both rounds. |
+| `test_learn.py` | `test_equal_endings_go_by_the_wait_and_otherwise_the_change_is_no_better` |  |  | Equal endings go by the wait and otherwise the change is no better. |
+| `test_learn.py` | `test_the_rounds_their_sessions_and_the_state_file` |  |  | The rounds their sessions and the state file. |
+| `test_loader.py` | `test_vram_txt` |  |  | Vram txt. |
+| `test_loader.py` | `test_set_vram_keeps_a_backup` |  |  | Set vram keeps a backup. |
+| `test_loader.py` | `test_set_vram_refuses_other_sizes` |  |  | Set vram refuses other sizes. |
+| `test_loader.py` | `test_kargs_changes_only_its_words` |  |  | Kargs changes only its words. |
+| `test_loader.py` | `test_kargs_with_nothing_to_change_writes_nothing` |  |  | Kargs with nothing to change writes nothing. |
+| `test_loader.py` | `test_driver_options_in_and_out` |  |  | In: a key written with another value is replaced. |
+| `test_loader.py` | `test_a_line_the_board_cannot_start_with_is_never_written` |  |  | A line the board cannot start with is never written. |
+| `test_loader.py` | `test_split_problem` |  |  | Split problem. |
+| `test_loader.py` | `test_main` |  |  | Main. |
+| `test_main_window.py` | `test_shows_the_board` |  |  | Shows the board. |
+| `test_main_window.py` | `test_apply_reboot_and_undo` |  |  | Apply reboot and undo. |
+| `test_main_window.py` | `test_reboot_without_the_split` |  |  | Reboot without the split. |
+| `test_main_window.py` | `test_cancel_writes_nothing` |  |  | Cancel writes nothing. |
+| `test_main_window.py` | `test_helper_error_is_shown` |  |  | Helper error is shown. |
+| `test_main_window.py` | `test_read_files_saves_a_copy` |  |  | Read files saves a copy. |
+| `test_main_window.py` | `test_the_ps5_with_the_loaders_default` |  |  | The PS5 as it reported on 11-11-2026 (the System Overlay's tests): 512 MiB of VRAM, 15800512 kB of RAM, and vram.txt with the loader's default. |
+| `test_main_window.py` | `test_without_the_loaders_partition` |  |  | Without the loaders partition. |
+| `test_main_window.py` | `test_ttm_apply_reboot_and_default` |  |  | Ttm apply reboot and default. |
+| `test_main_window.py` | `test_ttm_reboot_without_the_limit` |  |  | Ttm reboot without the limit. |
+| `test_main_window.py` | `test_ttm_cancel_and_failure` |  |  | Ttm cancel and failure. |
+| `test_main_window.py` | `test_ttm_with_a_line_the_app_does_not_change` |  |  | Ttm with a line the app does not change. |
+| `test_main_window.py` | `test_ttm_set_outside_the_app` |  |  | Ttm set outside the app. |
+| `test_main_window.py` | `test_profiles_write_what_differs` |  |  | The board runs the Games profile (6 GB, 11.5 GiB): Games is off, Defaults writes both; then Games again. |
+| `test_main_window.py` | `test_profile_asks_once_and_stops_on_no` |  |  | Profile asks once and stops on no. |
+| `test_main_window.py` | `test_swap_layout_is_written_once_and_waits_for_a_restart` |  |  | Swap layout is written once and waits for a restart. |
+| `test_main_window.py` | `test_zswap_layout_makes_the_file_and_offers_its_deletion_afterward` |  |  | Zswap layout makes the file and offers its deletion afterward. |
+| `test_main_window.py` | `test_a_swap_layout_that_fails_says_why_and_stays_to_apply` |  |  | A swap layout that fails says why and stays to apply. |
+| `test_main_window.py` | `test_the_guard_takes_effect_at_once` |  |  | The suite's guard (owner, 26-11-2026): the four files and the user manager reloaded; Bazzite's own takes them away again. |
+| `test_main_window.py` | `test_recording_on_and_off` |  |  | Recording on and off. |
+| `test_main_window.py` | `test_the_smooth_profile_writes_all_four` |  |  | The board runs the Games profile with Bazzite's swap and guard: the Smooth profile keeps the split and writes the GTT limit of the RAM less 2 GiB, zram the size of the RAM and the suite's guard, after one question. |
+| `test_main_window.py` | `test_the_learning_steps_from_the_start_point_to_the_learned_profile` |  |  | The board has a 16 GiB GTT limit for the next boot: the start point writes the Games profile's 11.5 GiB and recording on, then the restart; round 1 with a full swap points to zram the RAM, written with a restart; round 2 is better and kept, and nothing more points anywhere. |
+| `test_main_window.py` | `test_a_change_that_is_no_better_is_undone` |  |  | A change that is no better is undone. |
+| `test_main_window.py` | `test_a_round_that_asks_for_nothing_ends_on_the_start_point` |  |  | Three games that end as usual: the window is done, with nothing to save, and says the start point stays. |
+| `test_main_window.py` | `test_the_log_tab_lists_the_sessions_with_the_crash_report` |  |  | The owner's board, 27-11-2026: Steam, started from the suite, crashed in the suite's unit. |
+| `test_main_window.py` | `test_the_log_tab_says_when_nothing_is_recorded` |  |  | The log tab says when nothing is recorded. |
+| `test_main_window.py` | `test_a_profile_for_each_kind_of_game_and_the_notifications_question` |  |  | The window picks a profile for Steam's games and each manager's; --profile asks the profile's question, and after the write offers the restart (owner, 28-11-2026). |
+| `test_main_window.py` | `test_the_ps5_emulator_profile_and_back_to_games` |  |  | ACTION-LIST row 6: the 512 MB split, the 14 GiB limit and the GPU driver options, the limit and the options in one helper call, with the screen's advice in the question; the Games profile then takes the options out. |
+| `test_memory_map.py` | `test_usage_of_the_owner_board` |  |  | Usage of the owner board. |
+| `test_memory_map.py` | `test_usage_with_zswap_and_disk_swap` |  |  | Usage with zswap and disk swap. |
+| `test_memory_map.py` | `test_usage_without_files` |  |  | Usage without files. |
+| `test_memory_map.py` | `test_layout_adds_up_to_the_16_gb` |  |  | Layout adds up to the 16 gb. |
+| `test_memory_map.py` | `test_layout_without_usage_and_without_figures` |  |  | Layout without usage and without figures. |
+| `test_memory_map.py` | `test_used_parts_never_exceed_what_is_used` |  |  | Used parts never exceed what is used. |
+| `test_memory_map.py` | `test_preview_of_the_next_boot` |  |  | Preview of the next boot. |
+| `test_memory_map.py` | `test_gtt_and_swap_texts` |  |  | Gtt and swap texts. |
+| `test_memory_map.py` | `test_swap_rows_for_zswap_and_disk` |  |  | Swap rows for zswap and disk. |
+| `test_memory_map.py` | `test_widget_draws_and_explains` |  |  | Widget draws and explains. |
+| `test_memory_map.py` | `test_window_previews_the_picked_split` |  |  | Window previews the picked split. |
+| `test_privileged.py` | `test_command_runs_the_helper_isolated` |  |  | Command runs the helper isolated. |
+| `test_privileged.py` | `test_parse` |  |  | Parse. |
+| `test_privileged.py` | `test_report` |  |  | Report. |
+| `test_profiles.py` | `test_a_game_wants_its_own_choice_then_its_managers_then_steams` |  |  | A game wants its own choice then its managers then steams. |
+| `test_profiles.py` | `test_the_managers_from_their_run_scripts_and_tags` |  |  | The managers from their run scripts and tags. |
+| `test_profiles.py` | `test_the_choices_are_written_at_once_and_read_back` |  |  | The choices are written at once and read back. |
+| `test_profiles.py` | `test_what_a_profile_lacks` |  |  | What a profile lacks. |
+| `test_profiles.py` | `test_the_ps5_emulator_profile_lacks_its_driver_options_and_the_others_lack_their_removal` |  |  | The ps5 emulator profile lacks its driver options and the others lack their removal. |
+| `test_programs_dialog.py` | `test_the_programs_and_their_marks` |  |  | The programs and their marks. |
+| `test_programs_dialog.py` | `test_a_game_picks_its_own_profile` |  |  | A game's row has a Profile choice, written at once; Steam's own row and the programs have none. |
+| `test_swap.py` | `test_bazzite_is_no_files_and_reads_back` |  |  | Bazzite is no files and reads back. |
+| `test_swap.py` | `test_zswap_makes_the_file_first_and_turns_zram_off` |  |  | Zswap makes the file first and turns zram off. |
+| `test_swap.py` | `test_a_file_that_cannot_be_made_changes_nothing` |  |  | A file that cannot be made changes nothing. |
+| `test_swap.py` | `test_a_file_in_use_keeps_its_size_and_is_not_deleted` |  |  | A file in use keeps its size and is not deleted. |
+| `test_swap.py` | `test_check_refuses_what_is_not_offered` |  |  | Check refuses what is not offered. |
+| `test_swap.py` | `test_the_helper_runs_isolated_as_root_only` |  |  | The helper runs isolated as root only. |
+| `test_system.py` | `test_owner_board` |  |  | Owner board. |
+| `test_system.py` | `test_zswap_with_disk_and_default_limit` |  |  | Zswap with disk and default limit. |
+| `test_system.py` | `test_missing_files` |  |  | Missing files. |
+| `test_watch.py` | `test_a_program_that_took_a_gib_is_a_session` |  |  | A program that took a gib is a session. |
+| `test_watch.py` | `test_a_kernel_kill_with_the_swap_full` |  |  | The owner's board, 26-11-2026 12:06: shadPS4 killed with the zram full. |
+| `test_watch.py` | `test_a_kernel_kill_with_the_gpu_borrowing_the_ram` |  |  | The owner's board, 25-11-2026 20:35: the GPU borrowed 7.9 GB, swap left; the oom_kill count tells it. |
+| `test_watch.py` | `test_the_guard_ending_a_program` |  |  | The guard ending a program. |
+| `test_watch.py` | `test_a_session_open_at_a_new_boot_and_at_the_end` |  |  | A session open at a new boot and at the end. |
+| `test_watch.py` | `test_only_the_last_sessions_are_kept` |  |  | Only the last sessions are kept. |
+| `test_watch.py` | `test_names` |  |  | Names. |
+| `test_watch.py` | `test_the_app_slice_comes_from_the_watchers_own_cgroup` |  |  | The app slice comes from the watchers own cgroup. |
+| `test_watch.py` | `test_what_the_learning_steps_write` |  |  | What the learning steps write. |
+| `test_watch.py` | `test_the_cpu_load` |  |  | The busy share of all cores between two looks; idle and iowait count as idle. |
+| `test_watch.py` | `test_the_history_and_the_programs` |  |  | One point a minute with the minute's peaks, kept for 24 hours; each program's runs, peak and average. |
+| `test_watch.py` | `test_marked_programs_close_when_a_game_starts` |  |  | Only marked programs, never Steam or a game; a game that runs at the watcher's start closes nothing. |
+| `test_watch.py` | `test_a_game_is_a_session_whatever_its_size_and_a_crash_says_so` |  |  | The owner's board, 26-11-2026: PS2 Lumines Plus took 1001 MiB and was left out; shadPS4 stopped on a trap, dumped core for 36 s, and was written as Closed. |
+| `test_watch.py` | `test_a_crash_is_told_at_once_with_the_memory_figures` |  |  | systemd-coredump names the process the moment it crashes; the game's cgroup holds it during the dump. |
+| `test_watch.py` | `test_a_memory_stall_ends_the_game_and_tells_it` |  |  | The pressure at STALL_PERCENT or more for STALL_S seconds while a game runs: SIGKILL, then a notification with a button that opens the window; the session ends as a memory stall. |
+| `test_watch.py` | `test_no_stall_without_a_game` |  |  | No stall without a game. |
+| `test_watch.py` | `test_a_crash_names_the_process_and_where_it_ran` |  |  | The owner's board, 27-11-2026: Steam, started from the suite, crashed in the suite's unit. |
+| `test_watch.py` | `test_a_crash_report_without_an_entry_is_empty` |  |  | A crash report without an entry is empty. |
+| `test_watch.py` | `test_a_game_that_wants_a_profile_the_board_lacks_is_told_once` |  |  | The owner's choice, 28-11-2026: a notification with a button to the window, once a boot for each profile; nothing for a game that wants none, or a profile the board has. |
 
 ## apps/webcam
 

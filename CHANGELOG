@@ -1,3 +1,9 @@
+Changelog: 30-11-2026 20:15:34
+
+Added. PS5 Memory Manager (apps/vram) is a new app in Sustainable. It sets the VRAM split in the loader's vram.txt,
+the GTT limit in its cmdline.txt, the swap layout and the memory guard. It is listed in the wiki, the README, the bug
+report's App list and the Dependency catalog. DESIGN.md and ALL-TESTS.md list it.
+
 Changelog: 30-11-2026 14:41:04
 
 Fixed. tools/text_check/words.txt knows Xtreme, the name of Xtreme Download Manager.
