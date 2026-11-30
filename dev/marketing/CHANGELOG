@@ -1,3 +1,7 @@
+Changelog: 30-11-2026 19:04:42
+
+Fixed. Publish showed Up to date when the article's files were written into the website's folder but not pushed. An Export into that folder left them so. Publish now counts the article's files that are not committed or not pushed too, and sends them. When the commit is there already, Publish only pushes.
+
 Changelog: 30-11-2026 14:36:14
 
 Fixed. The portal stills in images/shots/ show the new Sustainable, Graphics and Utilities icons.

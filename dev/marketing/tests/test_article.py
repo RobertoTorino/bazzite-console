@@ -173,6 +173,36 @@ def test_publish_commands_commit_the_articles_files_and_push(tmp_path):
     assert "index.html" in log and "article.css" in log and "notes.txt" not in log
 
 
+def test_unsent_lists_what_github_lacks_until_the_push(tmp_path):
+    """An Export into the website's folder writes the article without a commit (owner, 30-11-2026: the app said
+    Up to date). Until the push, those files still count, and a commit already made leaves only the push."""
+    import subprocess
+
+    remote, site = tmp_path / "remote.git", tmp_path / "site"
+    git = ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-C", str(site)]
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+    subprocess.run(["git", "clone", "-q", str(remote), str(site)], check=True, capture_output=True)
+    (site / ".nojekyll").write_text("")
+    subprocess.run([*git, "add", ".nojekyll"], check=True)
+    subprocess.run([*git, "commit", "-qm", "start"], check=True)
+    subprocess.run([*git, "push", "-q", "-u", "origin", "main"], check=True, capture_output=True)
+    assert article.unsent(site) == [] and not article.uncommitted(site)
+    built = article.build()
+    article.publish(built, site)                                   # as Export does: written, not committed
+    assert article.changes(built, site) == []
+    assert "index.html" in article.unsent(site) and article.uncommitted(site)
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-qm", "article"], check=True)
+    assert "index.html" in article.unsent(site) and not article.uncommitted(site)
+    assert [command[3] for command in article.publish_commands(site, commit=False)] == ["push"]
+    subprocess.run([*git, "push", "-q"], check=True, capture_output=True)
+    assert article.unsent(site) == []
+
+
+def test_unsent_is_empty_without_git(tmp_path):
+    assert article.unsent(tmp_path) == [] and not article.uncommitted(tmp_path)
+
+
 def test_each_headline_line_in_the_copy_is_a_line_on_the_page(tmp_path, monkeypatch):
     """copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026)."""
     copy = re.sub(r"(## Headline\n\n).*?\n\n", r"\1One portal. Every part\nof your board.\n\n",

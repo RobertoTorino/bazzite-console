@@ -594,11 +594,13 @@ The pills:
   over the old ones. It removes nothing. Publish then commits and pushes them.
 - **Screenshots** takes the stills of the portal again.
 - **Text check** runs `tools/text_check.py` on `copy.md`. Its output shows below the table.
-- **Publish** sends the article to the website. Its caption says how many files differ from the website's folder,
-  or **Up to date**. The first click asks for the website's folder, the checkout of its repository. The app
+- **Publish** sends the article to the website. Its caption counts the files that GitHub doesn't have yet,
+  or says **Up to date**. These are files that differ from the website's folder. Files written there but not
+  committed or pushed yet count too. The first click asks for the website's folder, the checkout of its repository. The app
   takes only a checkout of `RobertoTorino/console-suite`, this suite's website, and remembers it.
   Then Publish asks first. It writes the article into the folder and removes the pictures it no
-  longer has. It commits only the article's files as "see the changelog" and pushes to GitHub. The website shows
+  longer has. It commits only the article's files as "see the changelog" and pushes to GitHub. When the
+  commit is there already, it only pushes. The website shows
   the new article a minute or two later. Other files in the folder, such as `.nojekyll`, stay as they are.
   **Other folder…** in the question takes another folder. The pill is off while the website is up to date.
 

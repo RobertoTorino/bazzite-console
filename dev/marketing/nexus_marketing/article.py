@@ -21,6 +21,7 @@ from __future__ import annotations
 import importlib.util
 import re
 import shutil
+import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass, field
@@ -402,6 +403,28 @@ def changes(article: Article, folder: Path) -> list[str]:
     return sorted(changed + [name for name in _present(folder) if name not in wanted])
 
 
+def _git(folder: Path, *args: str) -> str | None:
+    """The output of git in *folder*; None when git fails."""
+    done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else None
+
+
+def unsent(folder: Path) -> list[str]:
+    """The article's files in *folder* that GitHub lacks: written but not committed, or committed but not pushed.
+    The pushed state is the upstream branch as last fetched, or the last commit without one. Empty when git fails."""
+    base = "@{u}" if _git(folder, "rev-parse", "--verify", "-q", "@{u}") is not None else "HEAD"
+    tracked = _git(folder, "diff", "-z", "--no-renames", "--name-only", base, "--", *MANAGED)
+    untracked = _git(folder, "ls-files", "-z", "--others", "--exclude-standard", "--", *MANAGED)
+    if tracked is None or untracked is None:
+        return []
+    return sorted({name for name in (tracked + untracked).split("\0") if name})
+
+
+def uncommitted(folder: Path) -> bool:
+    """Whether *folder* has changes to the article's files that are not committed yet."""
+    return bool(_git(folder, "status", "--porcelain", "--", *MANAGED))
+
+
 def publish(article: Article, folder: Path) -> list[str]:
     """Writes the article into *folder* and removes the pictures and fonts it no longer has. Only the article's own
     files are touched. Returns what changed (changes())."""
@@ -417,10 +440,10 @@ def publish(article: Article, folder: Path) -> list[str]:
     return changed
 
 
-def publish_commands(folder: Path) -> list[list[str]]:
+def publish_commands(folder: Path, commit: bool = True) -> list[list[str]]:
     """The git commands that send the written files to GitHub: stage the article's files (gone ones too), commit
-    only those with COMMIT_MESSAGE, and push."""
+    only those with COMMIT_MESSAGE, and push. Without *commit* only the push: the commit is there already."""
     git = ["git", "-C", str(folder)]
-    return [[*git, "add", "-A", "--", *MANAGED],
-            [*git, "commit", "-m", COMMIT_MESSAGE, "--", *MANAGED],
-            [*git, "push"]]
+    sending = [[*git, "add", "-A", "--", *MANAGED],
+               [*git, "commit", "-m", COMMIT_MESSAGE, "--", *MANAGED]] if commit else []
+    return [*sending, [*git, "push"]]

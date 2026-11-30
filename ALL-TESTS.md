@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3542 test functions (3928 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
+3544 test functions (3930 cases counting the parametrized ones) in 41 test folders, and 42 installer tests.
 
 ## Summary
 
@@ -43,7 +43,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/flight](#devflight) | 3 | 21 |  |
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
-| [dev/marketing](#devmarketing) | 2 | 29 |  |
+| [dev/marketing](#devmarketing) | 2 | 31 |  |
 | [dev/nrt](#devnrt) | 4 | 135 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 65 |  |
@@ -51,7 +51,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 248 | 30.2 s |
 | [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3542** | **153 s** |
+| **All** | | **3544** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3065,7 +3065,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/marketing
 
-29 tests in 2 files.
+31 tests in 2 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3086,6 +3086,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_article.py` | `test_and_more_sits_above_the_safety_band` |  |  | And more sits above the safety band. |
 | `test_article.py` | `test_changes_and_publish_touch_only_the_articles_files` |  |  | Changes and publish touch only the articles files. |
 | `test_article.py` | `test_publish_commands_commit_the_articles_files_and_push` |  |  | Run against a local bare repository: the commit has the article's files, its message, and reaches the remote. |
+| `test_article.py` | `test_unsent_lists_what_github_lacks_until_the_push` |  |  | An Export into the website's folder writes the article without a commit (owner, 30-11-2026: the app said Up to date). |
+| `test_article.py` | `test_unsent_is_empty_without_git` |  |  | Unsent is empty without git. |
 | `test_article.py` | `test_each_headline_line_in_the_copy_is_a_line_on_the_page` |  |  | copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026). |
 | `test_article.py` | `test_the_specs_row_has_its_numbers_and_their_notes` |  |  | The board's numbers sit under the hero, a label with asterisks has its note at the bottom (owner, 26-11-2026), and a copy.md without the "Specs" part has no row. |
 | `test_main_window.py` | `test_a_row_for_every_app` |  |  | A row for every app. |

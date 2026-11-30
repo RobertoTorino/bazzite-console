@@ -275,7 +275,9 @@ class MainWindow(QMainWindow):
 
     def _show_website(self) -> None:
         folder = self.website()
-        self.changed = article.changes(article.build(), folder) if folder else []
+        # what the folder lacks, and what it has that GitHub lacks: an Export there leaves both to Publish
+        self.changed = sorted(set(article.changes(article.build(), folder)) | set(article.unsent(folder))) \
+            if folder else []
         if folder is None:
             caption, tip = "Choose the folder", "Choose the website's folder, a checkout of its repository."
         elif self.changed:
@@ -324,9 +326,11 @@ class MainWindow(QMainWindow):
             self.say("The website is up to date. There is nothing to publish.")
             return
         count = len(self.changed)
+        commit = bool(article.changes(article.build(), folder)) or article.uncommitted(folder)
+        committed = (f'They are committed as "{article.COMMIT_MESSAGE}".\n' if commit
+                     else "They are committed already.\n")
         box = QMessageBox(QMessageBox.Icon.Question, "Publish", "Publish the article to the website?\n\n"
-                          f"{count} file{'s' if count > 1 else ''} change in {private(folder)}.\n"
-                          f'They are committed as "{article.COMMIT_MESSAGE}".\n'
+                          f"{count} file{'s' if count > 1 else ''} change in {private(folder)}.\n" + committed +
                           "The commit is pushed to GitHub. The website shows it a minute or two later.", parent=self)
         yes = box.addButton(QMessageBox.StandardButton.Yes)
         other = box.addButton("Other folder…", QMessageBox.ButtonRole.ActionRole)
@@ -339,7 +343,7 @@ class MainWindow(QMainWindow):
         if box.clickedButton() is not yes:
             return
         article.publish(article.build(), folder)
-        self._run("Publishing", *article.publish_commands(folder))
+        self._run("Publishing", *article.publish_commands(folder, commit))
 
     # --- the article -------------------------------------------------------------------------------------------
     def on_preview(self) -> None:
