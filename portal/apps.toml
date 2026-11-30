@@ -151,8 +151,8 @@ launch = [["Open", "~/.local/bin/ps5-xenia-manager"]]
 [apps.sftp]
 name = "PS5 SFTP Tools"
 summary = "Transfer files over SFTP and manage SSH servers on Bazzite hosts."
-tag = "ps5-sftp-v1.14.1"
-sha256 = "9c00f8042cde1625aa7971983202a2baa2c66b1d5acf4810e1c175872c9cf89f"
+tag = "ps5-sftp-v1.14.2"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "Starting or configuring an SSH server changes the local or remote Bazzite host. Starting the local server enables it at boot and may open the firewall for SSH. Review access and firewall rules before enabling it."
@@ -165,8 +165,8 @@ launch = [["Open", "~/.local/bin/ps5-sftp-tools"]]
 [apps.webcam]
 name = "PS5 Webcam"
 summary = "Use supported Sony PlayStation cameras as webcams on Bazzite."
-tag = "ps5-webcam-v1.13.2"
-sha256 = "9e95f15d84305298fed7e9d5b2da751e58b5e8669390583b8a0542f33c9cbba9"
+tag = "ps5-webcam-v1.13.3"
+sha256 = ""
 required = false
 changes_board = true
 board_change = "Allow access installs a system-wide udev rule for supported camera identifiers. A per-user service loads camera firmware when the camera connects. The udev rule is removed when the app is uninstalled."
@@ -179,8 +179,8 @@ launch = [["Open", "~/.local/bin/ps5-webcam"]]
 [apps.controller]
 name = "PS5 Controller"
 summary = "Manage DualSense and DualSense Edge controllers on Bazzite."
-tag = "ps5-controller-v1.13.2"
-sha256 = "7866501b74be1808476dad71475fc9d14de223716363b9f9c89d7d6bb379e84d"
+tag = "ps5-controller-v1.13.3"
+sha256 = ""
 required = false
 changes_board = false
 category = "system"
@@ -317,8 +317,8 @@ launch = [["Open", "~/.local/bin/ps5-governor-manager"]]
 [apps.cec]
 name = "PS5 CEC Manager"
 summary = "Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC."
-tag = "ps5-cec-v3.0.1"
-sha256 = "ab2e5021dd0a68068a963bfed78471176edc467e430e5cd0d366c23f80187898"
+tag = "ps5-cec-v3.0.2"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -340,8 +340,8 @@ launch = [["Open", "~/.local/bin/ps5-cec-manager"]]
 [apps.bluetooth]
 name = "PS5 Bluetooth"
 summary = "Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed."
-tag = "ps5-bluetooth-v0.14.1"
-sha256 = "f7d383c81e5b16fa7790abd63586041fbec2728ed1b1ca034c7dd5fef282c9fa"
+tag = "ps5-bluetooth-v0.14.2"
+sha256 = ""
 required = false
 changes_board = false
 category = "system"
@@ -353,8 +353,8 @@ launch = [["Open", "~/.local/bin/ps5-bluetooth"]]
 [apps.quickfix]
 name = "PS5 Quickfix"
 summary = "Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed."
-tag = "ps5-quickfix-v0.14.1"
-sha256 = "0d0eedba2a0ad5547aaff64f575ce01a8861289e696b5b95a97cc6b5eb7f95e0"
+tag = "ps5-quickfix-v0.14.2"
+sha256 = ""
 required = true
 changes_board = false
 category = "system"
@@ -434,8 +434,8 @@ saved. Nothing is written to the board's firmware. To undo it, edit the line bac
 [apps.password]
 name = "PS5 Password Generator"
 summary = "Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere."
-tag = "ps5-password-v0.11.1"
-sha256 = "b0030f004c09fa687ae12daff43431c975e733cddc21eb4ad906c6d7d0ff15e5"
+tag = "ps5-password-v0.11.2"
+sha256 = ""
 required = false
 changes_board = false
 category = "system"
