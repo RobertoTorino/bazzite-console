@@ -178,7 +178,8 @@ LAUNCH_ICON_FILES: dict[tuple[str, str], str] = {}  # (key, label): an icon of o
 CATEGORY_HINTS = {
     "sustainable": "Test and maintain the PlayStation 5 system.",
     "graphics": "Graphics features and tools for games.",
-    "system": "System information, connectivity and other board utilities.",
+    "system": "System information and other board utilities.",
+    "management": "Manage the TV, controllers, Bluetooth, files, the webcam, a USB screen and passwords.",
     "gaming": "Games, emulators, streaming and controller tools.",
 }
 

@@ -1,3 +1,9 @@
+Changelog: 30-11-2026 23:17:31
+
+Fixed. The app is called PS5 Password Manager now, before PS5 Password Generator. The window, the menu entry and the
+wiki use that name. The app key password, its folder and file names stay. The app is in the new Management category
+and has its icon.
+
 Changelog: 30-11-2026 22:39:40
 
 Release 0.11.2.

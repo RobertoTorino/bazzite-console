@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Installs PS5 Bluetooth as a desktop app, from a clone or the extracted release tarball:
+# Installs PS5 Bluetooth Manager as a desktop app, from a clone or the extracted release tarball:
 #
 #   ./install.sh                         # install or update
 #   ./install.sh --no-desktop-shortcut   # app menu entry only, no icon on the Desktop
@@ -21,7 +21,7 @@
 set -euo pipefail
 
 APP_ID="ps5-bluetooth"
-APP_NAME="PS5 Bluetooth"
+APP_NAME="PS5 Bluetooth Manager"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 APP_DIR="$DATA_DIR/$APP_ID/app"
@@ -171,7 +171,7 @@ DESKTOP_FILE_CONTENT="[Desktop Entry]
 Type=Application
 Version=1.0
 Name=$APP_NAME
-GenericName=PS5 Bluetooth
+GenericName=PS5 Bluetooth Manager
 Comment=Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed.
 Exec=$LAUNCHER
 Icon=$APP_DIR/images/$APP_ID-128.png

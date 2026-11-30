@@ -50,15 +50,15 @@ name = "PS5 Xenia Manager"
 launchers = ["~/.local/bin/ps5-xenia-manager"]
 
 [app.sftp]
-name = "PS5 SFTP Tools"
+name = "PS5 SFTP Manager"
 launchers = ["~/.local/bin/ps5-sftp-tools"]
 
 [app.webcam]
-name = "PS5 Webcam"
+name = "PS5 Webcam Manager"
 launchers = ["~/.local/bin/ps5-webcam"]
 
 [app.controller]
-name = "PS5 Controller"
+name = "PS5 Controller Manager"
 launchers = ["~/.local/bin/ps5-controller"]
 
 [app.ssd]
@@ -94,11 +94,11 @@ name = "PS5 Upscaler Manager"
 launchers = ["~/.local/bin/ps5-upscaler"]
 
 [app.bluetooth]
-name = "PS5 Bluetooth"
+name = "PS5 Bluetooth Manager"
 launchers = ["~/.local/bin/ps5-bluetooth"]
 
 [app.turing]
-name = "PS5 Turing Screen"
+name = "PS5 Screen Manager"
 launchers = ["~/.local/bin/ps5-turing-screen"]
 
 [app.kytyps5]
@@ -598,7 +598,7 @@ specifier = ">=42,<51"
 
 [[dependency]]
 name = "paramiko"
-description = "SSH and SFTP support used by SFTP Tools."
+description = "SSH and SFTP support used by SFTP Manager."
 
 [[dependency.source]]
 owner = "sftp"
@@ -609,7 +609,7 @@ name = "PS5 Quickfix"
 launchers = ["~/.local/bin/ps5-quickfix"]
 
 [app.password]
-name = "PS5 Password Generator"
+name = "PS5 Password Manager"
 launchers = ["~/.local/bin/ps5-password"]
 
 [[tool]]
@@ -751,7 +751,7 @@ need = "optional"
 
 [[tool]]
 name = "paplay"
-description = "Plays the optional connection sounds in SFTP Tools."
+description = "Plays the optional connection sounds in SFTP Manager."
 executables = ["paplay"]
 
 [[tool.source]]
@@ -789,7 +789,7 @@ need = "required"
 
 [[tool]]
 name = "bluetoothctl"
-description = "BlueZ's command line for Bluetooth. PS5 Bluetooth searches for, pairs and connects the listed devices with it. Part of Bazzite."
+description = "BlueZ's command line for Bluetooth. PS5 Bluetooth Manager searches for, pairs and connects the listed devices with it. Part of Bazzite."
 executables = ["bluetoothctl"]
 
 [[tool.source]]
@@ -804,7 +804,7 @@ usage = "Reports whether Bluetooth is on."
 
 [[tool]]
 name = "dbus-python"
-description = "D-Bus for the system's own Python (part of Bazzite). PS5 Bluetooth's battery service runs on the system's Python as root and offers BlueZ the controllers' battery levels with it. Checked by its license file."
+description = "D-Bus for the system's own Python (part of Bazzite). PS5 Bluetooth Manager's battery service runs on the system's Python as root and offers BlueZ the controllers' battery levels with it. Checked by its license file."
 executables = []
 locations = ["/usr/share/licenses/python3-dbus/COPYING"]
 probe = "path"
@@ -816,7 +816,7 @@ need = "optional"
 
 [[tool]]
 name = "PyGObject"
-description = "GLib for the system's own Python (part of Bazzite): the event loop of PS5 Bluetooth's battery service. Checked by its license file."
+description = "GLib for the system's own Python (part of Bazzite): the event loop of PS5 Bluetooth Manager's battery service. Checked by its license file."
 executables = []
 locations = ["/usr/share/licenses/python3-gobject-base/COPYING"]
 probe = "path"
@@ -828,7 +828,7 @@ need = "optional"
 
 [[tool]]
 name = "kwriteconfig6"
-description = "Reads and writes KDE's settings files (with kreadconfig6). PS5 Bluetooth sets Plasma's Bluetooth to switch on at every login with it."
+description = "Reads and writes KDE's settings files (with kreadconfig6). PS5 Bluetooth Manager sets Plasma's Bluetooth to switch on at every login with it."
 executables = ["kwriteconfig6"]
 
 [[tool.source]]

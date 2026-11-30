@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Installs PS5 Controller as a desktop app, from a clone or the extracted release tarball:
+# Installs PS5 Controller Manager as a desktop app, from a clone or the extracted release tarball:
 #
 #   ./install.sh                         # install or update
 #   ./install.sh --no-desktop-shortcut   # app menu entry only, no icon on the Desktop
@@ -23,7 +23,7 @@
 set -euo pipefail
 
 APP_ID="ps5-controller"
-APP_NAME="PS5 Controller"
+APP_NAME="PS5 Controller Manager"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 APP_DIR="$DATA_DIR/$APP_ID/app"

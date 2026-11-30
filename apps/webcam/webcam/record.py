@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Screenshots and recordings of the full-screen picture, as it shows (zoomed in, moved, black and white; owner,
 03-11-2026, from the earlier implementation's Webcam, 01-11-2026): a screenshot is a PNG in the user's Pictures
-folder, a recording an MP4 in the Videos folder, each in a folder named after the app, with the date and the time
+folder, a recording an MP4 in the Videos folder, each in a PS5 Webcam folder, with the date and the time
 in the file's name.
 
 A recording is made from the pictures the window draws (preview: at most 30 a second), handed to Qt Multimedia
@@ -20,26 +20,26 @@ from pathlib import Path
 from PyQt6.QtCore import QCoreApplication, QObject, QSize, QStandardPaths, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QImage
 
-from . import APP_NAME
 
 VIDEO_FPS = 30                              # preview.SHOWN_PER_S: the most pictures a second the window draws
 STOP_POLL_MS = 100                          # how often a stopping recording is asked whether its file is written
 CLOSE_WAIT_S = 5.0                          # the app closing waits this long for the file
+FOLDER = "PS5 Webcam"                       # the app's name before Webcam Manager, kept (owner, 30-11-2026)
 
 
 def pictures() -> Path:
-    """The user's Pictures folder (xdg-user-dirs, ~/Pictures by default), the app's folder in it."""
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation)) / APP_NAME
+    """The user's Pictures folder (xdg-user-dirs, ~/Pictures by default), its PS5 Webcam folder in it."""
+    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.PicturesLocation)) / FOLDER
 
 
 def videos() -> Path:
-    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MoviesLocation)) / APP_NAME
+    return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.MoviesLocation)) / FOLDER
 
 
 def new_path(folder: Path, suffix: str, now: datetime | None = None) -> Path:
-    """A file in *folder* named after the app and the time ("Webcam 2026-11-01 21-04-09.png"), not one there
+    """A file in *folder* named PS5 Webcam and the time ("PS5 Webcam 2026-11-01 21-04-09.png"), not one there
     already: two in one second get (2), (3) and so on."""
-    stem = f"{APP_NAME} {(now or datetime.now()):%Y-%m-%d %H-%M-%S}"
+    stem = f"{FOLDER} {(now or datetime.now()):%Y-%m-%d %H-%M-%S}"
     path, n = folder / f"{stem}{suffix}", 1
     while path.exists():
         n += 1

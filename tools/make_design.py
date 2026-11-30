@@ -225,7 +225,7 @@ Each design (the suite's, the development apps') has its own; none is carried ov
   red `#e57373`, orange `#ffb74d`, green `#81c784`, blue `#64b5f6`, purple `#ce93d8`), because the state fills read
   poorly as text on the dark views. The log in PS5 Board Test uses them; a second tint of a hue is a deviation.
 - **Brand and hardware colors stay what they are:** PlayStation blue and the face-button colors in the PlayStation
-  apps, the light bar's and the color wheel's pure colors in PS5 Controller, a game's own artwork, the gaming blue
+  apps, the light bar's and the color wheel's pure colors in PS5 Controller Manager, a game's own artwork, the gaming blue
   `#0a55b0` of the gaming apps in the emulator managers (blue; their icon is a silver controller with a blue light
   since 13-11-2026).
 - **Anything else is a deviation**, listed under Color families below with the app it is in. A new color is
@@ -250,8 +250,8 @@ FAMILIES = [
         ("#8b0000", "family", "Active red: a toggle button while its state is on (a toggled-on state, not an error)."),
         ("#a00000", "family", "Active red under the pointer."),
         ("#e57373", "tint", "Red text on a dark surface: PS5 Board Test's findings, log, in-game checks, history "
-                            "and error labels; SFTP Tools' password advice not followed."),
-        ("#e8505b", "brand", "PlayStation's circle: PS5 Controller's circle button, DatStation's circle symbol."),
+                            "and error labels; SFTP Manager's password advice not followed."),
+        ("#e8505b", "brand", "PlayStation's circle: PS5 Controller Manager's circle button, DatStation's circle symbol."),
         ("#ff2020", "hardware", "The light bar's red; `#ff0000` the color wheel's."),
     ]),
     ("Orange and yellow", [
@@ -266,8 +266,8 @@ FAMILIES = [
     ("Green", [
         ("#2e7d32", "family", "Ok: passed, valid, unlocked, a pressed controller button; a right answer."),
         ("#81c784", "tint", "Green text on a dark surface: PS5 Board Test's log success, in-game ok and a better "
-                            "result in its history; SFTP Tools' password advice followed."),
-        ("#3dbf9c", "brand", "PlayStation's triangle: PS5 Controller's triangle button, DatStation's triangle symbol."),
+                            "result in its history; SFTP Manager's password advice followed."),
+        ("#3dbf9c", "brand", "PlayStation's triangle: PS5 Controller Manager's triangle button, DatStation's triangle symbol."),
         ("#10d040", "hardware", "The light bar's green; `#00ff00` the color wheel's."),
     ]),
     ("Blue", [
@@ -277,7 +277,7 @@ FAMILIES = [
                              "under the pointer and `#08448d` pressed; `#5b93da` their links."),
         ("#003791", "brand", "PlayStation blue (DatStation), `#0072ce` light, `#1a85e0` under the pointer, "
                              "`#00589f` pressed; `#4da3ef` its links."),
-        ("#6f9fe8", "brand", "PlayStation's cross: PS5 Controller's cross button, DatStation's cross symbol (the "
+        ("#6f9fe8", "brand", "PlayStation's cross: PS5 Controller Manager's cross button, DatStation's cross symbol (the "
                              "square is `#e48fc0` in both)."),
         ("#0050ff", "hardware", "The light bar's blue (the default); `#0000ff` the color wheel's."),
     ]),
@@ -322,7 +322,7 @@ STYLESHEETS = {
 
 GAMING_TEXT = [
     ("#5b93da", "Links on a dark window (Remote Play, XBOX Remote Play, PCSX2, "
-                "PPSSPP, RPCS3, shadPS4, Vita3K, Xenia; PS5 Controller's lit parts)."),
+                "PPSSPP, RPCS3, shadPS4, Vita3K, Xenia; PS5 Controller Manager's lit parts)."),
     ("#ffffff", "Text on the blue primary button and on the shortcut artwork."),
 ]
 GAMING_BLOCKS = [
@@ -333,7 +333,7 @@ GAMING_BLOCKS = [
     ("#0a55b01a", "Blue tint (10 %): hover, every other table row."),
     ("#0a55b059", "Blue line (35 %): outlines, a pressed button."),
     ("#80808080", "Disabled (50 % gray)."),
-    ("#5b93da", "PS5 Controller: lit parts of the controller, the chosen card."),
+    ("#5b93da", "PS5 Controller Manager: lit parts of the controller, the chosen card."),
     ("#0b1d3a", "shadPS4 shortcut artwork, top of the gradient."),
     ("#030810", "shadPS4 shortcut artwork, bottom."),
     ("#16123a", "RPCS3 shortcut artwork, top."),
@@ -348,7 +348,7 @@ GAMING_BLOCKS = [
 DAT_TEXT = [
     ("#4da3ef", "Links on a dark window."),
     ("#0072ce", "Links on a light window."),
-    ("#3dbf9c", "Triangle: the Quiz symbol (the face-button colors, as PS5 Controller draws them)."),
+    ("#3dbf9c", "Triangle: the Quiz symbol (the face-button colors, as PS5 Controller Manager draws them)."),
     ("#e8505b", "Circle: the History symbol."),
     ("#6f9fe8", "Cross: the System Version History symbol."),
     ("#e48fc0", "Square: the Region Codes symbol."),
@@ -423,13 +423,13 @@ OTHER_TEXT = [
 ]
 OTHER_BLOCKS = [
     ("#1565c0", "CEC Manager: the adapter and display boxes."),
-    ("#000000", "PS5 Controller: the light bar off."),
+    ("#000000", "PS5 Controller Manager: the light bar off."),
     ("#c62828", "SFTP: the errors button."),
-    ("#3dbf9c", "PS5 Controller: the triangle button."),
-    ("#e8505b", "PS5 Controller: the circle button."),
-    ("#6f9fe8", "PS5 Controller: the cross button."),
-    ("#e48fc0", "PS5 Controller: the square button."),
-    ("#0050ff", "PS5 Controller light bar: blue (the default)."),
+    ("#3dbf9c", "PS5 Controller Manager: the triangle button."),
+    ("#e8505b", "PS5 Controller Manager: the circle button."),
+    ("#6f9fe8", "PS5 Controller Manager: the cross button."),
+    ("#e48fc0", "PS5 Controller Manager: the square button."),
+    ("#0050ff", "PS5 Controller Manager light bar: blue (the default)."),
     ("#ff2020", "Light bar: red."),
     ("#10d040", "Light bar: green."),
     ("#a020f0", "Light bar: purple."),
@@ -496,7 +496,7 @@ apps that are not on core yet carry a copy). The theme is one choice for every a
                        "Nexus's colors as a theme for core's widgets, set with `create_app(theme=NEXUS)`; its "
                        "states are the apps' state family.", NEXUS_APP_TEXT, NEXUS_APP_BLOCKS))
     out.append("## The apps' own colors\n\nOn top of the theme, in the apps' `style.py` or where they are used.\n")
-    out.append(section("Gaming apps", "Remote Play, XBOX Remote Play, PS5 Controller, "
+    out.append(section("Gaming apps", "Remote Play, XBOX Remote Play, PS5 Controller Manager, "
                        "PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.", GAMING_TEXT, GAMING_BLOCKS))
     out.append(section("DatStation", "", DAT_TEXT, DAT_BLOCKS))
     out.append(section("Upscaler", "", UPSCALER_TEXT, UPSCALER_BLOCKS))

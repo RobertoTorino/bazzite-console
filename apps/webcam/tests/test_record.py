@@ -10,27 +10,28 @@ from datetime import datetime
 import pytest
 from PyQt6.QtGui import QImage
 
-from webcam import APP_NAME, record
+from webcam import record
 
 NOW = datetime(2026, 11, 1, 21, 4, 9)
 
 
-def test_a_new_file_is_named_after_the_app_and_the_time(tmp_path):
+def test_a_new_file_is_named_ps5_webcam_and_the_time(tmp_path):
+    """PS5 Webcam, the app's name before Webcam Manager: the folders and files keep it (owner, 30-11-2026)."""
     first = record.new_path(tmp_path, ".png", NOW)
-    assert first == tmp_path / f"{APP_NAME} 2026-11-01 21-04-09.png"
+    assert first == tmp_path / "PS5 Webcam 2026-11-01 21-04-09.png"
     first.write_bytes(b"")
-    assert record.new_path(tmp_path, ".png", NOW).name == f"{APP_NAME} 2026-11-01 21-04-09 (2).png"
+    assert record.new_path(tmp_path, ".png", NOW).name == "PS5 Webcam 2026-11-01 21-04-09 (2).png"
 
 
 def test_the_folders_are_the_users_pictures_and_videos():
-    assert record.pictures().name == APP_NAME and record.pictures().parent.name
-    assert record.videos().name == APP_NAME and record.videos() != record.pictures()
+    assert record.pictures().name == "PS5 Webcam" and record.pictures().parent.name
+    assert record.videos().name == "PS5 Webcam" and record.videos() != record.pictures()
 
 
 def test_a_screenshot_is_a_png_in_a_new_folder(qapp, tmp_path):
     image = QImage(32, 16, QImage.Format.Format_Grayscale8)
     image.fill(128)
-    path = record.save_picture(image, tmp_path / "Pictures" / APP_NAME / "shot.png")
+    path = record.save_picture(image, tmp_path / "Pictures" / record.FOLDER / "shot.png")
     assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and QImage(str(path)).width() == 32
 
 

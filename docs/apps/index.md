@@ -9,8 +9,8 @@ controller (Circle on a PlayStation controller): first an open menu, then a ques
 itself. Where Escape already has a meaning in an app (back to the tiles in PS5 DatStation), that comes first. An app
 that is busy asks before it closes, as always. The controller's B needs the app to have the focus, and is left out where
 the controller belongs to something else: in the two Remote Play apps (a stream's window keeps all its keys too, Escape
-among them), in PS5 Controller and in PS5 System Overlay. A controller Steam Input owns sends what its desktop layout
-says, by default Escape for B. PS5 Password Generator does not close on Escape or B.
+among them), in PS5 Controller Manager and in PS5 System Overlay. A controller Steam Input owns sends what its desktop layout
+says, by default Escape for B. PS5 Password Manager does not close on Escape or B.
 
 **The controller in an app.** You can work every app with a controller, as you work the portal:
 
@@ -24,7 +24,7 @@ says, by default Escape for B. PS5 Password Generator does not close on Escape o
   and press it with two fingers on it for a right click. **Touchpad** on the portal's Settings page sets the speed.
 
 The controller only works in the app that has the focus, and only after a moment. So the press that opened an app
-never acts in it. The same apps as above leave the controller to what they do, and PS5 Password Generator has none
+never acts in it. The same apps as above leave the controller to what they do, and PS5 Password Manager has none
 of it.
 
 **Sustainable**: system and device information, and what keeps the board cool.
@@ -46,18 +46,23 @@ of it.
 |---|---|
 | ![](../assets/apps/upscaler.webp){ .app-icon } [PS5 Upscaler Manager](upscaler.md) | Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games. |
 
-**System**: Tools for files and peripherals.
+**System**: Small quickfixes for the board's system.
 
 | App | What it does |
 |---|---|
-| ![](../assets/apps/bluetooth.webp){ .app-icon } [PS5 Bluetooth](bluetooth.md) | Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed. |
-| ![](../assets/apps/controller.webp){ .app-icon } [PS5 Controller](controller.md) | Manage DualSense and DualSense Edge controllers. |
-| ![](../assets/apps/cec.webp){ .app-icon } [PS5 CEC Manager](cec.md) | Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC. |
-| ![](../assets/apps/sftp.webp){ .app-icon } [PS5 SFTP Tools](sftp.md) | Transfer files over SFTP and manage SSH servers on Bazzite hosts. |
-| ![](../assets/apps/webcam.webp){ .app-icon } [PS5 Webcam](webcam.md) | Use a compatible PlayStation camera as a webcam. |
 | ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed. |
-| ![](../assets/apps/password.webp){ .app-icon } [PS5 Password Generator](password.md) | Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere. |
-| ![](../assets/apps/turing.webp){ .app-icon } [PS5 Turing Screen](turing.md) | CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"). |
+
+**Management**: Manage devices, connections, files and passwords.
+
+| App | What it does |
+|---|---|
+| ![](../assets/apps/bluetooth.webp){ .app-icon } [PS5 Bluetooth Manager](bluetooth.md) | Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed. |
+| ![](../assets/apps/controller.webp){ .app-icon } [PS5 Controller Manager](controller.md) | Manage DualSense and DualSense Edge controllers. |
+| ![](../assets/apps/cec.webp){ .app-icon } [PS5 CEC Manager](cec.md) | Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC. |
+| ![](../assets/apps/sftp.webp){ .app-icon } [PS5 SFTP Manager](sftp.md) | Transfer files over SFTP and manage SSH servers on Bazzite hosts. |
+| ![](../assets/apps/webcam.webp){ .app-icon } [PS5 Webcam Manager](webcam.md) | Use a compatible PlayStation camera as a webcam. |
+| ![](../assets/apps/password.webp){ .app-icon } [PS5 Password Manager](password.md) | Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere. |
+| ![](../assets/apps/turing.webp){ .app-icon } [PS5 Screen Manager](turing.md) | CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5"). |
 
 **Gaming**: Emulators and console tools for games.
 

@@ -1,13 +1,13 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![PS5 SFTP Tools](../assets/sftp/ps5-sftp-tools.webp){ .app-logo }
+![PS5 SFTP Manager](../assets/sftp/ps5-sftp-tools.webp){ .app-logo }
 
-# PS5 SFTP Tools
+# PS5 SFTP Manager
 
 !!! warning "Changes the board"
     Starting or configuring an SSH server changes the local or remote Bazzite host. Starting the local server enables it at boot and may open the firewall for SSH. Review access and firewall rules before enabling it.
 
-SFTP Tools moves files between your computer and another one over SSH, and manages the SSH server (`sshd`) of a
+SFTP Manager moves files between your computer and another one over SSH, and manages the SSH server (`sshd`) of a
 **PlayStation 5** running **Bazzite**. The server controls apply to the Bazzite host, not to PlayStation firmware
 or services. It has two tabs:
 
@@ -32,7 +32,7 @@ starts or stops the SSH server of this computer, only when you press its buttons
 
 ## Install
 
-Install it from the [portal](../portal.md), on its **System** tab. From the checkout or an extracted app
+Install it from the [portal](../portal.md), on its **Management** tab. From the checkout or an extracted app
 release, run `./install.sh` in the app folder, as your own user. It creates the app's Python environment (a
 download of about 100 MB the first time), a menu entry and a Desktop shortcut. Use `--no-desktop-shortcut` to skip
 the shortcut, `--uninstall` to remove the app, or `--uninstall --purge` to remove its settings and profiles too.

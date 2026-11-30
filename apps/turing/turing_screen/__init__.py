@@ -2,7 +2,7 @@
 """The board's live system values on a Turzx USB IPS screen (the Turing Smart Screen 3.5" and its family): CPU, GPU,
 memory, fan, temperatures, network and disk."""
 
-APP_NAME = "PS5 Turing Screen"
+APP_NAME = "PS5 Screen Manager"
 APP_ID = "ps5-turing-screen"
 __version__ = "0.8.1"
 

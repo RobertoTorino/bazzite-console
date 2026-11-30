@@ -183,7 +183,7 @@
       "apps": [
         {
           "app": "controller",
-          "name": "PS5 Controller",
+          "name": "PS5 Controller Manager",
           "launcher": "~/.local/bin/ps5-controller"
         }
       ],

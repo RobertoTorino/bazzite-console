@@ -77,14 +77,15 @@ nav:
       - Graphics:
           - PS5 Upscaler Manager: apps/upscaler.md
       - System:
-          - PS5 Bluetooth: apps/bluetooth.md
-          - PS5 CEC Manager: apps/cec.md
-          - PS5 Controller: apps/controller.md
-          - PS5 Password Generator: apps/password.md
           - PS5 Quickfix: apps/quickfix.md
-          - PS5 SFTP Tools: apps/sftp.md
-          - PS5 Turing Screen: apps/turing.md
-          - PS5 Webcam: apps/webcam.md
+      - Management:
+          - PS5 Bluetooth Manager: apps/bluetooth.md
+          - PS5 CEC Manager: apps/cec.md
+          - PS5 Controller Manager: apps/controller.md
+          - PS5 Password Manager: apps/password.md
+          - PS5 Screen Manager: apps/turing.md
+          - PS5 SFTP Manager: apps/sftp.md
+          - PS5 Webcam Manager: apps/webcam.md
       - Gaming:
           - PS5 DatStation: apps/datstation.md
           - PS5 KytyPS5 Manager: apps/kytyps5.md

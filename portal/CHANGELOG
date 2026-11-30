@@ -1,3 +1,15 @@
+Changelog: 30-11-2026 23:56:41
+
+Release 8.1.0.
+
+Changelog: 30-11-2026 23:17:31
+
+Added. A Management tab follows System, with the category key management and the picture
+images/categories/management.webp. CEC Manager, SFTP Manager, Screen Manager, Webcam Manager, Controller Manager,
+Bluetooth Manager and Password Manager moved there. PS5 SFTP Tools, PS5 Turing Screen, PS5 Webcam, PS5 Controller,
+PS5 Bluetooth and PS5 Password Generator have their new names in apps.toml. The System tab's hint no longer says
+connectivity.
+
 Changelog: 30-11-2026 22:39:40
 
 Release 8.0.0. Pins ps5-quickfix-v0.14.2, ps5-sftp-v1.14.2, ps5-webcam-v1.13.3, ps5-controller-v1.13.3, ps5-cec-v3.0.2, ps5-bluetooth-v0.14.2, ps5-password-v0.11.2.

@@ -53,17 +53,17 @@ icons = ["apps/xenia/images/ps5-xenia-manager"]
 tile = "portal/images/apps/xenia.webp"
 
 [sftp]
-category = "system"
+category = "management"
 icons = ["apps/sftp/images/ps5-sftp-tools"]
 tile = "portal/images/apps/sftp.webp"
 
 [webcam]
-category = "system"
+category = "management"
 icons = ["apps/webcam/images/ps5-webcam"]
 tile = "portal/images/apps/webcam.webp"
 
 [controller]
-category = "system"
+category = "management"
 icons = ["apps/controller/images/ps5-controller"]
 tile = "portal/images/apps/controller.webp"
 
@@ -98,7 +98,7 @@ icons = ["apps/gpu/images/ps5-governor-manager"]
 tile = "portal/images/apps/gpu.webp"
 
 [cec]
-category = "system"
+category = "management"
 icons = ["apps/cec/images/ps5-cec-manager"]
 tile = "portal/images/apps/cec.webp"
 
@@ -108,7 +108,7 @@ icons = ["apps/upscaler/images/ps5-upscaler"]
 tile = "portal/images/apps/upscaler.webp"
 
 [bluetooth]
-category = "system"
+category = "management"
 icons = ["apps/bluetooth/images/ps5-bluetooth"]
 tile = "portal/images/apps/bluetooth.webp"
 
@@ -118,12 +118,12 @@ icons = ["apps/quickfix/images/ps5-quickfix"]
 tile = "portal/images/apps/quickfix.webp"
 
 [password]
-category = "system"
+category = "management"
 icons = ["apps/password/images/ps5-password"]
 tile = "portal/images/apps/password.webp"
 
 [turing]
-category = "system"
+category = "management"
 icons = ["apps/turing/images/ps5-turing-screen"]
 tile = "portal/images/apps/turing.webp"
 

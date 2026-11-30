@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![PS5 Controller](../assets/controller/ps5-controller.webp){ .app-logo }
+![PS5 Controller Manager](../assets/controller/ps5-controller.webp){ .app-logo }
 
-# PS5 Controller
+# PS5 Controller Manager
 
 The **DualSense** and **DualSense Edge** controllers on **Bazzite**: their battery, their firmware and the Edge's
 profiles. The app gets the controllers' firmware from Sony's update server and sends it over a USB cable. It
@@ -220,7 +220,7 @@ app does not change the permissions.
 
 ## Install
 
-Install it from the [portal](../portal.md), on its **System** tab, or run the installer from a repository
+Install it from the [portal](../portal.md), on its **Management** tab, or run the installer from a repository
 checkout, as your own user:
 
 ```bash

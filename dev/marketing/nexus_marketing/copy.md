@@ -55,7 +55,8 @@ asks before it installs or opens them. Every change is software-only, and you ca
 |---|---|
 | sustainable | Test it, tune it, unlock it and keep it cool. |
 | graphics | Sharper games with HelixSR upscaling. |
-| system | Handy tools around the console, from the TV remote to file transfer. |
+| system | Quickfixes for the console's system, one small window for each job. |
+| management | Manage what goes with the console, from the TV remote to file transfer. |
 | gaming | Classic consoles, Remote Play and PlayStation trivia with DatStation. |
 
 ## Apps

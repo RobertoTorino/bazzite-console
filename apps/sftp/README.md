@@ -5,12 +5,12 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Platform: PS5 · Bazzite](https://img.shields.io/badge/platform-PS5%20%C2%B7%20Bazzite-8b4fd8)
 
-# PS5 SFTP Tools
+# PS5 SFTP Manager
 
 An optional SFTP client and SSH server manager for PlayStation 5 hardware running Bazzite. It can transfer files
 and manage the SSH server on the Bazzite host or a reachable remote Bazzite host. Server changes require consent.
 
-See [SFTP Tools in the wiki](https://robertotorino.github.io/bazzite-console/apps/sftp/).
+How to install and use it: [PS5 SFTP Manager in the wiki](https://robertotorino.github.io/bazzite-console/apps/sftp/).
 
 ## License
 

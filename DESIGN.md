@@ -37,7 +37,7 @@ Each design (the suite's, the development apps') has its own; none is carried ov
   red `#e57373`, orange `#ffb74d`, green `#81c784`, blue `#64b5f6`, purple `#ce93d8`), because the state fills read
   poorly as text on the dark views. The log in PS5 Board Test uses them; a second tint of a hue is a deviation.
 - **Brand and hardware colors stay what they are:** PlayStation blue and the face-button colors in the PlayStation
-  apps, the light bar's and the color wheel's pure colors in PS5 Controller, a game's own artwork, the gaming blue
+  apps, the light bar's and the color wheel's pure colors in PS5 Controller Manager, a game's own artwork, the gaming blue
   `#0a55b0` of the gaming apps in the emulator managers (blue; their icon is a silver controller with a blue light
   since 13-11-2026).
 - **Anything else is a deviation**, listed under Color families below with the app it is in. A new color is
@@ -64,8 +64,8 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | ![#b71c1c](design/colors/block-b71c1c.svg) | `#b71c1c` | the family | A red button pressed or under the pointer (Clean up logs). |
 | ![#8b0000](design/colors/block-8b0000.svg) | `#8b0000` | the family | Active red: a toggle button while its state is on (a toggled-on state, not an error). |
 | ![#a00000](design/colors/block-a00000.svg) | `#a00000` | the family | Active red under the pointer. |
-| ![#e57373](design/colors/block-e57373.svg) | `#e57373` | text tint | Red text on a dark surface: PS5 Board Test's findings, log, in-game checks, history and error labels; SFTP Tools' password advice not followed. |
-| ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | brand or icon | PlayStation's circle: PS5 Controller's circle button, DatStation's circle symbol. |
+| ![#e57373](design/colors/block-e57373.svg) | `#e57373` | text tint | Red text on a dark surface: PS5 Board Test's findings, log, in-game checks, history and error labels; SFTP Manager's password advice not followed. |
+| ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | brand or icon | PlayStation's circle: PS5 Controller Manager's circle button, DatStation's circle symbol. |
 | ![#ff2020](design/colors/block-ff2020.svg) | `#ff2020` | hardware | The light bar's red; `#ff0000` the color wheel's. |
 
 ### Orange and yellow
@@ -84,8 +84,8 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | Color | Hex | Kind | Where and why |
 | --- | --- | --- | --- |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | the family | Ok: passed, valid, unlocked, a pressed controller button; a right answer. |
-| ![#81c784](design/colors/block-81c784.svg) | `#81c784` | text tint | Green text on a dark surface: PS5 Board Test's log success, in-game ok and a better result in its history; SFTP Tools' password advice followed. |
-| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | brand or icon | PlayStation's triangle: PS5 Controller's triangle button, DatStation's triangle symbol. |
+| ![#81c784](design/colors/block-81c784.svg) | `#81c784` | text tint | Green text on a dark surface: PS5 Board Test's log success, in-game ok and a better result in its history; SFTP Manager's password advice followed. |
+| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | brand or icon | PlayStation's triangle: PS5 Controller Manager's triangle button, DatStation's triangle symbol. |
 | ![#10d040](design/colors/block-10d040.svg) | `#10d040` | hardware | The light bar's green; `#00ff00` the color wheel's. |
 
 ### Blue
@@ -96,7 +96,7 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | ![#64b5f6](design/colors/block-64b5f6.svg) | `#64b5f6` | text tint | Blue text on a dark surface: PS5 Board Test's info and hint findings. |
 | ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | brand or icon | Gaming blue, the gaming apps': the emulator managers' primary button, with `#2a6cc4` under the pointer and `#08448d` pressed; `#5b93da` their links. |
 | ![#003791](design/colors/block-003791.svg) | `#003791` | brand or icon | PlayStation blue (DatStation), `#0072ce` light, `#1a85e0` under the pointer, `#00589f` pressed; `#4da3ef` its links. |
-| ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | brand or icon | PlayStation's cross: PS5 Controller's cross button, DatStation's cross symbol (the square is `#e48fc0` in both). |
+| ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | brand or icon | PlayStation's cross: PS5 Controller Manager's cross button, DatStation's cross symbol (the square is `#e48fc0` in both). |
 | ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | hardware | The light bar's blue (the default); `#0000ff` the color wheel's. |
 
 ### Purple
@@ -337,11 +337,11 @@ On top of the theme, in the apps' `style.py` or where they are used.
 
 ### Gaming apps
 
-Remote Play, XBOX Remote Play, PS5 Controller, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.
+Remote Play, XBOX Remote Play, PS5 Controller Manager, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.
 
 Text colors:
 
-- `#5b93da` Links on a dark window (Remote Play, XBOX Remote Play, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K, Xenia; PS5 Controller's lit parts).
+- `#5b93da` Links on a dark window (Remote Play, XBOX Remote Play, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K, Xenia; PS5 Controller Manager's lit parts).
 
   ![Sample text in #5b93da](design/colors/text-5b93da.svg)
 
@@ -359,7 +359,7 @@ Background colors:
 | ![#0a55b01a](design/colors/block-0a55b01a.svg) | `#0a55b01a` | Blue tint (10 %): hover, every other table row. |
 | ![#0a55b059](design/colors/block-0a55b059.svg) | `#0a55b059` | Blue line (35 %): outlines, a pressed button. |
 | ![#80808080](design/colors/block-80808080.svg) | `#80808080` | Disabled (50 % gray). |
-| ![#5b93da](design/colors/block-5b93da.svg) | `#5b93da` | PS5 Controller: lit parts of the controller, the chosen card. |
+| ![#5b93da](design/colors/block-5b93da.svg) | `#5b93da` | PS5 Controller Manager: lit parts of the controller, the chosen card. |
 | ![#0b1d3a](design/colors/block-0b1d3a.svg) | `#0b1d3a` | shadPS4 shortcut artwork, top of the gradient. |
 | ![#030810](design/colors/block-030810.svg) | `#030810` | shadPS4 shortcut artwork, bottom. |
 | ![#16123a](design/colors/block-16123a.svg) | `#16123a` | RPCS3 shortcut artwork, top. |
@@ -382,7 +382,7 @@ Text colors:
 
   ![Sample text in #0072ce](design/colors/text-0072ce.svg)
 
-- `#3dbf9c` Triangle: the Quiz symbol (the face-button colors, as PS5 Controller draws them).
+- `#3dbf9c` Triangle: the Quiz symbol (the face-button colors, as PS5 Controller Manager draws them).
 
   ![Sample text in #3dbf9c](design/colors/text-3dbf9c.svg)
 
@@ -564,13 +564,13 @@ Background colors:
 | Color | Hex | Used for |
 | --- | --- | --- |
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | CEC Manager: the adapter and display boxes. |
-| ![#000000](design/colors/block-000000.svg) | `#000000` | PS5 Controller: the light bar off. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | PS5 Controller Manager: the light bar off. |
 | ![#c62828](design/colors/block-c62828.svg) | `#c62828` | SFTP: the errors button. |
-| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | PS5 Controller: the triangle button. |
-| ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | PS5 Controller: the circle button. |
-| ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | PS5 Controller: the cross button. |
-| ![#e48fc0](design/colors/block-e48fc0.svg) | `#e48fc0` | PS5 Controller: the square button. |
-| ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | PS5 Controller light bar: blue (the default). |
+| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | PS5 Controller Manager: the triangle button. |
+| ![#e8505b](design/colors/block-e8505b.svg) | `#e8505b` | PS5 Controller Manager: the circle button. |
+| ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | PS5 Controller Manager: the cross button. |
+| ![#e48fc0](design/colors/block-e48fc0.svg) | `#e48fc0` | PS5 Controller Manager: the square button. |
+| ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | PS5 Controller Manager light bar: blue (the default). |
 | ![#ff2020](design/colors/block-ff2020.svg) | `#ff2020` | Light bar: red. |
 | ![#10d040](design/colors/block-10d040.svg) | `#10d040` | Light bar: green. |
 | ![#a020f0](design/colors/block-a020f0.svg) | `#a020f0` | Light bar: purple. |
@@ -642,8 +642,9 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 | --- | --- | --- |
 | <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | PS5 Upscaler Manager (`upscaler`) |
+| <img src="icons/management/management-128.png" width="64" alt=""> | Management | PS5 Bluetooth Manager (`bluetooth`)<br>PS5 CEC Manager (`cec`)<br>PS5 Controller Manager (`controller`)<br>PS5 Password Manager (`password`)<br>PS5 SFTP Manager (`sftp`)<br>PS5 Screen Manager (`turing`)<br>PS5 Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 CU Unlock (`compute`)<br>PS5 Core Unlock (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
-| <img src="icons/system/system-128.png" width="64" alt=""> | System | PS5 Bluetooth (`bluetooth`)<br>PS5 CEC Manager (`cec`)<br>PS5 Controller (`controller`)<br>PS5 Password Generator (`password`)<br>PS5 Quickfix (`quickfix`)<br>PS5 SFTP Tools (`sftp`)<br>PS5 Turing Screen (`turing`)<br>PS5 Webcam (`webcam`) |
+| <img src="icons/system/system-128.png" width="64" alt=""> | System | PS5 Quickfix (`quickfix`) |
 
 ### The portal's symbols
 
@@ -731,14 +732,14 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Release Tool | ✓ ▶ ● ↓ ↑ |
 | PS5 Board Test | ✔ ✖ ✕ ⚠ ▶ ■ ↓ ↑ › 💡 🎮 |
 | PS5 CU Unlock | ■ |
-| PS5 Controller | ✓ ✕ › △ ○ □ |
+| PS5 Controller Manager | ✓ ✕ › △ ○ □ |
 | PS5 Core Unlock | ✔ ✖ ▶ ■ |
 | PS5 DatStation | ← △ ○ □ ◇ ◆ ★ |
 | PS5 GPU Manager | ✔ ✖ ⚠ ▶ ● |
 | PS5 Memory Manager | ✔ ✖ ▶ ■ |
 | PS5 Quickfix | ● ○ |
-| PS5 SFTP Tools | ✓ ✗ ⚠ ↓ ↑ ← |
+| PS5 SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
+| PS5 Screen Manager | ↓ ↑ |
 | PS5 System Overlay | ↓ ↑ |
-| PS5 Turing Screen | ↓ ↑ |
-| PS5 Webcam | ✓ ● |
+| PS5 Webcam Manager | ✓ ● |
 | Remote Play | ✓ ✗ |

@@ -211,10 +211,10 @@ a copy, as of `theme.py`). The d-pad and the left stick move the focus to the ne
 to an open menu and to a list row without a box. LB and RB change the tab of the `QTabWidget` around the focus and
 pass over an `ActionTab`. The touchpad moves a uinput mouse of the app's own (`VirtualMouse`, as the portal's
 `pointer.py`) at the speed of the portal's **Touchpad** setting (`portal_touch_speed()`). Every
-app but PS5 Password Generator does. A key the window or one of its widgets takes for itself comes first, so an
+app but PS5 Password Manager does. A key the window or one of its widgets takes for itself comes first, so an
 app's own Escape (back from a page) keeps working, and the window closes through its `closeEvent`, which still asks
 what it asks. An app in which the controller belongs to something else installs it with `controller=False` (Remote
-Play, XBOX Remote Play, PS5 Controller, PS5 System Overlay); a window that must keep every key (a stream) sets the
+Play, XBOX Remote Play, PS5 Controller Manager, PS5 System Overlay); a window that must keep every key (a stream) sets the
 class attribute `exit_keys = False`.
 
 An app may have its own color, taken from its icon, in a `style.py` beside its window (the PS5 shadPS4 Manager's is
@@ -344,7 +344,7 @@ Each module of a package has one job, so the logic can be tested without a windo
 
 `install.sh` sits in the app folder. It runs as your own user and refuses to run with sudo; it uses sudo or pkexec
 only for the steps that need root. Every installer takes these options, and `--help` shows them (an app may add
-its own, such as `--enable-idle-service` for PS5 Controller):
+its own, such as `--enable-idle-service` for PS5 Controller Manager):
 
 ```
 ./install.sh                         install or update

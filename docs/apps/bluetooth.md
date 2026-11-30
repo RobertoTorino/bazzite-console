@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![PS5 Bluetooth](../assets/bluetooth/ps5-bluetooth.webp){ .app-logo }
+![PS5 Bluetooth Manager](../assets/bluetooth/ps5-bluetooth.webp){ .app-logo }
 
-# PS5 Bluetooth
+# PS5 Bluetooth Manager
 
 Use the board with a Bluetooth keyboard, mouse and controllers only, with no USB ones needed, also on a new board
 and after a fresh install. After every boot the app's service looks for the devices you listed and pairs the ones in
@@ -69,7 +69,7 @@ helps: put the receiver (or the USB 3 device) on it and keep the two as far apar
 
 ## Install
 
-Install it from the portal (the **System** tab), or from a checkout of the repository:
+Install it from the portal (the **Management** tab), or from a checkout of the repository:
 
 ```bash
 apps/bluetooth/install.sh                         # the app, its launcher, a menu entry and a Desktop icon

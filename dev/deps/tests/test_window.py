@@ -72,7 +72,7 @@ def test_window_displays_package_and_tool_results(qapp):
         pyqt = window.cards["PyQt6"]
         assert pyqt.status.text() == "Update available"
         assert pyqt.latest.text() == "Latest on PyPI: 6.12.0"
-        assert "Board Test" in pyqt.installed.text() and "SFTP Tools" in pyqt.installed.text()
+        assert "Board Test" in pyqt.installed.text() and "SFTP Manager" in pyqt.installed.text()
         assert window.cards["paramiko"].status.text() == "Up to date"
         assert window.cards["pygame-ce"].status.text() == "Not needed"
         assert window.tool_cards["pkexec"].status.text() == "Available"
@@ -126,7 +126,7 @@ def test_about_popup_describes_the_purpose(qapp):
         card = window.cards["paramiko"]
         card.about_button.click()
         assert card.about_box is not None and card.about_box.isVisible()
-        assert "SSH" in card.about_box.text() and "<b>PS5 SFTP Tools</b>" in card.about_box.text()
+        assert "SSH" in card.about_box.text() and "<b>PS5 SFTP Manager</b>" in card.about_box.text()
         card.about_box.close()
     finally:
         window.close()
@@ -165,8 +165,8 @@ def test_missing_tools_advise_what_they_are_needed_for(qapp):
     dependencies, tools = _catalog()
     installed = frozenset({"fan", "board", "webcam"})
     advice = tool_advice(tools["pkexec"], installed, load_apps(CATALOG))       # two of its three apps are installed
-    assert advice.startswith("<b>Advice:</b> Install pkexec to be able to use:") and "SFTP Tools" not in advice
-    assert "Webcam</a>: Install or remove the camera udev rule. <b>(required)</b></li>" in advice
+    assert advice.startswith("<b>Advice:</b> Install pkexec to be able to use:") and "SFTP Manager" not in advice
+    assert "Webcam Manager</a>: Install or remove the camera udev rule. <b>(required)</b></li>" in advice
     assert "Fan Controller</a>: Turn the thermal guard on and off, and change it. <b>(required)</b></li>" in advice
     assert "Install speedtest or speedtest-cli" in tool_advice(SPEEDTEST, installed, load_apps(CATALOG))
     assert "Install a flashrom that has it" in tool_advice(FLASHROM, installed, load_apps(CATALOG),
@@ -180,7 +180,7 @@ def test_missing_tools_advise_what_they_are_needed_for(qapp):
         assert "Install paplay to be able to use <a href=" in window.tool_cards["paplay"].advice.text()
         assert "Play connection and transfer sounds." in window.tool_cards["paplay"].advice.text()
         assert window.tool_cards["pkexec"].advice.isHidden()
-        assert f"Fix installs pygame-ce in {SFTP}, which PS5 SFTP Tools needs" in \
+        assert f"Fix installs pygame-ce in {SFTP}, which PS5 SFTP Manager needs" in \
             window.cards["pygame-ce"].advice.text()
     finally:
         window.close()

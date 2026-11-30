@@ -144,7 +144,7 @@ def test_catalog_apps_match_the_portal_manifest():
 
 def test_every_tool_names_its_need_and_root():
     tools = {tool.name: tool for tool in load_tools(CATALOG)}
-    # SFTP Tools offers the local SSH server only where systemctl and pkexec are there.
+    # SFTP Manager offers the local SSH server only where systemctl and pkexec are there.
     assert tool_need(tools["pkexec"], {"sftp"}) == "optional"
     assert tool_need(tools["systemctl"], {"sftp"}) == "optional"
     assert tool_need(tools["pkexec"], {"webcam"}) == "required"

@@ -149,41 +149,41 @@ detect = ["~/.local/bin/ps5-xenia-manager"]
 launch = [["Open", "~/.local/bin/ps5-xenia-manager"]]
 
 [apps.sftp]
-name = "PS5 SFTP Tools"
+name = "PS5 SFTP Manager"
 summary = "Transfer files over SFTP and manage SSH servers on Bazzite hosts."
 tag = "ps5-sftp-v1.14.2"
 sha256 = "32df3e41f4afd13b9ad7d31dad0d4788342fce56a2e7609aaee1a3c425cde9d5"
 required = false
 changes_board = true
 board_change = "Starting or configuring an SSH server changes the local or remote Bazzite host. Starting the local server enables it at boot and may open the firewall for SSH. Review access and firewall rules before enabling it."
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-sftp-tools"]
 launch = [["Open", "~/.local/bin/ps5-sftp-tools"]]
 
 [apps.webcam]
-name = "PS5 Webcam"
+name = "PS5 Webcam Manager"
 summary = "Use supported Sony PlayStation cameras as webcams on Bazzite."
 tag = "ps5-webcam-v1.13.3"
 sha256 = "f685305907e9ac000996766fcb2f1e45851834ad88fd4c8d5eea42ee4afdba38"
 required = false
 changes_board = true
 board_change = "Allow access installs a system-wide udev rule for supported camera identifiers. A per-user service loads camera firmware when the camera connects. The udev rule is removed when the app is uninstalled."
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-webcam"]
 launch = [["Open", "~/.local/bin/ps5-webcam"]]
 
 [apps.controller]
-name = "PS5 Controller"
+name = "PS5 Controller Manager"
 summary = "Manage DualSense and DualSense Edge controllers on Bazzite."
 tag = "ps5-controller-v1.13.3"
 sha256 = "b42a4aeff3b7241272aab89a2b72c2da5a9fe53cd5b1afa3f25d95c30f77abae"
 required = false
 changes_board = false
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-controller"]
@@ -331,20 +331,20 @@ do nothing. These stay across reboots and power offs. Nothing is written to the 
 arguments. Unchecking it removes the three files and puts the desktop's button action back. The input group stays.
 The rest of the app only sends CEC messages and changes nothing on the board.
 """
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-cec-manager"]
 launch = [["Open", "~/.local/bin/ps5-cec-manager"]]
 
 [apps.bluetooth]
-name = "PS5 Bluetooth"
+name = "PS5 Bluetooth Manager"
 summary = "Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed."
 tag = "ps5-bluetooth-v0.14.2"
 sha256 = "03bde7c135cefb790951e686894557c5058af31d2f037b2f7e6dda9e77fc9a9a"
 required = false
 changes_board = false
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-bluetooth"]
@@ -432,26 +432,26 @@ saved. Nothing is written to the board's firmware. To undo it, edit the line bac
 """
 
 [apps.password]
-name = "PS5 Password Generator"
+name = "PS5 Password Manager"
 summary = "Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere."
 tag = "ps5-password-v0.11.2"
 sha256 = "0ba00dd6d576462c06d188996390098d9ea2362a1c0bf82b7b5987a82b384185"
 required = false
 changes_board = false
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-password"]
 launch = [["Open", "~/.local/bin/ps5-password"]]
 
 [apps.turing]
-name = "PS5 Turing Screen"
+name = "PS5 Screen Manager"
 summary = "CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5\")."
 tag = "ps5-turing-v0.8.1"
 sha256 = "f4892a9a18ef077666f7061cbf30aa5a8d5cf81ac8386de7eab51a3ca1f0b9a9"
 required = false
 changes_board = false
-category = "system"
+category = "management"
 install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-turing-screen"]

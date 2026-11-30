@@ -33,9 +33,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATEGORIES = ("sustainable", "graphics", "system", "gaming")   # the portal's, when it has none
+CATEGORIES = ("sustainable", "graphics", "system", "management", "gaming")   # the portal's, when it has none
 DESKTOP_CATEGORIES = {"sustainable": "System;", "graphics": "Game;Graphics;", "gaming": "Game;",
-                      "system": "Utility;"}
+                      "system": "Utility;", "management": "Utility;"}
 _NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 _PREFIXES = ("PS5 ", "Bazzite ")
 

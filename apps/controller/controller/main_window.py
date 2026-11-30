@@ -822,7 +822,7 @@ class MainWindow(QWidget):
         self.firmware_text.setText("<br>".join(lines))
 
     def _file_check(self, target: int, version: int) -> str:
-        """The kept file of *version* and its SHA-256 check, as Webcam shows its firmware's (owner, 23-10-2026):
+        """The kept file of *version* and its SHA-256 check, as Webcam Manager shows its firmware's (owner, 23-10-2026):
         green for a file the app knows, orange for one it does not. Hashed once per file, not every second."""
         where = firmware.path(target, version, self.firmware_home)
         try:

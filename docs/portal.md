@@ -46,7 +46,7 @@ shows its changes when the portal installed it from a release. The clock turns o
 portal or an app. It turns back when you open the changelog. The clock also starts orange the first time.
 
 **Board Test** and **Quickfix** are always installed with the portal; every other app is optional. Below the header is a strip
-with a name for each [category](apps/categories.md): Sustainable, Graphics, System and Gaming, and beside it
+with a name for each [category](apps/categories.md): Sustainable, Graphics, System, Management and Gaming, and beside it
 the notice of updates. Each app is a large tile under its category, left to right in the order of `apps.toml`
 and as many to a row as the screen fits; Board Test is always the first tile on Sustainable. The tile with the
 focus is framed in silver; move it with the arrow keys, the d-pad or the stick, or point at a tile with the
@@ -163,8 +163,8 @@ checkout, or give it a menu entry with its `install.sh`.
   because installers may ask for the sudo password and print what they do. The portal watches for the result and
   refreshes. A terminal whose installer ended well closes by itself; one that failed stays open with what happened
   until you press Enter.
-- Apps that change how the board's system runs (for example Fan Controller's thermal guard, Webcam's camera rule,
-  the SSH server of SFTP Tools) are marked **changes the board**. The portal warns before installing or opening them,
+- Apps that change how the board's system runs (for example Fan Controller's thermal guard, Webcam Manager's camera
+  rule, the SSH server of SFTP Manager) are marked **changes the board**. The portal warns before installing or opening them,
   and the tile's popup says what each one changes and how that is undone.
 - Each portal release pins one tested release of every app in [`apps.toml`](https://github.com/RobertoTorino/bazzite-console/blob/main/portal/apps.toml). The portal downloads
   exactly those tarballs from the suite's GitHub releases and checks each against the SHA-256 pinned there, or
@@ -355,10 +355,10 @@ app before you uninstall it, and **your settings and results**, which `--purge` 
 
 | App | Still active after its uninstall | Undo it with |
 |---|---|---|
-| SFTP Tools | An SSH server you started: `sshd` enabled at boot, and the firewall's rule for SSH | Stop the server in the app; review the firewall's rule yourself |
+| SFTP Manager | An SSH server you started: `sshd` enabled at boot, and the firewall's rule for SSH | Stop the server in the app; review the firewall's rule yourself |
 | Memory Manager | The VRAM split in `vram.txt` and the GTT limit in `cmdline.txt` | Set them back in the app, or press **Undo**. Then restart |
 
-Fan Controller's uninstall removes its thermal guard, and Webcam's removes its camera rule.
+Fan Controller's uninstall removes its thermal guard, and Webcam Manager's removes its camera rule.
 
 Settings live in `~/.config/<app>`, data and logs in `~/.local/share/<app>`. Each app's
 `install.sh --uninstall --purge` removes them.

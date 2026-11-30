@@ -138,12 +138,12 @@ def test_a_category_for_its_tab():
     assert parse(MINIMAL)[1].category == ""                                # a manifest from before categories
     cu = parse(MINIMAL.replace('name = "CU"', 'name = "CU"\ncategory = "gaming"', 1))[1]
     assert cu.category == "gaming"
-    with pytest.raises(ManifestError, match="category must be one of sustainable, graphics, system, gaming$"):
+    with pytest.raises(ManifestError, match="category must be one of sustainable, graphics, system, management, gaming$"):
         parse(MINIMAL.replace('name = "CU"', 'name = "CU"\ncategory = "games"', 1))
 
 
 def test_no_development_tab_and_no_earlier_categories():
-    """The four categories, no Development tab and no categories of earlier releases; [checkout.*] tables are not
+    """The five categories, no Development tab and no categories of earlier releases; [checkout.*] tables are not
     read."""
     assert "development" not in CATEGORIES and LEGACY_CATEGORIES == ()
     with pytest.raises(ManifestError, match="category must be one of"):
@@ -153,7 +153,7 @@ def test_no_development_tab_and_no_earlier_categories():
 def test_shipped_manifest_has_a_category_for_every_app():
     entries = load(MANIFEST)
     assert all(e.category in CATEGORIES for e in entries)
-    assert "sftp" in {e.key for e in entries if e.category == "system"}
+    assert "sftp" in {e.key for e in entries if e.category == "management"}
     assert "package" not in {e.key for e in entries}                       # Nexus Deps, a Nexus app since 07-11-2026
     assert "[checkout." not in MANIFEST.read_text(encoding="utf-8")           # only released apps
 

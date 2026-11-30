@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere."""
 
-APP_NAME = "PS5 Password Generator"
+APP_NAME = "PS5 Password Manager"
 APP_ID = "ps5-password"
 __version__ = "0.11.2"
 

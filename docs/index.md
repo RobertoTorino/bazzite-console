@@ -59,13 +59,13 @@ games, and takes it out again.
 <div class="home-card" markdown>
 #### :material-television: Living room
 
-[PS5 CEC Manager](apps/cec.md) turns the TV on and off with the PS5, [PS5 SFTP Tools](apps/sftp.md) moves files
-between computers, [PS5 Webcam](apps/webcam.md) makes a PlayStation camera a webcam,
-[PS5 Controller](apps/controller.md) manages DualSense controllers and updates their firmware,
-[PS5 Bluetooth](apps/bluetooth.md) pairs your keyboard, mouse and controllers at boot, and
-[PS5 Password Generator](apps/password.md) makes a random password and keeps it nowhere.
+[PS5 CEC Manager](apps/cec.md) turns the TV on and off with the PS5, [PS5 SFTP Manager](apps/sftp.md) moves files
+between computers, [PS5 Webcam Manager](apps/webcam.md) makes a PlayStation camera a webcam,
+[PS5 Controller Manager](apps/controller.md) manages DualSense controllers and updates their firmware,
+[PS5 Bluetooth Manager](apps/bluetooth.md) pairs your keyboard, mouse and controllers at boot, and
+[PS5 Password Manager](apps/password.md) makes a random password and keeps it nowhere.
 
-[PS5 Turing Screen](apps/turing.md): CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5").
+[PS5 Screen Manager](apps/turing.md): CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5").
 </div>
 <div class="home-card" markdown>
 #### :material-gamepad-variant: Gaming
@@ -122,8 +122,8 @@ open, update and remove every other app of the suite. You never download an app 
 
 ### Do the apps change my board?
 
-Only the apps marked **changes the board**: Fan Controller's thermal guard, Webcam's camera access, the SSH server
-that SFTP Tools starts, the unlocks of CU Unlock and Core Unlock, CEC Manager's standby service and four of Quickfix's
+Only the apps marked **changes the board**: Fan Controller's thermal guard, Webcam Manager's camera access, the SSH
+server that SFTP Manager starts, the unlocks of CU Unlock and Core Unlock, CEC Manager's standby service and four of Quickfix's
 fixes. They are software-only and can be undone, and the portal says what the app changes and asks
 before it installs or opens it. Each of their chapters opens with a **Changes the board** box with the same text:
 what the app touches, what stays after a reboot and how the change is undone. Board Test only reads.
@@ -131,8 +131,8 @@ what the app touches, what stays after a reboot and how the change is undone. Bo
 ### How do I undo a change?
 
 In the app that made it: turn the thermal guard off in [PS5 Fan Controller](apps/fan.md), and stop the SSH server in
-[PS5 SFTP Tools](apps/sftp.md#manage-ssh-servers), which leaves the firewall's rule for you to review. Uninstalling
-[PS5 Webcam](apps/webcam.md) removes its camera rule, and uninstalling Fan Controller removes the guard.
+[PS5 SFTP Manager](apps/sftp.md#manage-ssh-servers), which leaves the firewall's rule for you to review. Uninstalling
+[PS5 Webcam Manager](apps/webcam.md) removes its camera rule, and uninstalling Fan Controller removes the guard.
 
 ### Do the apps change the board's own driver?
 

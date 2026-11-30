@@ -298,7 +298,7 @@ def test_the_pinned_appimage(name):
     assert "is gone from GitHub" in check_upstream.check_build(pin, build_github(pin, *same, gone=True)).drift[0]
 
 
-# --- FFmpeg and libva, PS5 Webcam's firmware, the speedtest CLI ------------------------------------------------------
+# --- FFmpeg and libva, PS5 Webcam Manager's firmware, the speedtest CLI ------------------------------------------------------
 
 def test_the_new_pins_are_read_from_the_apps():
     assert check_upstream.shell_value(check_upstream.FFMPEG_BUILD, "FFMPEG_VERSION").startswith("7.1.")
@@ -349,7 +349,7 @@ def test_webcam_firmware():
     same = check_upstream.check_webcam(firmware, raw(b"fw"))
     assert same.drift == [] and same.latest == "the same files"
     [line] = check_upstream.check_webcam(firmware, raw(b"new")).drift
-    assert line.startswith("cam's fw/cam.bin changed on someone/fw's default branch: a new version of PS5 Webcam")
+    assert line.startswith("cam's fw/cam.bin changed on someone/fw's default branch: a new version of PS5 Webcam Manager")
     [line] = check_upstream.check_webcam(firmware, raw(None)).drift
     assert "is gone from someone/fw's default branch" in line
     replaced = check_upstream.check_webcam(firmware, raw(b"fw", pinned=b"other")).drift

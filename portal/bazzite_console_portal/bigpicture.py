@@ -58,6 +58,7 @@ SHORT_HINTS = {
     "sustainable": "Test and maintain the board.",
     "graphics": "Graphics features and tools for games.",
     "system": "System information and board utilities.",
+    "management": "Devices, connections, files and passwords.",
     "gaming": "Games, streaming and controller tools.",
 }
 KEYS = {Qt.Key.Key_Up: "up", Qt.Key.Key_Down: "down", Qt.Key.Key_Left: "left", Qt.Key.Key_Right: "right"}

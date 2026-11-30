@@ -2559,7 +2559,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_preview.py` | `test_the_zoomed_part_moves_within_the_picture` |  |  | The zoomed part moves within the picture. |
 | `test_preview.py` | `test_shown_cuts_and_grays` |  |  | Shown cuts and grays. |
 | `test_preview.py` | `test_a_drag_is_a_part_of_the_picture_drawn` |  |  | A drag is a part of the picture drawn. |
-| `test_record.py` | `test_a_new_file_is_named_after_the_app_and_the_time` |  |  | A new file is named after the app and the time. |
+| `test_record.py` | `test_a_new_file_is_named_ps5_webcam_and_the_time` |  |  | PS5 Webcam, the app's name before Webcam Manager: the folders and files keep it (owner, 30-11-2026). |
 | `test_record.py` | `test_the_folders_are_the_users_pictures_and_videos` |  |  | The folders are the users pictures and videos. |
 | `test_record.py` | `test_a_screenshot_is_a_png_in_a_new_folder` |  |  | A screenshot is a png in a new folder. |
 | `test_record.py` | `test_a_screenshot_that_cannot_be_written_says_so` |  |  | A screenshot that cannot be written says so. |
@@ -3629,7 +3629,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_manifest.py` | `test_a_withdrawn_release` |  |  | A withdrawn release. |
 | `test_manifest.py` | `test_board_change_text` |  |  | What an app changes on the board, for its tooltip and the box at the top of its wiki chapter: one line of plain sentences, however the manifest wraps it; "" in a manifest from before it. |
 | `test_manifest.py` | `test_a_category_for_its_tab` |  |  | A category for its tab. |
-| `test_manifest.py` | `test_no_development_tab_and_no_earlier_categories` |  |  | The four categories, no Development tab and no categories of earlier releases; [checkout.*] tables are not read. |
+| `test_manifest.py` | `test_no_development_tab_and_no_earlier_categories` |  |  | The five categories, no Development tab and no categories of earlier releases; [checkout.*] tables are not read. |
 | `test_manifest.py` | `test_shipped_manifest_has_a_category_for_every_app` |  |  | Shipped manifest has a category for every app. |
 | `test_manifest.py` | `test_short_name_for_the_tile` |  |  | Short name for the tile. |
 | `test_manifest.py` | `test_bad_sha_and_toml` |  |  | Bad sha and toml. |

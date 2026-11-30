@@ -542,7 +542,7 @@ none (`LIBVA_VERSION`, `LIBVA_SHA256`). The tool reads FFmpeg's release tags (`n
 libva's latest release, and reports a newer FFmpeg on the pinned branch (its fixes), a newer FFmpeg branch (a bigger
 move: the decoder calls of the native core) and a newer libva (its headers only; the libraries stay the system's).
 
-PS5 Webcam downloads each camera's firmware from one commit of a GitHub repository (`PINNED` in
+PS5 Webcam Manager downloads each camera's firmware from one commit of a GitHub repository (`PINNED` in
 `apps/webcam/webcam/firmware.py`). The tool downloads the file at that commit, which must still have
 the pinned SHA-256, and the same file on the repository's default branch: changed or gone there is reported.
 

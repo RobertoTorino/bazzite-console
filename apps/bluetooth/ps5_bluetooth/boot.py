@@ -150,7 +150,7 @@ def outdated(paths: Paths, own: Path = Path(__file__)) -> bool:
 def pair_unit_text() -> str:
     return "\n".join([
         "[Unit]",
-        "Description=PS5 Bluetooth: pair the listed keyboard, mouse and controllers after boot",
+        "Description=PS5 Bluetooth Manager: pair the listed keyboard, mouse and controllers after boot",
         f"Documentation={MANUAL_URL}",
         "Wants=bluetooth.service",
         "After=bluetooth.service",
@@ -168,7 +168,7 @@ def pair_unit_text() -> str:
 def battery_unit_text() -> str:
     return "\n".join([
         "[Unit]",
-        "Description=PS5 Bluetooth: PlayStation controller batteries in the Bluetooth icon",
+        "Description=PS5 Bluetooth Manager: PlayStation controller batteries in the Bluetooth icon",
         f"Documentation={MANUAL_URL}",
         "Wants=bluetooth.service",
         "After=bluetooth.service",

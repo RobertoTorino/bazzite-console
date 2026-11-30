@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![PS5 Turing Screen](../assets/turing/ps5-turing-screen.webp){ .app-logo }
+![PS5 Screen Manager](../assets/turing/ps5-turing-screen.webp){ .app-logo }
 
-# PS5 Turing Screen
+# PS5 Screen Manager
 
 Shows the live system values of **Bazzite OS running on a PS5 board** on a small **Turzx USB IPS screen** on **Bazzite**: CPU, GPU, memory,
 fan, temperatures, network and disk, and the weather if you want it. It reads the same sensors as

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed."""
 
-APP_NAME = "PS5 Bluetooth"
+APP_NAME = "PS5 Bluetooth Manager"
 APP_ID = "ps5-bluetooth"
 __version__ = "0.14.2"
 

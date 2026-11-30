@@ -55,4 +55,4 @@ app through an app release that requires that version. If no release does yet, r
 - Board Test runs its tests as root, because they read the kernel log and the drives' health data. Its test files
   are installed root-owned under `/opt`, so a normal user cannot change code that sudo runs.
 - The portal asks before it installs or opens an app that changes the board (for example Fan Controller's thermal guard,
-  Webcam's camera rule, the SSH server of SFTP Tools). All of them are software-only and can be undone.
+  Webcam Manager's camera rule, the SSH server of SFTP Manager). All of them are software-only and can be undone.

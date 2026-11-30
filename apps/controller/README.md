@@ -5,9 +5,9 @@
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Platform: PS5 · Bazzite](https://img.shields.io/badge/platform-PS5%20%C2%B7%20Bazzite-8b4fd8)
 
-# PS5 Controller
+# PS5 Controller Manager
 
-Controller is an optional utility for Sony DualSense and DualSense Edge controllers. Its code recognizes Sony
+Controller Manager is an optional utility for Sony DualSense and DualSense Edge controllers. Its code recognizes Sony
 USB product IDs `0x0CE6` and `0x0DF2` when Linux's `hid-playstation` driver exposes them through `hidraw`. It shows
 the connection, battery and firmware; updates firmware from Sony's update server over USB; and backs up, displays
 and edits the DualSense Edge's profiles. It has not been validated on PS5 hardware, and behavior

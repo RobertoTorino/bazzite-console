@@ -234,7 +234,7 @@ def test_defaults():
     assert (suite.name, suite.app_id, suite.prefix, suite.core) == ("Bazzite Console Suite", "bazzite-console-suite",
                                                                    "ps5", "bazzite_console_core")
     assert suite.wiki == "https://robertotorino.github.io/bazzite-console/"
-    assert suite.categories == ("sustainable", "graphics", "system", "gaming")      # no Development tab
+    assert suite.categories == ("sustainable", "graphics", "system", "management", "gaming")      # no Development tab
     assert suite.tag_prefix == "ps5-"
 
 

@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![PS5 Webcam](../assets/webcam/ps5-webcam.webp){ .app-logo }
+![PS5 Webcam Manager](../assets/webcam/ps5-webcam.webp){ .app-logo }
 
-# PS5 Webcam
+# PS5 Webcam Manager
 
 !!! warning "Changes the board"
     Allow access installs a system-wide udev rule for supported camera identifiers. A per-user service loads camera firmware when the camera connects. The udev rule is removed when the app is uninstalled.
@@ -219,7 +219,7 @@ HD Camera to the app and is not supported.
 
 ## Install
 
-Install it from the [portal](../portal.md), on its **System** tab, or run the installer from a repository
+Install it from the [portal](../portal.md), on its **Management** tab, or run the installer from a repository
 checkout, as your own user:
 
 ```bash

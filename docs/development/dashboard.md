@@ -385,7 +385,7 @@ and an i that says how to handle it. None of it is installed from here.
 
 | Card | Asked | What an update means |
 |---|---|---|
-| DualSense firmware (and the Edge's) | Sony's firmware list | A new version since the last look: connect the controller with a USB cable and update it in PS5 Controller. |
+| DualSense firmware (and the Edge's) | Sony's firmware list | A new version since the last look: connect the controller with a USB cable and update it in PS5 Controller Manager. |
 | PS4 system software | Sony's PS4 update list | A new version since the last look: update on the console. |
 | PS5 system software | Sony's PS5 system software page | A new version since the last look. Update it on the console. |
 | PlayStation Portal | Sony's PlayStation Portal system software page | A new version since the last look. The Portal updates itself when it is online. |

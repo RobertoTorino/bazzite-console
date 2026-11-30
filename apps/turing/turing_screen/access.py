@@ -22,7 +22,7 @@ VENDOR, PRODUCT = "1a86", "5722"                # as screen.py, which this file 
 
 
 def rule_text() -> str:
-    return ("# Bazzite Console Suite, PS5 Turing Screen: the logged-in user may use the USB IPS screen's serial port.\n"
+    return ("# Bazzite Console Suite, PS5 Screen Manager: the logged-in user may use the USB IPS screen's serial port.\n"
             f'SUBSYSTEM=="tty", ATTRS{{idVendor}}=="{VENDOR}", ATTRS{{idProduct}}=="{PRODUCT}", TAG+="uaccess"\n')
 
 

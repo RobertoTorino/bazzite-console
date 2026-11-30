@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![PS5 Password Generator](../assets/password/ps5-password.webp){ .app-logo }
+![PS5 Password Manager](../assets/password/ps5-password.webp){ .app-logo }
 
-# PS5 Password Generator
+# PS5 Password Manager
 
 Makes a random password of **8 or 15 characters** with at least one capital letter, one small letter, one number and
 one special character. The rules meet the minimum of NIST SP 800-63B and OWASP. NIST accepts 8 characters only for an
@@ -13,7 +13,7 @@ make a new one or close the app, and then it is gone for good. The app uses no n
 
 ## Install
 
-Install it from the portal (the **System** tab), or from a checkout of the repository:
+Install it from the portal (the **Management** tab), or from a checkout of the repository:
 
 ```bash
 bazzite-console/apps/password/install.sh                         # the app, its launcher, a menu entry and a Desktop icon

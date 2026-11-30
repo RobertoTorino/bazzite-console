@@ -6,7 +6,7 @@ name: Upstream
 # and SHA-256) or a replaced zip, for HelixSR a release newer than the one the PS5 Upscaler Manager was checked
 # against or another fallback in its notes, for PPSSPP, PCSX2 and RPCS3 a release newer than the pin, for Vita3K and
 # Xenia a build newer than the one their managers bring or a pinned AppImage gone or replaced, for Remote Play a
-# newer FFmpeg or libva, for PS5 Webcam a changed firmware file, for Board Test a newer speedtest CLI. A new issue, or
+# newer FFmpeg or libva, for PS5 Webcam Manager a changed firmware file, for Board Test a newer speedtest CLI. A new issue, or
 # a comment on the open one, notifies everyone who watches the repository; close it once handled. The job fails only
 # when an upstream could not be checked (network, GitHub's rate limit). It only reads from GitHub; only that issue
 # changes.

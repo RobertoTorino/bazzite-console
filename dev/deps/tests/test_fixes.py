@@ -86,7 +86,7 @@ def test_a_fix_the_app_does_not_accept_is_not_for_fix():
     assert requirement(status, env) == "paramiko>=3.4,<5"
     assert not plan(result([status]), which_all)
     advice = package_advice(status, load_apps(CATALOG))
-    assert "5.0.0 fixes the known vulnerabilities of paramiko 4.0.0, but PS5 SFTP Tools accepts only &gt;=3.4,&lt;5." in advice
+    assert "5.0.0 fixes the known vulnerabilities of paramiko 4.0.0, but PS5 SFTP Manager accepts only &gt;=3.4,&lt;5." in advice
     assert "Fix cannot install it" in advice and "Update paramiko" not in advice
     older = EnvironmentVersion(OWN, ("sftp",), "3.3.0", ("sftp",), (vuln,), ("sftp",))       # too old as well
     assert plan(result([DependencyStatus(capped, (older,))]), which_all).steps[0].command[6:] == ("paramiko>=3.4,<5",)

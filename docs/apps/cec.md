@@ -176,7 +176,7 @@ list keeps the last 12. The TV sends the keys only while it shows the PS5's inpu
 
 ## Install and remove
 
-The portal installs and removes the app; it is on the **System** tab. By hand, from a clone or a release
+The portal installs and removes the app; it is on the **Management** tab. By hand, from a clone or a release
 folder, as your own user and without root:
 
 ```bash

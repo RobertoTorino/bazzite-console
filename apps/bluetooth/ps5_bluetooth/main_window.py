@@ -30,7 +30,7 @@ from . import APP_NAME, INFO, LOGO_PATH, __version__, bluez, boot, plasma, runne
 
 NAMES_KEY = "names"                     # the list while the system part is not installed
 
-ABOUT = ("<b>PS5 Bluetooth</b> lets a board without a USB keyboard or mouse be used with Bluetooth ones "
+ABOUT = ("<b>PS5 Bluetooth Manager</b> lets a board without a USB keyboard or mouse be used with Bluetooth ones "
          "from the first boot.<br><br>"
          "<b>Pair after boot</b>: for 5 minutes after every boot, a small system service searches for the devices "
          "listed here. Put one in pairing mode (hold its connect button until the light blinks fast) and it is "

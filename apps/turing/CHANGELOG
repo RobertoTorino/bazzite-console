@@ -1,3 +1,9 @@
+Changelog: 30-11-2026 23:17:31
+
+Fixed. The app is called PS5 Screen Manager now, before PS5 Turing Screen. The window, the menu entry, the autostart
+entry and the wiki use that name. The app key turing, its folder, file names and settings stay. The app is in the new
+Management category and has its icon.
+
 Changelog: 30-11-2026 15:06:54
 
 Release 0.8.1.

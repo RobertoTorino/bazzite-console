@@ -25,7 +25,7 @@ The servers see your IP address, as any website you open does.
 - The shadPS4, RPCS3, PPSSPP, PCSX2, Vita3K and Xenia Managers ask for the emulator's newest release when their
   window opens, and download the release you install.
 
-**Sony** (`fwupdater.dl.playstation.net`): [PS5 Controller](apps/controller.md) asks Sony's update server for the
+**Sony** (`fwupdater.dl.playstation.net`): [PS5 Controller Manager](apps/controller.md) asks Sony's update server for the
 controllers' latest firmware (at most once a day), and downloads the firmware when you update a controller.
 
 **PyPI**: installing an app downloads its Python packages from PyPI.
@@ -41,7 +41,7 @@ controllers' latest firmware (at most once a day), and downloads the firmware wh
   and network addresses.
 - [PS5 shadPS4 Manager](apps/shadps4.md): shadPS4 signs in to the shadNet server you set, with the account you set.
   shadPS4 keeps the password as it is and shadNet sends it unencrypted: use one you use nowhere else.
-- [PS5 SFTP Tools](apps/sftp.md) connects only to the host you enter.
+- [PS5 SFTP Manager](apps/sftp.md) connects only to the host you enter.
 - [PS5 DatStation](apps/datstation.md) loads the PlayStation Blog's feed on its news page.
 - [PS5 Board Test](apps/board.md): its network tests resolve and ping `google.com` and ask `www.example.com` for a
   page header; the optional speed test uses Ookla's servers.
@@ -50,7 +50,7 @@ controllers' latest firmware (at most once a day), and downloads the firmware wh
   (`geocoding-api.open-meteo.com`, `api.open-meteo.com`), which needs no account.
   When you click the weather, Brave Browser opens the place's forecast at `wttr.in`. That sends the place's
   coordinates to wttr.in.
-- [PS5 Webcam](apps/webcam.md) downloads a camera's firmware from GitHub (`raw.githubusercontent.com`) only when you
+- [PS5 Webcam Manager](apps/webcam.md) downloads a camera's firmware from GitHub (`raw.githubusercontent.com`) only when you
   ask it to.
 - The managers' **Steam artwork…** takes the covers of your games from SteamGridDB, with the API key you enter.
 

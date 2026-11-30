@@ -1,3 +1,12 @@
+Changelog: 30-11-2026 23:17:31
+
+Added. A new category, Management, follows System. It has the key management in portal/apps.toml and
+icons/categories.toml, and its icon in icons/management/. CEC Manager, SFTP Manager, Screen Manager, Webcam Manager,
+Controller Manager, Bluetooth Manager and Password Manager moved there from System. System keeps Quickfix.
+Six apps have new names. SFTP Tools is SFTP Manager, Turing Screen is Screen Manager and Webcam is Webcam Manager.
+Controller is Controller Manager, Bluetooth is Bluetooth Manager and Password Generator is Password Manager. The app keys, folders, file names and launchers stay. The README, the wiki's navigation, its app pages, the
+Dependency catalog and tools/new_app.py follow. DESIGN.md and ALL-TESTS.md are written again.
+
 Changelog: 30-11-2026 22:11:59
 
 Fixed. tools/check_manifest.py reads the last portal release's apps.toml without its categories. A
