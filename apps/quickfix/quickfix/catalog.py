@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The quickfixes: one small window each, for one job. The portal shows each as a tile of its own in Utilities, from
+"""The quickfixes: one small window each, for one job. The portal shows each as a tile of its own in System, from
 the [[apps.quickfix.quickfixes]] tables of its apps.toml, which name the same keys, names and summaries
 (tests/test_catalog.py keeps the two the same)."""
 

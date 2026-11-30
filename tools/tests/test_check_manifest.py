@@ -71,6 +71,13 @@ def test_largest_app_bump_counts():
     assert errors(new, "0.1.0", "0.2.0") == []
 
 
+def test_bump_reads_a_manifest_with_an_earlier_category():
+    """The last portal release may name a category that is gone now: the bump still counts."""
+    old = BASE.replace('summary = "s"\ntag = "ps5-gpu', 'summary = "s"\ncategory = "games"\ntag = "ps5-gpu')
+    new = BASE.replace('summary = "s"\ntag = "ps5-gpu', 'summary = "s"\ncategory = "system"\ntag = "ps5-gpu')
+    assert cm.required_bump(old, new) == (1, "apps.toml changed")
+
+
 def test_other_changes_need_a_patch_bump():
     new = BASE.replace('summary = "s"\ntag = "ps5-gpu', 'summary = "changed"\ntag = "ps5-gpu')
     assert errors(new, "0.1.0", "0.1.0")
@@ -137,7 +144,7 @@ def test_bump_is_counted_since_the_last_portal_release(tmp_path, monkeypatch):
 def test_shipped_manifest_passes_without_required_tags():
     entries = cm.manifest.load(cm.SUITE / cm.MANIFEST)
     assert cm.check_entries(entries, require_tags=False) == []
-    assert "sftp" in {entry.key for entry in entries if entry.category == "utilities"}
+    assert "sftp" in {entry.key for entry in entries if entry.category == "system"}
     assert "package" not in {entry.key for entry in entries}       # Nexus Deps, a Nexus app since 07-11-2026
     assert cm.check_no_checkout_tables((cm.SUITE / cm.MANIFEST).read_text(encoding="utf-8")) == []
 
@@ -197,10 +204,10 @@ def test_every_app_needs_a_category():
     gpu = cm.manifest.AppEntry(key="gpu", name="Gov", summary="s", tag="ps5-gpu-v0.0.1")       # an older manifest's
     errors = cm.check_entries([*entries, gpu], require_tags=False)
     assert [e for e in errors if "category" in e] == [
-        "[apps.gpu] needs a category: one of sustainable, graphics, gaming, utilities"]
+        "[apps.gpu] needs a category: one of sustainable, graphics, system, gaming"]
     dev = cm.manifest.AppEntry(key="gpu", name="Gov", summary="s", tag="ps5-gpu-v0.0.1", category="development")
     assert [e for e in cm.check_entries([*entries, dev], require_tags=False) if "category" in e] == [
-        "[apps.gpu] needs a category: one of sustainable, graphics, gaming, utilities"]   # the tab is gone
+        "[apps.gpu] needs a category: one of sustainable, graphics, system, gaming"]   # the tab is gone
 
 
 def test_no_checkout_tables():

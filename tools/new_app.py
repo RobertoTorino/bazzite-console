@@ -33,9 +33,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATEGORIES = ("sustainable", "graphics", "gaming", "utilities")   # the portal's, when it has none
+CATEGORIES = ("sustainable", "graphics", "system", "gaming")   # the portal's, when it has none
 DESKTOP_CATEGORIES = {"sustainable": "System;", "graphics": "Game;Graphics;", "gaming": "Game;",
-                      "utilities": "Utility;"}
+                      "system": "Utility;"}
 _NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 _PREFIXES = ("PS5 ", "Bazzite ")
 
@@ -687,7 +687,7 @@ def _insert_after_block(text: str, start: int, prefix: str, addition: str) -> st
 
 
 def insert_after_rows(text: str, ending: str, row: str, where: str) -> str:
-    """*row* after the last table row that ends with *ending* ("| Utilities |"); after the last row of the table
+    """*row* after the last table row that ends with *ending* ("| System |"); after the last row of the table
     when the category has none yet."""
     lines = text.splitlines(keepends=True)
     rows = [i for i, line in enumerate(lines) if line.rstrip().endswith(ending)]
@@ -856,7 +856,7 @@ def main(argv: list[str] | None = None) -> int:
                                                    "default: <suite prefix>-<name>, ps5-<name>)")
     parser.add_argument("--package", help="the Python package (default: the name without its PS5 or Bazzite "
                                           "prefix, as an identifier)")
-    parser.add_argument("--category", default="utilities", help="the portal's tab and the icon (default: utilities)")
+    parser.add_argument("--category", default="system", help="the portal's tab and the icon (default: system)")
     parser.add_argument("--summary", help="one line on what the app does (the portal's pill, the wiki's tables)")
     parser.add_argument("--no-check", action="store_true", help="write the app and stop; do not run the checks")
     parser.add_argument("--root", type=Path, default=ROOT, help=argparse.SUPPRESS)      # the tests' repositories

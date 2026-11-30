@@ -665,9 +665,13 @@ class ReleasePage(QWidget):
         if not message:
             return
         window = self.release_window
-        if not self.offer_portal_bumps():
+        try:
+            if not self.offer_portal_bumps():
+                return
+            window.run_git(flow.commit_work_command(window.root, message, window.base(), shlex.quote(sys.executable)))
+        except Exception as exc:                # NRT keeps running: the Commands tab says the commit failed
+            self.output.set_text(f"Commit failed: {exc}")
             return
-        window.run_git(flow.commit_work_command(window.root, message, window.base(), shlex.quote(sys.executable)))
         self.commit_message.setText(DEFAULT_MESSAGE)
 
     def offer_portal_bumps(self) -> bool:

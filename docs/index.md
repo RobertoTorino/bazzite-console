@@ -57,6 +57,17 @@ unlock, and keep a tested unlock.
 games, and takes it out again.
 </div>
 <div class="home-card" markdown>
+#### :material-television: Living room
+
+[PS5 CEC Manager](apps/cec.md) turns the TV on and off with the PS5, [PS5 SFTP Tools](apps/sftp.md) moves files
+between computers, [PS5 Webcam](apps/webcam.md) makes a PlayStation camera a webcam,
+[PS5 Controller](apps/controller.md) manages DualSense controllers and updates their firmware,
+[PS5 Bluetooth](apps/bluetooth.md) pairs your keyboard, mouse and controllers at boot, and
+[PS5 Password Generator](apps/password.md) makes a random password and keeps it nowhere.
+
+[PS5 Turing Screen](apps/turing.md): CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5").
+</div>
+<div class="home-card" markdown>
 #### :material-gamepad-variant: Gaming
 
 [PS5 shadPS4 Manager](apps/shadps4.md) plays PS4 games, [PS5 RPCS3 Manager](apps/rpcs3.md) PS3 games,
@@ -69,17 +80,6 @@ games, and takes it out again.
 
 [Remote Play](apps/remoteplay.md) finds, wakes and registers PS4 and PS5 consoles and streams them, and
 [XBOX Remote Play](apps/clb.md) streams XBOX consoles and XBOX Cloud Gaming.
-</div>
-<div class="home-card" markdown>
-#### :material-television: Living room
-
-[PS5 CEC Manager](apps/cec.md) turns the TV on and off with the PS5, [PS5 SFTP Tools](apps/sftp.md) moves files
-between computers, [PS5 Webcam](apps/webcam.md) makes a PlayStation camera a webcam,
-[PS5 Controller](apps/controller.md) manages DualSense controllers and updates their firmware,
-[PS5 Bluetooth](apps/bluetooth.md) pairs your keyboard, mouse and controllers at boot, and
-[PS5 Password Generator](apps/password.md) makes a random password and keeps it nowhere.
-
-[PS5 Turing Screen](apps/turing.md): CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5").
 </div>
 </div>
 
@@ -108,7 +108,7 @@ Apps that **change the board** are marked, and the portal asks before it install
 
 Ready to set up your PlayStation 5? One download installs the **portal**: a fullscreen app library for the
 controller, the keyboard and the mouse. It installs Board Test and Quickfix with it. Each fix of Quickfix,
-such as MangoHud Config, Game Memory Map or Persistent Journal, is a tile on Utilities. From the portal you install,
+such as MangoHud Config, Game Memory Map or Persistent Journal, is a tile on System. From the portal you install,
 open, update and remove every other app of the suite. You never download an app yourself.
 
 [:material-download: Install the portal](install.md){ .md-button .md-button--primary }

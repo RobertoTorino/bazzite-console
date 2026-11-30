@@ -46,7 +46,7 @@ shows its changes when the portal installed it from a release. The clock turns o
 portal or an app. It turns back when you open the changelog. The clock also starts orange the first time.
 
 **Board Test** and **Quickfix** are always installed with the portal; every other app is optional. Below the header is a strip
-with a name for each [category](apps/categories.md): Sustainable, Graphics, Gaming and Utilities, and beside it
+with a name for each [category](apps/categories.md): Sustainable, Graphics, System and Gaming, and beside it
 the notice of updates. Each app is a large tile under its category, left to right in the order of `apps.toml`
 and as many to a row as the screen fits; Board Test is always the first tile on Sustainable. The tile with the
 focus is framed in silver; move it with the arrow keys, the d-pad or the stick, or point at a tile with the
@@ -68,7 +68,7 @@ mouse:
   **Uninstall** (a bin). What cannot be done now is grayed out. Board Test and the quickfixes have no Uninstall:
   they are removed together with the portal.
 - **A quickfix**: [PS5 Quickfix](apps/quickfix.md) is an app of small quickfixes for one job each, and each quickfix is a
-  tile of its own on Utilities (Quickfix, MangoHud Config, Game Memory Map, ...). Pressing one opens that
+  tile of its own on System (Quickfix, MangoHud Config, Game Memory Map, ...). Pressing one opens that
   quickfix's window; a quickfix that changes the board says so under its name and asks first. Its menu's Reinstall
   reinstalls the whole app, as every quickfix's tile shows the app's state.
 - **A red dot** in the icon and **Update** under the name: an update is available.

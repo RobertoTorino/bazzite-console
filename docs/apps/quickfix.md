@@ -5,7 +5,7 @@
 # PS5 Quickfix
 
 Small windows for one job each, which come with the suite: the portal installs them with itself, with Board Test,
-and keeps them. In the portal's **Utilities** tab each quickfix is a tile of its own; the app's menu entry,
+and keeps them. In the portal's **System** tab each quickfix is a tile of its own; the app's menu entry,
 **PS5 Quickfix**, lists them all in one window.
 
 Every quickfix's window has the suite's header: the quickfix's name with the version and its state.

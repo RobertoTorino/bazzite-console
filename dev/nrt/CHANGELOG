@@ -1,3 +1,9 @@
+Changelog: 30-11-2026 22:11:59
+
+Fixed. An error in Commit no longer ends NRT on SIGABRT. It commits nothing and the Commands tab
+says the commit failed. NRT reads the last portal release's apps.toml without its categories, as
+tools/check_manifest.py does.
+
 Changelog: 28-11-2026 18:12:51
 
 Fixed. The withdrawal texts say anymore, where they said any more, and so does the launcher. No

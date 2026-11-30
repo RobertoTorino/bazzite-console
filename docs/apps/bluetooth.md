@@ -69,7 +69,7 @@ helps: put the receiver (or the USB 3 device) on it and keep the two as far apar
 
 ## Install
 
-Install it from the portal (the **Utilities** tab), or from a checkout of the repository:
+Install it from the portal (the **System** tab), or from a checkout of the repository:
 
 ```bash
 apps/bluetooth/install.sh                         # the app, its launcher, a menu entry and a Desktop icon

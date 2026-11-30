@@ -99,12 +99,12 @@ def test_every_app_has_its_icon(qapp, home, settings_dir, tmp_path, launched):
 
 
 def test_the_quickfixes_are_tiles_of_their_own(window, home, launched, monkeypatch):
-    """PS5 Quickfix: a tile per quickfix in Utilities, none of its own (owner, 15-11-2026); each opens its quickfix,
+    """PS5 Quickfix: a tile per quickfix in System, none of its own (owner, 15-11-2026); each opens its quickfix,
     and the board warning names the quickfix that changes the board."""
     quickfixes = entry_of(window, "quickfix")
     tiles = [key for key in window.big.tiles if key.startswith("quickfix")]
     assert tiles == [f"quickfix/{h.key}" for h in quickfixes.quickfixes] and "quickfix" not in window.big.tiles
-    assert {window.big.entries[key].category for key in tiles} == {"utilities"}
+    assert {window.big.entries[key].category for key in tiles} == {"system"}
     tools, mapcount = window.states["quickfix/tools"], window.states["quickfix/mapcount"]
     assert tools.title == "Quickfix" and "Changes the board" not in tools.tooltip
     assert "Changes the board" in mapcount.tooltip and "sysctl.d" in mapcount.tooltip
@@ -778,8 +778,8 @@ def test_tiles_flow_in_file_order(window, qapp):
 
 def test_a_category_per_tab_in_order(window):
     assert [window.big.bar.tabText(i) for i in range(window.big.bar.count())] == [
-        "Sustainable", "Graphics", "Gaming", "Utilities"]                   # no Development, no action tab
-    assert window.big.categories == ["sustainable", "graphics", "gaming", "utilities"]
+        "Sustainable", "Graphics", "System", "Gaming"]                   # no Development, no action tab
+    assert window.big.categories == ["sustainable", "graphics", "system", "gaming"]
     for key, tile in window.big.tiles.items():
         inside = [c for c, grid in window.big.grids.items() if grid.indexOf(tile) >= 0]
         assert inside in ([window.states[key].entry.category], []), key    # laid out once its category opens
@@ -816,17 +816,17 @@ def test_a_line_of_the_notice_goes_to_the_tile_of_its_app(window, home, qapp):
     assert window.big.current_category() == "sustainable" and window.focusWidget() is window.big.tiles["board"]
 
 
-def test_the_tools_of_the_development_tab_are_utilities(window):
+def test_the_tools_of_the_development_tab_are_in_system(window):
     """No Development tab (owner, 27-10-2026)."""
     assert "development" not in window.big.categories
     assert "package" not in window.states                         # Nexus Deps, a Nexus app since 07-11-2026
-    assert window.big.bar.tabToolTip(window.big.categories.index("utilities")) == mw.CATEGORY_HINTS["utilities"]
+    assert window.big.bar.tabToolTip(window.big.categories.index("system")) == mw.CATEGORY_HINTS["system"]
 
 
 def test_no_category_without_its_apps(qapp, home, settings_dir, tmp_path, launched):
     entries = [e for e in load(MANIFEST) if e.category != "gaming"]
     w = mw.MainWindow(entries, FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"))
-    assert w.big.categories == ["sustainable", "graphics", "utilities"]
+    assert w.big.categories == ["sustainable", "graphics", "system"]
     w.close()
 
 

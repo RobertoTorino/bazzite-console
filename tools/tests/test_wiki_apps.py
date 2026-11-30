@@ -11,7 +11,7 @@ from pathlib import Path
 SUITE = Path(__file__).resolve().parents[2]
 APPS = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8"))["apps"]
 _LINK = re.compile(r"\]\((?:apps/)?([a-z0-9]+)\.md\)")
-CATEGORIES = ("sustainable", "graphics", "gaming", "utilities")     # the navigation's headers, in the portal's order
+CATEGORIES = ("sustainable", "graphics", "system", "gaming")     # the navigation's headers, in the portal's order
 # The pages of docs/apps/ that are no app's chapter: the overviews, and a category without an app ("Coming soon.").
 OTHER = {"index", "categories", "covers"} | {c for c in CATEGORIES if all(app["category"] != c for app in APPS.values())}
 

@@ -32,7 +32,7 @@ starts or stops the SSH server of this computer, only when you press its buttons
 
 ## Install
 
-Install it from the [portal](../portal.md), on its **Utilities** tab. From the checkout or an extracted app
+Install it from the [portal](../portal.md), on its **System** tab. From the checkout or an extracted app
 release, run `./install.sh` in the app folder, as your own user. It creates the app's Python environment (a
 download of about 100 MB the first time), a menu entry and a Desktop shortcut. Use `--no-desktop-shortcut` to skip
 the shortcut, `--uninstall` to remove the app, or `--uninstall --purge` to remove its settings and profiles too.

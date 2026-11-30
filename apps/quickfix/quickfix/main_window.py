@@ -15,7 +15,7 @@ from .catalog import QUICKFIXES
 from .windows import WINDOWS, QuickfixWindow
 
 ABOUT = ("<b>PS5 Quickfix</b> are small windows for one job each, which come with the suite. In the portal each "
-         "one is a tile of its own in Utilities; here they are all in one list.<br><br>The ones marked "
+         "one is a tile of its own in System; here they are all in one list.<br><br>The ones marked "
          "<b>changes the board</b> ask for your password and change a setting of the system; each one says what "
          "it changes, and its Turn off undoes it.")
 

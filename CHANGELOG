@@ -1,3 +1,15 @@
+Changelog: 30-11-2026 22:11:59
+
+Fixed. tools/check_manifest.py reads the last portal release's apps.toml without its categories. A
+category renamed since made the check and NRT's Commit fail.
+
+Changelog: 30-11-2026 21:31:09
+
+Breaking. The Utilities category is now System, with the key system in portal/apps.toml and icons/categories.toml. Its
+icons moved from icons/utilities/ to icons/system/. Gaming moved to the end: Sustainable, Graphics, System, Gaming. The
+README, the wiki's navigation, its app pages and tools/new_app.py follow the new name and order. DESIGN.md and
+ALL-TESTS.md are written again.
+
 Changelog: 30-11-2026 20:15:34
 
 Added. PS5 Memory Manager (apps/vram) is a new app in Sustainable. It sets the VRAM split in the loader's vram.txt,

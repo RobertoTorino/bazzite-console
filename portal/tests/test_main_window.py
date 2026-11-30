@@ -28,7 +28,7 @@ def test_portal_shows_required_app(window):
     assert [entry.key for entry in window.entries if entry.required] == ["board", "quickfix"]
     assert window.states["board"].title == "Board Test"
     assert [action.text() for action in window.tile_menu(window.entries[0]).actions()][0] == "Open"
-    assert window.big.categories == ["sustainable", "graphics", "gaming", "utilities"]
+    assert window.big.categories == ["sustainable", "graphics", "system", "gaming"]
 
 
 class FakeTour:

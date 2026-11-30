@@ -638,6 +638,21 @@ def test_commit_offers_the_portal_bump_when_apps_toml_changed(release_window, mo
     assert rp.portal_offer(w.root, "HEAD")[0] == "2.0.0"
 
 
+def test_a_commit_that_fails_says_so_and_nrt_keeps_running(release_window, monkeypatch):
+    """An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and
+    the Commands tab says the commit failed."""
+    w = release_window
+    page = w.release_page
+    (w.root / "portal/apps.toml").write_text(APPS_TOML.replace('category = "sustainable"', 'category = "games"'),
+                                             encoding="utf-8")
+    page.commit_message.setText("A change")
+    ran = []
+    monkeypatch.setattr(w, "run_git", ran.append)
+    page.commit()
+    assert ran == [] and "Commit failed" in page.output.toPlainText()
+    assert "category must be one of" in page.output.toPlainText()
+
+
 def test_the_step_being_done_says_a_command_runs(release_window, monkeypatch):
     """While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as
     "push again"), the step to do has a teal ⋯ and says what runs, and its pill rests."""

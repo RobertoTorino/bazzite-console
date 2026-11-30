@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3646 test functions (4032 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
+3648 test functions (4034 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -45,14 +45,14 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
 | [dev/marketing](#devmarketing) | 2 | 31 |  |
-| [dev/nrt](#devnrt) | 4 | 135 | 23.1 s |
+| [dev/nrt](#devnrt) | 4 | 136 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 248 | 30.2 s |
-| [tools](#tools) | 43 | 252 | 10.2 s |
-| **All** | | **3646** | **153 s** |
+| [tools](#tools) | 43 | 253 | 10.2 s |
+| **All** | | **3648** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3214,7 +3214,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-135 tests in 4 files, 23.1 s in a local run.
+136 tests in 4 files, 23.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3268,6 +3268,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_the_portal_choice_holds_only_the_drafts` |  | 0.4 s | A tag published since the choice was filled leaves it (owner, 05-11-2026: the choice stayed on portal-v15.2.0, so Publish published it again): only the draft is left. |
 | `test_flow.py` | `test_not_ok_is_the_runs_and_a_fix_goes_on_from_commit` |  |  | Not ok is the runs and a fix goes on from commit. |
 | `test_flow.py` | `test_commit_offers_the_portal_bump_when_apps_toml_changed` |  | 1.2 s | apps.toml changed since the last portal release (an app added): the commit's manifest check would refuse the commit, so Commit offers the portal bump (owner, 02-11-2026) and writes it with its CHANGELOG entry on a yes; on a no nothing is committed and the output says why. |
+| `test_flow.py` | `test_a_commit_that_fails_says_so_and_nrt_keeps_running` |  |  | An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and the Commands tab says the commit failed. |
 | `test_flow.py` | `test_the_step_being_done_says_a_command_runs` |  | 0.5 s | While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as "push again"), the step to do has a teal ⋯ and says what runs, and its pill rests. |
 | `test_flow.py` | `test_ci_here_is_read_from_its_output` |  |  | The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen). |
 | `test_flow.py` | `test_a_run_asked_to_run_again_is_not_asked_twice` |  |  | A run asked to run again is not asked twice. |
@@ -3707,7 +3708,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_weather.py` | `test_open_meteo_down_or_unreachable_says_so` |  |  | Open meteo down or unreachable says so. |
 | `test_window.py` | `test_bazzite_test_first_without_uninstall` |  | 0.2 s | Bazzite test first without uninstall. |
 | `test_window.py` | `test_every_app_has_its_icon` |  | 0.2 s | Every app has its icon. |
-| `test_window.py` | `test_the_quickfixes_are_tiles_of_their_own` |  |  | PS5 Quickfix: a tile per quickfix in Utilities, none of its own (owner, 15-11-2026); each opens its quickfix, and the board warning names the quickfix that changes the board. |
+| `test_window.py` | `test_the_quickfixes_are_tiles_of_their_own` |  |  | PS5 Quickfix: a tile per quickfix in System, none of its own (owner, 15-11-2026); each opens its quickfix, and the board warning names the quickfix that changes the board. |
 | `test_window.py` | `test_a_quickfixes_tile_installs_its_app` |  |  | Reinstall on a quickfix's tile reinstalls PS5 Quickfix: one install, recorded under the app's key. |
 | `test_window.py` | `test_open_menu_shows_each_window_icon` |  | 0.2 s | Open menu shows each window icon. |
 | `test_window.py` | `test_an_app_without_an_icon_file_still_has_a_tile` |  | 0.2 s | An app without an icon file still has a tile. |
@@ -3750,7 +3751,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_bazzite_test_is_the_first_tile_on_sustainable` |  | 0.2 s | Board Test is pinned as the first tile on Sustainable (owner, 20-10-2026). |
 | `test_window.py` | `test_the_portal_always_opens_on_the_first_category` |  | 0.3 s | Whatever category was open last (owner, 20-10-2026). |
 | `test_window.py` | `test_a_line_of_the_notice_goes_to_the_tile_of_its_app` |  | 0.2 s | A line of the notice goes to the tile of its app. |
-| `test_window.py` | `test_the_tools_of_the_development_tab_are_utilities` |  | 0.2 s | No Development tab (owner, 27-10-2026). |
+| `test_window.py` | `test_the_tools_of_the_development_tab_are_in_system` |  |  | No Development tab (owner, 27-10-2026). |
 | `test_window.py` | `test_no_category_without_its_apps` |  | 0.2 s | No category without its apps. |
 | `test_window.py` | `test_portal_offer_names_the_app_updates` |  | 0.4 s | Portal offer names the app updates. |
 | `test_window.py` | `test_y_downloads_checks_and_installs_the_portal_then_restarts` |  | 0.2 s | Y (or a right click, or the banner) while a newer portal is out (owner, 04-11-2026, as the earlier implementation's portal): its tarball downloaded and checked, unpacked with the tarball beside it (install.sh records the build), its install.sh run in a terminal, and the new portal started when that ended well. |
@@ -3789,7 +3790,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-252 tests in 43 files, 10.2 s in a local run.
+253 tests in 43 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3819,6 +3820,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_check_manifest.py` | `test_unchanged_needs_nothing` |  |  | Unchanged needs nothing. |
 | `test_check_manifest.py` | `test_portal_bump_at_least_app_bump` | 6 |  | Portal bump at least app bump. |
 | `test_check_manifest.py` | `test_largest_app_bump_counts` |  |  | Largest app bump counts. |
+| `test_check_manifest.py` | `test_bump_reads_a_manifest_with_an_earlier_category` |  |  | The last portal release may name a category that is gone now: the bump still counts. |
 | `test_check_manifest.py` | `test_other_changes_need_a_patch_bump` |  |  | Other changes need a patch bump. |
 | `test_check_manifest.py` | `test_added_app_needs_minor` |  |  | Added app needs minor. |
 | `test_check_manifest.py` | `test_withdrawn_app_needs_minor` |  |  | Withdrawn app needs minor. |

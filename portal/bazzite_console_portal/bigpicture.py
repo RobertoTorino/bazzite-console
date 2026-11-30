@@ -57,8 +57,8 @@ LOGO_SHARE = 0.26               # the intro's icon: this part of the screen's sh
 SHORT_HINTS = {
     "sustainable": "Test and maintain the board.",
     "graphics": "Graphics features and tools for games.",
+    "system": "System information and board utilities.",
     "gaming": "Games, streaming and controller tools.",
-    "utilities": "System information and board utilities.",
 }
 KEYS = {Qt.Key.Key_Up: "up", Qt.Key.Key_Down: "down", Qt.Key.Key_Left: "left", Qt.Key.Key_Right: "right"}
 CATEGORY_KEYS = {Qt.Key.Key_PageUp: "previous", Qt.Key.Key_Q: "previous", Qt.Key.Key_PageDown: "next",

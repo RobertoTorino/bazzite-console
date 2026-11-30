@@ -220,7 +220,7 @@ app does not change the permissions.
 
 ## Install
 
-Install it from the [portal](../portal.md), on its **Utilities** tab, or run the installer from a repository
+Install it from the [portal](../portal.md), on its **System** tab, or run the installer from a repository
 checkout, as your own user:
 
 ```bash

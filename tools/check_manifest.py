@@ -205,12 +205,21 @@ def check_bump(base: str) -> list[str]:
                        (SUITE / "portal" / "VERSION").read_text(encoding="utf-8").strip(), since=ref)
 
 
+_CATEGORY = re.compile(r'^(\s*category\s*=\s*)"[^"\n]*"', re.MULTILINE)
+
+
+def earlier_entries(text: str) -> list:
+    """The apps of an earlier portal release's apps.toml, read without their categories: a category of then may
+    be gone now, and the tools compare only the apps and their tags."""
+    return manifest.parse(_CATEGORY.sub(r'\1""', text))
+
+
 def required_bump(old_text: str, new_text: str) -> tuple[int, str]:
     """The smallest portal bump (LEVELS) the change from *old_text* to *new_text* needs, and why; -1 when an app
     moves back to an older release."""
     if old_text == new_text:
         return 0, ""
-    old = {e.key: e for e in manifest.parse(old_text)}
+    old = {e.key: e for e in earlier_entries(old_text)}
     new = {e.key: e for e in manifest.parse(new_text)}
     need, why = 1, "apps.toml changed"
     for key in sorted(set(old) | set(new)):

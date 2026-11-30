@@ -41,7 +41,7 @@ def test_the_fingerprint_follows_the_portal_but_not_its_version(tmp_path, monkey
 def test_the_fingerprint_follows_the_tiles_but_not_the_pins(tmp_path, monkeypatch):
     """New tiles need a new video (owner, 15-11-2026); a release, which only moves tags and checksums, does not."""
     manifest = tmp_path / "apps.toml"
-    app = '[apps.a]\nname = "A"\ntag = "x-a-v1.0.0"\nsha256 = ""\ncategory = "utilities"\n'
+    app = '[apps.a]\nname = "A"\ntag = "x-a-v1.0.0"\nsha256 = ""\ncategory = "system"\n'
     manifest.write_text(app, encoding="utf-8")
     monkeypatch.setattr(portal_tour, "MANIFEST", manifest)
     monkeypatch.setattr(portal_tour, "STAMP", tmp_path / "portal-tour.stamp")

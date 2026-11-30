@@ -732,7 +732,7 @@ def changed_withdrawals(root: Path, base: str) -> list[tuple[str, str]]:
     """(tag, reason) of the apps withdrawn since *base*: what the portal release that follows withdraws."""
     old_text = git(root, "show", f"{base}:portal/apps.toml") or ""
     tools = check_manifest
-    old = {e.key: e.withdrawn for e in tools.manifest.parse(old_text)} if old_text else {}
+    old = {e.key: e.withdrawn for e in tools.earlier_entries(old_text)} if old_text else {}
     new = tools.manifest.load(manifest_path(root))
     return [(e.tag, e.withdrawn) for e in new if e.withdrawn and not old.get(e.key)]
 
@@ -771,7 +771,7 @@ def changed_pins(root: Path, base: str) -> list[str]:
     """The pinned tags that differ from *base*: the app releases this portal release brings."""
     old_text = git(root, "show", f"{base}:portal/apps.toml") or ""
     tools = check_manifest
-    old = {e.key: e.tag for e in tools.manifest.parse(old_text)} if old_text else {}
+    old = {e.key: e.tag for e in tools.earlier_entries(old_text)} if old_text else {}
     new = tools.manifest.load(manifest_path(root))
     return [e.tag for e in new if old.get(e.key) != e.tag]
 

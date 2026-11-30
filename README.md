@@ -26,6 +26,17 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 
 - <img src="portal/images/apps/upscaler.webp" width="20" height="20" alt=""/> **[PS5 Upscaler Manager](apps/upscaler)**: Deploy HelixSR (FSR 3.1 drop-in upscaler with DLSS-style networks) into games.
 
+**System**: Tools for files and peripherals.
+
+- <img src="portal/images/apps/sftp.webp" width="20" height="20" alt=""/> **[PS5 SFTP Tools](apps/sftp)**: Transfer files over SFTP and manage SSH servers on Bazzite hosts.
+- <img src="portal/images/apps/webcam.webp" width="20" height="20" alt=""/> **[PS5 Webcam](apps/webcam)**: Use a compatible PlayStation camera as a webcam.
+- <img src="portal/images/apps/controller.webp" width="20" height="20" alt=""/> **[PS5 Controller](apps/controller)**: Manage DualSense and DualSense Edge controllers.
+- <img src="portal/images/apps/cec.webp" width="20" height="20" alt=""/> **[PS5 CEC Manager](apps/cec)**: Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC.
+- <img src="portal/images/apps/bluetooth.webp" width="20" height="20" alt=""/> **[PS5 Bluetooth](apps/bluetooth)**: Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed.
+- <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[PS5 Quickfix](apps/quickfix)**: Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal and the boot command line. Always installed.
+- <img src="portal/images/apps/password.webp" width="20" height="20" alt=""/> **[PS5 Password Generator](apps/password)**: Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere.
+- <img src="portal/images/apps/turing.webp" width="20" height="20" alt=""/> **[PS5 Turing Screen](apps/turing)**: CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5").
+
 **Gaming**: Emulators and console tools for games.
 
 - <img src="portal/images/apps/rpcs3.webp" width="20" height="20" alt=""/> **[PS5 RPCS3 Manager](apps/rpcs3)**: Install RPCS3 for PS3 games, manage game libraries, and add games to Game Mode.
@@ -38,17 +49,6 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/vita3k.webp" width="20" height="20" alt=""/> **[PS5 Vita3K Manager](apps/vita3k)**: Install Vita3K for PS Vita games and add installed titles to Game Mode.
 - <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[PS5 Xenia Manager](apps/xenia)**: Install Xenia Canary for XBOX 360 games and add games to Game Mode.
 - <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[PS5 KytyPS5 Manager](apps/kytyps5)**: PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam.
-
-**Utilities**: Tools for files and peripherals.
-
-- <img src="portal/images/apps/sftp.webp" width="20" height="20" alt=""/> **[PS5 SFTP Tools](apps/sftp)**: Transfer files over SFTP and manage SSH servers on Bazzite hosts.
-- <img src="portal/images/apps/webcam.webp" width="20" height="20" alt=""/> **[PS5 Webcam](apps/webcam)**: Use a compatible PlayStation camera as a webcam.
-- <img src="portal/images/apps/controller.webp" width="20" height="20" alt=""/> **[PS5 Controller](apps/controller)**: Manage DualSense and DualSense Edge controllers.
-- <img src="portal/images/apps/cec.webp" width="20" height="20" alt=""/> **[PS5 CEC Manager](apps/cec)**: Turn the TV on and off with the PS5, switch its input and use its remote, over HDMI-CEC.
-- <img src="portal/images/apps/bluetooth.webp" width="20" height="20" alt=""/> **[PS5 Bluetooth](apps/bluetooth)**: Pair your Bluetooth keyboard, mouse and controllers at boot, with no USB keyboard or mouse needed.
-- <img src="portal/images/apps/quickfix.webp" width="20" height="20" alt=""/> **[PS5 Quickfix](apps/quickfix)**: Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal and the boot command line. Always installed.
-- <img src="portal/images/apps/password.webp" width="20" height="20" alt=""/> **[PS5 Password Generator](apps/password)**: Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere.
-- <img src="portal/images/apps/turing.webp" width="20" height="20" alt=""/> **[PS5 Turing Screen](apps/turing)**: CPU, GPU, memory, fan and temperatures on a Turzx USB IPS screen (Turing Smart Screen 3.5").
 
 The tools for working on the suite run from a checkout of the repository. They are not in the portal.
 **[Nexus Dashboard for PS5](dev/dash)** opens them all.

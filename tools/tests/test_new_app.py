@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-ICONS = ROOT / "icons" / "utilities"
+ICONS = ROOT / "icons" / "system"
 
 spec = importlib.util.spec_from_file_location("new_app", ROOT / "tools" / "new_app.py")
 na = importlib.util.module_from_spec(spec)
@@ -43,7 +43,7 @@ INDEX = '''# The apps
 |---|---|
 | ![](../assets/apps/alpha.webp){ .app-icon } [Alpha](alpha.md) | s |
 
-**Utilities**: handy tools around the board.
+**System**: handy tools around the board.
 
 | App | What it does |
 |---|---|
@@ -57,7 +57,7 @@ CATEGORIES_MD = '''# App categories
 | App | Category |
 |---|---|
 | ![](../assets/apps/alpha.webp){ .app-icon } [Alpha](alpha.md) | Sustainable |
-| ![](../assets/apps/beta.webp){ .app-icon } [Beta](beta.md) | Utilities |
+| ![](../assets/apps/beta.webp){ .app-icon } [Beta](beta.md) | System |
 | ![](../assets/apps/mtool.webp){ .app-icon } [Media Tool](../other-tools/media-tool.md) | Development |
 '''
 
@@ -67,7 +67,7 @@ README = '''# Bazzite Console Suite
 
 - <img src="portal/images/apps/alpha.webp" width="20" height="20" alt=""/> **[Alpha](apps/alpha)**: s
 
-**Utilities**: handy tools around the board.
+**System**: handy tools around the board.
 
 - <img src="portal/images/apps/beta.webp" width="20" height="20" alt=""/> **[Beta](apps/beta)**: t
 
@@ -216,9 +216,9 @@ def checkout(tmp_path) -> Path:
     write(suite / "requirements-dev.txt", REQUIREMENTS_DEV)
     write(root / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml", BUG_REPORT)
     write(suite / "icons" / "categories.toml", "# the apps' icons\n")
-    (suite / "icons" / "utilities").mkdir(parents=True)
+    (suite / "icons" / "system").mkdir(parents=True)
     for size, kind in ((1024, "webp"), (512, "webp"), (256, "webp"), (128, "png")):   # real pictures: sync_icons reads them
-        shutil.copy(ICONS / f"utilities-{size}.{kind}", suite / "icons" / "utilities" / f"utilities-{size}.{kind}")
+        shutil.copy(ICONS / f"system-{size}.{kind}", suite / "icons" / "system" / f"system-{size}.{kind}")
     (suite / "tools" / "installer-tests").mkdir(parents=True)
     write(root / "dev" / "deps" / "nexus_deps" / "catalogs" / f"{suite.name}.toml", CATALOG)
     write(root / ".github" / "workflows" / "ci.yml", CI)
@@ -234,7 +234,7 @@ def test_defaults():
     assert (suite.name, suite.app_id, suite.prefix, suite.core) == ("Bazzite Console Suite", "bazzite-console-suite",
                                                                    "ps5", "bazzite_console_core")
     assert suite.wiki == "https://robertotorino.github.io/bazzite-console/"
-    assert suite.categories == ("sustainable", "graphics", "gaming", "utilities")      # no Development tab
+    assert suite.categories == ("sustainable", "graphics", "system", "gaming")      # no Development tab
     assert suite.tag_prefix == "ps5-"
 
 
@@ -242,7 +242,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert na.main(["fan2", "PS5 Fan Two", "--summary", "A second fan.", "--no-check", "--root",
                     str(checkout)]) == 0
     out = capsys.readouterr().out
-    assert out.startswith("PS5 Fan Two (apps/fan2, package fan_two, id ps5-fan2, utilities):")
+    assert out.startswith("PS5 Fan Two (apps/fan2, package fan_two, id ps5-fan2, system):")
     suite = checkout
     app = suite / "apps" / "fan2"
     for name in ("fan_two/__init__.py", "fan_two/__main__.py", "fan_two/main_window.py", "tests/conftest.py",
@@ -274,11 +274,11 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     if shutil.which("bash"):
         subprocess.run(["bash", "-n", str(app / "install.sh"), str(test)], check=True)
     # The icons: copies of the category's, written by sync_icons.py; the tile too.
-    assert (app / "images" / "ps5-fan2.webp").read_bytes() == (ICONS / "utilities-512.webp").read_bytes()
-    assert (app / "images" / "ps5-fan2-128.png").read_bytes() == (ICONS / "utilities-128.png").read_bytes()
-    assert (suite / "portal" / "images" / "apps" / "fan2.webp").read_bytes() == (ICONS / "utilities-256.webp").read_bytes()
+    assert (app / "images" / "ps5-fan2.webp").read_bytes() == (ICONS / "system-512.webp").read_bytes()
+    assert (app / "images" / "ps5-fan2-128.png").read_bytes() == (ICONS / "system-128.png").read_bytes()
+    assert (suite / "portal" / "images" / "apps" / "fan2.webp").read_bytes() == (ICONS / "system-256.webp").read_bytes()
     categories = (suite / "icons" / "categories.toml").read_text()
-    assert '[fan2]\ncategory = "utilities"\nicons = ["apps/fan2/images/ps5-fan2"]\ntile = "portal/images/apps/fan2.webp"' in categories
+    assert '[fan2]\ncategory = "system"\nicons = ["apps/fan2/images/ps5-fan2"]\ntile = "portal/images/apps/fan2.webp"' in categories
     # The portal's manifest, at its end, and the root's copy with it.
     manifest = (suite / "portal" / "apps.toml").read_text()
     entry = manifest.index("[apps.fan2]")
@@ -295,8 +295,8 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert ("[Beta](beta.md) | t |\n| ![](../assets/apps/fan2.webp){ .app-icon } [PS5 Fan Two](fan2.md) | "
             "A second fan. |\n\nApps that") in index
     table = (suite / "docs" / "apps" / "categories.md").read_text()
-    assert ("[Beta](beta.md) | Utilities |\n| ![](../assets/apps/fan2.webp){ .app-icon } [PS5 Fan Two](fan2.md) "
-            "| Utilities |\n| ![](../assets/apps/mtool.webp)") in table
+    assert ("[Beta](beta.md) | System |\n| ![](../assets/apps/fan2.webp){ .app-icon } [PS5 Fan Two](fan2.md) "
+            "| System |\n| ![](../assets/apps/mtool.webp)") in table
     readme = (suite / "README.md").read_text()
     assert ("**[Beta](apps/beta)**: t\n- <img src=\"portal/images/apps/fan2.webp\" width=\"20\" height=\"20\" alt=\"\"/> "
             "**[PS5 Fan Two](apps/fan2)**: A second fan.\n\nHow to install") in readme
@@ -318,14 +318,14 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
             'specifier = ">=6.11,<7"\n\n[[dependency]]\nname = "pillow"') in catalog
     import tomllib
     assert tomllib.loads(catalog)["app"]["fan2"]["name"] == "PS5 Fan Two"
-    assert tomllib.loads(manifest)["apps"]["fan2"]["category"] == "utilities"
+    assert tomllib.loads(manifest)["apps"]["fan2"]["category"] == "system"
     # CI needs no edit (stage 2, 04-11-2026): its matrix, installer tests and shellcheck come from the folders.
     assert (checkout / ".github" / "workflows" / "ci.yml").read_text() == CI
 
 
 def test_names_are_the_owners(checkout):
     assert na.main(["cam", "USB Cam Thing", "--id", "ps5-usb-cam", "--package", "usb_cam", "--category",
-                    "utilities", "--no-check", "--root", str(checkout)]) == 0
+                    "system", "--no-check", "--root", str(checkout)]) == 0
     init = (checkout / "apps" / "cam" / "usb_cam" / "__init__.py").read_text()
     assert 'APP_ID = "ps5-usb-cam"' in init
     assert (checkout / "apps" / "cam" / "install.sh").read_text().count("-m usb_cam") == 1
@@ -359,12 +359,12 @@ def test_the_help_names_the_steps():
 def test_a_nav_by_category_gets_the_app_under_its_category_by_name():
     """The wiki lists the apps by category, by name in each: a new app's line goes where its name belongs."""
     nav = ("nav:\n  - Apps:\n      - apps/index.md\n      - Gaming:\n          - Alpha: apps/alpha.md\n"
-           "      - Utilities:\n          - Beta: apps/beta.md\n          - \"SSD: Check\": apps/ssd.md\n"
+           "      - System:\n          - Beta: apps/beta.md\n          - \"SSD: Check\": apps/ssd.md\n"
            "  - Development:\n      - development/index.md\n")
-    added = na.insert_nav(nav, "Utilities", "Fan Two", "fan2", "mkdocs.yml")
+    added = na.insert_nav(nav, "System", "Fan Two", "fan2", "mkdocs.yml")
     assert ("          - Beta: apps/beta.md\n          - Fan Two: apps/fan2.md\n          - \"SSD: Check\": apps/ssd.md\n"
             in added)
-    assert na.insert_nav(nav, "Utilities", "Zeta", "zeta", "mkdocs.yml").count(
+    assert na.insert_nav(nav, "System", "Zeta", "zeta", "mkdocs.yml").count(
         "apps/ssd.md\n          - Zeta: apps/zeta.md\n  - Development:") == 1
     assert "      - Gaming:\n          - Aaa: apps/aaa.md\n          - Alpha:" in na.insert_nav(
         nav, "Gaming", "Aaa", "aaa", "mkdocs.yml")
@@ -376,7 +376,7 @@ def test_a_nav_by_category_gets_the_app_under_its_category_by_name():
 def test_a_quote_mark_in_the_summary_is_escaped_between_quotes():
     """A summary with a quote mark (3.5") left apps.toml unreadable; in the wiki's text it stays as written."""
     import tomllib
-    app = na.NewApp("screen2", "PS5 Screen Two", "ps5-screen2", "screen2", "utilities",
+    app = na.NewApp("screen2", "PS5 Screen Two", "ps5-screen2", "screen2", "system",
                     'A 3.5" screen, and a back\\slash.')
     suite = na.read_suite(ROOT)
     entry = tomllib.loads(na.fill(na.MANIFEST_ENTRY, app, suite))

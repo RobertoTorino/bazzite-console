@@ -76,6 +76,15 @@ nav:
           - PS5 System Overlay: apps/overlay.md
       - Graphics:
           - PS5 Upscaler Manager: apps/upscaler.md
+      - System:
+          - PS5 Bluetooth: apps/bluetooth.md
+          - PS5 CEC Manager: apps/cec.md
+          - PS5 Controller: apps/controller.md
+          - PS5 Password Generator: apps/password.md
+          - PS5 Quickfix: apps/quickfix.md
+          - PS5 SFTP Tools: apps/sftp.md
+          - PS5 Turing Screen: apps/turing.md
+          - PS5 Webcam: apps/webcam.md
       - Gaming:
           - PS5 DatStation: apps/datstation.md
           - PS5 KytyPS5 Manager: apps/kytyps5.md
@@ -87,15 +96,6 @@ nav:
           - PS5 Xenia Manager: apps/xenia.md
           - Remote Play: apps/remoteplay.md
           - XBOX Remote Play: apps/clb.md
-      - Utilities:
-          - PS5 Bluetooth: apps/bluetooth.md
-          - PS5 CEC Manager: apps/cec.md
-          - PS5 Controller: apps/controller.md
-          - PS5 Password Generator: apps/password.md
-          - PS5 Quickfix: apps/quickfix.md
-          - PS5 SFTP Tools: apps/sftp.md
-          - PS5 Turing Screen: apps/turing.md
-          - PS5 Webcam: apps/webcam.md
   - Development:
       - development/index.md
       - Architecture and consistency: development/architecture.md
