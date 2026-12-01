@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 
 import pytest
+from PyQt6.QtWidgets import QApplication
 
 from bazzite_console_core.theme import ORANGE
 from bazzite_console_portal import APP_NAME, MANIFEST, ROOT, changelog
@@ -66,13 +67,6 @@ def test_an_unreadable_changelog_is_empty(tmp_path):
     assert changelog.changes("") == []
 
 
-def test_the_fingerprint_changes_with_the_portal_or_an_app():
-    one = changelog.fingerprint("1.0.0", {"fan": "ps5-fan-v1.0.0", "board": "ps5-board-v0.1.0"})
-    assert one == changelog.fingerprint("1.0.0", {"board": "ps5-board-v0.1.0", "fan": "ps5-fan-v1.0.0"})
-    assert one != changelog.fingerprint("1.0.1", {"fan": "ps5-fan-v1.0.0", "board": "ps5-board-v0.1.0"})
-    assert one != changelog.fingerprint("1.0.0", {"fan": "ps5-fan-v1.0.1", "board": "ps5-board-v0.1.0"})
-
-
 @pytest.fixture
 def window(qapp, home, settings_dir, tmp_path):
     result = mw.MainWindow(load(MANIFEST), Sources(tmp_path / "work"), Records(tmp_path / "installed.json"),
@@ -81,14 +75,20 @@ def window(qapp, home, settings_dir, tmp_path):
     result.close()
 
 
-def test_the_title_row_has_the_three_symbols_after_the_info(window):
+def test_the_title_row_has_the_info_the_installed_count_and_the_notice(window):
+    """After the title and the stage (owner, 02-12-2026): the "i" and the installed count, each in a white box as
+    high as the stage's, then the updates' notice. The wiki, the website and the changelog are in the symbols' row."""
     big = window.big
+    window.show()
+    QApplication.processEvents()
     row = [big.title_row.itemAt(i).widget() for i in range(big.title_row.count())]
-    assert row[:6] == [big.title, big.stage, big.info, big.wiki_button, big.website_button, big.changelog_button]
+    assert row[:5] == [big.title, big.stage, big.info, big.installed, big.notice]
+    assert big.info.height() == big.info.width() == big.stage.height() == big.installed.height()
+    assert "background:white" in big.info.styleSheet() and "background:white" in big.installed.styleSheet()
+    assert big.installed.width() >= big.installed.fontMetrics().horizontalAdvance(big.installed.text())
     assert big.changelog_button.toolTip() == "Changelog"
-    assert all(button in big.controls for button in big.links)          # the d-pad reaches them
-    assert big.info.width() == big.wiki_button.width()                  # the "i" as large as the symbols
-    assert "background:transparent" in big.wiki_button.styleSheet()     # white, with no disc (owner, 29-11-2026)
+    assert all(button in big.controls for button in [*big.links, big.info, big.notice])    # the d-pad reaches them
+    assert all(big.symbol_row.indexOf(button) >= 0 for button in big.links)
 
 
 def test_the_info_names_the_version_and_its_release_date(window):
@@ -117,20 +117,13 @@ def install(window, key, tag, text):
     window.records.set(key, tag)
 
 
-def test_the_changelog_is_orange_after_an_update_until_opened(window):
-    """Orange the first time, and after every portal or app update; opened, it is white again."""
+def test_the_changelog_is_always_orange(window):
+    """Orange whether opened or not (owner, 02-12-2026), the wiki and the website in the theme's text."""
     button = window.big.changelog_button
     window.refresh()
-    assert button.marked and button.icon().pixmap(64).toImage().pixelColor(32, 12).name() == ORANGE.lower()
+    assert button.colour == ORANGE and window.big.wiki_button.colour == window.big.website_button.colour == ""
     window.show_changelog()
-    assert not button.marked and button.icon().pixmap(64).toImage().pixelColor(32, 12).name() == "#ffffff"
-    window.refresh()
-    assert not button.marked
-    install(window, "fan", "ps5-fan-v9.9.9", "Changelog: 01-12-2026 10:00:00\n\nAdded. Something.\n")
-    window.refresh()
-    assert button.marked
-    window.show_changelog()
-    assert not button.marked
+    assert button.colour == ORANGE and not window.settings.contains("portal/changelog_seen")
     window.changelog_window.close()
 
 

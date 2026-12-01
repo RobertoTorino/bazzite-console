@@ -152,7 +152,7 @@ class Tour(Recorder):
         self.say("A click on the icon plays this tour, over the whole screen.")
         self.hold(2.5)
         self.move(self.at(w.big.wiki_button))
-        self.say("The book beside the name opens the wiki: everything about each app.")
+        self.say("The book opens the wiki: everything about each app.")
         self.hold(1.2)
         self.click()                                # only the ring: the tour opens no browser
         self.hold(0.8)
@@ -165,7 +165,7 @@ class Tour(Recorder):
         self.say("The globe opens the suite's website.")
         self.hold(2)
         self.move(self.at(w.big.changelog_button))
-        self.say("The clock shows the changelog. It turns orange after an update.")
+        self.say("The orange clock shows the changelog.")
         self.hold(2.5)
         self.say("The symbols: Refresh looks again at which apps are installed.")
         self.move(self.at(w.refresh_button), 0.6)
@@ -186,7 +186,7 @@ class Tour(Recorder):
         self.click(w.toggle_settings)
         self.hold(1.4)
 
-        self.say("An app with a newer release gets a red dot, and the notice beside the categories counts it.")
+        self.say("An app with a newer release gets a red dot, and the notice beside the name counts it.")
         self.move(self.at(w.big.notice))
         self.hold(3.5)
         first = w.big.tiles["board"]

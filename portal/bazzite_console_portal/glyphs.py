@@ -159,7 +159,7 @@ def close(color: str) -> QIcon:
     return _icon(color, draw, BIG)
 
 
-# The symbols beside the title (owner, 29-11-2026): white, with no disc (bigpicture.TitleSymbol).
+# The wiki, the website and the changelog: the first two symbols of the header's row and its last.
 def book(color: str) -> QIcon:
     """An open book: the wiki."""
     def draw(p: QPainter) -> None:

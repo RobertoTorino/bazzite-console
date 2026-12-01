@@ -32,7 +32,7 @@ CATEGORY = "gaming"             # the category that is open
 UPDATED = "rpcs3"               # the app with an update
 NOT_INSTALLED = {"xenia"}       # gray on the open tab, as an app that is not installed looks
 LOADS, CLOCK = "CPU 12% 54°C | GPU 3% 61°C", "Thursday 11/5/26 | 07:44 PM CEST"   # not the runner's own
-PLACE, WEATHER, SKY = "Amsterdam", "8°C  Partly cloudy", "partly"     # the status' third line: nothing is asked
+PLACE, WEATHER, SKY = "Amsterdam", "8°C  Partly cloudy", "partly"     # the status' start: nothing is asked
 WEBP_QUALITY = 85
 
 sys.path[:0] = [str(SUITE / "portal"), str(SUITE / "core")]

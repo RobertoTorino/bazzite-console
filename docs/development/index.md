@@ -584,7 +584,7 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | `processes` | `find()` gives a program's running processes in `/proc` by name, without zombies. `end()` ends them and everything they started, as the managers' **Exit** button does (standard library only) |
 | `steam` | Steam's folders and users, `installed()`, `with_steam_closed()`, `shortcuts.vdf` and the shortcuts' artwork in `grid/`, `shortcut_number()` and `play_url()` (a shortcut's number in Steam's file, and the address that starts it), `signed_in()` (whether Steam runs and is signed in, from its connection log), and `steam_environment()` (Steam started without the SDL values of our controller readers) (standard library only) |
 | `steam_art` | `draw_icon_art()`: a shortcut's four pictures drawn from an app's icon, in the icon's color |
-| `upstream` | `publish()` / `read_all()`: the updates outside the suite an app can install now, for the portal's notice (standard library only; HelixSR carries a copy) |
+| `upstream` | `publish()` / `read_all()`: the updates outside the suite an app can install now, for the portal's tiles (standard library only; HelixSR carries a copy) |
 | `sensors` | `Sensors.read()`: the board's live values from `/proc` and `/sys` without root (CPU, GPU, the GPU governor's temperature limit, VRAM, RAM, temperatures, network, disk, the fan), `Reading`, `Fan` |
 | `nexus` | The development apps' design (the theme `NEXUS`) and their header (`header()`: the checkout's last commit and its time in place of a version) |
 

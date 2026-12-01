@@ -37,7 +37,7 @@ arrow every installed app the portal has no record of (installed by hand, or und
 version is unknown, so it needs a reinstall). An app installed from a checkout is recorded with the checkout's
 version of it: a portal from a release compares that with the version it pins, as it does a tag (an older record
 without the version needs a reinstall); a portal from a checkout shows it as installed, whatever the pin, since the
-checkout is what it installs. The red notice beside the category strip counts them; a click lists each one, and
+checkout is what it installs. The red notice beside the installed count counts them; a click lists each one, and
 choosing one goes to its tile. A category's name counts those on it, so none goes unseen on a category that is not
 open. At start the portal looks for a newer portal release on GitHub (which is how newer app versions arrive): an
 orange banner on the intro and beside the category strip says so, and Y (or a click on the banner) downloads it,
@@ -157,7 +157,6 @@ MUSIC_KEY = "portal/music"
 CLOCK_KEYS = ("portal/clock_hours", "portal/clock_seconds", "portal/clock_zone")
 PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
-CHANGELOG_KEY = "portal/changelog_seen"   # the portal and its apps when the changelog was last opened (changelog.py)
 WEBSITE_URL = "https://robertotorino.github.io/console-suite/"     # the suite's website (owner, 29-11-2026)
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
 # The Settings page: a short line beside each pill (Icons on Desktop, Sound, the music and its track, the theme, the
@@ -612,7 +611,6 @@ class MainWindow(QMainWindow):
         self.big.weather_requested.connect(self.open_weather)
         self.big.bar.currentChanged.connect(self._category_changed)
         self.big.notice.clicked.connect(self._notice_menu)
-        self.big.outside.clicked.connect(self._outside_menu)
         self.big.installEventFilter(self)               # the intro follows its size
         self.setCentralWidget(self.big)
         # Escape closes the portal (owner, 01-11-2026), as B does; a menu or a question takes it first, and during
@@ -757,7 +755,6 @@ class MainWindow(QMainWindow):
         self.portal_poll.timeout.connect(self._check_portal_install)
         self.marked: list[tuple[AppEntry, str]] = []
         self.notice_lines: list[tuple[str, str]] = []       # the notice's menu: the app's key, its line
-        self.outside_lines: list[tuple[str, str]] = []
         self.refresh()
         self.portal_checker = UpdateChecker(self)
         self.portal_checker.finished.connect(self._portal_checked)
@@ -863,7 +860,6 @@ class MainWindow(QMainWindow):
         self.show_counts()
         self.check_installed()
         self.show_update_banner()
-        self.big.changelog_button.set_marked(self.changelog_new())
 
     def tile_states(self, entry: AppEntry) -> list[AppState]:
         """The states of an app's tiles: its own, or one per quickfix."""
@@ -958,9 +954,10 @@ class MainWindow(QMainWindow):
                 for outside in recorded[entry.key]]
 
     def show_notice(self, marked: list[tuple[AppEntry, str]]) -> None:
-        """The red notice beside the category strip: how many apps have an update or need a reinstall; its menu
-        names each one, and choosing one goes to its tile. On each category's name the number of them on it. Beside
-        it, in orange, the updates outside the suite an installed app can install now, each on its tile too."""
+        """The red notice beside the installed count: how many apps have an update or need a reinstall; its menu
+        names each one, and choosing one goes to its tile. On each category's name the number of them on it. An
+        update outside the suite that an installed app can install now is on the app's tile (owner, 02-12-2026: its
+        orange notice is gone)."""
         updates = sum(state == "update" for _, state in marked)
         reinstalls = len(marked) - updates
         self.notice_lines = []
@@ -979,20 +976,9 @@ class MainWindow(QMainWindow):
             if marked else "")
         for state in self.states.values():
             state.outside = ""
-        self.outside_lines = []
         for entry, update in self.outside_updates():
-            when = f" ({update.published})" if update.published else ""
-            had = f", installed {update.installed}" if update.installed else ""
-            where = f" ({CATEGORIES[entry.category]})" if entry.category in CATEGORIES else ""
-            self.outside_lines.append((entry.key, f"{entry.short or short_name(entry.name)}{where}: "
-                                       f"{update.name} {update.latest} is out{when}{had}. {update.action}"))
             for tile in self.tile_states(entry):
                 tile.outside = f"{update.name} {update.latest} is out"
-        n = len(self.outside_lines)
-        self.big.outside.set_notice(f"● {n} outside the suite" if n else "", (
-            "Outside the suite: a newer release of a program an app installs in its newest version (not one it "
-            "pins), as the app found when it last checked. The app installs it; click to list them, and choose one "
-            "to go to its tile and open the app there.") if n else "")
         counts: dict[str, int] = {}
         for entry, _ in marked:
             counts[entry.category] = counts.get(entry.category, 0) + 1
@@ -1003,9 +989,6 @@ class MainWindow(QMainWindow):
         """The notice's list: each app with an update or a reinstall; choosing one goes to its tile."""
         return self._lines_menu(self.notice_lines)
 
-    def outside_menu(self) -> QMenu:
-        return self._lines_menu(self.outside_lines)
-
     def _lines_menu(self, lines: list[tuple[str, str]]) -> QMenu:
         menu = QMenu(self)
         for key, line in lines:
@@ -1015,9 +998,6 @@ class MainWindow(QMainWindow):
 
     def _notice_menu(self) -> None:
         self._show_menu(self.notice_menu(), self.big.notice)
-
-    def _outside_menu(self) -> None:
-        self._show_menu(self.outside_menu(), self.big.outside)
 
     def _show_menu(self, menu: QMenu, under: QWidget) -> None:
         menu.exec(under.mapToGlobal(under.rect().bottomLeft()))
@@ -1318,18 +1298,11 @@ class MainWindow(QMainWindow):
         apps.sort(key=lambda section: section[1][0].when, reverse=True)
         return [(APP_NAME, changelog.changes(changelog.read(ROOT / "CHANGELOG"))), *apps]
 
-    def changelog_new(self) -> bool:
-        """Whether the portal or an app was updated since the changelog was last opened (also before it ever was)."""
-        return self.settings.value(CHANGELOG_KEY, "", type=str) != changelog.fingerprint(__version__,
-                                                                                         self.records.tags())
-
     def show_changelog(self) -> None:
-        """The changelog window, read again each time it opens; its symbol is no longer orange."""
+        """The changelog window, read again each time it opens."""
         if self.changelog_window is None:
             self.changelog_window = ChangelogDialog(self)
         self.changelog_window.fill(self.changelog_sections())
-        self.settings.setValue(CHANGELOG_KEY, changelog.fingerprint(__version__, self.records.tags()))
-        self.big.changelog_button.set_marked(False)
         self.changelog_window.show()
         self.changelog_window.raise_()
         self.changelog_window.activateWindow()

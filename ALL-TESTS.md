@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3648 test functions (4034 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
+3647 test functions (4033 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -50,9 +50,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 19 | 248 | 30.2 s |
+| [portal](#portal) | 19 | 247 | 30.2 s |
 | [tools](#tools) | 43 | 253 | 10.2 s |
-| **All** | | **3648** | **153 s** |
+| **All** | | **3647** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3535,7 +3535,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-248 tests in 19 files, 30.2 s in a local run.
+247 tests in 19 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3555,7 +3555,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_no_pygame_means_no_controller_and_no_error` |  |  | No pygame means no controller and no error. |
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  | 0.2 s | View has a tile per app and shows each state. |
-| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name_and_a_big_icon` |  | 0.2 s | One view (owner, 01-11-2026): the window's central widget, the header with the suite's icon larger than the 96 px of an app's header, the suite's name as the title with the stage. |
+| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name_and_its_icon` |  |  | One view (owner, 01-11-2026): the window's central widget, the header with the suite's icon as high as the title and the line under it (owner, 02-12-2026), the suite's name as the title with the stage. |
 | `test_bigpicture.py` | `test_the_logo_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  | 0.2 s | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
 | `test_bigpicture.py` | `test_a_skipped_intro_gets_no_welcome_and_sound_off_none_either` |  |  | The welcome follows only an intro that played to its end (owner, 20-11-2026): a skip stops the intro's sound and goes straight to the portal. |
@@ -3567,7 +3567,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_escape_and_b_close_the_portal_but_skip_the_intro_first` |  | 0.3 s | Escape closes the portal (owner, 01-11-2026: "ESC does not close the board"), B too with nothing open, without a question (owner, 12-11-2026); while the intro plays, either skips it instead. |
 | `test_bigpicture.py` | `test_sound_off_is_kept_and_silences_the_intro` |  | 0.3 s | Sound off is kept and silences the intro. |
 | `test_bigpicture.py` | `test_without_an_audio_output_the_pill_is_disabled_with_a_reason` |  | 0.2 s | Without an audio output the pill is disabled with a reason. |
-| `test_bigpicture.py` | `test_the_header_has_big_symbols_with_the_status_on_their_right` |  | 0.3 s | Big symbols in place of the pills (owner, 05-11-2026): all the same square size, their row ending at the bottom of the suite's icon; ☰ at the top right, level with the title, then minimize (owner, 25-11-2026) and the close symbol in the corner (owner, 12-11-2026); on the right of the symbols the installed count over the status. |
+| `test_bigpicture.py` | `test_the_header_has_big_symbols_under_the_icon_and_the_status` |  |  | Big symbols in place of the pills (owner, 05-11-2026): all the same square size, their row under the suite's icon from the left edge (owner, 02-12-2026), the wiki and the website first and the changelog last, the status' line between the icon and the row; ☰ at the top right, level with the title, then minimize (owner, 25-11-2026) and the close symbol in the corner (owner, 12-11-2026). |
 | `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  | 0.2 s | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  | 0.2 s | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  | 0.2 s | The focus reaches the symbols and back with the controller. |
@@ -3597,11 +3597,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_changelog.py` | `test_only_added_fixed_and_breaking_are_shown` |  |  | Owner, 29-11-2026: the release lines with the pins stay out. |
 | `test_changelog.py` | `test_the_release_stamp_is_the_versions_release_entry` |  |  | The release stamp is the versions release entry. |
 | `test_changelog.py` | `test_an_unreadable_changelog_is_empty` |  |  | An unreadable changelog is empty. |
-| `test_changelog.py` | `test_the_fingerprint_changes_with_the_portal_or_an_app` |  |  | The fingerprint changes with the portal or an app. |
-| `test_changelog.py` | `test_the_title_row_has_the_three_symbols_after_the_info` |  |  | The title row has the three symbols after the info. |
+| `test_changelog.py` | `test_the_title_row_has_the_info_the_installed_count_and_the_notice` |  |  | After the title and the stage (owner, 02-12-2026): the "i" and the installed count, each in a white box as high as the stage's, then the updates' notice. |
 | `test_changelog.py` | `test_the_info_names_the_version_and_its_release_date` |  |  | The info names the version and its release date. |
 | `test_changelog.py` | `test_the_globe_opens_the_website` |  |  | The globe opens the website. |
-| `test_changelog.py` | `test_the_changelog_is_orange_after_an_update_until_opened` |  |  | Orange the first time, and after every portal or app update; opened, it is white again. |
+| `test_changelog.py` | `test_the_changelog_is_always_orange` |  |  | Orange whether opened or not (owner, 02-12-2026), the wiki and the website in the theme's text. |
 | `test_changelog.py` | `test_the_changelog_shows_the_portal_then_the_apps_newest_first` |  |  | The changelog shows the portal then the apps newest first. |
 | `test_desktop_icons.py` | `test_add_and_remove_only_the_apps_icons` |  |  | Add and remove only the apps icons. |
 | `test_desktop_icons.py` | `test_an_icon_without_a_menu_entry_is_not_the_suites` |  |  | An icon without a menu entry is not the suites. |
@@ -3732,7 +3731,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_stop_waiting_ends_the_batch` |  | 0.2 s | Stop waiting ends the batch. |
 | `test_window.py` | `test_install_all_apps_is_a_symbol_that_fills_the_open_category` |  | 0.2 s | Install all apps (owner, 26-10-2026; in the header since the tabs went, 01-11-2026, a big symbol since 05-11-2026, the number of apps of the open category not installed yet in its tooltip). |
 | `test_window.py` | `test_no_updates_no_batch` |  | 0.2 s | No updates no batch. |
-| `test_window.py` | `test_updates_outside_the_suite` |  | 0.2 s | In orange beside the category strip, and on the app's tile (owner, 01-11-2026: the notice is a menu). |
+| `test_window.py` | `test_updates_outside_the_suite` |  | 0.2 s | On the app's tile, in orange (owner, 02-12-2026: the orange notice beside the category strip is gone). |
 | `test_window.py` | `test_circular_arrow_and_count_for_reinstalls` |  | 0.2 s | Circular arrow and count for reinstalls. |
 | `test_window.py` | `test_not_installed_and_withdrawn_need_no_reinstall` |  | 0.2 s | Not installed and withdrawn need no reinstall. |
 | `test_window.py` | `test_local_build_banner` |  | 0.3 s | Local build banner. |
@@ -3768,7 +3767,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_restart_that_cannot_start` |  | 0.2 s | Restart that cannot start. |
 | `test_window.py` | `test_no_restart_from_a_checkout` |  | 0.2 s | No restart from a checkout. |
 | `test_window.py` | `test_one_theme_for_every_app` |  | 0.7 s | The theme pill shows the chosen theme; a click takes the next one, for every app; its tooltip says when it shows. |
-| `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  | 0.2 s | The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume and Screen, what each does in its tooltip; on their right the installed count over the status. |
+| `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  | 0.2 s | The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume and Screen, what each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). |
 | `test_window.py` | `test_the_sys_info_symbol_opens_one_window_read_each_time` |  | 0.2 s | Sys info (owner, 20-10-2026): a small window with what the system reports, read again each time it opens; Copy puts it on the clipboard as text. |
 | `test_window.py` | `test_the_wallpaper` |  | 0.4 s | A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a copy in the portal's state folder); another is refused, with the rules (owner, 20-10-2026). |
 | `test_window.py` | `test_the_example_wallpaper` |  | 0.5 s | The portal ships an example wallpaper (owner, 20-10-2026) and starts with it (owner, 15-11-2026): it is the wallpaper until the user chooses a picture of their own or none, and No wallpaper is remembered. |
@@ -3779,8 +3778,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_a_checkout_install_records_the_staged_version` |  | 0.2 s | A checkout install records the staged version. |
 | `test_window.py` | `test_a_running_app_comes_to_the_front_without_a_second_warning` |  | 0.2 s | Pressing the tile of an app that runs (behind the portal) starts it again, which asks it to show itself, and has KWin make its window the active one: by its app id, the launcher's name, and the process the portal started. |
 | `test_window.py` | `test_the_clock_pill_sets_the_hours_the_seconds_and_the_zone` |  | 0.2 s | The clock pill sets the hours the seconds and the zone. |
-| `test_window.py` | `test_the_status_is_three_lines` |  |  | A line each (owner, 12-11-2026), whatever the room: the loads, the date and time, and the weather with a place chosen (its symbol, the place, the temperature and the sky); two lines without a place. |
-| `test_window.py` | `test_the_weather_shows_under_the_clock_once_a_place_is_chosen` |  | 0.2 s | No place: no weather, nothing asked. |
+| `test_window.py` | `test_the_status_is_one_line` |  |  | One line (owner, 02-12-2026): the weather first with a place chosen (its symbol, the place, the temperature and the sky), then the loads and the date and time; without a place it starts with the loads. |
+| `test_window.py` | `test_the_weather_shows_once_a_place_is_chosen` |  |  | No place: no weather, nothing asked. |
 | `test_window.py` | `test_a_click_on_the_weather_opens_its_forecast` |  |  | The place's forecast at wttr.in in Brave Browser (owner, 24-11-2026); without Brave the portal says so. |
 | `test_window.py` | `test_a_long_place_name_ends_in_an_ellipsis_on_its_pill` |  | 0.3 s | A long place name ends in an ellipsis on its pill. |
 | `test_window.py` | `test_the_touchpad_moves_the_pointer_only_while_the_portal_has_the_focus` |  | 0.2 s | The touchpad moves the pointer only while the portal has the focus. |

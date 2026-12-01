@@ -12,13 +12,20 @@ The portal opens with a short animated intro, about three seconds, with its own 
 name, **BAZZITE CONSOLE SUITE**, before the view appears. Press any key, click, or press any button on the controller
 to skip it. When the intro has played to its end, a short welcome sound follows. A skipped intro gets none.
 
-**The header**: the suite's icon, as large as a tile's (click it to watch the [Portal Tour](portal-tour.md) over the whole screen: **A** or Space pauses it, **B** or Esc closes it, and without a connection it opens in the browser), its name with the stage, the **i** and three white symbols beside it, and a line that says in a few words what the open category is
+**The header**: the suite's icon, as high as the name and the line under it (click it to watch the [Portal Tour](portal-tour.md) over the whole screen: **A** or Space pauses it, **B** or Esc closes it, and without a connection it opens in the browser), its name with the stage, two white boxes and the red notice of updates beside it, and a line that says in a few words what the open category is
 for, with **☰ Settings** at the top right and, in the corner beside it, **✕ Exit**, which closes the portal.
 Between them is **– Minimize**. It hides the portal in the system tray.
 Left of **☰ Settings** is a battery for each connected device with one, such as a controller, a mouse, a keyboard
 or a headset. The level is under it, and the fill turns red at 20 % or less. A yellow bolt means the device is
-charging. Hover a battery to see the device's name. Without such a device, no battery shows. Under
-them, in a row, fourteen big symbols. Four act on the apps: **Refresh** (two
+charging. Hover a battery to see the device's name. Without such a device, no battery shows.
+
+Under them is the status, one line. It starts with the weather, when you have chosen a place on the Settings page.
+The weather reads as **Amsterdam 8°C Partly cloudy**, after its symbol. Then come the CPU's and the GPU's load and
+temperature, as in **CPU 12% 54°C | GPU 3% 61°C**. The date and the time are last, as in **Thursday 11/5/26 |
+07:44 PM CEST**.
+
+Under the status is a row of seventeen big symbols. It starts with **Wiki** and **Website** and ends with
+**Changelog**. These three are described below. Four act on the apps: **Refresh** (two
 circling arrows: look again at which apps are installed), **Sys info** (a chip), **Install all apps** (a grid of
 apps with an arrow down) and **Install all updates** (a circular arrow around an arrow down). Ten are shortcuts
 to what is outside the suite: **Files** (a folder), **Steam**, **Discord** (a face with two eyes), **YouTube** (a screen with a play triangle),
@@ -26,28 +33,30 @@ to what is outside the suite: **Files** (a folder), **Steam**, **Discord** (a fa
 **Bluetooth**, **Network**, **Volume** (a loudspeaker) and **Screen** (a screen on its foot). Each is described
 below. Hover a symbol to see what it does. The one with the focus is framed in silver, as a tile is; a symbol that
 has nothing to do is grayed out. On a screen 1280 pixels wide the symbols are drawn smaller when the row would not
-fit otherwise. On the right of the symbols, how many apps are installed, and under it the status, a line each: the
-CPU's and the GPU's load and temperature (**CPU 12% 54°C | GPU 3% 61°C**), the date and the time (**Thursday
-11/5/26 | 07:44 PM CEST**) and, when you have chosen a place on the Settings page, the weather there (**Amsterdam
-8°C Partly cloudy**, after its symbol). The line at the bottom says what the keys and the controller's buttons
+fit otherwise. The line at the bottom says what the keys and the controller's buttons
 do.
 
-**Beside the name.** The orange **Beta** says the suite is in active development. Then come four white symbols:
+**Beside the name.** The orange **Beta** says the suite is in active development. Then come two white boxes, as
+high as the **Beta** box:
 
 - **i**: the portal's version with the date and time of its release, the core's version, and where the apps
   install from
-- **Wiki** (a book): opens this wiki in the browser
-- **Website** (a globe): opens the suite's website in the browser
-- **Changelog** (a clock): opens the changelog window
+- The number of installed apps, for example **12/19 installed**
+
+After the boxes is the red notice of updates. It shows only when an app has an update or needs a reinstall.
+
+**In the row of symbols**, three open something to read:
+
+- **Wiki**, a book, is the first symbol. It opens this wiki in the browser.
+- **Website**, a globe, is the second symbol. It opens the suite's website in the browser.
+- **Changelog**, an orange clock, is the last symbol. It opens the changelog window.
 
 The changelog window lists what changed in the portal and in each installed app. It shows the entries that start
 with Added, Fixed or Breaking. The portal comes first, then the apps, the one with the newest change first. An app
-shows its changes when the portal installed it from a release. The clock turns orange after an update of the
-portal or an app. It turns back when you open the changelog. The clock also starts orange the first time.
+shows its changes when the portal installed it from a release.
 
 **Board Test** and **Quickfix** are always installed with the portal; every other app is optional. Below the header is a strip
-with a name for each [category](apps/categories.md): Sustainable, Graphics, System, Management and Gaming, and beside it
-the notice of updates. Each app is a large tile under its category, left to right in the order of `apps.toml`
+with a name for each [category](apps/categories.md): Sustainable, Graphics, System, Management and Gaming. Each app is a large tile under its category, left to right in the order of `apps.toml`
 and as many to a row as the screen fits; Board Test is always the first tile on Sustainable. The tile with the
 focus is framed in silver; move it with the arrow keys, the d-pad or the stick, or point at a tile with the
 mouse:
@@ -92,8 +101,8 @@ on the keyboard, to change the category. The portal always opens on the first on
 
 | Keyboard | Controller | Mouse | Does |
 |---|---|---|---|
-| Arrow keys | D-pad or left stick | Point | Move the focus between the tiles, the symbols and the notices |
-| Enter | A | Click | Open the app, press a symbol, open a notice |
+| Arrow keys | D-pad or left stick | Point | Move the focus between the tiles, the symbols and the notice |
+| Enter | A | Click | Open the app, press a symbol, open the notice |
 | U | Y | Right click | Update: the portal while a newer one is out, else the tile's app (update or reinstall) |
 | Menu key, M | X (Square on a PlayStation controller) | | The tile's menu: Open, Install, Update, Reinstall, Uninstall |
 | Page Up, Page Down (or Q, E) | LB, RB | Click a name | The category before and after |
@@ -173,8 +182,8 @@ checkout, or give it a menu entry with its `install.sh`.
 - **Updates:** a red dot marks every app whose installed version differs from the one this portal pins; Update in
   its menu installs the pinned version. An app installed from a checkout of the repository counts as well:
   the portal records the checkout's version of it and compares that with the one it pins. A portal that runs from a
-  checkout shows what it installed from there as installed, whatever it pins. The red notice beside the category
-  strip counts them and the apps that need a reinstall, for example **● 2 updates, 1 reinstall**. Press it to list
+  checkout shows what it installed from there as installed, whatever it pins. The red notice beside the name
+  counts them and the apps that need a reinstall, for example **● 2 updates, 1 reinstall**. Press it to list
   each one with its category and versions, and choose one to go to its tile. A category with such an app shows
   their number in red after its name, so none goes unseen on a category that is not open. Press Y or right-click
   a tile with an update to install it.
@@ -198,15 +207,19 @@ checkout, or give it a menu entry with its `install.sh`.
   front. When you come back to the window, it sees the newer portal and shows this red button: click it to restart
   into the new portal, which then shows the red dot on the apps it updates. While an app installs or uninstalls,
   the button waits for it to end.
-- **Installed apps**, on the right of the symbols: how many of the portal's apps are installed, for example
+- **Installed apps**, in the white box beside the **i**: how many of the portal's apps are installed, for example
   **12/19 installed**. An app that is not available anymore is not counted.
-- **The status**, under it, in three lines. The first: the CPU's load and temperature and the GPU's load and
-  temperature, read every two seconds. The second: the day, the date (month/day/year) and the time with its time
-  zone, read every second; **Clock** on the Settings page sets how the time reads. The third, with a place chosen
-  under **Weather** on the Settings page: the weather's symbol, the place, the temperature and the sky; without a
-  place there are two lines. Nothing is read while the portal is minimized. The load is the share of the last two
-  seconds.
-  What the system does not report is left out of the line.
+- **The status**, the line over the symbols, has three parts:
+
+    - The first part shows the weather's symbol, the place, the temperature and the sky. It needs a place chosen
+      under **Weather** on the Settings page. Without a place, the line starts with the second part.
+    - The second part shows the CPU's load and temperature and the GPU's load and temperature. The portal reads
+      them every two seconds.
+    - The third part shows the day, the date (month/day/year) and the time with its time zone. The portal reads
+      them every second. **Clock** on the Settings page sets how the time reads.
+
+    Nothing is read while the portal is minimized. The load is the share of the last two seconds. What the
+    system does not report is left out of the line.
 - **Install all updates**, a symbol at the top, enabled when the notice names any app; a red badge on it says how
   many, and its tooltip what it does.
   Click it to install them all, updates and reinstalls, one after the other. The portal asks once, with the list, and warns when one of them changes
@@ -296,8 +309,8 @@ checkout, or give it a menu entry with its `install.sh`.
   [Open-Meteo](https://open-meteo.com/), free and without an account. Click it, then **Choose a place…**: type a
   city or town (R3 brings the on-screen keyboard), **Search**, pick the right one from the list and **Use this
   place**. Its symbol (sun or moon, clouds, fog, rain, snow or thunder), its name, the temperature and the sky then
-  show as the status' third line, under the date and the time; hover over it for the wind and the humidity too.
-  Click the line to open the forecast for the place at [wttr.in](https://wttr.in/), a page without ads, in Brave
+  show at the start of the status, before the loads. Hover over the weather for the wind and the humidity too.
+  Click the weather to open the forecast for the place at [wttr.in](https://wttr.in/), a page without ads, in Brave
   Browser. Brave Browser must be installed as a Flatpak. Without it, the portal says so.
   The weather comes again every 30 minutes while the portal is not minimized, and **Update the weather now** asks at
   once. When Open-Meteo cannot be reached, the last weather stays and its tooltip says why. **No weather** removes

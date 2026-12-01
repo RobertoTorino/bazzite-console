@@ -478,22 +478,19 @@ def test_no_updates_no_batch(window, launched):
 
 
 def test_updates_outside_the_suite(window, home):
-    """In orange beside the category strip, and on the app's tile (owner, 01-11-2026: the notice is a menu)."""
+    """On the app's tile, in orange (owner, 02-12-2026: the orange notice beside the category strip is gone)."""
     from bazzite_console_core import upstream
     helix = upstream.Outside("HelixSR", "1.8.1", "1.9.3", "2026-10-16", "https://x/v1.9.3",
                              "Get HelixSR… on the Setup page updates it.")
     upstream.publish("upscaler", [helix])
     upstream.publish("pcsx2", [upstream.Outside("PCSX2 nightly", "2.9.127", "2.9.128")])
     window.refresh()
-    assert window.big.outside.isHidden() and window.outside_lines == []       # neither app is installed
+    assert not hasattr(window.big, "outside")
+    assert window.big.tiles["upscaler"].status_colour != mw.ORANGE              # neither app is installed
     (home / ".local" / "bin" / "ps5-upscaler").write_text("#!/bin/sh\n")
     window.records.set("upscaler", entry_of(window, "upscaler").tag)
     window.refresh()
-    assert window.big.notice.isHidden() and window.big.outside.text() == "● 1 outside the suite"
-    assert window.outside_lines == [("upscaler", "Upscaler Manager (Graphics): HelixSR 1.9.3 is out (2026-10-16), "
-                                     "installed 1.8.1. Get HelixSR… on the Setup page updates it.")]
-    assert [a.text() for a in window.outside_menu().actions()] == [window.outside_lines[0][1]]
-    assert "Outside the suite" in window.big.outside.toolTip()
+    assert window.big.notice.isHidden()                                         # the notice is the suite's updates
     tile = window.big.tiles["upscaler"]
     assert tile.status == "HelixSR 1.9.3 is out" and tile.status_colour == mw.ORANGE
     assert not any("●" in tab_text(window, c) for c in window.big.categories)   # the dots are the suite's updates
@@ -501,12 +498,12 @@ def test_updates_outside_the_suite(window, home):
     (home / ".local" / "bin" / "ps5-fan-controller").write_text("#!/bin/sh\n")
     window.records.set("fan", "fan-v0.0.9")
     window.refresh()
-    assert window.big.notice.text() == "● 1 update" and window.big.outside.text() == "● 1 outside the suite"
+    assert window.big.notice.text() == "● 1 update"
     assert window.big.tiles["fan"].status == "Update"                     # the suite's update comes first
     # The app found nothing more to install; the portal sees it when its window is active again.
     upstream.publish("upscaler", [])
     window.show_notice(window.marked)
-    assert window.big.outside.isHidden() and tile.status == ""
+    assert tile.status == ""
 
 
 def test_circular_arrow_and_count_for_reinstalls(window, home):
@@ -1143,7 +1140,6 @@ def test_one_theme_for_every_app(window, home):
             assert f"color:{now.text}; font-weight:700" in window.big.hint.styleSheet()   # owner, 24-11-2026
             assert f"background:{theme.ORANGE}" in window.big.stage.styleSheet()
             assert theme.outline(now) in window.big.info.styleSheet()      # its frame (owner, 29-11-2026)
-            assert all(theme.outline(now) in button.styleSheet() for button in window.big.links)   # their frame
     finally:
         switch_theme(before)                    # the session's QApplication, as the other tests found it
     assert seen == [("silver", "Silver"), ("warm", "Warm"), ("gunmetal", "Gunmetal")]
@@ -1154,7 +1150,7 @@ def test_the_header_is_an_apps_header_with_symbols(window):
     """The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols
     (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the
     shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume and Screen, what
-    each does in its tooltip; on their right the installed count over the status. The Desktop
+    each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). The Desktop
     icons, Sound, the theme, the wallpaper, the clock and the weather on the Settings page behind ☰ (owner,
     04-11-2026 and 05-11-2026)."""
     symbols = window.header_buttons
@@ -1171,7 +1167,8 @@ def test_the_header_is_an_apps_header_with_symbols(window):
         "Refresh", "Sys info", "Install all apps", "Install all updates", "Files", "Steam", "Discord", "YouTube",
         "Twitch", "GitHub", "Bluetooth", "Network", "Volume", "Screen", "Settings", "Minimize",
         "Exit"]
-    assert [window.big.symbol_row.indexOf(s) for s in symbols] == list(range(14))
+    assert [window.big.symbol_row.indexOf(s) for s in symbols] == list(range(2, 16))
+    assert [window.big.symbol_row.indexOf(s) for s in window.big.links] == [0, 1, 16]
     upper = window.big.upper                                            # the top right: ☰, minimize, close
     assert [upper.indexOf(s) for s in corner] == [upper.count() - 3, upper.count() - 2, upper.count() - 1]
     assert window.big.installed.text() == f"0/{listed} installed"
@@ -1488,37 +1485,38 @@ def test_the_clock_pill_sets_the_hours_the_seconds_and_the_zone(window):
     assert window.clock_style().zone == "local"
 
 
-def test_the_status_is_three_lines(qapp):
-    """A line each (owner, 12-11-2026), whatever the room: the loads, the date and time, and the weather with a place
-    chosen (its symbol, the place, the temperature and the sky); two lines without a place."""
+def test_the_status_is_one_line(qapp):
+    """One line (owner, 02-12-2026): the weather first with a place chosen (its symbol, the place, the temperature
+    and the sky), then the loads and the date and time; without a place it starts with the loads."""
     from bazzite_console_portal import glyphs
     from bazzite_console_portal.bigpicture import PLACE_W, StatusLine
     status = StatusLine()
     status.show()
     status.set_parts("CPU 12% 54°C | GPU 3% 61°C", "Thursday 11/5/26 | 07:44:05 PM CEST")
-    status.resize(status.sizeHint().width() + 400, status.sizeHint().height())     # room for one line: still two
-    assert status.text() == "CPU 12% 54°C | GPU 3% 61°C\nThursday 11/5/26 | 07:44:05 PM CEST"
+    assert status.text() == "CPU 12% 54°C | GPU 3% 61°C | Thursday 11/5/26 | 07:44:05 PM CEST"
     assert status.lines.text() == status.text() and status.weather.isHidden()
-    two = status.sizeHint().height()
+    one = status.sizeHint().height()
+    assert "font-weight:500" in status.styleSheet()                                # lighter than the title's line
     status.set_weather("Amsterdam", "8°C  Overcast", glyphs.weather("cloudy"), True, "Amsterdam: Overcast, 8°C.")
-    assert status.text().splitlines()[2] == "Amsterdam  8°C  Overcast" == status.sky.text()
+    assert status.text().split(" | ")[0] == "Amsterdam  8°C  Overcast" == status.sky.text()
+    assert status.lines.text() == "| CPU 12% 54°C | GPU 3% 61°C | Thursday 11/5/26 | 07:44:05 PM CEST"
     assert not status.weather.isHidden() and not status.symbol.pixmap().isNull()
-    assert status.weather.toolTip() == "Amsterdam: Overcast, 8°C." and status.sizeHint().height() > two
+    assert status.weather.toolTip() == "Amsterdam: Overcast, 8°C." and status.sizeHint().height() == one
+    assert status.weather.x() < status.lines.x()                                   # the weather first
     status.set_weather("Amsterdam", "", glyphs.weather("cloudy"), False, "")          # on its way: the place alone
     assert status.sky.text() == "Amsterdam"
     status.set_weather("Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch", "8°C  Overcast",
                        glyphs.weather("cloudy"), True, "")
     place = status.sky.text().split("  ")[0]
     assert place.endswith("…") and status.sky.fontMetrics().horizontalAdvance(place) <= PLACE_W
-    assert status.narrowest() >= status.sky.fontMetrics().horizontalAdvance(status.sky.text())
     status.set_weather("", "", None, False, "")
-    assert status.weather.isHidden() and len(status.text().splitlines()) == 2
+    assert status.weather.isHidden() and status.text() == status.lines.text() and not status.text().startswith("|")
     status.close()
 
 
-def test_the_weather_shows_under_the_clock_once_a_place_is_chosen(qapp, home, settings_dir, tmp_path, launched):
-    """No place: no weather, nothing asked. A place: its weather from Open-Meteo as the status' third line (owner,
-    12-11-2026), the symbol, the name, the temperature and the sky; Open-Meteo down keeps the last weather and says
+def test_the_weather_shows_once_a_place_is_chosen(qapp, home, settings_dir, tmp_path, launched):
+    """No place: no weather, nothing asked. A place: its weather from Open-Meteo at the start of the status' line (owner,
+    02-12-2026), the symbol, the name, the temperature and the sky; Open-Meteo down keeps the last weather and says
     why in the tooltip; No weather removes it."""
     asked = []
 

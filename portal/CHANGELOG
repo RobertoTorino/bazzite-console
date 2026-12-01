@@ -1,3 +1,13 @@
+Changelog: 02-12-2026 00:17:09
+
+Added. The portal's header has a new layout. The suite's icon is as high as the name and the line under it. The "i"
+is a white box as high as the Beta box. The installed count follows it in a white box of its own, then the red notice
+of updates. The status is one line under the icon, with the weather first, then the loads, the date and the time. The
+row of symbols starts at the left edge with the wiki and the website and ends with the changelog. The changelog's
+clock is always orange, so the settings key portal/changelog_seen is no longer written. The orange notice "outside
+the suite" beside the category strip is gone. A tile still says when such a program has a newer release. The Portal
+Tour's script says the same. The wiki's chapter The portal describes the new header.
+
 Changelog: 01-12-2026 00:01:14
 
 Release 8.1.0. Pins ps5-sftp-v1.14.3, ps5-webcam-v1.13.4, ps5-controller-v1.13.4, ps5-cec-v3.0.3, ps5-bluetooth-v0.14.3, ps5-password-v0.11.3, ps5-turing-v0.8.2.

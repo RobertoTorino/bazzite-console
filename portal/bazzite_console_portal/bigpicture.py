@@ -32,7 +32,6 @@ from .looks import Backdrop, greyed
 
 TILE_W, TILE_H = 244, 316
 ICON_PX = 184
-LOGO_PX = ICON_PX               # the suite's icon in the header: as large as a tile's icon (owner, 01-11-2026)
 PILL_W = 128                    # a pill on the Settings page: a rounded rectangle (owner, 01-11-2026) this wide
 PILL_MIN_H = 64
 PILL_RADIUS = 16
@@ -40,10 +39,6 @@ PILL_ALPHA = 150                # a pill that is not active (no focus, no mouse)
 SYMBOL_PX = 78                  # a header symbol (owner, 05-11-2026): a square this large, its glyph GLYPH_PX
 SYMBOL_GAP = 6                  # between the row's symbols (owner, 25-11-2026: a compacter row, for Discord)
 GLYPH_PX = 56
-# A symbol beside the title and the "i" (owner, 29-11-2026): white, no disc, the drawing as large as the disc was.
-# The glyphs fill about 44 units of their 64-unit grid, so the button is larger than the drawing.
-TITLE_GLYPH_PX = 42
-TITLE_PX = round(TITLE_GLYPH_PX * glyphs.SIZE / 44)
 BATTERY_W, BATTERY_H = 58, 84    # a device's battery in the header (owner, 22-11-2026): upright, its level under it
 SYMBOL_SMALLEST = 0.5           # the row's symbols on a narrow screen: never smaller than this part of their size
 PLACE_W = 220                   # the weather's place name in the status: at most this wide, else it ends in …
@@ -120,13 +115,13 @@ class ElidedLabel(QLabel):
 
 
 class StatusLine(QWidget):
-    """The status on the right of the symbols, a line each (owner, 12-11-2026: three lines, in place of one line that
-    broke in two where it was too narrow): the CPU's and the GPU's load and temperature, "CPU 12% 54°C | GPU 3%
-    61°C"; the date and time, "Thursday 11/5/26 | 07:44 PM CEST"; and, with a place chosen, the weather: its symbol,
-    the place's name (ending in … beyond PLACE_W), the temperature and the sky, muted until the first weather has
-    come, with the rest in its tooltip. A click on the weather opens its forecast."""
+    """The status, one line over the row of symbols (owner, 02-12-2026: one line, in place of three on the right):
+    with a place chosen the weather first (its symbol, the place's name, ending in … beyond PLACE_W, the temperature
+    and the sky, muted until the first weather has come, with the rest in its tooltip), then the CPU's and the GPU's
+    load and temperature and the date and time, "CPU 12% 54°C | GPU 3% 61°C | Thursday 11/5/26 | 07:44 PM CEST". A
+    click on the weather opens its forecast."""
 
-    weather_clicked = pyqtSignal()              # a click on the weather's line
+    weather_clicked = pyqtSignal()              # a click on the weather
 
     def __init__(self):
         super().__init__()
@@ -135,23 +130,21 @@ class StatusLine(QWidget):
         self.glyph = None                           # glyphs.weather(...): a color in, a QIcon out
         self.known = False
         self.scale = 1.0
-        layout = QVBoxLayout(self)
+        layout = self.row = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-        self.lines = QLabel()
-        self.lines.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        layout.addWidget(self.lines)
-        self.weather = QWidget()                    # hidden without a place: two lines then
+        self.weather = QWidget()                    # hidden without a place: the line starts with the loads then
         self.weather.setCursor(Qt.CursorShape.PointingHandCursor)
         self.weather.installEventFilter(self)
         row = self.weather_row = QHBoxLayout(self.weather)
         row.setContentsMargins(0, 0, 0, 0)
-        row.addStretch(1)
         self.symbol = QLabel()
         row.addWidget(self.symbol)
         self.sky = QLabel()
         row.addWidget(self.sky)
         layout.addWidget(self.weather)
+        self.lines = QLabel()
+        layout.addWidget(self.lines)
+        layout.addStretch(1)
         self.weather.hide()
         self.set_scale(1.0)
 
@@ -168,15 +161,21 @@ class StatusLine(QWidget):
         if (loads, clock) == self.parts:
             return
         self.parts = (loads, clock)
-        self.lines.setText("\n".join(part for part in self.parts if part))
+        self._show_lines()
+
+    def _show_lines(self) -> None:
+        """The loads and the clock, after a bar when the weather is before them."""
+        text = " | ".join(part for part in self.parts if part)
+        self.lines.setText(f"| {text}" if self.place and text else text)
 
     def set_weather(self, place: str, detail: str, glyph, known: bool, tooltip: str) -> None:
-        """The third line: *place* and *detail* ("8°C  Overcast", "" before the first weather) after *glyph*; no
-        line without a place."""
+        """The line's start: *place* and *detail* ("8°C  Overcast", "" before the first weather) after *glyph*; no
+        weather without a place."""
         self.place, self.detail, self.glyph, self.known = place, detail, glyph, known
         self.weather.setToolTip(tooltip)
         self.weather.setVisible(bool(place))
         self._show_weather()
+        self._show_lines()
 
     def weather_text(self) -> str:
         width = round(PLACE_W * self.scale)
@@ -184,8 +183,8 @@ class StatusLine(QWidget):
         return "  ".join(part for part in (place, self.detail) if part)
 
     def text(self) -> str:
-        """The lines as they show, the weather's last."""
-        return "\n".join(line for line in (*self.parts, self.weather_text()) if line)
+        """The line as it shows, the weather first."""
+        return " | ".join(part for part in (self.weather_text(), *self.parts) if part)
 
     def _metrics(self) -> QFontMetrics:
         self.lines.ensurePolished()                 # the style sheet's font size
@@ -207,18 +206,10 @@ class StatusLine(QWidget):
 
     def set_scale(self, scale: float) -> None:
         self.scale = scale
-        self.setStyleSheet(f"QLabel {{ font-size:{max(14, round(22 * scale))}px; font-weight:700; }}")
+        self.setStyleSheet(f"QLabel {{ font-size:{max(14, round(22 * scale))}px; font-weight:500; }}")
         self.weather_row.setSpacing(round(8 * scale))
+        self.row.setSpacing(round(8 * scale))
         self._show_weather()
-
-    def narrowest(self) -> int:
-        """The width the status needs at least, with room for a load that grows to three figures: what the row of
-        symbols leaves it (BigPicture.fit_symbols)."""
-        metrics = self._metrics()
-        weather = (metrics.horizontalAdvance(self.weather_text()) + metrics.height() + self.weather_row.spacing()
-                   if self.place else 0)
-        return max(*(metrics.horizontalAdvance(part) for part in self.parts), weather) \
-            + metrics.horizontalAdvance("00") + 2
 
 
 class ClickLabel(QLabel):
@@ -242,7 +233,6 @@ class Logo(ClickLabel):
     def __init__(self, path):
         super().__init__()
         self.picture = QPixmap(str(path))
-        self.set_side(LOGO_PX)
 
     def set_side(self, side: int) -> None:
         self.setFixedSize(side, side)
@@ -252,57 +242,27 @@ class Logo(ClickLabel):
 
 
 def title_frame(side: int) -> str:
-    """The style of a symbol beside the title with no disc: framed in the theme's outline under the mouse or with the
-    focus, as the notices beside the category strip are."""
-    return (f"QToolButton {{ border:2px solid transparent; border-radius:{round(side * 0.2)}px; background:transparent;"
+    """The style of the "i" beside the title: a white box, framed in the theme's outline under the mouse or with the
+    focus, as the notice beside it is."""
+    return (f"QToolButton {{ border:2px solid white; border-radius:{round(side * 0.26)}px; background:white;"
             f" padding:0; }} QToolButton:hover, QToolButton:focus {{ border-color:{outline(current_theme())}; }}")
 
 
 class TitleInfo(InfoButton):
-    """The "i" beside the title, a white letter as large as the symbols beside it (owner, 29-11-2026), at the view's
-    scale."""
+    """The "i" beside the title, a dark letter in a white box as high as the stage's box beside it (owner,
+    02-12-2026)."""
 
-    side = TITLE_PX
+    side = 24
 
-    def set_scale(self, scale: float) -> None:
-        self.side = round(TITLE_PX * scale)
-        self.setFixedSize(self.side, self.side)
+    def set_side(self, side: int) -> None:
+        self.side = side
+        self.setFixedSize(side, side)
         self.restyle()
 
     def restyle(self) -> None:
         self.setStyleSheet(
-            title_frame(self.side) + f" QToolButton {{ color:white; font-weight:800; font-family:Georgia, serif;"
-            f" font-style:italic; font-size:{round(self.side * 0.9)}px; }}")
-
-
-class TitleSymbol(QToolButton):
-    """A symbol beside the title (owner, 29-11-2026): a white glyph with no disc, as the "i" beside it, what it does
-    in its tooltip. Marked, the glyph is orange: the changelog after an update."""
-
-    def __init__(self, glyph, tooltip: str):
-        super().__init__()
-        self.glyph = glyph                      # glyphs.<name>: a color in, a QIcon out
-        self.marked = False
-        self.side = TITLE_PX
-        self.setIcon(glyph("white"))
-        self.setToolTip(tooltip)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.set_scale(1.0)
-
-    def set_marked(self, on: bool) -> None:
-        if on != self.marked:
-            self.marked = on
-            self.setIcon(self.glyph(ORANGE if on else "white"))
-
-    def set_scale(self, scale: float) -> None:
-        self.side = round(TITLE_PX * scale)
-        self.setFixedSize(self.side, self.side)
-        self.setIconSize(QSize(self.side, self.side))
-        self.restyle()
-
-    def restyle(self) -> None:
-        self.setStyleSheet(title_frame(self.side))
+            title_frame(self.side) + f" QToolButton {{ color:#1b1b1b; font-weight:800; font-family:Georgia, serif;"
+            f" font-style:italic; font-size:{round(self.side * 0.72)}px; }}")
 
 
 class HeaderPill(Pill):
@@ -540,11 +500,13 @@ class BatteryMark(QWidget):
 class SymbolButton(QAbstractButton):
     """A big symbol in the header (owner, 05-11-2026: in place of the pills): the glyph alone on the wallpaper, what it
     does in its tooltip. With the focus or under the mouse it is framed as a tile with the focus is; disabled, the
-    glyph is muted. A badge on its corner holds a short figure: the updates waiting, or a batch's progress (3/7)."""
+    glyph is muted. A badge on its corner holds a short figure: the updates waiting, or a batch's progress (3/7).
+    With a *colour* the glyph has it in place of the theme's text: the changelog's orange (owner, 02-12-2026)."""
 
-    def __init__(self, glyph, tooltip: str = ""):
+    def __init__(self, glyph, tooltip: str = "", colour: str = ""):
         super().__init__()
         self.glyph = glyph                      # glyphs.<name>: a color in, a QIcon out
+        self.colour = colour
         self.badge = ""
         self.badge_colour = RED
         self._icons: dict[str, object] = {}
@@ -604,7 +566,7 @@ class SymbolButton(QAbstractButton):
         theme = current_theme()
         side = round(GLYPH_PX * s)
         glyph = QRect((self.width() - side) // 2, (self.height() - side) // 2, side, side)
-        self._icon(theme.text if self.isEnabled() else muted(theme)).paint(painter, glyph)
+        self._icon((self.colour or theme.text) if self.isEnabled() else muted(theme)).paint(painter, glyph)
         if self.badge:
             font = QFont(self.font())
             font.setPixelSize(max(11, round(15 * s)))
@@ -623,8 +585,8 @@ class SymbolButton(QAbstractButton):
 
 
 class NoticeButton(QToolButton):
-    """A short colored line beside the category strip (the updates the portal found, the ones outside the suite); a
-    click, Enter or A opens the list of them as a menu. Hidden while there is nothing to say."""
+    """A short colored line beside the installed count (the updates the portal found); a click, Enter or A opens the
+    list of them as a menu. Hidden while there is nothing to say."""
 
     def __init__(self, colour: str):
         super().__init__()
@@ -674,15 +636,17 @@ class UpdateBanner(QToolButton):
 
 
 class BigPicture(Backdrop):
-    """The view: the header (the suite's icon, its name with the stage, the "i" and the symbols beside it, the line under
-    it, ☰ at the top right, the row of symbols with the installed count and the status on its right), the category strip with the notices beside it, the tiles of the open category, and under them
+    """The view: the header (the suite's icon as high as its name and the line under it, the name with the stage and
+    the "i", the installed count and the updates' notice beside it, ☰ at the top right, under them the status' line
+    and the row of symbols), the category strip with the banner beside it, the tiles of the open category, and
+    under them
     what the buttons do. It shows what the window knows of each app (sync); a tile opens its app by
     open_requested(entry) and asks for its menu by menu_requested(entry)."""
 
     open_requested = pyqtSignal(object)         # an AppEntry
     menu_requested = pyqtSignal(object)         # an AppEntry
     update_requested = pyqtSignal(object)       # an AppEntry: a right click on its tile
-    wiki_requested = pyqtSignal()               # the symbols beside the title (owner, 29-11-2026)
+    wiki_requested = pyqtSignal()               # the row's first two symbols and its last (owner, 02-12-2026)
     website_requested = pyqtSignal()
     changelog_requested = pyqtSignal()
     tour_requested = pyqtSignal()               # a click on the suite's icon
@@ -703,16 +667,12 @@ class BigPicture(Backdrop):
         self.banner.hide()
         outer.addWidget(self.banner)
 
-        top = QHBoxLayout()
-        self.top = top
-        self.logo = Logo(LOGO_PATH)
+        top = self.top = self.upper = QHBoxLayout()   # the icon, the title and the line under it, ☰ on their right
+        self.logo = Logo(LOGO_PATH)                 # as high as the title and the line under it (owner, 02-12-2026)
         self.logo.setToolTip("Watch the Portal Tour")
         self.logo.clicked.connect(self.tour_requested)
         top.addWidget(self.logo, 0, Qt.AlignmentFlag.AlignTop)
-        words = self.words = QVBoxLayout()           # as high as the icon: the symbols' row ends at its bottom
-        words.setSpacing(2)
-        upper = self.upper = QHBoxLayout()           # the title and the line under it, ☰ on their right
-        heading = QVBoxLayout()
+        heading = self.heading = QVBoxLayout()
         heading.setSpacing(2)
         title_row = self.title_row = QHBoxLayout()
         self.title = QLabel(APP_NAME)               # the version is in the "i" (owner, 29-11-2026)
@@ -724,49 +684,46 @@ class BigPicture(Backdrop):
         title_row.addWidget(self.stage, 0, Qt.AlignmentFlag.AlignVCenter)
         self.info = TitleInfo("", "About this portal")
         title_row.addWidget(self.info, 0, Qt.AlignmentFlag.AlignVCenter)
-        self.wiki_button = TitleSymbol(glyphs.book, "Open the wiki in the browser")
-        self.wiki_button.clicked.connect(self.wiki_requested)
-        self.website_button = TitleSymbol(glyphs.globe, "Open the website in the browser")
-        self.website_button.clicked.connect(self.website_requested)
-        self.changelog_button = TitleSymbol(glyphs.changelog, "Changelog")
-        self.changelog_button.clicked.connect(self.changelog_requested)
-        self.links = [self.wiki_button, self.website_button, self.changelog_button]
-        for button in self.links:
-            title_row.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.installed = QLabel()                   # how many apps are installed, in a white box as the "i" is
+        self.installed.hide()
+        title_row.addWidget(self.installed, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.notice = NoticeButton(RED)             # the updates and reinstalls the portal found
+        title_row.addWidget(self.notice, 0, Qt.AlignmentFlag.AlignVCenter)
         title_row.addStretch(1)
         heading.addLayout(title_row)
         self.hint = ElidedLabel()
         heading.addWidget(self.hint)
         heading.addStretch(1)
-        upper.addLayout(heading, 1)
+        top.addLayout(heading, 1)
         self.battery_row = QHBoxLayout()              # the devices' batteries, left of ☰ (owner, 22-11-2026)
         self.battery_row.setSpacing(0)
-        upper.addLayout(self.battery_row)
+        top.addLayout(self.battery_row)
         self.batteries: list[BatteryMark] = []
-        words.addLayout(upper)
-        words.addStretch(1)
-        self.symbol_row = QHBoxLayout()              # the symbols, then on the right the installed count over the
-        self.symbol_row.addStretch(1)                # status (owner, 05-11-2026)
-        readout = QVBoxLayout()
-        readout.setSpacing(0)
-        readout.addStretch(1)
-        self.installed = QLabel()
-        self.installed.setAlignment(Qt.AlignmentFlag.AlignRight)
-        readout.addWidget(self.installed)
+        # The row under the icon (owner, 02-12-2026): the wiki, the website, the window's symbols and the changelog
+        # last; over the row the status, one line
+        self.symbol_row = QHBoxLayout()
+        self.wiki_button = SymbolButton(glyphs.book, "Open the wiki in the browser")
+        self.wiki_button.clicked.connect(self.wiki_requested)
+        self.website_button = SymbolButton(glyphs.globe, "Open the website in the browser")
+        self.website_button.clicked.connect(self.website_requested)
+        self.changelog_button = SymbolButton(glyphs.changelog, "Changelog", ORANGE)
+        self.changelog_button.clicked.connect(self.changelog_requested)
+        self.links = [self.wiki_button, self.website_button, self.changelog_button]
+        for button in self.links:
+            self.symbol_row.addWidget(button)
+        self.symbol_row.addStretch(1)
         self.status = StatusLine()
         self.status.weather_clicked.connect(self.weather_requested)
-        readout.addWidget(self.status)
-        self.symbol_row.addLayout(readout)
-        words.addLayout(self.symbol_row)
-        top.addLayout(words, 1)
         self.controls: list[QWidget] = [self.info]   # the header's widgets the focus can reach, the symbols among them
         self.info.installEventFilter(self)
         for button in self.links:
             self.add_control(button)
         self.symbols: list[SymbolButton] = []
         self.corner: list[SymbolButton] = []
-        self._fitted_status = 0                      # the status' width the symbols were last fitted to
         outer.addLayout(top)
+        outer.addWidget(self.status)
+        outer.addLayout(self.symbol_row)
+        self.add_control(self.notice)
 
         strip = QHBoxLayout()
         self.bar = QTabBar()
@@ -776,11 +733,8 @@ class BigPicture(Backdrop):
         strip.addWidget(self.bar)
         strip.addStretch(1)
         self.update_banner = UpdateBanner()         # a newer portal: Y, a click or Enter installs it
-        self.outside = NoticeButton(ORANGE)         # newer programs outside the suite an installed app can install
-        self.notice = NoticeButton(RED)             # the updates and reinstalls the portal found
-        for button in (self.update_banner, self.outside, self.notice):
-            self.add_control(button)
-            strip.addWidget(button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.add_control(self.update_banner)
+        strip.addWidget(self.update_banner, 0, Qt.AlignmentFlag.AlignVCenter)
         self.strip = QWidget()                      # hidden with the tiles on the Settings page
         self.strip.setLayout(strip)
         strip.setContentsMargins(0, 0, 0, 0)
@@ -877,15 +831,15 @@ class BigPicture(Backdrop):
         self.controls.append(widget)
 
     def add_title_widget(self, widget: QWidget) -> None:
-        """A button in the title row, after the symbols beside the title (a restart)."""
+        """A button in the title row, after the updates' notice (a restart)."""
         self.title_row.insertWidget(self.title_row.count() - 1, widget, 0, Qt.AlignmentFlag.AlignVCenter)
         self.add_control(widget)
 
     def place_symbols(self, symbols: list[SymbolButton], corner: list[SymbolButton]) -> None:
-        """The window's symbols, in a row under the title, and those of *corner* (☰, then the close symbol in the
-        corner itself) at the top right; the focus reaches them."""
+        """The window's symbols, in the row under the icon between the website and the changelog, and those of
+        *corner* (☰, then the close symbol in the corner itself) at the top right; the focus reaches them."""
         for symbol in symbols:
-            self.symbol_row.insertWidget(self.symbol_row.count() - 2, symbol)
+            self.symbol_row.insertWidget(self.symbol_row.indexOf(self.changelog_button), symbol)
             self.add_control(symbol)
         for symbol in corner:
             self.upper.addWidget(symbol, 0, Qt.AlignmentFlag.AlignTop)
@@ -906,25 +860,18 @@ class BigPicture(Backdrop):
             self.battery_row.addWidget(mark, 0, Qt.AlignmentFlag.AlignTop)
 
     def set_installed(self, text: str, tooltip: str = "") -> None:
-        """The small line over the status: how many apps are installed."""
+        """The white box beside the "i": how many apps are installed."""
         self.installed.setText(text)
         self.installed.setToolTip(tooltip)
+        self.installed.setVisible(bool(text))
 
     def set_status(self, loads: str, clock: str = "") -> None:
-        """The status on the right of the symbols: the CPU's and the GPU's load and temperature, and under it the
-        date and time. A status much wider or narrower than the one the symbols were fitted to (another clock
-        style) fits them again."""
+        """The status over the symbols: the CPU's and the GPU's load and temperature, then the date and time."""
         self.status.set_parts(loads, clock)
-        self._refit()
 
     def set_weather(self, place: str, detail: str, glyph, known: bool, tooltip: str) -> None:
-        """The status' third line: the weather of *place*; none without a place."""
+        """The status' start: the weather of *place*; none without a place."""
         self.status.set_weather(place, detail, glyph, known, tooltip)
-        self._refit()
-
-    def _refit(self) -> None:
-        if abs(self.status.narrowest() - self._fitted_status) > self.status._metrics().horizontalAdvance("00"):
-            self.fit_symbols()
 
     def place_settings(self, rows: list[tuple[HeaderPill, str]]) -> None:
         """The Settings page's rows: a pill and its short line; the focus reaches the pills there."""
@@ -1037,26 +984,27 @@ class BigPicture(Backdrop):
         s = scale
         self.outer.setContentsMargins(round(MARGIN * s), round(28 * s), round(MARGIN * s), round(20 * s))
         self.outer.setSpacing(round(16 * s))
-        self.top.setSpacing(round(24 * s))
-        self.words.setSpacing(round(6 * s))
+        self.top.setSpacing(round(12 * s))
         self.title_row.setSpacing(round(12 * s))
-        self.upper.setSpacing(round(12 * s))
         self.symbol_row.setSpacing(round(SYMBOL_GAP * s))
-        self.logo.set_side(round(LOGO_PX * s))
         self.banner.setStyleSheet(f"background:{ORANGE}; color:white; font-weight:700; padding:6px 10px;"
                                   f" font-size:{max(12, round(16 * s))}px;")
         self.title.setStyleSheet(header_font() + f"font-size:{round(44 * s)}px; font-weight:800;")
         theme = current_theme()
         # The category's line bold in the theme's text, the stage orange (owner, 24-11-2026: muted gray was hardly
         # readable)
-        self.info.set_scale(s)
-        for button in self.links:
-            button.set_scale(s)
         self.stage.setStyleSheet(f"background:{ORANGE}; color:white; font-weight:700;"
                                  f" font-size:{max(11, round(14 * s))}px; border-radius:{round(6 * s)}px;"
                                  f" padding:{round(2 * s)}px {round(8 * s)}px;")
         self.hint.setStyleSheet(f"color:{theme.text}; font-weight:700; font-size:{max(13, round(18 * s))}px;")
-        self.installed.setStyleSheet(f"color:{muted(theme)}; font-size:{max(12, round(16 * s))}px; font-weight:600;")
+        for label in (self.title, self.stage, self.hint):
+            label.ensurePolished()                  # the style sheet's font size
+        self.info.set_side(self.stage.fontMetrics().height() + 2 * round(2 * s))     # as high as the stage's box
+        self.logo.set_side(self.title.fontMetrics().height() + self.heading.spacing()
+                           + self.hint.fontMetrics().height())
+        self.installed.setStyleSheet(f"background:white; color:#1b1b1b; font-weight:700;"
+                                     f" font-size:{max(11, round(14 * s))}px; border-radius:{round(6 * s)}px;"
+                                     f" padding:{round(2 * s)}px {round(8 * s)}px;")
         self.status.set_scale(s)
         self.keys.setStyleSheet(f"color:{muted(theme)}; font-size:{max(16, round(24 * s))}px; font-weight:700;")
         self.bar.setStyleSheet(
@@ -1066,7 +1014,7 @@ class BigPicture(Backdrop):
             f"QTabBar::tab:selected {{ border-bottom:4px solid {outline(theme)}; }}"
             "QTabBar::tab:hover { background:rgba(128,128,128,40); }")
         self.settings_heading.setStyleSheet(self.bar.styleSheet())
-        for button in (self.update_banner, self.notice, self.outside):
+        for button in (self.update_banner, self.notice):
             button.set_scale(s)
         for symbol in self.corner:
             symbol.set_scale(s)
@@ -1089,22 +1037,22 @@ class BigPicture(Backdrop):
         self.reflow()
 
     def fit_symbols(self) -> None:
-        """The row's symbols at the view's scale, or smaller where they and the status would not fit the window's
-        width: the shortcuts on a handheld's 1280 px."""
-        shown = [symbol for symbol in self.symbols if not symbol.isHidden()]
+        """The row's symbols at the view's scale, or smaller where they would not fit the window's width: the
+        shortcuts on a handheld's 1280 px."""
+        symbols = [*self.links[:2], *self.symbols, self.links[2]]
+        shown = [symbol for symbol in symbols if not symbol.isHidden()]
         margins = self.outer.contentsMargins()
-        self._fitted_status = self.status.narrowest()
-        room = (self.width() - margins.left() - margins.right() - self.logo.width() - self.top.spacing()
-                - self._fitted_status - len(shown) * self.symbol_row.spacing())
+        room = (self.width() - margins.left() - margins.right()
+                - len(shown) * self.symbol_row.spacing())
         scale = self.scale
         while True:
-            for symbol in self.symbols:
+            for symbol in symbols:
                 symbol.scale = scale
             over = sum(symbol.sizeHint().width() for symbol in shown) - room
             if scale <= SYMBOL_SMALLEST or over <= 0:
                 break
             scale = round(scale - 0.02, 2)
-        for symbol in self.symbols:
+        for symbol in symbols:
             symbol.set_scale(scale)
 
     def reflow(self) -> None:

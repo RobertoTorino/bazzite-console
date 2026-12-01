@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The changelog window's text (owner, 29-11-2026): the Added, Fixed and Breaking entries of the portal's CHANGELOG
 and of each installed app's, from the release folder the portal kept for it. Also the date and time of the portal's
-release, for the "i" beside the title, and what the portal and its apps were when the changelog was last opened:
-a portal or app update since then makes the changelog's symbol orange. Nothing here is Qt."""
+release, for the "i" beside the title. Nothing here is Qt."""
 
 from __future__ import annotations
 
@@ -54,9 +53,3 @@ def release_stamp(text: str, version: str) -> str:
     """The date and time of *version*'s release entry ("Release 6.0.0. Pins ..."); "" when it has none (a portal run
     from a checkout before its release)."""
     return next((entry.stamp for entry in entries(text) if entry.text.startswith(f"Release {version}.")), "")
-
-
-def fingerprint(version: str, records: dict[str, str]) -> str:
-    """The portal's version and each app's installed release, in one line: it changes with every portal or app
-    update the portal installs."""
-    return " ".join([f"portal={version}", *(f"{key}={tag}" for key, tag in sorted(records.items()))])
