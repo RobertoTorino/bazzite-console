@@ -675,6 +675,7 @@ Drawn with QPainter in the portal's `glyphs.py`, in the theme's text color. Each
 | `network` | Three arcs over a dot: the network. |
 | `volume` | A loudspeaker with two waves of sound: the volume. |
 | `screen` | A screen on its foot: the display. |
+| `camera` | A camera: the screenshot app. |
 
 ### The desktop style's icons
 
