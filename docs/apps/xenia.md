@@ -23,6 +23,7 @@ and performance vary by title and are not guaranteed on PlayStation 5 hardware r
   unpacks itself to a temporary folder on every start, which takes longer.
 - About 16 MB for Xenia itself. Its settings, saves and installed content go in `~/.local/share/Xenia`.
 - No BIOS or firmware: Xenia does not need the console's.
+- A recording needs `ffmpeg`, `xwininfo` and `pactl`. Bazzite brings all three.
 
 ## Install
 
@@ -60,7 +61,7 @@ controller on or wake it.
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
 
-Under the links to **Xenia's release notes** and to this wiki, a second row of two pills follows, each with what it is for on top and what it does under it: **Games Uninstall** and **Available in Steam** (how many of your games are in Steam). Below the pills are two columns. The first says in two lines where each stands (**Xenia:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of Xenia. Then comes a row of six tabs:
+Under the links to **Xenia's release notes** and to this wiki, a second row of two pills follows, each with what it is for on top and what it does under it: **Games Uninstall** and **Available in Steam** (how many of your games are in Steam). Below the pills are two columns. The first says in two lines where each stands (**Xenia:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of Xenia. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs:
 
 - **Your games**
 - **Start game**
@@ -210,6 +211,20 @@ reach its own window. It is the first button under the table. It turns on only w
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **Xenia was ended.**
 
+#### Record a game
+
+**F8** and **F9** record the game that runs to a video, with its sound. **F10** stops the recording and saves the
+video. The keys work on the KDE desktop, also while the app is closed. Every emulator manager has the same keys.
+[Recording and screenshots](recording.md) says what each key does, where the video goes and how to choose other
+keys.
+
+Start the game from Steam or with **Start game**. A game that Xenia opened from its own window cannot be recorded.
+
+#### Take a screenshot
+
+**F11** saves a picture of the game that runs in your **Pictures** folder. It works with or without a recording.
+[Recording and screenshots](recording.md#take-a-screenshot) has the details.
+
 ### More settings
 
 **More settings**, under the games, opens a window with the settings Xenia's own window does not have. The app writes
@@ -349,7 +364,14 @@ window says which file is missing and what to do, and closes by itself, so Steam
 ### Steam's overlay on the desktop
 
 Xenia's window goes through X11 (XWayland on the KDE desktop of Bazzite) by itself, so Steam's overlay sees it on
-the desktop too, and the run wrapper has nothing to change for it.
+the desktop too, and the run wrapper has nothing to change for it. A recording reads the game's picture from that
+window too.
+
+### Recording
+
+The keys run `ps5-record`, which gives them to `ps5-xenia-manager-record` when Xenia has the game. The command
+finds the game at the end of Xenia's command line, and its window by the class `Xenia.AppImage`. [Recording and
+screenshots](recording.md#how-it-works) has the details.
 
 ## What goes where
 
@@ -362,10 +384,14 @@ the desktop too, and the run wrapper has nothing to change for it.
 | The app's settings | `~/.config/ps5-xenia-manager` |
 | The app's log | `~/.local/share/ps5-xenia-manager/ps5-xenia-manager.log` |
 | What Xenia printed while a game ran | `~/.local/share/ps5-xenia-manager/emulator.log` |
+| Your recordings | Your **Videos** folder, usually `~/Videos` |
+| Your screenshots | Your **Pictures** folder, usually `~/Pictures` |
+| What `ffmpeg` said during the last recording | `~/.local/share/ps5-xenia-manager/recording.log` |
+| The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop`, shared by the emulator managers |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The pictures found on SteamGridDB | `~/.local/share/ps5-xenia-manager/covers` |
 | The SteamGridDB key, one for the suite | `~/.config/bazzite-console/steamgriddb-key` |
-| Launchers | `~/.local/bin/ps5-xenia-manager`, `~/.local/bin/ps5-xenia-run` |
+| Launchers | `~/.local/bin/ps5-xenia-manager`, `~/.local/bin/ps5-xenia-run`, `~/.local/bin/ps5-xenia-manager-record` |
 
 ## License
 

@@ -15,6 +15,10 @@
 #    Qt; nothing is layered). It is removed with the last suite app that uses it.
 #  * ~/.local/bin/ps5-rpcs3-manager to start it from a terminal, plus an app menu entry and a Desktop icon.
 #  * ~/.local/bin/ps5-rpcs3-run, which starts RPCS3: the Steam shortcuts run it.
+#  * ~/.local/bin/ps5-rpcs3-manager-record, which starts and stops a recording of the game that runs and saves a
+#    screenshot of it. The suite's recording keys on the KDE desktop run it when RPCS3 has the game: F8 starts at
+#    30 frames a second, F9 at 60, F10 stops and F11 saves a screenshot (core's record_keys.sh, shared by the
+#    emulator managers).
 #  * ~/.local/share/ps5-rpcs3-manager/ps5-rpcs3-manager.log: the app's log.
 # RPCS3's own folder, ~/.config/rpcs3 (firmware, saves, settings, installed games), is never removed, nor are the
 # games; the Steam shortcuts stay in Steam (take them out in the app first).
@@ -32,6 +36,7 @@ VENV="$SUITE_DIR/venv"                       # shared by the suite's apps
 VENV_USERS="$SUITE_DIR/venv-users"           # one file per app that uses it
 LAUNCHER="$HOME/.local/bin/$APP_ID"
 RUN="$HOME/.local/bin/$RUN_NAME"
+RECORD="$HOME/.local/bin/$APP_ID-record"
 MENU_ENTRY="$DATA_DIR/applications/$APP_ID.desktop"
 DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
@@ -44,6 +49,11 @@ info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
 
 usage() { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; }
+
+[ -f "$CORE_SRC/record_keys.sh" ] ||
+    die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
+# shellcheck source=core/bazzite_console_core/record_keys.sh
+. "$CORE_SRC/record_keys.sh"            # the suite's recording keys, shared by the emulator managers
 
 DESKTOP_SHORTCUT=true
 UNINSTALL=false
@@ -74,14 +84,16 @@ installed_here() {
 if $UNINSTALL; then
     found=false
     installed_here "$LAUNCHER" "$RUN" "$MENU_ENTRY" "$DESKTOP_ICON" "$APP_DIR" "$EMULATOR_DIR" "$VENV_USERS/$APP_ID" \
-        && found=true
+        "$RECORD" && found=true
+    record_keys_here && found=true
     $PURGE && installed_here "${CONFIG_DIR:?}/$APP_ID" "${DATA_DIR:?}/$APP_ID" && found=true
     if ! $found; then
         info "$APP_NAME is not installed: nothing to remove."
         exit 0
     fi
     info "Removing the launchers, the menu entry, the app and the RPCS3 it installed"
-    rm -f "$LAUNCHER" "$RUN" "$MENU_ENTRY" "$DESKTOP_ICON"
+    rm -f "$RECORD" "$LAUNCHER" "$RUN" "$MENU_ENTRY" "$DESKTOP_ICON"
+    record_keys_remove
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$DATA_DIR/applications" || true
     rm -rf "$APP_DIR" "$EMULATOR_DIR"
     rm -f "$VENV_USERS/$APP_ID"
@@ -156,6 +168,15 @@ exec "$VENV/bin/python" -m rpcs3_manager "\$@"
 EOF
 chmod 755 "$LAUNCHER"
 install -m 755 "$SRC/$RUN_NAME" "$RUN"
+cat >"$RECORD" <<EOF
+#!/usr/bin/env bash
+# $APP_NAME's recording command, written by install.sh: "start" records the game that runs to a video in the
+# Videos folder ("start 60" at 60 frames a second), "stop" saves it. "screenshot" saves a picture of the game in
+# the Pictures folder. The suite's recording keys run it through ps5-record.
+cd "$APP_DIR" || { echo "$APP_NAME is not installed in $APP_DIR; run install.sh again." >&2; exit 1; }
+exec "$VENV/bin/python" -m rpcs3_manager.record "\$@"
+EOF
+chmod 755 "$RECORD"
 
 DESKTOP_FILE_CONTENT="[Desktop Entry]
 Type=Application
@@ -176,6 +197,7 @@ mkdir -p "$(dirname "$MENU_ENTRY")"
 printf '%s\n' "$DESKTOP_FILE_CONTENT" >"$MENU_ENTRY"
 chmod 644 "$MENU_ENTRY"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$DATA_DIR/applications" || true
+record_keys_add
 
 if $DESKTOP_SHORTCUT && [ -d "$DESKTOP_DIR" ]; then
     info "Adding the Desktop icon"

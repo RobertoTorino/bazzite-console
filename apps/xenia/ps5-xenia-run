@@ -40,7 +40,12 @@ if [ -n "${SDL_GAMECONTROLLER_IGNORE_DEVICES:-}${SDL_GAMECONTROLLER_IGNORE_DEVIC
     export SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28DE/0x11FF
 fi
 # Xenia's window is an X11 one on a Wayland desktop too (it sets GDK_BACKEND=x11 for GTK unless it is set), so
-# Steam's overlay sees it: nothing to set for that.
+# Steam's overlay sees it, and the app's recording reads the game's picture from it: nothing to set for that.
+# SDL passes on a controller's buttons only while the program's window has the focus. A window that opens over the
+# game then leaves the controller dead until the game's window is clicked (owner, 01-12-2026, while recording in
+# PS5 KytyPS5 Manager). So the emulator's SDL is told to pass them on without the focus too. A value set already
+# stands.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS:-1}"
 # A game that is no longer there (owner, 03-11-2026, from the earlier implementation's managers): renamed, moved or
 # deleted after it was put in Steam, or on a drive that is not in. Xenia is not started; the app says so in a
 # window of its own (its package with the suite's Python, when the app is installed), and here, so Steam sees the

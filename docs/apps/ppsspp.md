@@ -22,6 +22,7 @@ running Bazzite.
   memory stick.
 - **fusermount** (FUSE), which Bazzite has. PPSSPP comes as an AppImage, which mounts itself with it. Without it,
   it unpacks itself to a temporary folder on every start, which takes longer.
+- A recording needs `ffmpeg`, `xwininfo` and `pactl`. Bazzite brings all three.
 
 No firmware is needed: PPSSPP plays the PSP's system software itself.
 
@@ -61,7 +62,7 @@ controller on or wake it.
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
 
-Under the links to **PPSSPP's release notes** and to this wiki, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Rename** and **Games Uninstall**, **Available in Steam** (how many of your games are in Steam) and **Play time**: the time spent in all your games together, as PPSSPP counts it, with each game's time in the tooltip. Below the pills are two columns. The first says in two lines where each stands (**PPSSPP:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PPSSPP. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons. PPSSPP's own window holds its settings. Open it with **PPSSPP settings** under the games.
+Under the links to **PPSSPP's release notes** and to this wiki, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Rename** and **Games Uninstall**, **Available in Steam** (how many of your games are in Steam) and **Play time**: the time spent in all your games together, as PPSSPP counts it, with each game's time in the tooltip. Below the pills are two columns. The first says in two lines where each stands (**PPSSPP:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PPSSPP. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons. PPSSPP's own window holds its settings. Open it with **PPSSPP settings** under the games.
 
 - **PPSSPP**: **Not installed.** or **Installed.**, with the button to use after it, on one line. The tooltip says
   which release is installed, or what Install takes, and when a newer PPSSPP is out. **Install** asks first, then
@@ -209,6 +210,20 @@ reach its own window. It is the first button under the table. It turns on only w
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **PPSSPP was ended.**
 
+#### Record a game
+
+**F8** and **F9** record the game that runs to a video, with its sound. **F10** stops the recording and saves the
+video. The keys work on the KDE desktop, also while the app is closed. Every emulator manager has the same keys.
+[Recording and screenshots](recording.md) says what each key does, where the video goes and how to choose other
+keys.
+
+Start the game from Steam or with **Start game**. A game that PPSSPP opened from its own window cannot be recorded.
+
+#### Take a screenshot
+
+**F11** saves a picture of the game that runs in your **Pictures** folder. It works with or without a recording.
+[Recording and screenshots](recording.md#take-a-screenshot) has the details.
+
 ### Memory cards
 
 A PSP game keeps each save as a folder on the memory stick, not on a card file. This tab lists the saves on
@@ -351,9 +366,15 @@ The KDE desktop of Bazzite is a Wayland session. PPSSPP (an SDL program) may ope
 Steam on the desktop only sees windows that go through X11 (XWayland, the X11 server within the Wayland session).
 A game window Steam cannot see has no overlay: **Shift+Tab** and the **PS button** do nothing.
 
-So when Steam starts a game on the Wayland desktop, the run wrapper has PPSSPP open its window through XWayland
-(`SDL_VIDEODRIVER=x11`), and Steam's overlay works as in any other game. Game Mode runs every game through X11
-already.
+So on the Wayland desktop, the run wrapper has PPSSPP open its window through XWayland (`SDL_VIDEODRIVER=x11`). That
+goes for every game, started from Steam or with **Start game**. A recording reads the game's picture from that
+window too. Steam's overlay then works as in any other game. Game Mode runs every game through X11 already.
+
+### Recording
+
+The keys run `ps5-record`, which gives them to `ps5-ppsspp-manager-record` when PPSSPP has the game. The command
+finds the game at the end of PPSSPP's command line, and its window by the class `PPSSPPSDL`. [Recording and
+screenshots](recording.md#how-it-works) has the details.
 
 ## What goes where
 
@@ -366,10 +387,14 @@ already.
 | The app's settings | `~/.config/ps5-ppsspp-manager` |
 | The app's log | `~/.local/share/ps5-ppsspp-manager/ps5-ppsspp-manager.log` |
 | What PPSSPP printed while a game ran | `~/.local/share/ps5-ppsspp-manager/emulator.log` |
+| Your recordings | Your **Videos** folder, usually `~/Videos` |
+| Your screenshots | Your **Pictures** folder, usually `~/Pictures` |
+| What `ffmpeg` said during the last recording | `~/.local/share/ps5-ppsspp-manager/recording.log` |
+| The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop`, shared by the emulator managers |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The covers found on SteamGridDB | `~/.local/share/ps5-ppsspp-manager/covers` |
 | The SteamGridDB key, one for the suite | `~/.config/bazzite-console/steamgriddb-key` |
-| Launchers | `~/.local/bin/ps5-ppsspp-manager`, `~/.local/bin/ps5-ppsspp-run` |
+| Launchers | `~/.local/bin/ps5-ppsspp-manager`, `~/.local/bin/ps5-ppsspp-run`, `~/.local/bin/ps5-ppsspp-manager-record` |
 
 PPSSPP can keep its memory stick elsewhere (its `--root` option and settings); the app reads the standard place.
 

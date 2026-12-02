@@ -44,7 +44,7 @@ from .gate import check as gate_check
 from .options import BisectOptions
 from .runner import UnlockRunner
 from .session import ScriptSession
-from .theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
+from .design import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
 from .widgets import (
     HelpDialog, InfoButton, MetricBox, Pill, RefreshButton, ShareButton, SudoDialog, TogglePill, same_width,
 )

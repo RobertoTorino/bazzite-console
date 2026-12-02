@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shims for running the suite installers without root or network (CI). Usage: source shims.sh <root>
 # sudo becomes fakeroot (chown root:root is faked); python3 -m venv makes a stub venv whose pip (python -m pip
-# or bin/pip) does nothing.
+# or bin/pip) does nothing. busctl only writes what it was asked to a log.
 # Needs fakeroot. Everything happens under <root>: HOME, XDG folders and the /opt and /var/log replacements.
 set -e
 ROOT=$1
@@ -37,6 +37,12 @@ Y
      chmod +x "$d/bin/pip"; exit 0 ;;
 esac
 exec /usr/bin/python3 "$@"
+X
+cat > "$ROOT/shims/busctl" <<X
+#!/bin/sh
+# Never the real session's D-Bus (KDE's shortcuts): what it was asked goes to $ROOT/busctl.log, and every key is free.
+echo "\$*" >> "$ROOT/busctl.log"
+case "\$*" in *" action i "*) echo "as 0" ;; esac
 X
 chmod +x "$ROOT/shims/"*
 export PATH="$ROOT/shims:$PATH" HOME="$ROOT/home" XDG_DATA_HOME="$ROOT/home/.local/share" \

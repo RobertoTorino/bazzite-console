@@ -424,7 +424,8 @@ def test_the_play_time_ppsspp_counts(qapp, folders):
     # Two columns under the pills: the states, each name with a colon, and the installed version beside them
     names = [w.text() for w in window.centralWidget().findChildren(QLabel)
              if w.text().endswith(":") and w.styleSheet() == "font-weight:700;"]
-    assert names == ["PPSSPP:", "Game folder:", "Installed version:"]
+    assert names == ["PPSSPP:", "Game folder:", "Installed version:", "Recording:",
+                     "Screenshot:"]
     assert window.version_state.text() == "—"
     window.show()
     qapp.processEvents()
@@ -465,6 +466,9 @@ def test_the_window_keeps_its_width(qapp, folders):
     assert f"href='{emulator.RELEASE_PAGE}'" in window.intro.text() and "text-decoration:none" in window.intro.text()
     assert style.BLUE not in window.intro.text() and window.intro.openExternalLinks()
     assert window.tabs.tabText(3) == "Memory cards" and window.tabs.widget(3) is window.saves_page
+    assert [label.text() for label in window.record_keys] == [
+        "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
+    assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
     window.close()
 
 

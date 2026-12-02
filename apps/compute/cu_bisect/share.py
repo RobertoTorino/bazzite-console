@@ -22,6 +22,9 @@ from .results import MIME
 WIDGET_ID = "ps5-cu-bisect-share"
 DRIVE_PLUGIN = "purpose_gdrive"                 # Google Drive in KDE's share list (kio-gdrive)
 DRIVE_URL = "https://drive.google.com/drive/my-drive"
+# The trial design's colors (owner, 02-12-2026: black, silver text), here so the share window needs no Qt import.
+# design.py builds the window's theme from them.
+WINDOW, TEXT, EDGE, BUTTON, BUTTON_DOWN = "#000000", "#c0c0c0", "#3a3a3a", "#1a1a1a", "#0a0a0a"
 
 MAIN_QML = """\
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -35,8 +38,8 @@ import org.kde.purpose as Purpose
 
 PlasmoidItem {{
     // As high and as wide as its rows, with a margin between them and the window's edge (owner, 29-11-2026 and
-    // 02-12-2026). An opaque background and Plasma's own buttons: the desktop style's buttons lost their background
-    // and text under the mouse in plasmawindowed (owner, 02-12-2026).
+    // 02-12-2026). The app's black and silver on an opaque background, with buttons drawn here: the desktop style's
+    // buttons lost their background and text under the mouse in plasmawindowed (owner, 02-12-2026).
     fullRepresentation: Rectangle {{
         id: page
         property real rows: 0                           // the widest row: its name, a gap and its button
@@ -47,7 +50,7 @@ PlasmoidItem {{
         implicitHeight: high
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
         Kirigami.Theme.inherit: false
-        color: Kirigami.Theme.backgroundColor
+        color: {window}
         // A name and its Use button.
         component ShareRow: RowLayout {{
             property alias name: name.text
@@ -60,12 +63,29 @@ PlasmoidItem {{
             PlasmaComponents.Label {{
                 id: name
                 Layout.fillWidth: true
+                color: {text}
             }}
-            PlasmaComponents.Button {{
+            Rectangle {{
                 id: use
-                Layout.preferredWidth: Math.max(implicitWidth, Kirigami.Units.gridUnit * 5)
-                text: "Use"
-                onClicked: parent.used()
+                Layout.preferredWidth: Math.max(useText.implicitWidth + 28, Kirigami.Units.gridUnit * 5)
+                Layout.preferredHeight: useText.implicitHeight + 16
+                radius: 5
+                color: area.pressed ? {button_down} : {button}
+                border.width: 1
+                border.color: area.containsMouse ? {text} : {edge}      // silver under the mouse, as in the app
+                PlasmaComponents.Label {{
+                    id: useText
+                    anchors.centerIn: parent
+                    text: "Use"
+                    color: {text}
+                }}
+                MouseArea {{
+                    id: area
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: use.parent.used()
+                }}
             }}
         }}
         // plasmawindowed opens the window at 500 x 500 whatever the widget asks, so its size is held here.
@@ -100,6 +120,7 @@ PlasmoidItem {{
             spacing: 12
             PlasmaComponents.Label {{
                 id: heading
+                color: {text}
                 text: {heading}
             }}
             Purpose.AlternativesView {{
@@ -173,7 +194,9 @@ def write_widget(file: Path, root: Path) -> Path:
     (package / "metadata.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
     (package / "contents" / "ui" / "main.qml").write_text(MAIN_QML.format(
         app=APP_NAME, heading=json.dumps(f"Share {file.name} with:"), url=json.dumps(file.as_uri()),
-        mime=json.dumps(MIME), drive=json.dumps(DRIVE_PLUGIN), drive_url=json.dumps(DRIVE_URL)))
+        mime=json.dumps(MIME), drive=json.dumps(DRIVE_PLUGIN), drive_url=json.dumps(DRIVE_URL),
+        window=json.dumps(WINDOW), text=json.dumps(TEXT), edge=json.dumps(EDGE), button=json.dumps(BUTTON),
+        button_down=json.dumps(BUTTON_DOWN)))
     return root
 
 

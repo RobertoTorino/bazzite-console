@@ -45,11 +45,18 @@ if [ -n "${SDL_GAMECONTROLLER_IGNORE_DEVICES:-}${SDL_GAMECONTROLLER_IGNORE_DEVIC
 fi
 # On a Wayland desktop shadPS4 opens its window through Wayland itself, and Steam sees only X11 windows: no overlay
 # (Shift+Tab, the PS button) over a game it started, so no way to its page, controller layout or settings (owner's
-# board, 14-10-2026). A game Steam starts there opens its window through XWayland. Game Mode is X11 already.
-if [ -n "${SteamGameId:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] &&
+# board, 14-10-2026). The app's recording reads the game's picture from its X11 window too (core's recording: a grab
+# of the Wayland screen is black). So every game there opens its window through XWayland (owner, 02-12-2026:
+# recording; before, only a game Steam started). Game Mode is X11 already.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] &&
    [ -z "${SDL_VIDEO_DRIVER:-}" ]; then
     export SDL_VIDEO_DRIVER=x11
 fi
+# SDL passes on a controller's buttons only while the program's window has the focus. A window that opens over the
+# game then leaves the controller dead until the game's window is clicked (owner, 01-12-2026, while recording in
+# PS5 KytyPS5 Manager). So the emulator's SDL is told to pass them on without the focus too. A value set already
+# stands.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS:-1}"
 # The game started goes to the app's log (the View logs tab), in the app's own form, by its folder's name (the game's ID
 # as Extract PKG names it) and from where (Steam sets SteamGameId); nothing else is known here. As PS5 PCSX2 Manager's
 # wrapper does (owner, 24-10-2026).

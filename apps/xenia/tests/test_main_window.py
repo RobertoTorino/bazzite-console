@@ -383,6 +383,9 @@ def test_the_blueprint_layout(qapp, folders):
     assert window.intro.styleSheet() == window.refresh_pill.caption.styleSheet() == style.CAPTION
     assert f"href='{emulator.RELEASE_PAGE}'" in window.intro.text() and "text-decoration:none" in window.intro.text()
     assert style.BLUE not in window.intro.text() and window.intro.openExternalLinks()
+    assert [label.text() for label in window.record_keys] == [
+        "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
+    assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
     window.close()
 
 

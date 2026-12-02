@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout,
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
 from bazzite_console_core import keep, processes, renamed
-from bazzite_console_core import builds
+from bazzite_console_core import builds, recorder
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
 from bazzite_console_core.keep_dialog import KeepDialog
@@ -246,7 +246,16 @@ class MainWindow(QMainWindow):
         second.setVerticalSpacing(6)
         second.addWidget(self._name_label("Installed version"), 0, 0)
         second.addWidget(self.version_state, 0, 1)
-        second.setRowStretch(1, 1)
+        # The recording's keys (owner, 02-12-2026: as PS5 KytyPS5 Manager shows them), where they are there: the
+        # KDE desktop. The keys' line never widens the window: a long game folder beside it keeps the width.
+        self.record_keys = [self._name_label("Recording"), QLabel(recorder.RECORD_KEYS),
+                            self._name_label("Screenshot"), QLabel(recorder.SHOT_KEYS)]
+        for n, label in enumerate(self.record_keys):
+            label.setToolTip(recorder.KEYS_TIP)
+            label.setVisible(recorder.keys_apply())
+            second.addWidget(label, 1 + n // 2, n % 2)
+        self.record_keys[1].setMinimumWidth(1)
+        second.setRowStretch(3, 1)
         columns = QHBoxLayout()
         columns.setSpacing(14)
         columns.addLayout(grid, 1)

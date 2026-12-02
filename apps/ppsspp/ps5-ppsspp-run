@@ -41,14 +41,20 @@ if [ -n "${SDL_GAMECONTROLLER_IGNORE_DEVICES:-}${SDL_GAMECONTROLLER_IGNORE_DEVIC
     export SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28DE/0x11FF
 fi
 # On a Wayland desktop PPSSPP (an SDL program) may open its window through Wayland, and Steam sees only X11
-# windows: no overlay (Shift+Tab, the PS button) over a game it started. A game Steam starts there opens its window
-# through XWayland, as PS5 RPCS3 Manager does for RPCS3 with Qt. Game Mode is X11 already. SDL_VIDEO_DRIVER is the same
-# setting under SDL 3, should a later PPSSPP build on it.
-if [ -n "${SteamGameId:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] &&
+# windows: no overlay (Shift+Tab, the PS button) over a game it started. The app's recording reads the game's picture
+# from its X11 window too (core's recording: a grab of the Wayland screen is black). So every game there opens its
+# window through XWayland (owner, 02-12-2026: recording; before, only a game Steam started). Game Mode is X11
+# already. SDL_VIDEO_DRIVER is the same setting under SDL 3, should a later PPSSPP build on it.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] &&
    [ -z "${SDL_VIDEODRIVER:-}" ] && [ -z "${SDL_VIDEO_DRIVER:-}" ]; then
     export SDL_VIDEODRIVER=x11
     export SDL_VIDEO_DRIVER=x11
 fi
+# SDL passes on a controller's buttons only while the program's window has the focus. A window that opens over the
+# game then leaves the controller dead until the game's window is clicked (owner, 01-12-2026, while recording in
+# PS5 KytyPS5 Manager). So the emulator's SDL is told to pass them on without the focus too. A value set already
+# stands.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS:-1}"
 # A game that is no longer there (owner, 03-11-2026, from the earlier implementation's managers): renamed, moved or
 # deleted after it was put in Steam, or on a drive that is not in. PPSSPP is not started; the app says so in a
 # window of its own (its package with the suite's Python, when the app is installed), and here, so Steam sees the

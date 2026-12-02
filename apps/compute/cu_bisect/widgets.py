@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import (
 
 from . import window_title
 from .help_page import WINDOW, help_html, page_style
-from .theme import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
+from .design import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
 
 
 class HelpDialog(QDialog):

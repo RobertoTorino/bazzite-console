@@ -32,6 +32,7 @@ check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycach
 check "app venv" "[ -x $V/bin/python ]"
 check "launcher uses app venv" "grep -qF '$V/bin/python\" -c' $HOME/.local/bin/$APP"
 check "launcher points to the app copy" "grep -qF '\"$A\" shadps4_manager' $HOME/.local/bin/$APP"
+check "recording command from the app, with the suite's recording keys" "[ -x $HOME/.local/bin/$APP-record ] && grep -qF 'shadps4_manager.record' $HOME/.local/bin/$APP-record && [ -f $D/bazzite-console-suite/recorders/$APP ] && [ -x $HOME/.local/bin/ps5-record ] && grep -qx 'X-KDE-Shortcuts=F8' $D/applications/ps5-record-start.desktop && grep -qx 'X-KDE-Shortcuts=F11' $D/applications/ps5-record-screenshot.desktop && grep -q 'setShortcut.*ps5-record-start.desktop' $T/busctl.log"
 check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP %F' $D/applications/$APP.desktop"
 check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
 check "standalone extractor data and launchers preserved" "[ -f $D/$OLD_APP/keep ] && [ -f $HOME/.local/bin/$OLD_APP ] && [ -f $D/applications/$OLD_APP.desktop ]"
@@ -63,6 +64,7 @@ check "legacy shared venv kept" "[ -x $D/bazzite-console-suite/venv/bin/python ]
 check "legacy app marker removed" "[ ! -e $D/bazzite-console-suite/venv-users/$APP ]"
 check "other app marker preserved" "[ -f $D/bazzite-console-suite/venv-users/bazzite-console-suite-test ]"
 check "launcher and menu entry gone" "[ ! -e $HOME/.local/bin/$APP ] && [ ! -e $D/applications/$APP.desktop ]"
+check "recording command and the suite's keys gone with the last recording manager" "[ ! -e $HOME/.local/bin/$APP-record ] && [ ! -e $HOME/.local/bin/ps5-record ] && [ ! -e $D/bazzite-console-suite/recorders ] && ! ls $D/applications | grep -q record"
 
 echo "== 5. reinstall, then uninstall --purge as the last venv user"
 mkdir -p "$XDG_CONFIG_HOME/$APP" && touch "$XDG_CONFIG_HOME/$APP/$APP.ini"

@@ -1,3 +1,13 @@
+Changelog: 02-12-2026 22:22:36
+
+Added. F8 and F9 record the game that runs in shadPS4 to a video in the Videos folder, at 30 or 60 frames a second.
+F10 stops the recording, and F11 saves a screenshot in the Pictures folder. The keys work on the KDE desktop, also
+while the app is closed. They are the suite's, shared by every emulator manager. Recording and Screenshot under the
+installed version name them. The run wrapper now has every game on the Wayland desktop open its window through
+XWayland, also one started with Start game, because the recording reads that window. It also lets SDL pass the
+controller on while another window has the focus. The owner asked for this on 02-12-2026, as PS5 KytyPS5 Manager
+does it.
+
 Changelog: 02-12-2026 11:25:22
 
 Release 3.1.0.

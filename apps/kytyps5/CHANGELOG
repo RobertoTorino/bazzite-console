@@ -1,3 +1,11 @@
+Changelog: 02-12-2026 22:22:36
+
+Added. The recording keys belong to the suite now, so every emulator manager records with F8, F9, F10 and F11. The
+installer takes out the app's own four key entries and adds the suite's. KDE's Shortcuts settings list the keys
+under Bazzite Console Suite. A key you set there by hand for the app's own entries must be set again. The recording
+command is core's recorder, with the same messages. The wiki's recording text moved to the new page Recording and
+screenshots.
+
 Changelog: 02-12-2026 11:25:21
 
 Release 0.7.0.

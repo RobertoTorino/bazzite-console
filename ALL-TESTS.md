@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3696 test functions (4075 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3725 test functions (4104 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -14,31 +14,31 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/board](#appsboard) | 4 | 35 | 1.8 s |
 | [apps/cec](#appscec) | 8 | 68 | 0.7 s |
 | [apps/clb](#appsclb) | 13 | 92 | 2.8 s |
-| [apps/compute](#appscompute) | 11 | 102 |  |
+| [apps/compute](#appscompute) | 12 | 104 |  |
 | [apps/controller](#appscontroller) | 13 | 165 | 5.8 s |
 | [apps/cores](#appscores) | 9 | 64 |  |
 | [apps/datstation](#appsdatstation) | 5 | 25 | 2.1 s |
 | [apps/fan](#appsfan) | 2 | 37 | 0.4 s |
 | [apps/gpu](#appsgpu) | 15 | 73 |  |
-| [apps/kytyps5](#appskytyps5) | 8 | 86 |  |
+| [apps/kytyps5](#appskytyps5) | 8 | 80 |  |
 | [apps/overlay](#appsoverlay) | 2 | 19 | 0.2 s |
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
-| [apps/pcsx2](#appspcsx2) | 13 | 151 | 19.0 s |
-| [apps/ppsspp](#appsppsspp) | 10 | 101 | 4.5 s |
+| [apps/pcsx2](#appspcsx2) | 14 | 155 | 19.0 s |
+| [apps/ppsspp](#appsppsspp) | 11 | 105 | 4.5 s |
 | [apps/quickfix](#appsquickfix) | 6 | 45 |  |
 | [apps/quiz](#appsquiz) | 4 | 27 |  |
 | [apps/remoteplay](#appsremoteplay) | 26 | 244 | 9.6 s |
-| [apps/rpcs3](#appsrpcs3) | 10 | 119 | 5.6 s |
+| [apps/rpcs3](#appsrpcs3) | 11 | 123 | 5.6 s |
 | [apps/sftp](#appssftp) | 11 | 86 | 5.6 s |
-| [apps/shadps4](#appsshadps4) | 17 | 164 | 7.7 s |
+| [apps/shadps4](#appsshadps4) | 18 | 168 | 7.7 s |
 | [apps/ssd](#appsssd) | 4 | 53 | 0.8 s |
 | [apps/turing](#appsturing) | 9 | 77 |  |
 | [apps/upscaler](#appsupscaler) | 12 | 120 | 1.6 s |
-| [apps/vita3k](#appsvita3k) | 8 | 85 | 4.9 s |
+| [apps/vita3k](#appsvita3k) | 9 | 89 | 4.9 s |
 | [apps/vram](#appsvram) | 12 | 102 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
-| [apps/xenia](#appsxenia) | 8 | 86 | 4.2 s |
-| [core](#core) | 31 | 243 | 3.5 s |
+| [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
+| [core](#core) | 32 | 252 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 50 | 2.3 s |
 | [dev/demo](#devdemo) | 3 | 32 | 0.4 s |
 | [dev/deps](#devdeps) | 6 | 107 | 2.1 s |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 251 | 30.2 s |
 | [tools](#tools) | 43 | 254 | 10.2 s |
-| **All** | | **3696** | **153 s** |
+| **All** | | **3725** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -368,13 +368,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/compute
 
-102 tests in 11 files.
+104 tests in 12 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_busy.py` | `test_the_kernel_sensor_comes_first` |  |  | The kernel sensor comes first. |
 | `test_busy.py` | `test_engine_time_between_two_samples` |  |  | Engine time between two samples. |
 | `test_busy.py` | `test_the_busier_engine_counts_and_load_stops_at_100` |  |  | Also where the locale writes EPOCHREALTIME with a comma (24-11-2026: the result was 0 at random there). |
+| `test_design.py` | `test_black_and_silver` |  |  | Black and silver. |
+| `test_design.py` | `test_share_window_takes_the_colors` |  |  | Share window takes the colors. |
 | `test_gate.py` | `test_cu_counts_and_levels` |  |  | Cu counts and levels. |
 | `test_gate.py` | `test_no_results` |  |  | No results. |
 | `test_gate.py` | `test_a_fully_retested_mask_is_accepted` |  |  | A fully retested mask is accepted. |
@@ -876,7 +878,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/kytyps5
 
-86 tests in 8 files.
+80 tests in 8 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -931,13 +933,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, or a window opened with one, sends none. |
 | `test_record.py` | `test_the_game_that_runs_is_read_from_the_emulators_command_line` |  |  | The game that runs is read from the emulators command line. |
 | `test_record.py` | `test_the_title_is_the_games_own_else_its_folders_name` |  |  | The title is the games own else its folders name. |
-| `test_record.py` | `test_the_windows_lines_name_the_installers_keys` |  |  | The lines in the window and install.sh give the same keys; the lines are for the KDE desktop only. |
-| `test_record.py` | `test_start_records_the_game_that_runs_into_videos` |  |  | Start records the game that runs into videos. |
-| `test_record.py` | `test_start_says_what_is_missing` |  |  | Start says what is missing. |
-| `test_record.py` | `test_a_second_start_leaves_the_recording_that_runs` |  |  | A second start leaves the recording that runs. |
-| `test_record.py` | `test_stop_says_where_the_video_is` |  |  | Stop says where the video is. |
-| `test_record.py` | `test_the_screenshot_goes_to_pictures_named_after_the_game` |  |  | With or without a recording: only the game and its window are asked. |
-| `test_record.py` | `test_the_command_says_it_in_a_notification_and_the_log` |  |  | The command says it in a notification and the log. |
+| `test_record.py` | `test_the_recorder_gets_the_games_title_and_the_emulators_window` |  |  | playing() gives core's recorder the emulator's process and the game's title; the window is the emulator's class. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
@@ -1024,7 +1020,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/pcsx2
 
-151 tests in 13 files, 19.0 s in a local run.
+155 tests in 14 files, 19.0 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1156,10 +1152,13 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pcsx2_settings.py` | `test_quit_with_select_and_start_is_set_only_without_a_line` |  |  | The quit chord is a default (owner, 29-11-2026: the Settings tab's switch went): prepare() sets it while PCSX2.ini has no ShutdownVM line, and a line PCSX2 holds, empty or another key, stays. |
 | `test_pcsx2_settings.py` | `test_player_2_is_left_as_the_file_holds_it` |  |  | Player 2 is PCSX2's own controller settings' (owner, 29-11-2026): prepare() writes nothing under [Pad2]. |
 | `test_pcsx2_settings.py` | `test_the_memory_card_slots` |  |  | The memory card slots. |
+| `test_record.py` | `test_the_recorder_is_the_apps` |  |  | The recorder is the apps. |
+| `test_record.py` | `test_the_game_that_runs_is_read_from_pcsx2s_command_line` |  |  | The game that runs is read from pcsx2s command line. |
+| `test_record.py` | `test_the_title_is_pcsx2s_else_from_the_files_name` |  |  | The title is pcsx2s else from the files name. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
-| `test_run_wrapper.py` | `test_started_by_steam_on_a_wayland_desktop` |  |  | Started by steam on a wayland desktop. |
+| `test_run_wrapper.py` | `test_started_on_a_wayland_desktop` |  |  | Started on a wayland desktop. |
 | `test_run_wrapper.py` | `test_without_fusermount_it_unpacks_itself` |  |  | Without fusermount it unpacks itself. |
 | `test_run_wrapper.py` | `test_the_game_started_goes_to_the_apps_log` |  |  | One line in the app's log file, in its form, with the game's file name (not its path) and from where; a start without a game (PCSX2's window) says nothing. |
 | `test_run_wrapper.py` | `test_not_installed` |  |  | Not installed. |
@@ -1167,6 +1166,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
+| `test_run_wrapper.py` | `test_the_controller_works_without_the_focus` |  |  | The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while recording); a value set stands. |
 | `test_shortcuts.py` | `test_the_launch_line_and_whose_shortcut_it_is` |  |  | The launch line and whose shortcut it is. |
 | `test_shortcuts.py` | `test_names_are_unique` |  |  | Names are unique. |
 | `test_shortcuts.py` | `test_add_then_take_out` |  | 0.6 s | Add then take out. |
@@ -1182,7 +1182,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/ppsspp
 
-101 tests in 10 files, 4.5 s in a local run.
+105 tests in 11 files, 4.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1248,6 +1248,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_ppsspp_running_and_end_read_proc` |  |  | PPSSPP's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what PPSSPP printed (emulator.log beside it, which the run wrapper writes). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, or a window opened with one, sends none. |
+| `test_record.py` | `test_the_recorder_is_the_apps` |  |  | The recorder is the apps. |
+| `test_record.py` | `test_the_game_that_runs_is_read_from_ppssps_command_line` |  |  | The game that runs is read from ppssps command line. |
+| `test_record.py` | `test_the_title_is_the_games_own_else_the_files_name` |  |  | The title is the games own else the files name. |
 | `test_rename_dialog.py` | `test_the_table_and_the_template` |  |  | The table and the template. |
 | `test_rename_dialog.py` | `test_another_apps_template_is_not_adopted` |  |  | Another apps template is not adopted. |
 | `test_rename_dialog.py` | `test_translation_and_pictures` |  |  | Translation and pictures. |
@@ -1261,13 +1264,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
-| `test_run_wrapper.py` | `test_started_by_steam_on_a_wayland_desktop` |  |  | Started by steam on a wayland desktop. |
+| `test_run_wrapper.py` | `test_started_on_a_wayland_desktop` |  |  | Started on a wayland desktop. |
 | `test_run_wrapper.py` | `test_without_fusermount_it_unpacks_itself` |  |  | Without fusermount it unpacks itself. |
 | `test_run_wrapper.py` | `test_not_installed` |  |  | Not installed. |
 | `test_run_wrapper.py` | `test_a_game_that_is_gone_is_not_started` |  |  | A shortcut to a game renamed, moved or deleted (owner, 03-11-2026): the emulator is not started, the wrapper says so and ends with 1, so Steam sees the game end; without the app's Python, the words go to stderr alone. |
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
+| `test_run_wrapper.py` | `test_the_controller_works_without_the_focus` |  |  | The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while recording); a value set stands. |
 | `test_saves.py` | `test_the_saves_are_read_from_their_folders` |  |  | The saves are read from their folders. |
 | `test_saves.py` | `test_export_and_import_again` |  |  | Export and import again. |
 | `test_saves.py` | `test_a_zip_with_the_files_at_the_top_takes_its_own_name` |  |  | A zip with the files at the top takes its own name. |
@@ -1627,7 +1631,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/rpcs3
 
-119 tests in 10 files, 5.6 s in a local run.
+123 tests in 11 files, 5.6 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1698,6 +1702,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_rpcs3_running_and_end_read_proc` |  |  | RPCS3's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what RPCS3 printed (emulator.log beside it, which the run wrapper writes). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, or a window opened with one, sends none. |
+| `test_record.py` | `test_the_recorder_is_the_apps` |  |  | The recorder is the apps. |
+| `test_record.py` | `test_the_game_that_runs_is_read_from_rpcs3s_command_line` |  |  | The game that runs is read from rpcs3s command line. |
+| `test_record.py` | `test_the_title_is_the_games_own_else_its_folders_name` |  |  | The title is the games own else its folders name. |
 | `test_rpcn.py` | `test_the_password_as_rpcs3_derives_it` |  |  | The password as rpcs3 derives it. |
 | `test_rpcn.py` | `test_create_an_account` |  |  | Create an account. |
 | `test_rpcn.py` | `test_the_server_refuses_an_account` |  |  | The server refuses an account. |
@@ -1713,7 +1720,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
-| `test_run_wrapper.py` | `test_started_by_steam_on_a_wayland_desktop` |  |  | Started by steam on a wayland desktop. |
+| `test_run_wrapper.py` | `test_started_on_a_wayland_desktop` |  |  | Started on a wayland desktop. |
 | `test_run_wrapper.py` | `test_without_fusermount_it_unpacks_itself` |  |  | Without fusermount it unpacks itself. |
 | `test_run_wrapper.py` | `test_the_game_started_goes_to_the_apps_log` |  |  | One line in the app's log file, in its form, with the game's folder name (the disc's, or the installed game's ID; not its path) and from where; a start without a game (RPCS3's window, the firmware, the packages) says nothing. |
 | `test_run_wrapper.py` | `test_not_installed` |  |  | Not installed. |
@@ -1721,6 +1728,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
+| `test_run_wrapper.py` | `test_the_controller_works_without_the_focus` |  |  | The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while recording); a value set stands. |
 | `test_saves.py` | `test_the_saves_are_read_from_their_folders` |  |  | The saves are read from their folders. |
 | `test_saves.py` | `test_export_and_import_again` |  |  | Export and import again. |
 | `test_saves.py` | `test_a_zip_with_the_files_at_the_top_takes_its_own_name` |  |  | A zip with the files at the top takes its own name. |
@@ -1846,7 +1854,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/shadps4
 
-164 tests in 17 files, 7.7 s in a local run.
+168 tests in 18 files, 7.7 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1966,15 +1974,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_pkg.py` | `test_pkg_header_parse_offsets` |  |  | Pkg header parse offsets. |
 | `test_psf.py` | `test_psf_parse` |  |  | Psf parse. |
 | `test_psf.py` | `test_psf_rejects_garbage` |  |  | Psf rejects garbage. |
+| `test_record.py` | `test_the_recorder_is_the_apps` |  |  | The recorder is the apps. |
+| `test_record.py` | `test_the_game_that_runs_is_read_from_shadps4s_command_line` |  |  | The game that runs is read from shadps4s command line. |
+| `test_record.py` | `test_the_title_is_the_games_own_else_its_folders_name` |  |  | The title is the games own else its folders name. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
-| `test_run_wrapper.py` | `test_started_by_steam_on_a_wayland_desktop` |  |  | Started by steam on a wayland desktop. |
+| `test_run_wrapper.py` | `test_started_on_a_wayland_desktop` |  |  | Started on a wayland desktop. |
 | `test_run_wrapper.py` | `test_the_game_started_goes_to_the_apps_log` |  |  | One line in the app's log file, in its form, with the game's folder name (its ID as Extract PKG names it; not its path) and from where; a start without a game (shadPS4's own window) says nothing. |
 | `test_run_wrapper.py` | `test_a_game_that_is_gone_is_not_started` |  |  | A shortcut to a game renamed, moved or deleted (owner, 03-11-2026): the emulator is not started, the wrapper says so and ends with 1, so Steam sees the game end; without the app's Python, the words go to stderr alone. |
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
+| `test_run_wrapper.py` | `test_the_controller_works_without_the_focus` |  |  | The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while recording); a value set stands. |
 | `test_saves.py` | `test_the_saves_are_read_from_their_folders` |  |  | The saves are read from their folders. |
 | `test_saves.py` | `test_export_and_import_again` |  |  | Export and import again. |
 | `test_saves.py` | `test_what_is_no_save_is_refused` |  |  | What is no save is refused. |
@@ -2288,7 +2300,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/vita3k
 
-85 tests in 8 files, 4.9 s in a local run.
+89 tests in 9 files, 4.9 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2348,15 +2360,19 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_vita3k_running_and_end_read_proc` |  |  | Vita3K's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what Vita3K printed (emulator.log beside it, which the run wrapper writes). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, or a window opened with one, sends none. |
+| `test_record.py` | `test_the_recorder_is_the_apps` |  |  | The recorder is the apps. |
+| `test_record.py` | `test_the_game_that_runs_is_read_from_vita3ks_command_line` |  |  | The game that runs is read from vita3ks command line. |
+| `test_record.py` | `test_the_title_is_the_games_own_else_its_folders_name` |  |  | The title is the games own else its folders name. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
-| `test_run_wrapper.py` | `test_started_by_steam_on_a_wayland_desktop` |  |  | Started by steam on a wayland desktop. |
+| `test_run_wrapper.py` | `test_started_on_a_wayland_desktop` |  |  | Started on a wayland desktop. |
 | `test_run_wrapper.py` | `test_without_fusermount_it_unpacks_itself` |  |  | Without fusermount it unpacks itself. |
 | `test_run_wrapper.py` | `test_help_and_not_installed` |  |  | Help and not installed. |
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
+| `test_run_wrapper.py` | `test_the_controller_works_without_the_focus` |  |  | The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while recording); a value set stands. |
 | `test_saves.py` | `test_the_saves_are_read_from_their_folders` |  |  | The saves are read from their folders. |
 | `test_saves.py` | `test_export_and_import_again` |  |  | Export and import again. |
 | `test_saves.py` | `test_what_is_no_save_is_refused` |  |  | What is no save is refused. |
@@ -2610,7 +2626,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/xenia
 
-86 tests in 8 files, 4.2 s in a local run.
+90 tests in 9 files, 4.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2671,6 +2687,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_xenia_running_and_end_read_proc` |  |  | Xenia's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what Xenia printed (emulator.log beside it, which the run wrapper writes). |
 | `test_main_window.py` | `test_a_window_without_a_controller_says_so_on_the_desktop_once` |  |  | Opened without a controller, the window sends one desktop notification (owner, 28-11-2026); a controller gone later, or a window opened with one, sends none. |
+| `test_record.py` | `test_the_recorder_is_the_apps` |  |  | The recorder is the apps. |
+| `test_record.py` | `test_the_game_that_runs_is_read_from_xenias_command_line` |  |  | The game that runs is read from xenias command line. |
+| `test_record.py` | `test_the_title_is_the_games_own_else_the_files_name` |  |  | The title is the games own else the files name. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_a_real_controller` |  |  | Started by steam with a real controller. |
 | `test_run_wrapper.py` | `test_started_by_steam_with_only_steams_controller` |  |  | Started by steam with only steams controller. |
 | `test_run_wrapper.py` | `test_started_outside_steam` |  |  | Started outside steam. |
@@ -2680,6 +2699,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_run_wrapper.py` | `test_what_the_emulator_prints_goes_to_its_log` |  |  | Its output and errors in the app's emulator log (owner, 26-11-2026: the View logs tab shows it), between a started and an ended line in the app's form, with the home folder written as ~; a last line without a newline is ended before the wrapper's own. |
 | `test_run_wrapper.py` | `test_a_stop_is_passed_on` |  |  | Steam's stop (SIGTERM) and Ctrl+C in a terminal (SIGINT, passed on as SIGTERM) reach the emulator, which saves and ends as on any close; the wrapper waits for it and ends with its exit code. |
 | `test_run_wrapper.py` | `test_the_log_turns_over_at_1_mb` |  |  | As the app's own log: at 1 MB the file becomes emulator.log.1 when a game starts, three older ones kept. |
+| `test_run_wrapper.py` | `test_the_controller_works_without_the_focus` |  |  | The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while recording); a value set stands. |
 | `test_saves.py` | `test_the_saves_are_read_from_their_folders` |  |  | The saves are read from their folders. |
 | `test_saves.py` | `test_export_and_import_again_with_the_headers` |  |  | Export and import again with the headers. |
 | `test_saves.py` | `test_what_is_no_save_or_has_no_profile_is_refused` |  |  | What is no save or has no profile is refused. |
@@ -2703,7 +2723,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-243 tests in 31 files, 3.5 s in a local run.
+252 tests in 32 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2828,6 +2848,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_processes.py` | `test_end_of_nothing_sends_nothing` |  |  | End of nothing sends nothing. |
 | `test_processes.py` | `test_start_runs_in_a_scope_of_its_own_with_nothing_as_input` |  |  | Start runs in a scope of its own with nothing as input. |
 | `test_processes.py` | `test_start_without_systemd_run_starts_the_command_itself` |  |  | Start without systemd run starts the command itself. |
+| `test_recorder.py` | `test_the_windows_lines_name_the_keys_record_keys_gives` |  |  | The lines in a window and record_keys.sh give the same keys; the lines are for the KDE desktop only. |
+| `test_recorder.py` | `test_start_records_the_game_that_runs_into_videos` |  |  | Start records the game that runs into videos. |
+| `test_recorder.py` | `test_start_says_what_is_missing` |  |  | Start says what is missing. |
+| `test_recorder.py` | `test_a_second_start_leaves_the_recording_that_runs` |  |  | A second start leaves the recording that runs. |
+| `test_recorder.py` | `test_stop_says_where_the_video_is` |  |  | Stop says where the video is. |
+| `test_recorder.py` | `test_the_screenshot_goes_to_pictures_named_after_the_game` |  |  | With or without a recording: only the game and its window are asked. |
+| `test_recorder.py` | `test_the_command_says_it_in_a_notification_and_the_log` |  |  | The command says it in a notification and the log. |
+| `test_recorder.py` | `test_ps5_records_questions_are_answered_without_a_word` |  |  | running: whether the emulator runs a game; recording: whether this app's recording runs. |
+| `test_recorder.py` | `test_the_game_is_the_word_after_its_option` |  |  | The game is the word after its option. |
 | `test_recording.py` | `test_the_games_window_is_the_largest_of_its_class` |  |  | The games window is the largest of its class. |
 | `test_recording.py` | `test_no_window_without_the_program_or_xwininfo` |  |  | No window without the program or xwininfo. |
 | `test_recording.py` | `test_the_sound_source_is_the_default_outputs_monitor` |  |  | The sound source is the default outputs monitor. |

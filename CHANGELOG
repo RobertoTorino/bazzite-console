@@ -1,3 +1,10 @@
+Changelog: 02-12-2026 22:22:36
+
+Added. The wiki has a new page, Recording and screenshots, for the keys every emulator manager shares. The
+emulator managers' chapters link to it, and the architecture page names core's recorder and record_keys.sh. The
+installer tests' shims bring a busctl that only writes a log, so no installer test changes the real session's keys.
+The installer tests of the seven emulator managers check the recording command and the suite's keys.
+
 Changelog: 02-12-2026 21:24:56
 
 Fixed. tools/ci_state.py now finds a CI run that GitHub's search by commit misses. In the BC250 Bazzite Suite, the

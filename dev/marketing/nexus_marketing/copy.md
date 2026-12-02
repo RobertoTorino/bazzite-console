@@ -43,7 +43,7 @@ Small touches that make the PS5 a joy to use, everywhere you look.
 - Share + Options brings up the quit menu in PS3 and PS4 games
 - Start a game straight away, or through Steam
 - A screen setting for each game, to fill the screen or keep its shape
-- Record a PS5 game or take a screenshot with one key
+- Record a game or take a screenshot with one key, in all seven emulators
 - The weather for your own place, with the forecast one click away
 - The on-screen keyboard at a press of R3
 - Check out The Portal's Tour with a click on the suite's icon

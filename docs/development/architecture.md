@@ -194,10 +194,11 @@ until another value is picked. Secondary windows are titled with `window_title()
 
 Every app has the suite's theme: gunmetal (the default), silver or warm, one choice for all the apps, made in the
 portal and kept in `~/.config/bazzite-console/theme`. `create_app()` applies it (an app not on core calls
-`apply_theme()` from its copy of `theme.py`). The theme gives the window, the buttons, the tabs and the fields
-their colors. A status box, pill or banner is the theme's surface with its state or color as a thick left edge
-(`MetricBox.set_colour()`, `surface_style()`), never a filled box with white text, so it reads in a light and a
-dark theme alike. Text takes the theme's colors (`THEME.text`, `muted()`), not white or a fixed gray.
+`apply_theme()` from its copy of `theme.py`). CU Unlock is the exception. Its own `design.py` gives it a black
+theme with silver text, and its copy of `theme.py` stays equal to core's. The theme gives the window, the
+buttons, the tabs and the fields their colors. A status box, pill or banner is the theme's surface with its state
+or color as a thick left edge (`MetricBox.set_colour()`, `surface_style()`), never a filled box with white text, so
+it reads in a light and a dark theme alike. Text takes the theme's colors (`THEME.text`, `muted()`), not white or a fixed gray.
 
 Every border that shows under the mouse, with the keyboard or controller focus, or on what is chosen (a tab, a
 page in a list) is silver: the theme's outline, `OUTLINE` in `theme.py` (`outline()` in the widgets), light
@@ -292,12 +293,20 @@ Their **Start game** tab, beside **Your games**, starts the game directly instea
 It runs the run wrapper with the arguments of the game's Steam shortcut. The wrapper runs in a session of its own,
 with `systemd-run --user --scope` and nothing as the game's input.
 
-PS5 KytyPS5 Manager records a game with core's `recording`. Its `find_window()` finds the emulator's X11
+The emulator managers record a game with core's `recording`. Its `find_window()` finds the emulator's X11
 window by its class. Its `start()` starts `ffmpeg` on that window and leaves a state file. Its `stop()` reads that
 file, so another program can stop the recording. The processor encodes the video, so the recording takes no video
-memory. The app's `record` module is the command behind the recording keys. `screenshot()` saves one picture of the
-same window, for the screenshot key.
-[PS5 KytyPS5 Manager](../apps/kytyps5.md#recording) has the details.
+memory. `screenshot()` saves one picture of the same window, for the screenshot key.
+
+Core's `recorder` is the command behind the keys. Its `Recorder` takes the app's ID and name, the class of the
+emulator's window and a function that finds the game that runs. Each manager's `record` module gives it that
+function and nothing more. The function reads the game from the emulator's command line and names it with the
+manager's own game reader. A `record` module loads no Qt, so a key answers at once.
+
+The keys belong to the suite, not to one app. An installer sources core's `record_keys.sh` and calls
+`record_keys_add`. That writes `ps5-record`, the four hidden menu entries and a file for the app in the suite's
+`recorders` folder. `record_keys_remove` takes the keys out with the last app.
+[Recording and screenshots](../apps/recording.md#how-it-works) has the details.
 
 `steam_art.draw_icon_art()` is for an app with no pictures of its own: the background is near black in the icon's
 own color with a glow of it, the portrait and the wide picture show the icon with a title and a line under it, the
@@ -392,7 +401,8 @@ an extracted release, and needs no network except for pip.
   is read from the folders with `tests/` (`tools/ci_matrix.py`), so the app is in it at once.
 - **The installer test:** `tools/installer-tests/<name>.sh` installs from the checkout and from a staged release,
   with and without the Desktop icon, and uninstalls. It runs without root or network: `shims.sh` turns sudo into
-  fakeroot and pip into a stub. CI runs the installer tests side by side, each in a group of its own in the log.
+  fakeroot and pip into a stub. Its `busctl` only writes what it was asked to a log, so a test never changes the
+  real session's keys. CI runs the installer tests side by side, each in a group of its own in the log.
   [Nexus Installer Tests](dashboard.md#installer-tests) lists the scripts in that folder by itself.
 - **`./test.sh`** runs every test folder in the repository: core, tools, `dev/`, the portal and the apps.
 

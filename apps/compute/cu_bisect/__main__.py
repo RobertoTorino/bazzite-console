@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 from . import APP_ID, APP_NAME, ROOT, WINDOW_ICON_PATH, __version__
 from .main_window import MainWindow
 from . import exit_keys, instance
-from .theme import HOVER_STYLESHEET, apply_theme
+from .design import HOVER_STYLESHEET, apply_theme
 from .widgets import RoundedToolTip, WheelGuard
 
 DEFAULT_SCRIPT = ROOT / "ps5-cu-bisect.sh"
@@ -38,7 +38,7 @@ def main() -> int:
     app.setApplicationVersion(__version__)
     app.setDesktopFileName(APP_ID)
     app.setStyle("Fusion")
-    apply_theme(app, HOVER_STYLESHEET)     # the suite's theme, the accent outline on hover
+    apply_theme(app, HOVER_STYLESHEET)     # the trial design (design.py), the outline on hover
     RoundedToolTip.install(app)            # the tooltips as the suite's other apps show them
     WheelGuard.install(app)                 # the wheel changes a value only after a click on it
     if WINDOW_ICON_PATH.is_file():

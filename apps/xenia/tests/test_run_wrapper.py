@@ -64,7 +64,8 @@ def run(tmp_path):
     xenia.write_text('#!/bin/sh\necho "args=$*"\necho "ignore=${SDL_GAMECONTROLLER_IGNORE_DEVICES-unset}"\n'
                      'echo "except=${SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT-unset}"\n'
                      'echo "qpa=${QT_QPA_PLATFORM-unset}"\n'
-                     'echo "extract=${APPIMAGE_EXTRACT_AND_RUN-unset}"\n')
+                     'echo "extract=${APPIMAGE_EXTRACT_AND_RUN-unset}"\n'
+                     'echo "background=${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS-unset}"\n')
     xenia.chmod(0o755)
     devices = tmp_path / "devices"
     fusermount = tmp_path / "bin"
@@ -98,7 +99,7 @@ def test_started_by_steam_with_a_real_controller(run):
               SDL_GAMECONTROLLER_IGNORE_DEVICES=STEAM_LIST,
               SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x28DE/0x1205")
     assert out == {"args": f"--fullscreen=true {GAME}", "ignore": "0x28DE/0x11FF", "except": "unset",
-                   "qpa": "unset", "extract": "unset"}
+                   "qpa": "unset", "extract": "unset", "background": "1"}
 
 
 def test_started_by_steam_with_only_steams_controller(run):
@@ -108,7 +109,8 @@ def test_started_by_steam_with_only_steams_controller(run):
 
 def test_started_outside_steam(run):
     out = run(DS4_AND_STEAM)
-    assert out == {"args": "", "ignore": "unset", "except": "unset", "qpa": "unset", "extract": "unset"}
+    assert out == {"args": "", "ignore": "unset", "except": "unset", "qpa": "unset", "extract": "unset",
+                   "background": "1"}
 
 
 def test_without_fusermount_it_unpacks_itself(run, tmp_path):
@@ -200,3 +202,10 @@ def test_the_log_turns_over_at_1_mb(tmp_path):
     assert log.with_name("emulator.log.1").stat().st_size == 1_000_000
     assert [log.with_name(f"emulator.log.{n}").read_text() for n in (2, 3)] == ["old 1", "old 2"]
     assert " INFO new\n" in log.read_text() and len(log.read_text()) < 10_000     # a new file
+
+
+def test_the_controller_works_without_the_focus(run):
+    """The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while
+    recording); a value set stands."""
+    assert run(DS4_AND_STEAM, GAME)["background"] == "1"
+    assert run(DS4_AND_STEAM, GAME, SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="0")["background"] == "0"

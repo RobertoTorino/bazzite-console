@@ -46,6 +46,7 @@ your games stay. The games in Steam then no longer start: take them out first by
   shader cache in `~/.cache/rpcs3`.
 - **fusermount** (FUSE), which Bazzite has. RPCS3 comes as an AppImage, which mounts itself with it. Without it, it
   unpacks itself to a temporary folder on every start, which takes longer.
+- A recording needs `ffmpeg`, `xwininfo` and `pactl`. Bazzite brings all three.
 
 ## Use it
 
@@ -68,7 +69,7 @@ so in a desktop notification. A game in Steam starts only while Steam is signed 
 before you start a game.
 
 Under the links to **RPCS3's release notes** and to this wiki, a second row of five pills follows, each with what it is for on top and what it does under it: **Games Install** and **Games Uninstall**, **Available in Steam** (how many of your games are in Steam), **RPCN Account** (see [RPCN](#rpcn)) and **Play time**: the time spent in all your games together, as RPCS3 counts it, with each game's time in the tooltip. Your disc games and the firmware go into the app's own folder (see [Where your games
-go](#where-your-games-go)); nothing is chosen or browsed to for them. Below the pills are two columns. The first says in five lines where each stands (**RPCS3:**, **Firmware:**, **Disc games:**, **PKG games:**, **RPCN:**), short, with more in their tooltips. The second shows the **Installed version:** of RPCS3. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
+go](#where-your-games-go)); nothing is chosen or browsed to for them. Below the pills are two columns. The first says in five lines where each stands (**RPCS3:**, **Firmware:**, **Disc games:**, **PKG games:**, **RPCN:**), short, with more in their tooltips. The second shows the **Installed version:** of RPCS3. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
 
 - **RPCS3**: **Not installed.** or **Installed.**, with the button to use after it, on one line; the version box in
   the header shows the version installed. The tooltip says which build is installed, or what Install takes, and when
@@ -239,6 +240,20 @@ reach its own window. It is the first button under the table. It turns on only w
 
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **RPCS3 was ended.**
+
+#### Record a game
+
+**F8** and **F9** record the game that runs to a video, with its sound. **F10** stops the recording and saves the
+video. The keys work on the KDE desktop, also while the app is closed. Every emulator manager has the same keys.
+[Recording and screenshots](recording.md) says what each key does, where the video goes and how to choose other
+keys.
+
+Start the game from Steam or with **Start game**. A game that RPCS3 opened from its own window cannot be recorded.
+
+#### Take a screenshot
+
+**F11** saves a picture of the game that runs in your **Pictures** folder. It works with or without a recording.
+[Recording and screenshots](recording.md#take-a-screenshot) has the details.
 
 ### Bazzite's volume for RPCS3
 
@@ -429,9 +444,16 @@ The KDE desktop of Bazzite is a Wayland session. RPCS3 opens its windows through
 the desktop only sees windows that go through X11 (XWayland, the X11 server within the Wayland session). A game
 window Steam cannot see has no overlay: **Shift+Tab** and the **PS button** do nothing.
 
-So when Steam starts a game on the Wayland desktop, the run wrapper has RPCS3 open its windows through XWayland
-(`QT_QPA_PLATFORM=xcb`), and Steam's overlay works as in any other game. Game Mode runs every game through X11
+So on the Wayland desktop, the run wrapper has RPCS3 open its windows through XWayland (`QT_QPA_PLATFORM=xcb`). That
+goes for every game, started from Steam or with **Start game**. A recording reads the game's picture from that
+window too. Steam's overlay then works as in any other game. A handheld's Game Mode runs every game through X11
 already.
+
+### Recording
+
+The keys run `ps5-record`, which gives them to `ps5-rpcs3-manager-record` when RPCS3 has the game. The command
+finds the game as the `EBOOT.BIN` at the end of RPCS3's command line, and its window by the class `RPCS3`.
+[Recording and screenshots](recording.md#how-it-works) has the details.
 
 ## What goes where
 
@@ -451,9 +473,13 @@ already.
 | The app's settings | `~/.config/ps5-rpcs3-manager` |
 | The app's log | `~/.local/share/ps5-rpcs3-manager/ps5-rpcs3-manager.log` |
 | What RPCS3 printed while a game ran | `~/.local/share/ps5-rpcs3-manager/emulator.log` |
+| Your recordings | Your **Videos** folder, usually `~/Videos` |
+| Your screenshots | Your **Pictures** folder, usually `~/Pictures` |
+| What `ffmpeg` said during the last recording | `~/.local/share/ps5-rpcs3-manager/recording.log` |
+| The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop`, shared by the emulator managers |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The covers found on SteamGridDB | `~/.local/share/ps5-rpcs3-manager/covers` |
-| Launchers | `~/.local/bin/ps5-rpcs3-manager`, `~/.local/bin/ps5-rpcs3-run` |
+| Launchers | `~/.local/bin/ps5-rpcs3-manager`, `~/.local/bin/ps5-rpcs3-run`, `~/.local/bin/ps5-rpcs3-manager-record` |
 
 RPCS3 can keep its drives elsewhere (its **Configuration > Virtual File System**); the app reads where they are.
 

@@ -293,7 +293,7 @@ checkout, or give it a menu entry with its `install.sh`.
   original may be moved or deleted; the portal's `--purge` removes it.
 - **Theme switcher**, on the Settings page, showing the theme; click it for the next one: the look of every app in the
   suite. **Gunmetal** (dark, cool blue-gray, the default), **Silver** (light) or **Warm** (dark warm gray with a
-  bronze accent). It is one choice for all the apps, kept in `~/.config/bazzite-console/theme`: the portal shows it at
+  bronze accent). CU Unlock keeps its own black design. It is one choice for all the apps, kept in `~/.config/bazzite-console/theme`: the portal shows it at
   once and stays open, and each app takes it the next time it starts.
 - **Wallpaper**, on the Settings page: a picture behind the portal, seen through the pills that are not active. The
   portal starts with the picture that comes with it (**Example**). Click the pill, then

@@ -41,12 +41,19 @@ if [ -n "${SDL_GAMECONTROLLER_IGNORE_DEVICES:-}${SDL_GAMECONTROLLER_IGNORE_DEVIC
     export SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28DE/0x11FF
 fi
 # On a Wayland desktop PCSX2 (a Qt program) opens its windows through Wayland when it can, and Steam on the desktop
-# only sees windows that go through X11: no overlay (Shift+Tab, the PS button) over a game it started. A game Steam
-# starts there opens its windows through XWayland, as PS5 RPCS3 Manager does for RPCS3. Game Mode is X11 already.
-if [ -n "${SteamGameId:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] &&
+# only sees windows that go through X11: no overlay (Shift+Tab, the PS button) over a game it started. The app's
+# recording reads the game's picture from its X11 window too (core's recording: a grab of the Wayland screen is
+# black). So every game there opens its windows through XWayland (owner, 02-12-2026: recording; before, only a game
+# Steam started). Game Mode is X11 already.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ] &&
    [ -z "${QT_QPA_PLATFORM:-}" ]; then
     export QT_QPA_PLATFORM=xcb
 fi
+# SDL passes on a controller's buttons only while the program's window has the focus. A window that opens over the
+# game then leaves the controller dead until the game's window is clicked (owner, 01-12-2026, while recording in
+# PS5 KytyPS5 Manager). So the emulator's SDL is told to pass them on without the focus too. A value set already
+# stands.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS:-1}"
 # The game started goes to the app's log (the View logs tab), in the app's own form, by its file's name and from where
 # (Steam sets SteamGameId); nothing else is known here. PCSX2 logs the rest of the run itself (the game, the
 # controllers, the play time), which the app reads into its log the next time it looks.

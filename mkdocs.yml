@@ -65,6 +65,7 @@ nav:
       - apps/index.md
       - App categories: apps/categories.md
       - Covers from SteamGridDB: apps/covers.md
+      - Recording and screenshots: apps/recording.md
       - Sustainable:
           - PS5 Board Test: apps/board.md
           - PS5 Core Unlock: apps/cores.md

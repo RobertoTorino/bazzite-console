@@ -65,7 +65,8 @@ def run(tmp_path):
     ppsspp.write_text('#!/bin/sh\necho "args=$*"\necho "ignore=${SDL_GAMECONTROLLER_IGNORE_DEVICES-unset}"\n'
                       'echo "except=${SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT-unset}"\n'
                       'echo "video=${SDL_VIDEODRIVER-unset}"\necho "video3=${SDL_VIDEO_DRIVER-unset}"\n'
-                      'echo "extract=${APPIMAGE_EXTRACT_AND_RUN-unset}"\n')
+                      'echo "extract=${APPIMAGE_EXTRACT_AND_RUN-unset}"\n'
+                      'echo "background=${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS-unset}"\n')
     ppsspp.chmod(0o755)
     devices = tmp_path / "devices"
     fusermount = tmp_path / "bin"
@@ -99,7 +100,7 @@ def test_started_by_steam_with_a_real_controller(run):
               SDL_GAMECONTROLLER_IGNORE_DEVICES=STEAM_LIST,
               SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x28DE/0x1205")
     assert out == {"args": f"--fullscreen --pause-menu-exit {GAME}", "ignore": "0x28DE/0x11FF", "except": "unset",
-                   "video": "unset", "video3": "unset", "extract": "unset"}
+                   "video": "unset", "video3": "unset", "extract": "unset", "background": "1"}
 
 
 def test_started_by_steam_with_only_steams_controller(run):
@@ -110,14 +111,14 @@ def test_started_by_steam_with_only_steams_controller(run):
 def test_started_outside_steam(run):
     out = run(DS4_AND_STEAM)
     assert out == {"args": "", "ignore": "unset", "except": "unset", "video": "unset", "video3": "unset",
-                   "extract": "unset"}
+                   "extract": "unset", "background": "1"}
 
 
-def test_started_by_steam_on_a_wayland_desktop(run):
+def test_started_on_a_wayland_desktop(run):
     desktop = {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0"}
     out = run(DS4_AND_STEAM, GAME, SteamGameId="3710761059", **desktop)
     assert (out["video"], out["video3"]) == ("x11", "x11")
-    assert run(DS4_AND_STEAM, GAME, **desktop)["video"] == "unset"                          # Play, outside Steam
+    assert run(DS4_AND_STEAM, GAME, **desktop)["video"] == "x11"                            # Start game: the recording
     assert run(DS4_AND_STEAM, GAME, SteamGameId="1", DISPLAY=":0")["video"] == "unset"       # X11 only
     assert run(DS4_AND_STEAM, GAME, SteamGameId="1", SDL_VIDEODRIVER="wayland",
                **desktop)["video"] == "wayland"                                             # a choice of the user's
@@ -212,3 +213,10 @@ def test_the_log_turns_over_at_1_mb(tmp_path):
     assert log.with_name("emulator.log.1").stat().st_size == 1_000_000
     assert [log.with_name(f"emulator.log.{n}").read_text() for n in (2, 3)] == ["old 1", "old 2"]
     assert " INFO new\n" in log.read_text() and len(log.read_text()) < 10_000     # a new file
+
+
+def test_the_controller_works_without_the_focus(run):
+    """The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while
+    recording); a value set stands."""
+    assert run(DS4_AND_STEAM, GAME)["background"] == "1"
+    assert run(DS4_AND_STEAM, GAME, SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="0")["background"] == "0"

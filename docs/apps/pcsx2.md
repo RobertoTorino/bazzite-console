@@ -45,6 +45,7 @@ pressing **Update Steam**.
   `~/.config/PCSX2`.
 - **fusermount** (FUSE), which Bazzite has. PCSX2 comes as an AppImage, which mounts itself with it. Without it,
   it unpacks itself to a temporary folder on every start, which takes longer.
+- A recording needs `ffmpeg`, `xwininfo` and `pactl`. Bazzite brings all three.
 
 ## Use it
 
@@ -66,7 +67,7 @@ so in a desktop notification. A game in Steam starts only while Steam is signed 
 before you start a game.
 
 Under the links to **PCSX2's release notes** and to this wiki, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Uninstall**, **Available in Steam** (how many of your games are in Steam), **BIOS Uninstall** and **Play time**: the time spent in all your games together, as PCSX2 counts it, with each game's time in the tooltip. Your games and your BIOS dump go into the app's own folder (see [Where your
-games go](#where-your-games-go)); nothing is chosen or browsed to. Below the pills are two columns. The first says in three lines where each stands (**PCSX2:**, **BIOS:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PCSX2. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
+games go](#where-your-games-go)); nothing is chosen or browsed to. Below the pills are two columns. The first says in three lines where each stands (**PCSX2:**, **BIOS:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PCSX2. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
 
 - **PCSX2**: **Not installed.** or **Installed.**, with the button to use under it. The tooltip says which release
   is installed, or what Install takes, and when a newer PCSX2 is out. When another release than the one pinned for
@@ -235,6 +236,20 @@ reach its own window. It is the first button under the table. It turns on only w
 The app asks nothing first. A game that runs ends without saving, so save in the game before you click it. The line
 under the tabs then says **PCSX2 was ended.**
 
+#### Record a game
+
+**F8** and **F9** record the game that runs to a video, with its sound. **F10** stops the recording and saves the
+video. The keys work on the KDE desktop, also while the app is closed. Every emulator manager has the same keys.
+[Recording and screenshots](recording.md) says what each key does, where the video goes and how to choose other
+keys.
+
+Start the game from Steam or with **Start game**. A game that PCSX2 opened from its own window cannot be recorded.
+
+#### Take a screenshot
+
+**F11** saves a picture of the game that runs in your **Pictures** folder. It works with or without a recording.
+[Recording and screenshots](recording.md#take-a-screenshot) has the details.
+
 ### Memory cards
 
 The **Memory cards** tab shows the memory cards in PCSX2's memory card folder (`~/.config/PCSX2/memcards`, or the
@@ -395,9 +410,16 @@ The KDE desktop of Bazzite is a Wayland session. PCSX2 (a Qt program) opens its 
 can, but Steam on the desktop only sees windows that go through X11 (XWayland, the X11 server within the Wayland
 session). A game window Steam cannot see has no overlay: **Shift+Tab** and the **PS button** do nothing.
 
-So when Steam starts a game on the Wayland desktop, the run wrapper has PCSX2 open its windows through XWayland
-(`QT_QPA_PLATFORM=xcb`), and Steam's overlay works as in any other game. Game Mode runs every game through X11
+So on the Wayland desktop, the run wrapper has PCSX2 open its windows through XWayland (`QT_QPA_PLATFORM=xcb`). That
+goes for every game, started from Steam or with **Start game**. A recording reads the game's picture from that
+window too. Steam's overlay then works as in any other game. A handheld's Game Mode runs every game through X11
 already.
+
+### Recording
+
+The keys run `ps5-record`, which gives them to `ps5-pcsx2-manager-record` when PCSX2 has the game. The command
+finds the game after `--` in PCSX2's command line, and its window by the class `pcsx2.AppImage`. [Recording and
+screenshots](recording.md#how-it-works) has the details.
 
 ## What goes where
 
@@ -413,9 +435,13 @@ already.
 | The app's settings | `~/.config/ps5-pcsx2-manager` |
 | The app's log | `~/.local/share/ps5-pcsx2-manager/ps5-pcsx2-manager.log` |
 | What PCSX2 printed while a game ran | `~/.local/share/ps5-pcsx2-manager/emulator.log` |
+| Your recordings | Your **Videos** folder, usually `~/Videos` |
+| Your screenshots | Your **Pictures** folder, usually `~/Pictures` |
+| What `ffmpeg` said during the last recording | `~/.local/share/ps5-pcsx2-manager/recording.log` |
+| The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop`, shared by the emulator managers |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The pictures found on SteamGridDB | `~/.local/share/ps5-pcsx2-manager/covers` |
-| Launchers | `~/.local/bin/ps5-pcsx2-manager`, `~/.local/bin/ps5-pcsx2-run` |
+| Launchers | `~/.local/bin/ps5-pcsx2-manager`, `~/.local/bin/ps5-pcsx2-run`, `~/.local/bin/ps5-pcsx2-manager-record` |
 
 ## License
 

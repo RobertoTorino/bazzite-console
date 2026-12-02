@@ -583,6 +583,9 @@ later. Then boot, run `sudo ./ps5-cu-unlock.sh --uninstall`, and restart to go b
 The window runs the CU test for you, step by step. You see which CUs are on, what is tested now and what comes next.
 It runs `ps5-cu-bisect.sh` and `ps5-cu-unlock.sh` itself, inside the window. No terminal opens.
 
+The window is black with silver text, and so is its share window. The theme you choose in the portal doesn't
+change them.
+
 Four boxes under the title show where you are:
 
 - **Active now** shows the CUs the GPU runs, from the last scan or from the boot service at this boot.

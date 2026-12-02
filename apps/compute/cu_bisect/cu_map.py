@@ -11,7 +11,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QGridLayout, QLabel, QSizePolicy, QWidget
 
 from .progress import ROWS
-from .theme import header_font, muted
+from .design import header_font, muted
 
 # state -> (background, word)
 CELLS = {

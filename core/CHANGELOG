@@ -1,3 +1,11 @@
+Changelog: 02-12-2026 22:22:36
+
+Added. recorder is the recording command of every emulator manager, moved from PS5 KytyPS5 Manager. Its Recorder
+takes the app's ID and name, the class of the emulator's window and a function that finds the game that runs. It
+also answers two questions without a word: running and recording. record_keys.sh gives the suite one set of keys
+for all managers. F8, F9, F10 and F11 run ps5-record, which gives a key to the manager whose emulator has the game.
+The owner asked for recording in every emulator manager on 02-12-2026, with one set of keys for all of them.
+
 Changelog: 02-12-2026 11:25:22
 
 Version 4.13.0.

@@ -47,12 +47,19 @@ if [ -n "${SDL_GAMECONTROLLER_IGNORE_DEVICES:-}${SDL_GAMECONTROLLER_IGNORE_DEVIC
     export SDL_GAMECONTROLLER_IGNORE_DEVICES=0x28DE/0x11FF
 fi
 # On a Wayland desktop Vita3K opens its windows through Wayland itself (SDL for a game alone, Qt for its own window),
-# and Steam sees only X11 windows: no overlay (Shift+Tab, the PS button) over a game it started. A game Steam starts
-# there opens its window through XWayland, as PS5 shadPS4 Manager does for shadPS4. Game Mode is X11 already.
-if [ -n "${SteamGameId:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
+# and Steam sees only X11 windows: no overlay (Shift+Tab, the PS button) over a game it started. The app's recording
+# reads the game's picture from its X11 window too (core's recording: a grab of the Wayland screen is black). So every
+# game there opens its window through XWayland (owner, 02-12-2026: recording; before, only a game Steam started).
+# Game Mode is X11 already.
+if [ -n "${WAYLAND_DISPLAY:-}" ] && [ -n "${DISPLAY:-}" ]; then
     [ -n "${SDL_VIDEO_DRIVER:-}" ] || export SDL_VIDEO_DRIVER=x11
     [ -n "${QT_QPA_PLATFORM:-}" ] || export QT_QPA_PLATFORM=xcb
 fi
+# SDL passes on a controller's buttons only while the program's window has the focus. A window that opens over the
+# game then leaves the controller dead until the game's window is clicked (owner, 01-12-2026, while recording in
+# PS5 KytyPS5 Manager). So the emulator's SDL is told to pass them on without the focus too. A value set already
+# stands.
+export SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS:-1}"
 # What Vita3K prints goes to the app's emulator log (owner, 26-11-2026), which the View logs tab shows beside the
 # app's own, with what the game ran with and how it ended (owner, 28-11-2026): core's gamelog.sh, bundled with the
 # app (in the checkout, core's own).

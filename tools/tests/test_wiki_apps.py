@@ -13,7 +13,7 @@ APPS = tomllib.loads((SUITE / "portal" / "apps.toml").read_text(encoding="utf-8"
 _LINK = re.compile(r"\]\((?:apps/)?([a-z0-9]+)\.md\)")
 CATEGORIES = ("sustainable", "graphics", "system", "management", "gaming")     # the navigation's headers, in the portal's order
 # The pages of docs/apps/ that are no app's chapter: the overviews, and a category without an app ("Coming soon.").
-OTHER = {"index", "categories", "covers"} | {c for c in CATEGORIES if all(app["category"] != c for app in APPS.values())}
+OTHER = {"index", "categories", "covers", "recording"} | {c for c in CATEGORIES if all(app["category"] != c for app in APPS.values())}
 
 
 def test_every_app_has_a_chapter_and_no_chapter_is_left_over():

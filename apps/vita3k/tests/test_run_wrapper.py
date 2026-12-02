@@ -41,7 +41,8 @@ H: Handlers=event14 js1
 STEAM_ONLY = DS4_AND_STEAM.split("\n\n")[-1]
 STEAM_LIST = "0x054C/0x09CC"
 GAME = ("--frontend", "sdl", "-r", "PCSB00245")
-UNSET = {"ignore": "unset", "except": "unset", "sdl": "unset", "qpa": "unset", "extract": "unset", "updates": "1"}
+UNSET = {"ignore": "unset", "except": "unset", "sdl": "unset", "qpa": "unset", "extract": "unset", "updates": "1",
+         "background": "1"}
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="a bash script for Linux")
 
@@ -63,7 +64,8 @@ def run(tmp_path):
                       'echo "except=${SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT-unset}"\n'
                       'echo "sdl=${SDL_VIDEO_DRIVER-unset}"\necho "qpa=${QT_QPA_PLATFORM-unset}"\n'
                       'echo "extract=${APPIMAGE_EXTRACT_AND_RUN-unset}"\n'
-                      'echo "updates=${DISABLE_AUTO_UPDATES-unset}"\n')
+                      'echo "updates=${DISABLE_AUTO_UPDATES-unset}"\n'
+                      'echo "background=${SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS-unset}"\n')
     vita3k.chmod(0o755)
     devices = tmp_path / "devices"
     fusermount = tmp_path / "bin"
@@ -107,12 +109,12 @@ def test_started_outside_steam(run):
     assert run(DS4_AND_STEAM) == {**UNSET, "args": ""}                  # the self-updater is off all the same
 
 
-def test_started_by_steam_on_a_wayland_desktop(run):
+def test_started_on_a_wayland_desktop(run):
     desktop = {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0"}
     out = run(DS4_AND_STEAM, *GAME, SteamGameId="3710761059", **desktop)
     assert (out["sdl"], out["qpa"]) == ("x11", "xcb")
-    out = run(DS4_AND_STEAM, *GAME, **desktop)                                              # Play, outside Steam
-    assert (out["sdl"], out["qpa"]) == ("unset", "unset")
+    out = run(DS4_AND_STEAM, *GAME, **desktop)                                  # Start game: the recording
+    assert (out["sdl"], out["qpa"]) == ("x11", "xcb")
     out = run(DS4_AND_STEAM, *GAME, SteamGameId="1", DISPLAY=":0")                          # X11 only
     assert (out["sdl"], out["qpa"]) == ("unset", "unset")
     out = run(DS4_AND_STEAM, *GAME, SteamGameId="1", SDL_VIDEO_DRIVER="wayland", QT_QPA_PLATFORM="wayland",
@@ -197,3 +199,10 @@ def test_the_log_turns_over_at_1_mb(tmp_path):
     assert log.with_name("emulator.log.1").stat().st_size == 1_000_000
     assert [log.with_name(f"emulator.log.{n}").read_text() for n in (2, 3)] == ["old 1", "old 2"]
     assert " INFO new\n" in log.read_text() and len(log.read_text()) < 10_000     # a new file
+
+
+def test_the_controller_works_without_the_focus(run):
+    """The emulator's SDL passes the controller on while another window has the focus (owner, 01-12-2026, while
+    recording); a value set stands."""
+    assert run(DS4_AND_STEAM, *GAME)["background"] == "1"
+    assert run(DS4_AND_STEAM, *GAME, SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS="0")["background"] == "0"

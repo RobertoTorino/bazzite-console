@@ -116,7 +116,8 @@ def test_before_installing(qapp, folders):
     # Two columns under the pills: the states, each name with a colon, and the installed version beside them
     names = [w.text() for w in window.centralWidget().findChildren(QLabel)
              if w.text().endswith(":") and w.styleSheet() == "font-weight:700;"]
-    assert names == ["RPCS3:", "Firmware:", "Disc games:", "PKG games:", "RPCN:", "Installed version:"]
+    assert names == ["RPCS3:", "Firmware:", "Disc games:", "PKG games:", "RPCN:", "Installed version:", "Recording:",
+                     "Screenshot:"]
     assert window.version_state.text() == "—"
     for name in ("play_button", "firmware_box", "refresh_button", "install_button", "remove_button",
                  "firmware_button", "folder_button", "forget_button", "forget_pill", "folders_state",
@@ -768,6 +769,9 @@ def test_the_blueprint_layout(qapp, folders):
     assert window.intro.styleSheet() == window.refresh_pill.caption.styleSheet() == style.CAPTION
     assert f"href='{emulator.RELEASE_PAGE}'" in window.intro.text() and "text-decoration:none" in window.intro.text()
     assert style.BLUE not in window.intro.text() and window.intro.openExternalLinks()
+    assert [label.text() for label in window.record_keys] == [
+        "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
+    assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
     window.close()
 
 
