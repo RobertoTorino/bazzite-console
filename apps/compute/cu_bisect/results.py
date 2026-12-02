@@ -3,8 +3,8 @@
 """The test's results as one file, to share and to load back (owner, 27-11-2026 and 29-11-2026): after a fresh
 install the window then needs no new test, only Install and a restart. The file is one plain JSON text file with the
 board's name, every result file's text under its name, and the sha256 of all that. Its name carries the board's
-computer name, as ps5-cu-unlock-results-ps5-1.json. The files tied to one boot stay out (BOOT_FILES). Loading
-checks the sha256 before it writes a file (owner, 29-11-2026). No Qt here."""
+computer name, as ps5-cu-unlock-results-ps5-1.json. The files tied to one boot and the logs stay out (BOOT_FILES,
+owner, 02-12-2026). Loading checks the sha256 before it writes a file (owner, 29-11-2026). No Qt here."""
 
 from __future__ import annotations
 
@@ -32,19 +32,15 @@ def file_name() -> str:
 
 
 def shared_files(folder: Path | None = None) -> list[tuple[str, Path]]:
-    """(name in the file, path) of every result: the folder's own files and the logs. Other folders and the boot's
-    files stay out."""
+    """(name in the file, path) of every result: the folder's own files. The logs, other folders and the boot's
+    files stay out (owner, 02-12-2026: only the results)."""
     folder = folder or progress.state_dir()
-    out = []
-    for sub, prefix in ((folder, ""), (folder / "logs", "logs/")):
-        try:
-            entries = sorted(sub.iterdir())
-        except OSError:
-            continue
-        for path in entries:
-            if path.is_file() and not path.is_symlink() and not (prefix == "" and path.name in BOOT_FILES):
-                out.append((prefix + path.name, path))
-    return out
+    try:
+        entries = sorted(folder.iterdir())
+    except OSError:
+        return []
+    return [(path.name, path) for path in entries
+            if path.is_file() and not path.is_symlink() and path.name not in BOOT_FILES]
 
 
 def has_results(folder: Path | None = None) -> bool:
@@ -80,7 +76,7 @@ def pack(folder: Path | None = None, out_dir: Path | None = None) -> Path:
 
 
 def _plain(name: str) -> bool:
-    """Only the names pack writes: a file name, or logs/ and a file name."""
+    """Only the names pack writes: a file name, or logs/ and a file name in a file shared before 02-12-2026."""
     parts = name.split("/")
     if len(parts) == 2 and parts[0] == "logs":
         parts = parts[1:]

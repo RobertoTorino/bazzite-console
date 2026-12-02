@@ -1,3 +1,9 @@
+Changelog: 02-12-2026 21:24:56
+
+Fixed. tools/ci_state.py now finds a CI run that GitHub's search by commit misses. In the BC250 Bazzite Suite, the
+release workflow stopped twice at "none" on a commit whose CI had passed. When that search finds none, ci_state.py
+reads the newest runs of the workflow and matches the commit itself. The wiki's Releases page says so.
+
 Changelog: 02-12-2026 19:01:42
 
 Added. PS5 PlayStation Quiz (apps/quiz) is a new app in Gaming, with the quiz and the scores that were in PS5

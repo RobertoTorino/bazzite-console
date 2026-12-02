@@ -594,12 +594,13 @@ The info symbol says what the app does. The round symbol at the right end of the
 the boot unlock again.
 
 The share symbol beside it shares the test's results as one file. It stays gray until there are results. A click opens
-KDE's share list, with ways such as Google Drive, email or KDE Connect. When the system has no share list, the folder
-with the file opens. Send the file from there. The window writes the file in `~/.cache/ps5-cu-bisect/share/`.
+KDE's share list, with ways such as Google Drive, email or KDE Connect. **Google Drive** opens Google Drive in the
+browser. Upload and share the file there. When the system has no share list, the folder with the file opens. Send the
+file from there. The window writes the file in `~/.cache/ps5-cu-bisect/share/`.
 
-The file is `ps5-cu-unlock-results-<computer name>.json`, for example `ps5-cu-unlock-results-ps5-1.json`. The whole
-file is plain text. It holds every result file and log, and one sha256 of them all. The files tied to one boot stay
-out.
+The file is `ps5-cu-unlock-results-<computer name>.json`, for example `ps5-cu-unlock-results-ps5-1.json`. The whole file
+is plain text. It holds every result file and one sha256 of them all. The logs and the files tied to one boot stay out.
+A file shared earlier with its logs still loads.
 
 After a fresh install, step 1 has a **Load** pill while there are no results. It loads such a file back. A question
 names the file and this board's computer name. Results are only valid on the board that ran the test. Load only this

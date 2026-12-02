@@ -1,3 +1,10 @@
+Changelog: 02-12-2026 20:50:21
+
+Fixed. A row in the Share window no longer loses its background and text under the mouse. The window now fits its
+text and buttons. **Google Drive** opens Google Drive in the browser, where you upload and share the file. The list
+leaves out KDE's own Google Drive upload. The shared file holds only the results, without the logs. A file shared
+earlier with its logs still loads.
+
 Changelog: 30-11-2026 15:06:54
 
 Release 1.4.2.

@@ -10,6 +10,9 @@ Prints the state (passed, failed, running, none) and the runs. Exit status: 0 pa
 no run yet (after waiting --wait minutes, default 0), 3 GitHub not reachable. When no run has appeared after
 NONE_GRACE_S of waiting, the answer is "none" at once, with the reason, rather than after the whole wait. Signs in
 with GH_TOKEN, GITHUB_TOKEN or the gh login when there is one (60 requests an hour without, 5,000 with).
+GitHub's search by commit can miss a run for a while after it started (owner, 02-12-2026: two releases stopped
+at "none" on a commit whose CI had passed minutes before). When it finds none, the workflow's newest runs are read
+and matched to the commit here.
 PS5_CI_STATE answers instead of GitHub (passed, failed, running, none): for tests.
 
 With --release-commit (the release workflow): when the commit only writes a release (tools/release_commit.py:
@@ -32,6 +35,7 @@ import urllib.request
 
 REPO = "RobertoTorino/bazzite-console"
 RUNS_URL = "https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?head_sha={sha}&per_page=50"
+RECENT_URL = "https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?per_page=100"
 WORKFLOW = "ci.yml"                     # the checks on every push
 OK = ("success", "skipped", "neutral")
 POLL_S = 30
@@ -71,10 +75,16 @@ def fetch_runs(sha: str, workflow: str = WORKFLOW) -> list[dict]:
     signed = token()
     if signed:
         headers["Authorization"] = f"Bearer {signed}"
-    request = urllib.request.Request(RUNS_URL.format(repo=repo_slug(), workflow=workflow, sha=sha), headers=headers)
-    with urllib.request.urlopen(request, timeout=20) as response:
-        data = json.load(response)
-    return [r for r in data.get("workflow_runs", []) if isinstance(r, dict)]
+
+    def ask(url: str) -> list[dict]:
+        request = urllib.request.Request(url.format(repo=repo_slug(), workflow=workflow, sha=sha), headers=headers)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            data = json.load(response)
+        return [r for r in data.get("workflow_runs", []) if isinstance(r, dict)]
+    runs = ask(RUNS_URL)
+    if not runs:                            # the search by commit can lag: the newest runs, matched here
+        runs = [r for r in ask(RECENT_URL) if r.get("head_sha") == sha]
+    return runs
 
 
 def state(runs: list[dict]) -> str:

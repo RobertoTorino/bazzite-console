@@ -20,66 +20,124 @@ from . import APP_NAME
 from .results import MIME
 
 WIDGET_ID = "ps5-cores-bisect-share"
+DRIVE_PLUGIN = "purpose_gdrive"                 # Google Drive in KDE's share list (kio-gdrive)
+DRIVE_URL = "https://drive.google.com/drive/my-drive"
 
 MAIN_QML = """\
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Written by {app} each time it shares a file.
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.plasmoid
 import org.kde.purpose as Purpose
 
 PlasmoidItem {{
-    // As high as its rows, with a margin between them and the window's edge (owner, 29-11-2026).
-    fullRepresentation: ColumnLayout {{
+    // As high and as wide as its rows, with a margin between them and the window's edge (owner, 29-11-2026 and
+    // 02-12-2026). An opaque background and Plasma's own buttons: the desktop style's buttons lost their background
+    // and text under the mouse in plasmawindowed (owner, 02-12-2026).
+    fullRepresentation: Rectangle {{
         id: page
-        spacing: 12
-        // plasmawindowed opens the window at 500 x 500 whatever the widget asks, so its height is held here.
-        Binding {{
-            target: page.Window.window
-            when: page.Window.window !== null && page.implicitHeight > 0
-            property: "minimumHeight"
-            value: Math.ceil(page.implicitHeight)
-        }}
-        Binding {{
-            target: page.Window.window
-            when: page.Window.window !== null && page.implicitHeight > 0
-            property: "maximumHeight"
-            value: Math.ceil(page.implicitHeight)
-        }}
-        Label {{
-            Layout.fillWidth: true
-            Layout.topMargin: 16
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            wrapMode: Text.Wrap
-            text: {heading}
-        }}
-        Purpose.AlternativesView {{
-            Layout.fillWidth: true
-            Layout.preferredHeight: implicitHeight
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            Layout.bottomMargin: 16
-            pluginType: "Export"
-            inputData: {{ "urls": [{url}], "mimeType": {mime} }}
-            onFinished: (output, error, message) => {{
-                if (error === 0)
-                    page.Window.window.close()
-                else
-                    status.text = message
+        property real rows: 0                           // the widest row: its name, a gap and its button
+        readonly property int wide: Math.ceil(Math.max(heading.implicitWidth, rows,
+                                                       list.currentItem ? list.currentItem.implicitWidth : 0) + 32)
+        readonly property int high: Math.ceil(column.implicitHeight + 32)
+        implicitWidth: wide
+        implicitHeight: high
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
+        color: Kirigami.Theme.backgroundColor
+        // A name and its Use button.
+        component ShareRow: RowLayout {{
+            property alias name: name.text
+            signal used()
+            width: list.width
+            height: implicitHeight + 8                          // a small gap between the buttons
+            spacing: 24
+            Component.onCompleted: page.rows = Math.max(page.rows, name.implicitWidth + spacing
+                                                         + use.Layout.preferredWidth)
+            PlasmaComponents.Label {{
+                id: name
+                Layout.fillWidth: true
+            }}
+            PlasmaComponents.Button {{
+                id: use
+                Layout.preferredWidth: Math.max(implicitWidth, Kirigami.Units.gridUnit * 5)
+                text: "Use"
+                onClicked: parent.used()
             }}
         }}
-        Label {{
-            id: status
-            Layout.fillWidth: true
-            Layout.leftMargin: 16
-            Layout.rightMargin: 16
-            Layout.bottomMargin: 16
-            visible: text !== ""
-            wrapMode: Text.Wrap
-            color: "#e05050"
+        // plasmawindowed opens the window at 500 x 500 whatever the widget asks, so its size is held here.
+        Binding {{
+            target: page.Window.window
+            when: page.Window.window !== null && page.rows > 0
+            property: "minimumWidth"
+            value: page.wide
+        }}
+        Binding {{
+            target: page.Window.window
+            when: page.Window.window !== null && page.rows > 0
+            property: "maximumWidth"
+            value: page.wide
+        }}
+        Binding {{
+            target: page.Window.window
+            when: page.Window.window !== null && column.implicitHeight > 0
+            property: "minimumHeight"
+            value: page.high
+        }}
+        Binding {{
+            target: page.Window.window
+            when: page.Window.window !== null && column.implicitHeight > 0
+            property: "maximumHeight"
+            value: page.high
+        }}
+        ColumnLayout {{
+            id: column
+            anchors.fill: parent
+            anchors.margins: 16
+            spacing: 12
+            PlasmaComponents.Label {{
+                id: heading
+                text: {heading}
+            }}
+            Purpose.AlternativesView {{
+                id: list
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                pluginType: "Export"
+                inputData: {{ "urls": [{url}], "mimeType": {mime} }}
+                // Google Drive opens in the browser, where the file is uploaded and shared. KDE's own Google
+                // Drive upload stays out (owner, 02-12-2026). Save as stays out, as Purpose leaves it out itself.
+                disabledPlugins: ["saveasplugin", {drive}]
+                header: ShareRow {{
+                    name: "Google Drive"
+                    onUsed: {{
+                        Qt.openUrlExternally({drive_url})
+                        page.Window.window.close()
+                    }}
+                }}
+                delegate: ShareRow {{
+                    required property string display
+                    required property int index
+                    name: display
+                    onUsed: list.createJob(index)
+                }}
+                onFinished: (output, error, message) => {{
+                    if (error === 0)
+                        page.Window.window.close()
+                    else
+                        status.text = message
+                }}
+            }}
+            PlasmaComponents.Label {{
+                id: status
+                Layout.fillWidth: true
+                visible: text !== ""
+                wrapMode: Text.Wrap
+                color: Kirigami.Theme.negativeTextColor
+            }}
         }}
     }}
 }}
@@ -115,7 +173,7 @@ def write_widget(file: Path, root: Path) -> Path:
     (package / "metadata.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
     (package / "contents" / "ui" / "main.qml").write_text(MAIN_QML.format(
         app=APP_NAME, heading=json.dumps(f"Share {file.name} with:"), url=json.dumps(file.as_uri()),
-        mime=json.dumps(MIME)))
+        mime=json.dumps(MIME), drive=json.dumps(DRIVE_PLUGIN), drive_url=json.dumps(DRIVE_URL)))
     return root
 
 

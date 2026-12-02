@@ -289,14 +289,16 @@ A release is built and published by the release workflow (**Release**, `release.
 by **Start new release** (or `gh workflow run`, above), or by a tag pushed by hand. Every push and pull request
 starts **CI** (`ci.yml`); on the Actions page each run is titled with the push's commit message.
 
-A release builds only a commit CI passed (`tools/ci_state.py`). The release commit is the exception that saves a
-second CI run on the same code: when it changes nothing but what a release writes (`tools/release_commit.py`:
-`VERSION` files and their copies, `Release x.y.z.` and `Version x.y.z.` entries on top of the CHANGELOGs, the `tag`
-and `sha256` lines of `apps.toml`), the CI that passed on its parent, the commit you pushed before Start new
-release, counts for it (`ci_state.py --release-commit`). Any other change in it, a line of code or a file added,
-and the release waits for CI on the release commit itself, as does a commit whose parent CI failed on: the release
-commit may fix what failed there, such as a version CI wanted bumped, so its own CI decides. CI still runs on the
-release commit; nothing waits for it.
+A release builds only a commit CI passed (`tools/ci_state.py`). GitHub's search by commit can miss a new CI run for
+a while. When it finds none, `ci_state.py` reads the newest CI runs and picks the commit's run itself.
+
+The release commit is the exception that saves a second CI run on the same code: when it changes nothing but what a
+release writes (`tools/release_commit.py`: `VERSION` files and their copies, `Release x.y.z.` and `Version x.y.z.`
+entries on top of the CHANGELOGs, the `tag` and `sha256` lines of `apps.toml`), the CI that passed on its parent,
+the commit you pushed before Start new release, counts for it (`ci_state.py --release-commit`). Any other change in
+it, a line of code or a file added, and the release waits for CI on the release commit itself, as does a commit
+whose parent CI failed on: the release commit may fix what failed there, such as a version CI wanted bumped, so its
+own CI decides. CI still runs on the release commit; nothing waits for it.
 
 The portal's part downloads the checksums of the app releases the run just made. GitHub can miss a release
 for a short while after it was made. The run then tries again every 10 seconds for a minute. After that it

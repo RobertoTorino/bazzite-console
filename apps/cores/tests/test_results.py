@@ -36,25 +36,33 @@ def rewrite(path, change, sha=True):
 def test_round_trip(tmp_path, monkeypatch):
     monkeypatch.setattr(results, "board_name", lambda: "ps5-1")
     folder = make_results(tmp_path / "a")
-    (folder / "logs" / "odd.log").write_bytes(b"\xff\xfe not utf-8\n")
+    (folder / "odd").write_bytes(b"\xff\xfe not utf-8\n")
     path = results.pack(folder, tmp_path / "out")
     assert path.name == "ps5-core-unlock-results-ps5-1.json"
     body = json.loads(path.read_text())
     assert body["board"] == "ps5-1"
-    assert sorted(body["files"]) == ["config", "logs/odd.log", "logs/r1-control.log", "runs.tsv",
-                                     "tools-wizard"]
+    assert sorted(body["files"]) == ["config", "odd", "runs.tsv", "tools-wizard"]
     assert body["files"]["config"].startswith("BASE_CORES=0 1 2 4 5 6\n")
     target = tmp_path / "b"
-    assert results.unpack(path, target) == 5
+    assert results.unpack(path, target) == 4
     assert (target / "runs.tsv").read_text().endswith("PASS\n")
-    assert (target / "logs" / "r1-control.log").read_text() == "passed\n"
-    assert (target / "logs" / "odd.log").read_bytes() == b"\xff\xfe not utf-8\n"
+    assert (target / "odd").read_bytes() == b"\xff\xfe not utf-8\n"
     assert progress.load(target).new_cores == [3, 7]
+
+
+def test_older_file_with_logs_loads(tmp_path):
+    """A file shared before 02-12-2026 also holds the logs. It still loads, logs included."""
+    path = results.pack(make_results(tmp_path / "a"), tmp_path / "out")
+    rewrite(path, lambda body: body["files"].update({"logs/r1-control.log": "passed\n"}))
+    target = tmp_path / "b"
+    assert results.unpack(path, target) == 4
+    assert (target / "logs" / "r1-control.log").read_text() == "passed\n"
 
 
 def test_boot_files_and_folders_stay_out(tmp_path):
     names = [name for name, _ in results.shared_files(make_results(tmp_path / "a"))]
     assert not set(names) & results.BOOT_FILES
+    assert not [name for name in names if name.startswith("logs")]           # only the results (owner, 02-12-2026)
     assert "mprime/results.txt" not in names
     assert not results.has_results(tmp_path / "empty")
 
@@ -103,4 +111,7 @@ def test_share_widget(tmp_path):
     assert qml.startswith("// SPDX-License-Identifier: GPL-3.0-or-later")
     assert f'"urls": ["{file.as_uri()}"]' in qml
     assert '"mimeType": "application/json"' in qml
+    # Google Drive opens in the browser, without KDE's own upload (owner, 02-12-2026).
+    assert f'Qt.openUrlExternally("{share.DRIVE_URL}")' in qml
+    assert f'disabledPlugins: ["saveasplugin", "{share.DRIVE_PLUGIN}"]' in qml
     assert share.WIDGET_ID in (package / "metadata.json").read_text()

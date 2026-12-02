@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -128,3 +129,40 @@ def test_a_release_commit_is_answered_by_its_work_commit(monkeypatch, capsys):
                         lambda sha, wait, workflow: calls.append((sha, wait, workflow)) or 0)
     assert ci_state.main(["--workflow", "ci-nexus.yml", "--release-commit", "--wait", "75", "rel4567"]) == 0
     assert calls == [("rel4567", 75.0, "ci-nexus.yml")]
+
+
+def test_a_run_the_search_by_commit_misses_is_found_among_the_newest(monkeypatch):
+    """GitHub's search by commit can miss a run for a while (owner, 02-12-2026: two releases stopped at "none"):
+    when it finds none, the workflow's newest runs are matched to the commit; when it finds some, nothing more."""
+    monkeypatch.setattr(ci_state, "token", lambda: "")
+    monkeypatch.setattr(ci_state, "repo_slug", lambda: "o/r")
+    answers, asked = {}, []
+
+    class Response:
+        def __init__(self, url):
+            self.data = answers[url]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self, *args):
+            return self.data
+
+    def urlopen(request, timeout):
+        asked.append(request.full_url)
+        return Response(request.full_url)
+    monkeypatch.setattr(ci_state.urllib.request, "urlopen", urlopen)
+    by_sha = ci_state.RUNS_URL.format(repo="o/r", workflow="ci.yml", sha="abc1234")
+    newest = ci_state.RECENT_URL.format(repo="o/r", workflow="ci.yml", sha="abc1234")
+    mine, other = dict(run(), head_sha="abc1234"), dict(run(conclusion="failure"), head_sha="def5678")
+    answers[by_sha] = b'{"workflow_runs": []}'
+    answers[newest] = ('{"workflow_runs": [%s, %s]}' % (json.dumps(other), json.dumps(mine))).encode()
+    assert ci_state.fetch_runs("abc1234") == [mine] and asked == [by_sha, newest]
+    answers[newest] = ('{"workflow_runs": [%s]}' % json.dumps(other)).encode()
+    assert ci_state.fetch_runs("abc1234") == []
+    asked.clear()
+    answers[by_sha] = ('{"workflow_runs": [%s]}' % json.dumps(mine)).encode()
+    assert ci_state.fetch_runs("abc1234") == [mine] and asked == [by_sha]
