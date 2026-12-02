@@ -1,3 +1,12 @@
+Changelog: 02-12-2026 10:42:17
+
+Added. The recording module records a game's X11 window and the default sound output to a video with ffmpeg. The
+processor encodes the video, so the recording takes no video memory. A state file lets another program stop it. A
+recording that the system ended is copied into a file with its length, and a desktop notification says it was cut
+off. recording.screenshot saves one picture of the window as a PNG file. The module comes from BC250 Bazzite
+Suite's core, where it was tried on a BC-250 on 01-12-2026. The owner asked for it in PS5 KytyPS5 Manager on
+02-12-2026.
+
 Changelog: 29-11-2026 18:13:20
 
 Version 4.12.0.

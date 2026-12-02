@@ -12,6 +12,8 @@ things for you:
 - It checks whether the board has the memory settings the emulator asks for.
 - It finds the games in your game folders.
 - It adds them to Steam.
+- It records a game to a video, with its sound, on a key.
+- It saves a screenshot of a game on a key.
 
 A game then starts from Steam like any other. KytyPS5-Native decides whether a game runs, and how well.
 
@@ -27,6 +29,8 @@ option that you install yourself, see [The GPU helper](#the-gpu-helper).
 - **Steam**, started at least once.
 - About 110 MB for KytyPS5-Native itself. The download is about 41 MB.
 - **The memory settings the emulator asks for**, see [Board settings](#board-settings).
+- A recording needs `ffmpeg`, `xwininfo` and `pactl`. Bazzite brings all three.
+- A screenshot needs `ffmpeg` and `xwininfo`.
 
 ## Using it
 
@@ -51,15 +55,17 @@ A game started from Steam reads the controller that is connected when it starts.
 start a game, or wake it. A game in Steam starts only while Steam is signed in.
 
 Under the header are links to **KytyPS5-Native's release notes** and to this wiki. Below them is a second row of
-four pills:
+five pills:
 
+- **Games Install**, which is off
 - **Games Uninstall**
 - **Available in Steam**, how many of your games are in Steam
 - **Board settings**, **Ok** or how many settings differ
 - **GPU helper**, **Install** or **Uninstall**
 
 Under the pills, four lines give the state of KytyPS5-Native, the board, the game folders and the GPU helper. The
-installed version is beside them.
+installed version is beside them. Under it, **Recording** and **Screenshot** name the keys of
+[Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only.
 
 ### Install KytyPS5-Native
 
@@ -95,7 +101,8 @@ with `--delete-if-present=` in place of `--append-if-missing=`.
 ### Where your games go
 
 Put your games in `~/Games/PS5`, each in a folder of its own. The app makes that folder when it opens. A USB drive
-or an SD card with a `Games/PS5` folder is checked too. The app looks up to five folders deep.
+or an SD card with a `Games/PS5` folder is checked too. The app looks up to five folders deep. **Games Install** is
+off, because KytyPS5-Native has no installer for a game.
 
 ### Your games
 
@@ -136,6 +143,67 @@ in Steam first. Steam starts first when it does not run.
 #### Quit a game
 
 **Exit KytyPS5** ends the emulator at once, with no question. A game that is running ends without saving.
+
+#### Record a game
+
+Three keys record the game that runs to a video, with its sound. They work on the KDE desktop, also while the app
+is closed. An open app window takes memory that the game needs. Close it before you play.
+
+| Key | What it does |
+|---|---|
+| **F8** | Starts a recording at 30 frames a second |
+| **F9** | Starts a recording at 60 frames a second |
+| **F10** | Stops the recording and saves the video |
+
+A desktop notification says that the recording started, and where the video was saved. **Recording** under the
+installed version names the keys. It shows on the KDE desktop only.
+
+The video goes to your **Videos** folder. Its name is the game's title, the date and the time, such as
+`ASTRO's PLAYROOM 01-12-2026 01.41.07.mkv`. Each recording gets a file of its own.
+
+Keep these things in mind:
+
+- The video shows the game's window, at the window's size. So it is 1280x720 for a game in that window.
+- The mouse pointer is never in the video.
+- The sound is everything the board plays, so another program's sound is in the video too.
+- The recording stops by itself when the game ends.
+- A recording at 60 frames a second takes about twice the processor time.
+- A game started before this version of the app was installed cannot be recorded. End it and start it again.
+- The three keys then belong to the recording on the whole desktop. Another program no longer gets them.
+- When memory runs out, the system ends the recording before the game. A notification says that the recording was
+  cut off. The video up to that moment is kept.
+
+To choose other keys, open KDE's **System Settings**, then **Keyboard**, then **Shortcuts**. Look for
+**PS5 KytyPS5 Manager**. An update of the app keeps your keys. The keys do not work in Game Mode or on another
+desktop than KDE. The commands in [Recording](#recording) work there too.
+
+Recording takes no video memory, so the game keeps all of it. It takes processor time and some memory instead, see
+[Recording](#recording).
+
+#### Take a screenshot
+
+**F11** saves a picture of the game that runs. It works on the KDE desktop, with or without a recording, also while
+the app is closed. A desktop notification says where the picture was saved. **Screenshot** under the installed
+version names the key.
+
+The picture goes to your **Pictures** folder as a PNG file. Its name is the game's title, the date and the time,
+such as `ASTRO's PLAYROOM 01-12-2026 01.41.07.png`.
+
+Keep these things in mind:
+
+- The picture shows the game's window, at the window's size.
+- The mouse pointer is never in the picture.
+- The key then belongs to the screenshot on the whole desktop. Another program no longer gets F11.
+- The desktop's own screenshot program takes much more memory. On the BC-250 it started beside TEKKEN 8 during a
+  recording. The BC-250 ran out of memory 39 seconds later, and the system ended the recording.
+
+You choose another key in the same way as for the recording keys.
+
+#### The controller and other windows
+
+The controller keeps working in the game while another window has the focus. The run wrapper sets
+`SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` for the emulator. The keyboard still goes to the window that has the
+focus. Click the game's window to give it the keyboard again.
 
 ### KytyPS5 settings
 
@@ -281,8 +349,59 @@ start KytyPS5-Native. A window says which game is missing and what to do.
 
 ### Steam's overlay on the desktop
 
-When Steam starts a game on the Wayland desktop, the run wrapper has the emulator open its window through XWayland
-(`SDL_VIDEO_DRIVER=x11`). Steam on the desktop only sees windows that go through X11.
+On the Wayland desktop, the run wrapper has the emulator open its window through XWayland
+(`SDL_VIDEO_DRIVER=x11`). That goes for every game, started from Steam or with **Start game**. Steam on the desktop
+only sees windows that go through X11. A recording reads the game's picture from that window too.
+
+### Recording
+
+On the BC-250, KytyPS5-Native uses almost all the video memory. So the recording must not take any.
+The keys run this command:
+
+```bash
+ps5-kytyps5-record start      # record the game that runs, at 30 frames a second (F8)
+ps5-kytyps5-record start 60   # the same at 60 frames a second (F9)
+ps5-kytyps5-record stop       # stop and save the video (F10)
+ps5-kytyps5-record screenshot # save a picture of the game that runs (F11)
+```
+
+It starts `ffmpeg` in this way:
+
+- It reads the picture from the game's X11 window (`x11grab`), which it finds by its ID with `xwininfo`.
+- It encodes the video on the processor (`libx264`, preset `ultrafast`), with four threads.
+- It encodes at quality 18 (`-crf 18`). A lower number gives a sharper and larger video.
+- It writes the colors as BT.709 and labels the video with that, so a player shows the game's colors.
+- It takes the sound from the default sound output's monitor, through `pactl`.
+- It writes a Matroska file (`.mkv`), which stays playable when the recording is cut off.
+
+On the BC-250 with ASTRO's PLAYROOM, the video memory in use stayed the same during a recording. The game kept 60
+frames a second. The figures for `ffmpeg` were these:
+
+| Game window | Frames a second | Memory | Processor |
+|---|---|---|---|
+| 1280x720 | 30 | about 90 MB | about a third of one core |
+| 1280x720 | 60 | about 127 MB | about 0.56 core |
+| 1920x1080 | 30 | about 175 MB | about two thirds of one core |
+| 1920x1080 | 60 | about 181 MB | about 1.2 cores |
+
+These figures were measured at quality 23. At that quality, a video of TEKKEN 8 in a 1280x720 window took about
+104 MB a minute at 30 frames a second, and about 169 MB at 60. Quality 18 gives larger files.
+
+The recording runs by itself, with a small shell beside `ffmpeg`. The shell stops `ffmpeg` when the game ends. When
+memory runs out, the system ends `ffmpeg` before the game. What `ffmpeg` said during the last recording is in
+`~/.local/share/ps5-kytyps5/recording.log`. The app's log has a line for each start and stop.
+
+A video that was cut off so has no length in it. A video editor then warns that the file has no valid duration.
+The shell copies such a video into a new file with `ffmpeg`, without encoding it again. The copy has its length and
+takes the video's place. On the BC-250 that took 0.3 seconds for a video of 70 MB.
+
+A screenshot is one frame that `ffmpeg` reads from the same window, saved as a PNG file. On the BC-250 it took
+under a second and about 80 MB of memory for that moment.
+
+Without `pactl` or a default sound output, the video has no sound. The notification says so.
+
+The installer gives the keys to KDE. It writes four hidden menu entries, one for each command, and registers each
+with KDE's shortcut service. A key that another shortcut already has is left alone, and the installer says so.
 
 ## What goes where
 
@@ -295,10 +414,14 @@ When Steam starts a game on the Wayland desktop, the run wrapper has the emulato
 | KytyPS5-Native's settings | `~/.config/Kyty`, the emulator's own folder |
 | The app's log | `~/.local/share/ps5-kytyps5/ps5-kytyps5.log` |
 | What KytyPS5-Native printed while a game ran | `~/.local/share/ps5-kytyps5/emulator.log` |
+| Your recordings | Your **Videos** folder, usually `~/Videos` |
+| Your screenshots | Your **Pictures** folder, usually `~/Pictures` |
+| What `ffmpeg` said during the last recording | `~/.local/share/ps5-kytyps5/recording.log` |
 | The app's settings | `~/.config/ps5-kytyps5` |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The covers found on SteamGridDB | `~/.local/share/ps5-kytyps5/covers` |
-| Launchers | `~/.local/bin/ps5-kytyps5`, `~/.local/bin/ps5-kytyps5-run` |
+| Launchers | `~/.local/bin/ps5-kytyps5`, `~/.local/bin/ps5-kytyps5-run`, `~/.local/bin/ps5-kytyps5-record` |
+| The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-kytyps5-record-*.desktop` |
 | The GPU helper, when you installed it | `/etc/systemd/system/kyty-lodhw.service` and the `kyty-lodhw` program |
 
 ## Install and remove

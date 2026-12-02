@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Exercise apps/kytyps5/install.sh: install from the checkout (core bundled, shared venv, the run wrapper,
-# no sudo), a staged release replacing it, the refusals, uninstall with another venv user (the installed
+# Exercise apps/kytyps5/install.sh: install from the checkout (core bundled, shared venv, the run wrapper, the
+# recording command with its hotkeys, no sudo), a staged release replacing it, the refusals, uninstall with another venv user (the installed
 # KytyPS5-Native removed; its own folders, the games and the settings kept) and --purge as the last venv user (the
 # settings removed).
 # Runs with the shims from shims.sh (CI).
@@ -19,6 +19,18 @@ A=$D/$APP/app
 RUN=$HOME/.local/bin/ps5-kytyps5-run
 # sudo must never be needed: make it fail loudly.
 printf '#!/bin/sh\necho "sudo called: $*" >&2\nexit 1\n' > "$T/shims/sudo"
+# KDE's shortcuts are never the real session's: a busctl that keeps what it was asked and says every key is free,
+# but F10, which another shortcut has while $T/f10-taken is there.
+cat > "$T/shims/busctl" <<X
+#!/bin/sh
+echo "\$*" >> "$T/busctl.log"
+case "\$*" in *" action i 16777273") [ -e "$T/f10-taken" ] && { echo 'as 4 "kwin" "Other" "KWin" "Other"'; exit 0; } ;; esac
+case "\$*" in *" action i "*) echo "as 0" ;; esac
+X
+chmod +x "$T/shims/busctl"
+RECORD=$HOME/.local/bin/ps5-kytyps5-record
+# shellcheck disable=SC2034  # the checks below name it, in the text check() evaluates
+K="--user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel"
 
 echo "== 1. install from the suite checkout"
 bash "$SUITE/apps/kytyps5/install.sh" > "$T/log1" 2>&1; rc=$?
@@ -33,6 +45,11 @@ check "launcher cds into the app" "grep -qF 'cd \"$A\"' $HOME/.local/bin/$APP"
 check "run wrapper installed, executable" "[ -x $RUN ] && cmp -s $RUN $SUITE/apps/kytyps5/ps5-kytyps5-run"
 check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP' $D/applications/$APP.desktop"
 check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
+check "recording command uses shared venv, from the app" "grep -qF 'bazzite-console-suite/venv/bin/python\" -m kytyps5_manager.record' $RECORD && grep -qF 'cd \"$A\"' $RECORD && [ -x $RECORD ]"
+check "hidden entries for start and stop, with their keys" "grep -qx 'Exec=$RECORD start' $D/applications/$APP-record-start.desktop && grep -qx 'X-KDE-Shortcuts=F8' $D/applications/$APP-record-start.desktop && grep -qx 'Exec=$RECORD stop' $D/applications/$APP-record-stop.desktop && grep -qx 'X-KDE-Shortcuts=F10' $D/applications/$APP-record-stop.desktop && grep -qx 'NoDisplay=true' $D/applications/$APP-record-stop.desktop"
+check "F9 starts at 60 frames a second" "grep -qx 'Exec=$RECORD start 60' $D/applications/$APP-record-start-60.desktop && grep -qx 'X-KDE-Shortcuts=F9' $D/applications/$APP-record-start-60.desktop && grep -qF -- \"\$K setShortcut asaiu 4 $APP-record-start-60.desktop _launch PS5 KytyPS5 Manager start recording at 60 frames a second 1 16777272 2\" $T/busctl.log"
+check "F8 and F10 given to KDE, a key the user set kept (flag 2)" "grep -qF -- \"\$K setShortcut asaiu 4 $APP-record-start.desktop _launch PS5 KytyPS5 Manager start recording 1 16777271 2\" $T/busctl.log && grep -qF -- \"\$K setShortcut asaiu 4 $APP-record-stop.desktop _launch PS5 KytyPS5 Manager stop recording 1 16777273 2\" $T/busctl.log"
+check "F11 takes a screenshot" "grep -qx 'Exec=$RECORD screenshot' $D/applications/$APP-record-screenshot.desktop && grep -qx 'X-KDE-Shortcuts=F11' $D/applications/$APP-record-screenshot.desktop && grep -qx 'NoDisplay=true' $D/applications/$APP-record-screenshot.desktop && grep -qF -- \"\$K setShortcut asaiu 4 $APP-record-screenshot.desktop _launch PS5 KytyPS5 Manager take a screenshot 1 16777274 2\" $T/busctl.log"
 check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"bazzite_console_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
 
 echo "== 2. the run wrapper"
@@ -53,8 +70,11 @@ check "--launcher starts its own window, its output in the emulator log" "[ $rc 
 echo "== 3. install a staged release (core bundled in the tarball) without the Desktop icon"
 rm -rf "$T/stage"; /usr/bin/python3 "$NEXUS/tools/stage_app.py" kytyps5 "$T/stage" > /dev/null
 echo "# release marker" >> "$T/stage/bazzite_console_core/__init__.py"
+: > "$T/busctl.log"; touch "$T/f10-taken"
 bash "$T/stage/install.sh" --no-desktop-shortcut > "$T/log3" 2>&1; rc=$?
+rm "$T/f10-taken"
 check "exit 0" "[ $rc -eq 0 ]"
+check "a key another shortcut has is left alone, and said" "grep -q 'F10 is in use by another shortcut' $T/log3 && ! grep -q 'setShortcut.*16777273' $T/busctl.log && grep -q 'setShortcut.*16777271' $T/busctl.log"
 check "the release's own core used" "grep -q 'release marker' $A/bazzite_console_core/__init__.py"
 check "manual bundled" "[ -f $A/MANUAL.md ]"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
@@ -75,6 +95,7 @@ bash "$T/stage/install.sh" --uninstall > "$T/log5" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "app and installed KytyPS5-Native gone" "[ ! -e $A ] && [ ! -e $D/$APP/emulator ]"
 check "launchers and menu entry gone" "[ ! -e $HOME/.local/bin/$APP ] && [ ! -e $RUN ] && [ ! -e $D/applications/$APP.desktop ]"
+check "recording command, its entries and its hotkeys gone" "[ ! -e $RECORD ] && ! ls $D/applications | grep -q record && grep -qF -- \"\$K unregister ss $APP-record-start.desktop _launch\" $T/busctl.log && grep -qF -- \"\$K unregister ss $APP-record-start-60.desktop _launch\" $T/busctl.log && grep -qF -- \"\$K unregister ss $APP-record-stop.desktop _launch\" $T/busctl.log && grep -qF -- \"\$K unregister ss $APP-record-screenshot.desktop _launch\" $T/busctl.log"
 check "KytyPS5-Native's own folders and the settings kept" "[ -f $XDG_CONFIG_HOME/Kyty/Kyty.ini ] && [ -f $D/KytyPS5-Native/data/save ] && [ -f $XDG_CONFIG_HOME/$APP/$APP.ini ]"
 check "venv kept, own marker gone" "[ -x $D/bazzite-console-suite/venv/bin/python ] && [ ! -e $D/bazzite-console-suite/venv-users/$APP ]"
 

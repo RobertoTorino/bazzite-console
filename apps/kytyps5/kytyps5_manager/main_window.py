@@ -39,7 +39,7 @@ from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_tex
 from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, board, controllers, emulator, library,
-               shortcuts, style)
+               record, shortcuts, style)
 from .games import MAX_DEPTH, Game, scan
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
@@ -60,6 +60,7 @@ NOT_INSTALLED = "Not installed. Install it with the Install button."
 INSTALLED = "Installed. Uninstall with the Uninstall button."
 UNINSTALL_GAME_TIP = ("Delete the game chosen under Your games from the disk. A window first lists what would go, "
                       "and you uncheck what to keep. Nothing is deleted before you confirm")
+INSTALL_GAME_TIP = "Disabled for now. Put a game's folder in Games/PS5 yourself"
 RUNNING_REMOVE = "KytyPS5-Native is running. Close it first, then remove the game."
 RUNNING_START = "KytyPS5-Native is running. Close it first, then start the game."
 START_WAIT = 30                         # seconds Start game waits for KytyPS5-Native to run
@@ -207,6 +208,9 @@ class MainWindow(QMainWindow):
         self.remove_pill = style.action_pill("KytyPS5", "Uninstall", "Remove the installed KytyPS5-Native. Its own "
                                                                      "folders stay, with saves and settings")
         self.remove_pill.clicked.connect(self.on_remove)
+        # Games Install (owner, 02-12-2026: as the other managers' pill, off for now)
+        self.package_pill = style.action_pill("Games", "Install", INSTALL_GAME_TIP)
+        self.package_pill.setEnabled(False)
         self.remove_game_pill = style.action_pill("Games", "Uninstall", UNINSTALL_GAME_TIP)
         self.remove_game_pill.clicked.connect(self.on_remove_game)
         # The GPU helper (owner, 27-11-2026): an option, so the app changes nothing on the board by itself
@@ -217,10 +221,10 @@ class MainWindow(QMainWindow):
         for box in self.header_pills:
             box.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             header.add_second(box, 1)
-        self.second_row = [self.remove_game_pill, self.steam_box, self.board_box, self.helper_pill]
+        self.second_row = [self.package_pill, self.remove_game_pill, self.steam_box, self.board_box, self.helper_pill]
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        for pill in self.second_row:                    # each a quarter of the width, whatever the window's
+        for pill in self.second_row:                    # each a fifth of the width, whatever the window's
             pill.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             actions.addWidget(pill, 1)
 
@@ -249,7 +253,16 @@ class MainWindow(QMainWindow):
         second.setVerticalSpacing(6)
         second.addWidget(self._name_label("Installed version"), 0, 0)
         second.addWidget(self.version_state, 0, 1)
-        second.setRowStretch(1, 1)
+        # The recording's hotkeys (owner, 02-12-2026: under Installed version), where they are there: the KDE desktop
+        self.record_keys = [self._name_label("Recording"), QLabel(record.RECORD_KEYS),
+                            self._name_label("Screenshot"), QLabel(record.SHOT_KEYS)]
+        for n, label in enumerate(self.record_keys):
+            label.setToolTip("The keys record the game that runs to a video in your Videos folder, with its sound. "
+                             "A screenshot goes to your Pictures folder. The keys also work while this window is "
+                             "closed")
+            label.setVisible(record.keys_apply())
+            second.addWidget(label, 1 + n // 2, n % 2)
+        second.setRowStretch(3, 1)
         columns = QHBoxLayout()
         columns.setSpacing(14)
         columns.addLayout(grid, 1)

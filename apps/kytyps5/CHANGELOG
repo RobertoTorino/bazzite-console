@@ -1,3 +1,26 @@
+Changelog: 02-12-2026 10:42:17
+
+Added. The row under the header starts with a Games Install pill, as in the other emulator managers. It is off.
+KytyPS5-Native has no installer for a game, so you put a game's folder in Games/PS5 yourself. The owner asked for
+the pill on 02-12-2026. The wiki chapter lists it with the other pills.
+
+Changelog: 02-12-2026 10:42:17
+
+Added. Four keys record the game that runs and take a screenshot, on the KDE desktop. F8 records at 30 frames a
+second, F9 at 60, F10 stops and F11 saves a screenshot. The video goes to the Videos folder and the picture to the
+Pictures folder, named after the game's title, the date and the time. The installer writes the command
+ps5-kytyps5-record and four hidden menu entries, and gives the keys to KDE. A key another shortcut has is left
+alone. Recording and Screenshot under Installed version name the keys. The recording comes from BC-250 KytyPS5
+Manager, at the owner's request of 02-12-2026. It is untried on a PS5. The wiki chapter has the new sections Record
+a game, Take a screenshot, The controller and other windows and Recording.
+
+Changelog: 02-12-2026 10:42:17
+
+Fixed. Every game on the Wayland desktop opens its window through XWayland, also one started with Start game. A
+recording reads the game's picture from that X11 window. Before, only a game Steam started did. The run wrapper
+also sets SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1, so the controller keeps working in the game while another window
+has the focus. A value that is set already stands.
+
 Changelog: 29-11-2026 20:56:30
 
 Release 0.6.0.

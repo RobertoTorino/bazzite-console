@@ -15,6 +15,10 @@
 #    Qt; nothing is layered). It is removed with the last suite app that uses it.
 #  * ~/.local/bin/ps5-kytyps5 to start it from a terminal, plus an app menu entry and a Desktop icon.
 #  * ~/.local/bin/ps5-kytyps5-run, which starts KytyPS5-Native: the Steam shortcuts run it.
+#  * ~/.local/bin/ps5-kytyps5-record, which starts and stops a recording of the game that runs, and three hidden
+#    menu entries that give it a hotkey on the KDE desktop: F8 starts at 30 frames a second, F9 at 60, F10 stops.
+#    A fourth one saves a screenshot of the game that runs, on F11.
+#    A key that something else uses is left alone, and a key you changed in KDE's Shortcuts settings stays as you set it.
 #  * ~/.local/share/ps5-kytyps5/ps5-kytyps5.log: the app's log.
 # KytyPS5-Native's own folders, ~/.local/share/KytyPS5-Native (saves) and ~/.config/Kyty (settings), are never
 # removed, nor are the games or the emulator's GPU helper when you installed it; the Steam shortcuts stay in Steam
@@ -33,7 +37,16 @@ VENV="$SUITE_DIR/venv"                       # shared by the suite's apps
 VENV_USERS="$SUITE_DIR/venv-users"           # one file per app that uses it
 LAUNCHER="$HOME/.local/bin/$APP_ID"
 RUN="$HOME/.local/bin/$RUN_NAME"
+RECORD="$HOME/.local/bin/$APP_ID-record"
 MENU_ENTRY="$DATA_DIR/applications/$APP_ID.desktop"
+RECORD_START="$APP_ID-record-start.desktop"          # hidden menu entries: KDE starts them on their hotkey
+RECORD_START_60="$APP_ID-record-start-60.desktop"
+RECORD_STOP="$APP_ID-record-stop.desktop"
+RECORD_SHOT="$APP_ID-record-screenshot.desktop"
+KEY_START="F8"; KEY_START_QT=16777271                # Qt's number for the key (Qt::Key_F8), which KDE takes
+KEY_START_60="F9"; KEY_START_60_QT=16777272
+KEY_STOP="F10"; KEY_STOP_QT=16777273
+KEY_SHOT="F11"; KEY_SHOT_QT=16777274
 DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
 
@@ -45,6 +58,28 @@ info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
 
 usage() { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# KDE's global shortcuts (kglobalaccel, on the session's D-Bus), when this is a KDE session. A menu entry is a
+# component there by its file name, and "_launch" is the action that starts it.
+kde_shortcuts() {
+    command -v busctl >/dev/null 2>&1 || return 1
+    busctl --user call org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel "$@" 2>/dev/null
+}
+# hotkey <menu entry> <its name> <key> <Qt's number for the key>: the key starts the entry from now on, without
+# signing in again. Flag 2 marks the shortcut present and keeps a key the user set in KDE's settings. A key that
+# another shortcut has stays that one's.
+hotkey() {
+    local entry=$1 name=$2 key=$3 number=$4 owner
+    owner=$(kde_shortcuts action i "$number") || return 0          # no KDE session: the entry's own key line stands
+    case $owner in
+        "as 0"|*"\"$entry\""*) ;;
+        *) info "$key is in use by another shortcut, so it does not $name. Set a key in KDE's Shortcuts settings."
+           return 0 ;;
+    esac
+    kde_shortcuts doRegister as 4 "$entry" _launch "$APP_NAME" "$name" >/dev/null || return 0
+    kde_shortcuts setShortcut asaiu 4 "$entry" _launch "$APP_NAME" "$name" 1 "$number" 2 >/dev/null || return 0
+    info "$key: $name"
+}
 
 DESKTOP_SHORTCUT=true
 UNINSTALL=false
@@ -74,15 +109,20 @@ installed_here() {
 
 if $UNINSTALL; then
     found=false
-    installed_here "$LAUNCHER" "$RUN" "$MENU_ENTRY" "$DESKTOP_ICON" "$APP_DIR" "$EMULATOR_DIR" "$VENV_USERS/$APP_ID" \
-        && found=true
+    installed_here "$LAUNCHER" "$RUN" "$RECORD" "$MENU_ENTRY" "$DESKTOP_ICON" "$APP_DIR" "$EMULATOR_DIR" \
+        "$VENV_USERS/$APP_ID" "$DATA_DIR/applications/$RECORD_START" "$DATA_DIR/applications/$RECORD_START_60" \
+        "$DATA_DIR/applications/$RECORD_STOP" "$DATA_DIR/applications/$RECORD_SHOT" && found=true
     $PURGE && installed_here "${CONFIG_DIR:?}/$APP_ID" "${DATA_DIR:?}/$APP_ID" && found=true
     if ! $found; then
         info "$APP_NAME is not installed: nothing to remove."
         exit 0
     fi
     info "Removing the launchers, the menu entry, the app and the KytyPS5-Native it installed"
-    rm -f "$LAUNCHER" "$RUN" "$MENU_ENTRY" "$DESKTOP_ICON"
+    rm -f "$LAUNCHER" "$RUN" "$RECORD" "$MENU_ENTRY" "$DESKTOP_ICON"
+    for entry in "$RECORD_START" "$RECORD_START_60" "$RECORD_STOP" "$RECORD_SHOT"; do                # the hotkeys go with their entries
+        kde_shortcuts unregister ss "$entry" _launch >/dev/null || true
+        rm -f "$DATA_DIR/applications/$entry"
+    done
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$DATA_DIR/applications" || true
     rm -rf "$APP_DIR" "$EMULATOR_DIR"
     rm -f "$VENV_USERS/$APP_ID"
@@ -157,6 +197,15 @@ exec "$VENV/bin/python" -m kytyps5_manager "\$@"
 EOF
 chmod 755 "$LAUNCHER"
 install -m 755 "$SRC/$RUN_NAME" "$RUN"
+cat >"$RECORD" <<EOF
+#!/usr/bin/env bash
+# $APP_NAME's recording command, written by install.sh: "start" records the game that runs to a video in the
+# Videos folder ("start 60" at 60 frames a second), "stop" saves it. "screenshot" saves a picture of the game in
+# the Pictures folder. The hotkeys $KEY_START, $KEY_START_60, $KEY_STOP and $KEY_SHOT run it.
+cd "$APP_DIR" || { echo "$APP_NAME is not installed in $APP_DIR; run install.sh again." >&2; exit 1; }
+exec "$VENV/bin/python" -m kytyps5_manager.record "\$@"
+EOF
+chmod 755 "$RECORD"
 
 DESKTOP_FILE_CONTENT="[Desktop Entry]
 Type=Application
@@ -176,7 +225,32 @@ info "Adding the app menu entry"
 mkdir -p "$(dirname "$MENU_ENTRY")"
 printf '%s\n' "$DESKTOP_FILE_CONTENT" >"$MENU_ENTRY"
 chmod 644 "$MENU_ENTRY"
+# The recording's four entries, hidden from the menu: KDE starts one on its hotkey (X-KDE-Shortcuts, read when the
+# session starts; hotkey() below sets it for the session that runs).
+record_entry() {        # <file> <name> <start|"start 60"|stop|screenshot> <key>
+    printf '%s\n' "[Desktop Entry]
+Type=Application
+Version=1.0
+Name=$APP_NAME: $2
+Comment=Recording and screenshots of the game that runs in KytyPS5-Native
+Exec=$RECORD $3
+Icon=$APP_DIR/images/$APP_ID-128.png
+Terminal=false
+NoDisplay=true
+StartupNotify=false
+X-KDE-Shortcuts=$4" >"$DATA_DIR/applications/$1"
+    chmod 644 "$DATA_DIR/applications/$1"
+}
+info "Adding the recording hotkeys"
+record_entry "$RECORD_START" "start recording" start "$KEY_START"
+record_entry "$RECORD_START_60" "start recording at 60 frames a second" "start 60" "$KEY_START_60"
+record_entry "$RECORD_STOP" "stop recording" stop "$KEY_STOP"
+record_entry "$RECORD_SHOT" "take a screenshot" screenshot "$KEY_SHOT"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$DATA_DIR/applications" || true
+hotkey "$RECORD_START" "start recording" "$KEY_START" "$KEY_START_QT"
+hotkey "$RECORD_START_60" "start recording at 60 frames a second" "$KEY_START_60" "$KEY_START_60_QT"
+hotkey "$RECORD_STOP" "stop recording" "$KEY_STOP" "$KEY_STOP_QT"
+hotkey "$RECORD_SHOT" "take a screenshot" "$KEY_SHOT" "$KEY_SHOT_QT"
 
 if $DESKTOP_SHORTCUT && [ -d "$DESKTOP_DIR" ]; then
     info "Adding the Desktop icon"

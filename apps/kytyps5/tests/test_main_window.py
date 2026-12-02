@@ -493,12 +493,17 @@ def test_the_layout_follows_shadps4_managers(qapp, folders):
     assert [(p.value.text(), p.caption.text()) for p in window.header_pills] == [
         ("—", "KytyPS5 version"), ("KytyPS5", "Install"), ("KytyPS5", "Uninstall"), ("Refresh", "Click to refresh")]
     assert [(p.value.text(), p.caption.text()) for p in window.second_row] == [
-        ("Games", "Uninstall"), ("0", "Available in Steam"), ("Ok", "Board settings"), ("GPU helper", "Install")]
+        ("Games", "Install"), ("Games", "Uninstall"), ("0", "Available in Steam"), ("Ok", "Board settings"),
+        ("GPU helper", "Install")]
+    assert not window.package_pill.isEnabled()                                      # off for now (owner, 02-12-2026)
     assert all(isinstance(p, Pill) for p in (window.install_pill, window.remove_pill, window.refresh_pill,
                                              window.remove_game_pill, window.helper_pill))    # actions are pills
     assert [window.tabs.tabText(n) for n in range(window.tabs.count())] == [
         "Your games", "Start game", "Start in Steam", "Memory cards", "View logs", "Clear logs"]
     assert isinstance(window.emulator_box, Pill)                                    # the version manager's menu
+    assert [label.text() for label in window.record_keys] == [
+        "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
+    assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
     assert style.BLUE in window.styleSheet()
     window.close()
     window.close()
