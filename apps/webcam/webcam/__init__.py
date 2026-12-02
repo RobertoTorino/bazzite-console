@@ -6,7 +6,7 @@ It has not been validated on PS5 hardware.
 
 APP_NAME = "PS5 Webcam Manager"
 APP_ID = "ps5-webcam"
-__version__ = "1.14.0"
+__version__ = "1.15.0"
 
 from pathlib import Path
 
