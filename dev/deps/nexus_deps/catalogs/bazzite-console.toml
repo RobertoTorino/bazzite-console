@@ -586,7 +586,11 @@ specifier = ">=1.14,<2"
 
 [[dependency]]
 name = "cryptography"
-description = "Cryptographic primitives used for Remote Play and shadPS4 update metadata."
+description = "Cryptographic primitives used for Remote Play, XBOX Remote Play's stream and shadPS4 update metadata."
+
+[[dependency.source]]
+owner = "clb"
+specifier = ">=44,<51"
 
 [[dependency.source]]
 owner = "remoteplay"
