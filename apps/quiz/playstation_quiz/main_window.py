@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The main window: the suite's header (the logo, the name with the version, the Steam state and the settings
-menu), then the quiz, or the scores when they were opened. The quiz has no Back of its own: Escape in a round
-returns to the categories, and on the categories it closes the window. The scores' Back, or Escape, returns to the
-quiz. The settings menu adds the app to Steam (a non-Steam game, for Game Mode) and takes it out again."""
+"""The main window: the headline, the row of tiles (Quick Quiz, Scores & Trophies, Music and Menu), then the quiz,
+or the scores when they were opened. The quiz has no Back of its own: Escape in a round returns to the categories,
+and on the categories it closes the window. The scores' Back, or Escape, returns to the quiz. The Menu tile adds the
+app to Steam (a non-Steam game, for Game Mode) and takes it out again."""
 
 from __future__ import annotations
 
@@ -10,29 +10,28 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import QThread, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QFontMetrics, QKeyEvent
-from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMessageBox, QStackedWidget, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtGui import QKeyEvent
+from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMenu, QMessageBox, QStackedWidget, QVBoxLayout,
+                             QWidget)
 
 from bazzite_console_core import steam
 from bazzite_console_core.platform import xdg_open
 from bazzite_console_core.settings import open_settings, restore_geometry, save_geometry
-from bazzite_console_core.widgets import AppHeader, StatusText
 
 from . import APP_NAME, INFO, LOGO_PATH, REPO_URL, __version__
 from . import steam_shortcut
 from .pages import Page
-from .quiz import State
+from .quiz import CATEGORIES, QUICK, State
 from .quiz_page import QuizPage
 from .scores import ScoreStore
 from .scores_page import ScoresPage
-from .style import label, quiet_button
+from .style import label
+from .tiles import CIRCLE, SQUARE, Tile
 
 ABOUT = (f"<b>{APP_NAME} {__version__}</b><br><br>"
-         "The quiz of the DatStation Android app, on Bazzite: rounds against the clock, your scores and the "
-         "trophies of perfect rounds.<br><br>"
-         f"<a href='{REPO_URL}'>{REPO_URL}</a><br>"
-         "<a href='https://github.com/RobertoTorino/DatStation'>github.com/RobertoTorino/DatStation</a> "
-         "(the Android app)<br><br>GPL-3.0-or-later.")
+         "PlayStation questions in rounds against the clock. The app keeps your scores and the trophies of "
+         "perfect rounds.<br><br>"
+         f"<a href='{REPO_URL}'>{REPO_URL}</a><br><br>GPL-3.0-or-later.")
 
 
 class SteamWorker(QThread):
@@ -60,8 +59,8 @@ class MainWindow(QMainWindow):
                  launcher: Path | None = None):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
-        self.resize(1120, 760)
-        self.setMinimumSize(1040, 620)                  # DatStation's window, where the quiz came from
+        self.resize(1120, 840)
+        self.setMinimumSize(1040, 800)                  # a round's question on two lines under the tiles
         self.opener = opener
         self.steam_dir = steam_dir
         self.launcher = launcher
@@ -75,39 +74,41 @@ class MainWindow(QMainWindow):
         root.setContentsMargins(12, 12, 12, 12)
         root.setSpacing(10)
 
-        # The first line, as in every suite app: the logo, the title with the version, the Steam state and the
-        # settings menu; the second row says what the app is.
-        self.header = AppHeader(LOGO_PATH, APP_NAME, __version__)
-        self.steam_state = StatusText("Steam")
-        self.header.add_state(self.steam_state)
-        self._align_state_with_title()
-        self.settings_button = QToolButton()
-        self.settings_button.setText("Menu")
-        self.settings_button.setProperty("quiet", True)         # the look of the pages' Back button
-        self.settings_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.settings_button.setToolTip("Add to Steam, the scores, about the app")
-        self.settings_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        # No icon, no name and no Steam state (owner, 02-12-2026): one big headline with a line under it, then a row
+        # of four tiles: Quick Quiz, Scores & Trophies, Music and Menu.
+        titles = QVBoxLayout()
+        titles.setSpacing(2)
+        self.headline = label("PlayStation Quiz", headline=True)
+        titles.addWidget(self.headline)
+        titles.addWidget(label(f"Ten questions a round, against the clock, in {len(CATEGORIES)} categories. "
+                               "A perfect round earns a trophy.", muted=True, wrap=True))
+        titles.itemAt(1).widget().setStyleSheet("font-size:15px;")
+        root.addLayout(titles)
+        root.addSpacing(8)
+
+        self.quiz = QuizPage(self.store, self.settings)
+        self.quiz.back_button.hide()                    # the quiz is the home page: nothing to go back to
+        self.quiz.quick_button.clicked.connect(self.quick_quiz)
+        self.scores_button = Tile("○", CIRCLE, "Scores & Trophies", "Your best rounds and the trophies of "
+                                  "perfect rounds.", "Your best scores and the trophies you earned")
+        self.scores_button.clicked.connect(lambda: self.open("scores"))
+        self.settings_button = Tile("□", SQUARE, "Menu", "Add to Steam, the project page and About.",
+                                    "Add to Steam, the project page, about the app")
         self.settings_menu = QMenu(self.settings_button)
         self.add_steam_action = self.settings_menu.addAction("Add to Steam (Game Mode)", self.add_to_steam)
         self.remove_steam_action = self.settings_menu.addAction("Remove from Steam", self.remove_from_steam)
         self.settings_menu.addSeparator()
-        self.settings_menu.addAction("Scores && Trophies", lambda: self.open("scores"))
-        self.settings_menu.addSeparator()
         self.settings_menu.addAction("Project page", lambda: self.open_url(REPO_URL))
         self.settings_menu.addAction("About", self.about)
-        self.settings_button.setMenu(self.settings_menu)
-        self.header.add_action(self.settings_button)
-        self.header.add_second(label("The PlayStation quiz from DatStation: rounds against the clock, your scores "
-                                     "and the trophies of perfect rounds.", muted=True, wrap=True), 1)
-        root.addLayout(self.header)
+        self.settings_button.set_tile_menu(self.settings_menu)
+        tiles = QHBoxLayout()
+        tiles.setSpacing(16)
+        for tile in (self.quiz.quick_button, self.scores_button, self.quiz.mute_button, self.settings_button):
+            tiles.addWidget(tile, 1)
+        root.addLayout(tiles)
 
         self.stack = QStackedWidget()
         root.addWidget(self.stack, 1)
-        self.quiz = QuizPage(self.store, self.settings)
-        self.quiz.back_button.hide()                    # the quiz is the home page: nothing to go back to
-        self.scores_button = quiet_button("Scores && Trophies", "Your best scores and the trophies you earned")
-        self.scores_button.clicked.connect(lambda: self.open("scores"))
-        self.quiz.header_row.addWidget(self.scores_button)
         self.pages: dict[str, Page] = {
             "quiz": self.quiz,
             "scores": ScoresPage(self.store),
@@ -119,24 +120,10 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Ready.")
 
         if not restore_geometry(self, self.settings):
-            self.resize(1120, 760)
+            self.resize(1120, 840)
         QApplication.instance().aboutToQuit.connect(self._save_settings)
         self.refresh_steam_state()
         QTimer.singleShot(0, lambda: self.open("quiz"))
-
-    def _align_state_with_title(self) -> None:
-        """The Steam state stands on the title's baseline: both sit at the bottom of the title row, the state raised
-        by the difference between the two fonts' descents."""
-        row = self.header.title_row
-        self.header.title.ensurePolished()                  # the fonts come from style sheets
-        self.steam_state.label.ensurePolished()
-        row.setAlignment(self.header.title, Qt.AlignmentFlag.AlignBottom)
-        row.setAlignment(self.steam_state, Qt.AlignmentFlag.AlignBottom)
-        title_descent = QFontMetrics(self.header.title.font()).descent()
-        state_descent = QFontMetrics(self.steam_state.label.font()).descent()
-        margins = self.steam_state.layout().contentsMargins()
-        margins.setBottom(max(0, title_descent - state_descent))
-        self.steam_state.layout().setContentsMargins(margins)
 
     # -- navigation ---------------------------------------------------------------------------------------------
 
@@ -154,6 +141,12 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentWidget(page)
         page.activate()
         page.first_focus().setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def quick_quiz(self) -> None:
+        """The Quick Quiz tile: a quick round, from the scores too."""
+        if self.current_page is not self.quiz:
+            self.open("quiz")
+        self.quiz.start(QUICK)
 
     def back(self) -> None:
         """From the scores, back to the quiz's categories."""
@@ -192,18 +185,14 @@ class MainWindow(QMainWindow):
         return self.steam_dir or steam.find_steam()
 
     def refresh_steam_state(self) -> None:
+        """The Menu's Steam items: off without Steam or while Steam's file changes, Remove only for an app in Steam.
+        The window shows no Steam state of its own (owner, 02-12-2026)."""
         folder = self._steam_folder()
         if folder is None:
-            self.steam_state.set_status("No Steam", "neutral", "Steam was not found on this system.")
             self.add_steam_action.setEnabled(False)
             self.remove_steam_action.setEnabled(False)
             return
         present = steam_shortcut.in_steam(folder)
-        if present:
-            self.steam_state.set_status("In Steam", "ok", "The app is a non-Steam game: start it from Game Mode.")
-        else:
-            self.steam_state.set_status("Not in Steam", "neutral",
-                                        "Add it to Steam from the settings menu to start it from Game Mode.")
         self.add_steam_action.setEnabled(self.worker is None)
         self.remove_steam_action.setEnabled(present and self.worker is None)
 
@@ -235,7 +224,6 @@ class MainWindow(QMainWindow):
     def _run_steam(self, action: Callable[[], bool], verb: str) -> None:
         self.add_steam_action.setEnabled(False)
         self.remove_steam_action.setEnabled(False)
-        self.steam_state.set_status("Working", "info", "Steam's shortcut file is being changed.")
         self.show_status("Changing Steam's shortcuts...")
         self.worker = SteamWorker(action, verb, self)
         self.worker.done.connect(self._steam_done)

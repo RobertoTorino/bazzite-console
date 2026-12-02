@@ -7,9 +7,8 @@
 
 # PS5 PlayStation Quiz
 
-The quiz of the [DatStation](https://github.com/RobertoTorino/DatStation) Android app, on **Bazzite**. You play
-rounds of PlayStation questions against the clock, in a category you choose. It keeps your scores and the trophies of
-perfect rounds.
+A PlayStation quiz on **Bazzite**. You play rounds of PlayStation questions against the clock, in a category you
+choose. It keeps your scores and the trophies of perfect rounds.
 
 How to install and use it: [PS5 PlayStation Quiz in the wiki](https://robertotorino.github.io/bazzite-console/apps/quiz/).
 

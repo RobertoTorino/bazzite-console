@@ -15,9 +15,10 @@ from PyQt6.QtWidgets import (QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPu
 
 from . import SOUNDS_DIR
 from .pages import Page
-from .quiz import CATEGORIES, QUICK, START_TIME, Question, Quiz, Result, State, load_questions, review
+from .quiz import CATEGORIES, QUICK, QUICK_QUESTIONS, START_TIME, Question, Quiz, Result, State, load_questions, review
 from .scores import ScoreStore, Trophy
 from .style import BRONZE, GOLD, GREEN, MUTED, RED, SILVER, TEXT, card, flag, label, link_button, primary_button, quiet_button
+from .tiles import CROSS, TRIANGLE, Tile
 
 MUSIC_FILE = SOUNDS_DIR / "sea_breeze.ogg"
 MUSIC_VOLUME = 0.35
@@ -112,15 +113,19 @@ class QuizPage(Page):
         self.feedback_timer.setSingleShot(True)
         self.feedback_timer.timeout.connect(self._advance)
 
-        self.mute_button = quiet_button("", "Music on or off (kept for next time)")
+        # The Quick Quiz and Music tiles stand in the window's row of tiles, above the pages (owner, 02-12-2026).
+        self.title.hide()
+        self.quick_button = Tile("△", TRIANGLE, "Quick Quiz", f"{QUICK_QUESTIONS} questions from every category. "
+                                 "No score, no trophies.", f"{self.quiz.count(QUICK)} questions to draw from")
+        self.mute_button = Tile("×", CROSS, "", "", "Music on or off (kept for next time)")
         self.mute_button.clicked.connect(self.toggle_mute)
-        self.header_row.addWidget(self.mute_button)
 
         self.screens = QStackedWidget()
         self.body.addWidget(self.screens, 1)
         self.screens.addWidget(self._build_categories())
         self.screens.addWidget(self._build_playing())
         self.screens.addWidget(self._build_results())
+        self.screens.currentChanged.connect(self._sync_quick)
         self._show_mute()
         self.show_categories()
 
@@ -132,21 +137,6 @@ class QuizPage(Page):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
         layout.addWidget(label("SELECT A CATEGORY", muted=True, align=Qt.AlignmentFlag.AlignCenter))
-        self.quick_button = QPushButton()
-        self.quick_button.setMinimumHeight(70)
-        self.quick_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.quick_button.setToolTip(f"{self.quiz.count(QUICK)} questions to draw from; nothing is saved.")
-        quick = QVBoxLayout(self.quick_button)
-        quick.setContentsMargins(8, 6, 8, 6)
-        quick.setSpacing(0)
-        for text, size in (("QUICK QUIZ", 18), ("(NO SAVE - NO TROPHIES)", 10)):
-            line = QLabel(text)
-            line.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            line.setStyleSheet(f"color:{TEXT}; font-size:{size}px; font-weight:800;")
-            line.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-            quick.addWidget(line)
-        self.quick_button.clicked.connect(lambda: self.start(QUICK))
-        layout.addWidget(self.quick_button)
         grid = QGridLayout()
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(12)
@@ -196,6 +186,8 @@ class QuizPage(Page):
         self.question_label = label("", wrap=True, align=Qt.AlignmentFlag.AlignCenter)
         self.question_label.setStyleSheet("font-size:18px; font-weight:700;")
         self.question_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.question_label.ensurePolished()                # its font comes from the style sheet
+        self.question_label.setMinimumHeight(2 * self.question_label.fontMetrics().lineSpacing())   # two lines
         frame_layout.addWidget(self.question_label)
         question_layout.addWidget(frame)
         self.option_buttons: list[QPushButton] = []
@@ -212,7 +204,7 @@ class QuizPage(Page):
             self.option_buttons.append(button)
         self.feedback_label = label("", wrap=True, align=Qt.AlignmentFlag.AlignCenter)
         self.feedback_label.setStyleSheet("font-size:16px; font-weight:700;")
-        self.feedback_label.setMinimumHeight(70)
+        self.feedback_label.setMinimumHeight(48)
         question_layout.addWidget(self.feedback_label)
         question_layout.addStretch(1)
         controls = QHBoxLayout()
@@ -304,6 +296,7 @@ class QuizPage(Page):
     def deactivate(self) -> None:
         self._stop_clocks()
         self.quiz.to_selection()
+        self._sync_quick()
         self.music.stop()
 
     def first_focus(self) -> QWidget:
@@ -320,7 +313,8 @@ class QuizPage(Page):
         self._music()
 
     def _show_mute(self) -> None:
-        self.mute_button.setText("Music off" if self.muted else "Music on")
+        self.mute_button.setText("Music Off" if self.muted else "Music On")
+        self.mute_button.set_line("No music during a round." if self.muted else "The music plays during a round.")
 
     def _music(self) -> None:
         """The music plays while the page is open and a game is on, not paused and not muted."""
@@ -336,8 +330,14 @@ class QuizPage(Page):
         self._stop_clocks()
         self.quiz.to_selection()
         self.screens.setCurrentIndex(0)
+        self._sync_quick()
         self._music()
         self.quick_button.setFocus()
+
+    def _sync_quick(self) -> None:
+        """One quiz at a time (owner, 02-12-2026): the Quick Quiz tile is off during a round, its pause and its
+        results. Exit quiz, Change or Escape go back to the categories, where it is on again."""
+        self.quick_button.setEnabled(self.quiz.state is State.SELECTING)
 
     def start(self, category: str) -> None:
         self.quiz.start(category)

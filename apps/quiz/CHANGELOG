@@ -1,3 +1,12 @@
+Changelog: 02-12-2026 19:56:09
+
+Added. The window has a new design. The icon, the name and the Steam state are gone from the top. A big PlayStation
+Quiz heading with a line under it takes their place. Under it is a row of four tiles: Quick Quiz, Scores & Trophies,
+Music On or Off, and Menu. Each tile shows a controller symbol, its name and a short line. Quick Quiz also starts a
+round from the scores. It is off during a round and on its results, so one quiz plays at a time. The window is black with the emulator managers' blue. Its default size is 1120 by 840, and
+its smallest is 1040 by 800, so a two-line question fits under the tiles. The About box and the README no longer
+name DatStation.
+
 Changelog: 02-12-2026 19:01:42
 
 Added. PS5 PlayStation Quiz is a new app in Gaming. It is the quiz of PS5 DatStation, moved into an app of its own.

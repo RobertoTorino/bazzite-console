@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""PS5 PlayStation Quiz: the quiz of the DatStation Android app, on Bazzite. Rounds against the clock in a category,
-the scores and the trophies of perfect rounds. A Python + Qt port of github.com/RobertoTorino/DatStation, built the
-way the Bazzite Console Suite builds its apps (bazzite_console_core, the same installer and launcher)."""
+"""PS5 PlayStation Quiz: PlayStation questions on Bazzite. Rounds against the clock in a category, the scores and
+the trophies of perfect rounds. A Python + Qt port of an Android quiz, built the way the Bazzite Console Suite builds
+its apps (bazzite_console_core, the same installer and launcher)."""
 
 APP_NAME = "PS5 PlayStation Quiz"
 APP_ID = "ps5-playstation-quiz"

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The window: it opens on the quiz, the scores open and Back or Escape returns, Escape in a round returns to the
-categories, the Steam state, the quiz page through a round and the scores page."""
+categories, the headline and the tiles, the Menu's Steam items, the quiz page through a round and the scores page."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import random
 import pytest
 from PyQt6.QtCore import QSettings, Qt
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QLabel, QMessageBox
 
 from bazzite_console_core import steam
 
@@ -18,6 +18,7 @@ from playstation_quiz.main_window import MainWindow
 from playstation_quiz.quiz import ALL, QUICK, State
 from playstation_quiz.quiz_page import Music, QuizPage
 from playstation_quiz.scores import ScoreStore
+from playstation_quiz.style import MUTED
 
 
 @pytest.fixture
@@ -47,7 +48,7 @@ def test_it_opens_on_the_quiz_and_the_scores_return_to_it(window, opened):
     quiz, scores = window.pages["quiz"], window.pages["scores"]
     assert window.stack.currentWidget() is quiz and quiz.screens.currentIndex() == 0
     assert not quiz.back_button.isVisible() and window.focusWidget() is quiz.quick_button
-    assert window.scores_button.text() == "Scores && Trophies"                 # && shows one &, not a shortcut
+    assert window.scores_button.text() == "Scores & Trophies"                  # a label: one & shows one &
     window.scores_button.click()
     assert window.stack.currentWidget() is scores and "Best score" in scores.view.toPlainText()
     scores.back_button.click()
@@ -55,10 +56,7 @@ def test_it_opens_on_the_quiz_and_the_scores_return_to_it(window, opened):
     window.open("scores")
     QTest.keyClick(window, Qt.Key.Key_Escape)
     assert window.stack.currentWidget() is quiz
-    window.settings_menu.actions()[3].trigger()                         # the menu's Scores & Trophies
-    assert window.stack.currentWidget() is scores
-    window.back()
-    window.settings_menu.actions()[5].trigger()                         # the menu's Project page
+    window.settings_menu.actions()[3].trigger()                         # the menu's Project page
     assert opened == ["https://github.com/RobertoTorino/bazzite-console"]
 
 
@@ -71,29 +69,71 @@ def test_escape_in_a_round_returns_to_the_categories(window, questions):
     assert quiz.screens.currentIndex() == 0 and quiz.quiz.state is State.SELECTING and window.isVisible()
 
 
-def test_the_menu_looks_like_back_and_the_state_stands_on_the_titles_baseline(window):
-    assert window.settings_button.property("quiet") is True
-    assert window.pages["quiz"].back_button.property("quiet") is True
-    title, state = window.header.title, window.steam_state.label
-    title_baseline = title.mapTo(window, title.rect().bottomLeft()).y() - title.fontMetrics().descent()
-    state_baseline = state.mapTo(window, state.rect().bottomLeft()).y() - state.fontMetrics().descent()
-    assert abs(title_baseline - state_baseline) <= 1
+def test_the_headline_and_the_four_tiles(window):
+    """No icon, no name and no Steam state at the top (owner, 02-12-2026): the headline, then the four tiles."""
+    assert window.headline.text() == "PlayStation Quiz" and window.headline.isVisible()
+    quiz = window.pages["quiz"]
+    tiles = [quiz.quick_button, window.scores_button, quiz.mute_button, window.settings_button]
+    assert [tile.text() for tile in tiles] == ["Quick Quiz", "Scores & Trophies", "Music On", "Menu"]
+    assert all(tile.isVisible() and tile.property("tile") is True for tile in tiles)
+    assert [tile.symbol.text() for tile in tiles] == ["△", "○", "×", "□"]
+    assert not quiz.title.isVisible() and not hasattr(window, "steam_state")
+    texts = " ".join(label.text() for label in window.findChildren(QLabel))
+    assert "DatStation" not in texts and "Not in Steam" not in texts
 
 
-def test_the_steam_state_and_adding_to_steam(window, qapp, monkeypatch):
-    assert window.steam_state.text() == "Not in Steam" and not window.remove_steam_action.isEnabled()
+def test_the_quick_quiz_tile_starts_a_round_from_the_scores(window, questions):
+    quiz = window.pages["quiz"]
+    quiz.quiz.questions = questions
+    window.open("scores")
+    quiz.quick_button.click()
+    assert window.stack.currentWidget() is quiz and quiz.screens.currentIndex() == 1
+    assert quiz.quiz.category == QUICK
+
+
+def test_one_quiz_at_a_time(window, questions):
+    """The Quick Quiz tile is off from a round's start to its results, and on again on the categories and the
+    scores (owner, 02-12-2026)."""
+    quiz = window.pages["quiz"]
+    quiz.quiz.questions = questions
+    tile = quiz.quick_button
+    assert tile.isEnabled()
+    quiz.start(ALL)
+    assert not tile.isEnabled() and tile.name.styleSheet().startswith("color:" + MUTED)
+    quiz.toggle_pause()
+    assert not tile.isEnabled()
+    quiz.toggle_pause()
+    while quiz.quiz.state is State.PLAYING:
+        quiz._answer(0)
+        quiz.feedback_timer.stop()
+        quiz._advance()
+    assert quiz.screens.currentIndex() == 2 and not tile.isEnabled()
+    quiz.show_categories()
+    assert tile.isEnabled() and window.focusWidget() is tile
+    quiz.start(ALL)
+    window.open("scores")                                   # leaving the quiz ends the round
+    assert tile.isEnabled()
+    QTest.keyClick(window, Qt.Key.Key_Escape)
+    quiz.start(ALL)
+    QTest.keyClick(window, Qt.Key.Key_Escape)               # Escape leaves the round
+    assert tile.isEnabled()
+
+
+def test_the_menu_tile_and_adding_to_steam(window, qapp, monkeypatch):
+    assert window.add_steam_action.isEnabled() and not window.remove_steam_action.isEnabled()
+    assert window.settings_button.tile_menu is window.settings_menu
     monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
     monkeypatch.setattr(steam, "with_steam_closed", lambda change: change() or False)
     window.add_to_steam()
-    assert window.worker is not None
+    assert window.worker is not None and not window.add_steam_action.isEnabled()
     window.worker.wait(10000)
     QTest.qWait(50)
-    assert window.steam_state.text() == "In Steam" and window.remove_steam_action.isEnabled()
+    assert window.remove_steam_action.isEnabled()
     assert "was added to Steam" in window.statusBar().currentMessage()
     window.remove_from_steam()
     window.worker.wait(10000)
     QTest.qWait(50)
-    assert window.steam_state.text() == "Not in Steam"
+    assert window.add_steam_action.isEnabled() and not window.remove_steam_action.isEnabled()
 
 
 def test_adding_is_refused_in_game_mode(window, monkeypatch):
@@ -111,7 +151,7 @@ def test_the_quiz_page_plays_a_round(qapp, tmp_path, questions):
     page.quiz.rng = random.Random(7)
     page.show()
     page.activate()
-    assert page.screens.currentIndex() == 0 and page.quick_button.isVisible()
+    assert page.screens.currentIndex() == 0 and page.category_buttons["ALL"].isVisible()
     assert page.category_buttons["PS1"].toolTip() == "4 questions"
     page.category_buttons["PS1"].click()
     assert page.screens.currentIndex() == 1 and page.tick_timer.isActive()
@@ -153,9 +193,10 @@ def test_a_perfect_quick_quiz_and_the_mute_setting(qapp, tmp_path, questions):
     settings = QSettings(QSettings.Format.IniFormat, QSettings.Scope.UserScope, "t", "t2")
     page = QuizPage(store, settings, questions, Music(tmp_path / "no-music.ogg"))
     page.show()
-    assert not page.muted and page.mute_button.text().endswith("Music on")
+    assert not page.muted and page.mute_button.text() == "Music On"
     page.mute_button.click()
-    assert page.muted and page.mute_button.text().endswith("Music off")
+    assert page.muted and page.mute_button.text() == "Music Off"
+    assert page.mute_button.line.text() == "No music during a round."
     page.start(QUICK)
     while page.quiz.state is State.PLAYING:
         page._answer(page.quiz.current.options.index(page.quiz.current.correct))

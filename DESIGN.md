@@ -94,8 +94,8 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | --- | --- | --- | --- |
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | the family | Info; PS5 Board Test's GPU score box; CEC Manager's adapter and display boxes. |
 | ![#64b5f6](design/colors/block-64b5f6.svg) | `#64b5f6` | text tint | Blue text on a dark surface: PS5 Board Test's info and hint findings. |
-| ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | brand or icon | Gaming blue, the gaming apps': the emulator managers' primary button, with `#2a6cc4` under the pointer and `#08448d` pressed; `#5b93da` their links. |
-| ![#003791](design/colors/block-003791.svg) | `#003791` | brand or icon | PlayStation blue (DatStation and PS5 PlayStation Quiz), `#0072ce` light, `#1a85e0` under the pointer, `#00589f` pressed; `#4da3ef` its links. |
+| ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | brand or icon | Gaming blue, the gaming apps': the emulator managers' primary button and PS5 PlayStation Quiz's blue, with `#2a6cc4` under the pointer and `#08448d` pressed; `#5b93da` their links. |
+| ![#003791](design/colors/block-003791.svg) | `#003791` | brand or icon | PlayStation blue (DatStation), `#0072ce` light, `#1a85e0` under the pointer, `#00589f` pressed; `#4da3ef` its links. |
 | ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | brand or icon | PlayStation's cross: PS5 Controller Manager's cross button, DatStation's cross symbol (the square is `#e48fc0` in both). |
 | ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | hardware | The light bar's blue (the default); `#0000ff` the color wheel's. |
 
@@ -409,17 +409,29 @@ Background colors:
 
 ### PS5 PlayStation Quiz
 
-The PlayStation blue of DatStation, where the quiz came from.
+A black window with the gaming blue of the emulator managers.
 
 Text colors:
 
-- `#4da3ef` Links on a dark window.
+- `#5b93da` Links on the black window.
 
-  ![Sample text in #4da3ef](design/colors/text-4da3ef.svg)
+  ![Sample text in #5b93da](design/colors/text-5b93da.svg)
 
-- `#0072ce` Links on a light window.
+- `#3dbf9c` Triangle: the Quick Quiz symbol, in the face-button colors PS5 Controller Manager draws.
 
-  ![Sample text in #0072ce](design/colors/text-0072ce.svg)
+  ![Sample text in #3dbf9c](design/colors/text-3dbf9c.svg)
+
+- `#e8505b` Circle: the Scores & Trophies symbol.
+
+  ![Sample text in #e8505b](design/colors/text-e8505b.svg)
+
+- `#6f9fe8` Cross: the Music symbol.
+
+  ![Sample text in #6f9fe8](design/colors/text-6f9fe8.svg)
+
+- `#e48fc0` Square: the Menu symbol.
+
+  ![Sample text in #e48fc0](design/colors/text-e48fc0.svg)
 
 - `#ffd700` Gold: a perfect round, gold stars.
 
@@ -445,10 +457,16 @@ Background colors:
 
 | Color | Hex | Used for |
 | --- | --- | --- |
-| ![#003791](design/colors/block-003791.svg) | `#003791` | PlayStation blue. |
-| ![#0072ce](design/colors/block-0072ce.svg) | `#0072ce` | PlayStation light blue: hover borders. |
-| ![#1a85e0](design/colors/block-1a85e0.svg) | `#1a85e0` | Blue on hover. |
-| ![#00589f](design/colors/block-00589f.svg) | `#00589f` | Blue while pressed. |
+| ![#000000](design/colors/block-000000.svg) | `#000000` | The window's background. |
+| ![#111418](design/colors/block-111418.svg) | `#111418` | Tiles, cards and the menu. |
+| ![#1a1e25](design/colors/block-1a1e25.svg) | `#1a1e25` | The top of a button's gradient, which ends in the tile color. |
+| ![#262b33](design/colors/block-262b33.svg) | `#262b33` | The edge of tiles and cards. |
+| ![#0b0d10](design/colors/block-0b0d10.svg) | `#0b0d10` | Lists, tables and a pressed button. |
+| ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | Gaming blue: a tile's left edge, the primary button, the time bar and the selection. |
+| ![#2a6cc4](design/colors/block-2a6cc4.svg) | `#2a6cc4` | Blue on hover. |
+| ![#08448d](design/colors/block-08448d.svg) | `#08448d` | Blue while pressed. |
+| ![#0a55b01a](design/colors/block-0a55b01a.svg) | `#0a55b01a` | Blue tint at 10 %, under the pointer. |
+| ![#0a55b059](design/colors/block-0a55b059.svg) | `#0a55b059` | Blue line at 35 %, the outline of a button. |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | A right answer's button. |
 | ![#c62828](design/colors/block-c62828.svg) | `#c62828` | A wrong answer's button. |
 
@@ -757,7 +775,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | PS5 DatStation | ← ○ □ ◇ ◆ |
 | PS5 GPU Manager | ✔ ✖ ⚠ ▶ ● |
 | PS5 Memory Manager | ✔ ✖ ▶ ■ |
-| PS5 PlayStation Quiz | ← ★ |
+| PS5 PlayStation Quiz | ← △ ○ □ ★ |
 | PS5 Quickfix | ● ○ |
 | PS5 SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
 | PS5 Screen Manager | ↓ ↑ |

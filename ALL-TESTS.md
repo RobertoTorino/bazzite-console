@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3691 test functions (4070 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3693 test functions (4072 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -26,7 +26,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/pcsx2](#appspcsx2) | 13 | 151 | 19.0 s |
 | [apps/ppsspp](#appsppsspp) | 10 | 101 | 4.5 s |
 | [apps/quickfix](#appsquickfix) | 6 | 45 |  |
-| [apps/quiz](#appsquiz) | 4 | 25 |  |
+| [apps/quiz](#appsquiz) | 4 | 27 |  |
 | [apps/remoteplay](#appsremoteplay) | 26 | 244 | 9.6 s |
 | [apps/rpcs3](#appsrpcs3) | 10 | 119 | 5.6 s |
 | [apps/sftp](#appssftp) | 11 | 86 | 5.6 s |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 251 | 30.2 s |
 | [tools](#tools) | 43 | 253 | 10.2 s |
-| **All** | | **3691** | **153 s** |
+| **All** | | **3693** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -1340,14 +1340,16 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quiz
 
-25 tests in 4 files.
+27 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_main_window.py` | `test_it_opens_on_the_quiz_and_the_scores_return_to_it` |  |  | It opens on the quiz and the scores return to it. |
 | `test_main_window.py` | `test_escape_in_a_round_returns_to_the_categories` |  |  | Escape in a round returns to the categories. |
-| `test_main_window.py` | `test_the_menu_looks_like_back_and_the_state_stands_on_the_titles_baseline` |  |  | The menu looks like back and the state stands on the titles baseline. |
-| `test_main_window.py` | `test_the_steam_state_and_adding_to_steam` |  |  | The steam state and adding to steam. |
+| `test_main_window.py` | `test_the_headline_and_the_four_tiles` |  |  | No icon, no name and no Steam state at the top (owner, 02-12-2026): the headline, then the four tiles. |
+| `test_main_window.py` | `test_the_quick_quiz_tile_starts_a_round_from_the_scores` |  |  | The quick quiz tile starts a round from the scores. |
+| `test_main_window.py` | `test_one_quiz_at_a_time` |  |  | The Quick Quiz tile is off from a round's start to its results, and on again on the categories and the scores (owner, 02-12-2026). |
+| `test_main_window.py` | `test_the_menu_tile_and_adding_to_steam` |  |  | The menu tile and adding to steam. |
 | `test_main_window.py` | `test_adding_is_refused_in_game_mode` |  |  | Adding is refused in game mode. |
 | `test_main_window.py` | `test_the_quiz_page_plays_a_round` |  |  | The quiz page plays a round. |
 | `test_main_window.py` | `test_a_perfect_quick_quiz_and_the_mute_setting` |  |  | A perfect quick quiz and the mute setting. |

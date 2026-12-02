@@ -4,9 +4,8 @@
 
 # PS5 PlayStation Quiz
 
-PS5 PlayStation Quiz is the quiz of the DatStation Android app, on **Bazzite**. You play rounds of PlayStation
-questions against the clock, in a category you choose. The app keeps your scores and the trophies of perfect
-rounds. The rest of DatStation is in [PS5 DatStation](datstation.md).
+PS5 PlayStation Quiz is a PlayStation quiz on **Bazzite**. You play rounds of PlayStation questions against the
+clock, in a category you choose. The app keeps your scores and the trophies of perfect rounds.
 
 The app does not change how the console runs. Nothing is installed system-wide and nothing is layered with
 `rpm-ostree`.
@@ -37,16 +36,22 @@ Run it as your own user, without `sudo`. It installs:
 
 Install it again to update.
 
-**Steam Game Mode:** in the app, open the **Menu** beside the title and choose **Add to Steam (Game Mode)**. It
-adds the app as a non-Steam game for every Steam user on the console, with artwork drawn from the app's icon, and
-the title line shows **In Steam**. Steam closes while its shortcut file changes and starts again afterward, so do
-this from Desktop Mode. From Game Mode the app asks you to switch. **Remove from Steam** takes it out again.
+**Steam Game Mode:** in the app, click the **Menu** tile and choose **Add to Steam (Game Mode)**. It adds the app as a
+non-Steam game for every Steam user on the console, with artwork drawn from the app's icon. Steam closes while its
+shortcut file changes and starts again afterward, so do this from Desktop Mode. From Game Mode the app asks you to
+switch. **Remove from Steam** takes it out again. You can choose it only while the app is in Steam.
 
 ## Using it
 
-The first line shows the logo, the name and version, whether the app is in Steam, and the **Menu**. The Menu holds
-Add to Steam, Remove from Steam, Scores & Trophies, the project page and About. Under it the quiz opens on its
-categories.
+The window opens with the **PlayStation Quiz** heading on a black background. Under it is a row of four tiles:
+
+- **Quick Quiz** starts a quick round, also from Scores & Trophies.
+- **Scores & Trophies** opens your scores.
+- **Music On** or **Music Off** turns the music on or off.
+- **Menu** holds Add to Steam, Remove from Steam, the project page and About.
+
+Under the tiles the quiz opens on its categories. The tiles stay at the top on every page. You play one quiz at a
+time. Quick Quiz is off during a round and on its results. Exit quiz, Change or Escape turn it on again.
 
 Escape, or the controller's B button, leaves a round for the categories and goes back from Scores & Trophies. On
 the categories it closes the window. The keys 1 to 4 answer a question.
@@ -54,7 +59,7 @@ the categories it closes the window. The keys 1 to 4 answer a question.
 ### PlayStation Quiz
 
 Pick a category (ALL, TRUE/FALSE, PS1 to PS5, PSVITA, PSP, CONTROLLER, GENERAL, DIALOGUE, APPS; the tooltip says
-how many questions it has), or the **QUICK QUIZ**: 6 questions, nothing saved.
+how many questions it has), or the **Quick Quiz** tile: 6 questions, nothing saved.
 
 A round starts with 42 seconds on the clock. A right answer adds 5 seconds and the question's points (10); a
 wrong answer or **Skip (-5s)** takes 5 seconds. The clock stops while an answer is shown and while the game is paused
@@ -68,12 +73,12 @@ round**: **Next round** then asks five questions more, with the score and the cl
 starts the category again from zero. **Change** picks another category.
 
 Every finished round of a saved game adds a score to Scores & Trophies; a perfect round adds a Perfect trophy. The
-quick quiz adds nothing. The music can be turned off with **Music on / Music off** beside the title; the choice
+quick quiz adds nothing. The music can be turned off with the **Music On / Music Off** tile, and the choice
 is kept.
 
 ### Scores & Trophies
 
-Open it with the **Scores & Trophies** button beside the quiz title, or from the Menu. It shows your best score, the
+Open it with the **Scores & Trophies** tile. It shows your best score, the
 top ten rounds with their category, round and time, and the trophies. **Clear scores** removes them all, after asking. **Back**
 returns to the quiz.
 
@@ -103,8 +108,8 @@ trophies and settings stay in the files above, in your home folder, and go with 
 
 ## When something does not work
 
-- **No music:** the music needs an audio output and Qt Multimedia, which the PyQt6 wheel brings. Check that
-  **Music on** shows beside the quiz title; the quiz plays the same without it.
+- **No music:** the music needs an audio output and Qt Multimedia, which the PyQt6 wheel brings. Check that the
+  music tile shows **Music On**. The quiz plays the same without music.
 - **"The launcher ... does not exist" from Add to Steam:** the app runs from a checkout; run `install.sh` first,
   so Steam has a program to start.
 - **"Steam did not close":** Steam was asked to close for the change and did not within 30 seconds; nothing was
@@ -115,7 +120,8 @@ trophies and settings stay in the files above, in your home folder, and go with 
 ## Development
 
 The app is the package `playstation_quiz/` in `apps/quiz/` (the questions in `data/`, the music in `sounds/`), with
-`images/` (the icon), `tests/`, `install.sh`, `VERSION`, `CHANGELOG` and `LICENSE`. The quiz engine (`quiz.py`) has
+`images/` (the icon), `tests/`, `install.sh`, `VERSION`, `CHANGELOG` and `LICENSE`. The window's tiles are in
+`tiles.py`. The quiz engine (`quiz.py`) has
 no Qt in it, so its tests run without a display.
 
 **Security around the build.**

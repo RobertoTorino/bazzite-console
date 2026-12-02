@@ -273,9 +273,10 @@ FAMILIES = [
     ("Blue", [
         ("#1565c0", "family", "Info; PS5 Board Test's GPU score box; CEC Manager's adapter and display boxes."),
         ("#64b5f6", "tint", "Blue text on a dark surface: PS5 Board Test's info and hint findings."),
-        ("#0a55b0", "brand", "Gaming blue, the gaming apps': the emulator managers' primary button, with `#2a6cc4` "
+        ("#0a55b0", "brand", "Gaming blue, the gaming apps': the emulator managers' primary button and PS5 PlayStation "
+                             "Quiz's blue, with `#2a6cc4` "
                              "under the pointer and `#08448d` pressed; `#5b93da` their links."),
-        ("#003791", "brand", "PlayStation blue (DatStation and PS5 PlayStation Quiz), `#0072ce` light, `#1a85e0` under the pointer, "
+        ("#003791", "brand", "PlayStation blue (DatStation), `#0072ce` light, `#1a85e0` under the pointer, "
                              "`#00589f` pressed; `#4da3ef` its links."),
         ("#6f9fe8", "brand", "PlayStation's cross: PS5 Controller Manager's cross button, DatStation's cross symbol (the "
                              "square is `#e48fc0` in both)."),
@@ -361,8 +362,11 @@ DAT_BLOCKS = [
 ]
 
 QUIZ_TEXT = [
-    ("#4da3ef", "Links on a dark window."),
-    ("#0072ce", "Links on a light window."),
+    ("#5b93da", "Links on the black window."),
+    ("#3dbf9c", "Triangle: the Quick Quiz symbol, in the face-button colors PS5 Controller Manager draws."),
+    ("#e8505b", "Circle: the Scores & Trophies symbol."),
+    ("#6f9fe8", "Cross: the Music symbol."),
+    ("#e48fc0", "Square: the Menu symbol."),
     ("#ffd700", "Gold: a perfect round, gold stars."),
     ("#c0c0c0", "Silver stars."),
     ("#cd7f32", "Bronze stars."),
@@ -370,10 +374,16 @@ QUIZ_TEXT = [
     ("#c62828", "Wrong answers: the count; little time left."),
 ]
 QUIZ_BLOCKS = [
-    ("#003791", "PlayStation blue."),
-    ("#0072ce", "PlayStation light blue: hover borders."),
-    ("#1a85e0", "Blue on hover."),
-    ("#00589f", "Blue while pressed."),
+    ("#000000", "The window's background."),
+    ("#111418", "Tiles, cards and the menu."),
+    ("#1a1e25", "The top of a button's gradient, which ends in the tile color."),
+    ("#262b33", "The edge of tiles and cards."),
+    ("#0b0d10", "Lists, tables and a pressed button."),
+    ("#0a55b0", "Gaming blue: a tile's left edge, the primary button, the time bar and the selection."),
+    ("#2a6cc4", "Blue on hover."),
+    ("#08448d", "Blue while pressed."),
+    ("#0a55b01a", "Blue tint at 10 %, under the pointer."),
+    ("#0a55b059", "Blue line at 35 %, the outline of a button."),
     ("#2e7d32", "A right answer's button."),
     ("#c62828", "A wrong answer's button."),
 ]
@@ -509,7 +519,7 @@ apps that are not on core yet carry a copy). The theme is one choice for every a
     out.append(section("Gaming apps", "Remote Play, XBOX Remote Play, PS5 Controller Manager, "
                        "PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.", GAMING_TEXT, GAMING_BLOCKS))
     out.append(section("DatStation", "", DAT_TEXT, DAT_BLOCKS))
-    out.append(section("PS5 PlayStation Quiz", "The PlayStation blue of DatStation, where the quiz came from.",
+    out.append(section("PS5 PlayStation Quiz", "A black window with the gaming blue of the emulator managers.",
                        QUIZ_TEXT, QUIZ_BLOCKS))
     out.append(section("Upscaler", "", UPSCALER_TEXT, UPSCALER_BLOCKS))
     out.append(section("PS5 Board Test (board)", "", CHECK_TEXT, CHECK_BLOCKS))

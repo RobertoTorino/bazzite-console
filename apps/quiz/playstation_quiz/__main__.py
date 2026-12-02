@@ -28,7 +28,7 @@ def main() -> int:
     if instance.already_running(INFO.app_id):
         return 0
 
-    # The PlayStation blue look of DatStation (owner's decision), over core's start-up.
+    # The black window with the gaming blue (owner, 02-12-2026), over core's start-up.
     from .style import apply_theme
     apply_theme(app)
 
