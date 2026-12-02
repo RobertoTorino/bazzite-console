@@ -343,6 +343,18 @@ def screen(color: str) -> QIcon:
     return _icon(color, draw, BIG)
 
 
+def camera(color: str) -> QIcon:
+    """A camera: the screenshot app."""
+    def draw(p: QPainter) -> None:
+        pen = p.pen()
+        pen.setWidthF(5)
+        p.setPen(pen)
+        p.drawPolyline(QPolygonF([QPointF(x, y) for x, y in ((22, 18), (26, 11), (38, 11), (42, 18))]))
+        p.drawRoundedRect(QRectF(7, 18, 50, 35), 6, 6)
+        p.drawEllipse(QRectF(22, 24, 20, 20))
+    return _icon(color, draw, BIG)
+
+
 # The weather beside the symbols (owner, 05-11-2026): a symbol for each kind of weather.py, a sun by day and a moon
 # by night where the sky shows. Since 12-11-2026 the weather is the status' third line, on the right: the symbol
 # stands before the place, the temperature and the sky.

@@ -100,3 +100,13 @@ def test_the_settings_of_the_desktop_that_is_there(page, kcm, panel):
     assert shortcuts.settings(page, has("gnome-control-center")).argv == ["gnome-control-center", panel]
     with pytest.raises(shortcuts.Missing, match="settings of this desktop"):
         shortcuts.settings(page, has())
+
+
+def test_the_screenshot_app_is_the_desktops():
+    """Spectacle on KDE Plasma, else GNOME's Screenshot (owner, 02-12-2026); neither says what is looked for."""
+    start = shortcuts.screenshot(has("spectacle", "gnome-screenshot"))
+    assert start.argv == ["spectacle"] and start.app_ids == ("org.kde.spectacle",)
+    start = shortcuts.screenshot(has("gnome-screenshot"))
+    assert start.argv == ["gnome-screenshot", "--interactive"] and start.app_ids == ("org.gnome.Screenshot",)
+    with pytest.raises(shortcuts.Missing, match="Spectacle"):
+        shortcuts.screenshot(has())

@@ -39,6 +39,36 @@ def test_no_menu_or_desktop_folder(tmp_path):
     assert desktop_icons.add(tmp_path / "no-desktop", menu_with(tmp_path, "ps5-hdmi-cec.desktop")) == []
 
 
+def test_remove_leaves_the_shortcuts_the_user_chose(tmp_path, desktop):
+    menu = menu_with(tmp_path, "ps5-cec-manager.desktop", "ps5-cu-unlock.desktop")
+    desktop_icons.add(desktop, menu)
+    assert desktop_icons.remove(desktop, menu, ("ps5-cec-manager.desktop",)) == ["ps5-cu-unlock.desktop"]
+    assert [p.name for p in desktop.iterdir()] == ["ps5-cec-manager.desktop"]
+
+
+def test_a_shortcut_is_the_menu_entry_that_starts_the_tiles_program(tmp_path, desktop, monkeypatch):
+    """Found by the Exec line, as the entry's name may differ from the launcher's (owner, 02-12-2026). A quickfix's
+    tile gets a copy that passes its argument, under its own name."""
+    monkeypatch.setattr(desktop_icons.shutil, "which", lambda name: None)
+    menu = tmp_path / "applications"
+    menu.mkdir()
+    home = Path.home()
+    (menu / "ps5-cu-bisect.desktop").write_text(
+        f"[Desktop Entry]\nName=PS5 CU Unlock\nExec={home}/.local/bin/ps5-bisect-gui\n")
+    (menu / "ps5-quickfix.desktop").write_text(
+        f"[Desktop Entry]\nName=PS5 Quickfix\nGenericName=PS5 Quickfix\nExec={home}/.local/bin/ps5-quickfix\n")
+    name, text = desktop_icons.shortcut("~/.local/bin/ps5-bisect-gui", menu)
+    assert name == "ps5-cu-bisect.desktop" and text == (menu / name).read_text()
+    name, text = desktop_icons.shortcut("~/.local/bin/ps5-quickfix mangohud", menu)
+    assert name == "ps5-quickfix-mangohud.desktop"
+    assert f"Exec={home}/.local/bin/ps5-quickfix mangohud" in text
+    icon = desktop_icons.add_shortcut(desktop, name, text, "MangoHud Config")
+    assert icon == desktop / name and icon.stat().st_mode & 0o111
+    lines = icon.read_text().splitlines()
+    assert "Name=MangoHud Config" in lines and "GenericName=PS5 Quickfix" in lines
+    assert desktop_icons.shortcut("~/.local/bin/ps5-not-installed", menu) is None
+
+
 def test_every_installers_menu_entry_is_known():
     """A new app whose menu entry is not ps5-*.desktop needs adding to OTHERS, or its Desktop icon stays."""
     for installer in sorted(APPS.glob("*/install.sh")):

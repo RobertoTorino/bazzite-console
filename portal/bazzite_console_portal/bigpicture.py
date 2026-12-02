@@ -30,7 +30,7 @@ from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, glyphs
 from .batteries import LOW, Device
 from .looks import Backdrop, greyed
 
-TILE_W, TILE_H = 244, 316
+TILE_W, TILE_H = 244, 294       # the state under the name about half as far from it as before (owner, 02-12-2026)
 ICON_PX = 184
 PILL_W = 128                    # a pill on the Settings page: a rounded rectangle (owner, 01-11-2026) this wide
 PILL_MIN_H = 64
@@ -59,11 +59,12 @@ SHORT_HINTS = {
 KEYS = {Qt.Key.Key_Up: "up", Qt.Key.Key_Down: "down", Qt.Key.Key_Left: "left", Qt.Key.Key_Right: "right"}
 CATEGORY_KEYS = {Qt.Key.Key_PageUp: "previous", Qt.Key.Key_Q: "previous", Qt.Key.Key_PageDown: "next",
                  Qt.Key.Key_E: "next"}
-# Y and a right click update (owner, 04-11-2026, as the earlier implementation's portal): the portal while a newer
-# one is out, else the focused app. The app's menu (the Menu key, M, or the left button of the controller's four) is
-# not named here (owner, 12-11-2026): "X" is the bottom button on a PlayStation controller, which opens, and "Menu"
-# read as the settings; ☰ is the one menu the line names.
-LEGEND = ("A / Enter  Open    Y / Right click  Update    LB / RB  Category"
+# Y updates (owner, 04-11-2026, as the earlier implementation's portal): the portal while a newer one is out, else
+# the focused app. A right click opens the app's menu, which has Update (owner, 02-12-2026). The app's menu (a right
+# click, the Menu key, M, or the left button of the controller's four) is not named here (owner, 12-11-2026): "X" is
+# the bottom button on a PlayStation controller, which opens, and "Menu" read as the settings; ☰ is the one menu the
+# line names.
+LEGEND = ("A / Enter  Open    Y  Update    LB / RB  Category"
           "    ☰  Settings    R3  Keyboard    B / Esc  Close")
 SETTINGS_LEGEND = "A / Enter  Change    ☰ / B / Esc  Back"
 SETTINGS_HINT = "The portal's settings."         # the line under the title on the Settings page
@@ -320,12 +321,11 @@ class HeaderPill(Pill):
 
 class BigTile(QAbstractButton):
     """One app: a large icon, its name, and its state under it. The focus is a bright frame around the whole tile.
-    A click, Enter or A opens it (clicked); the Menu key or X asks for its menu (menu_requested), a right click or Y
-    for an update (update_requested: the window's, owner 04-11-2026)."""
+    A click, Enter or A opens it (clicked); the Menu key, X or a right click (owner, 02-12-2026: in place of an
+    update) asks for its menu (menu_requested)."""
 
     navigate = pyqtSignal(str)
     menu_requested = pyqtSignal()
-    update_requested = pyqtSignal()
 
     def __init__(self, key: str, parent: QWidget | None = None):
         super().__init__(parent)
@@ -382,7 +382,7 @@ class BigTile(QAbstractButton):
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt override)
         self.setFocus()
-        self.update_requested.emit()
+        self.menu_requested.emit()
 
     def focusInEvent(self, event) -> None:  # noqa: N802 (Qt override)
         super().focusInEvent(event)
@@ -645,7 +645,6 @@ class BigPicture(Backdrop):
 
     open_requested = pyqtSignal(object)         # an AppEntry
     menu_requested = pyqtSignal(object)         # an AppEntry
-    update_requested = pyqtSignal(object)       # an AppEntry: a right click on its tile
     wiki_requested = pyqtSignal()               # the row's first two symbols and its last (owner, 02-12-2026)
     website_requested = pyqtSignal()
     changelog_requested = pyqtSignal()
@@ -723,6 +722,9 @@ class BigPicture(Backdrop):
         outer.addLayout(top)
         outer.addWidget(self.status)
         outer.addLayout(self.symbol_row)
+        self.rule = QFrame()                        # a white line of 1 px between the symbols and the tabs (owner,
+        self.rule.setStyleSheet("background:white; border:none;")     # 02-12-2026)
+        outer.addWidget(self.rule)
         self.add_control(self.notice)
 
         strip = QHBoxLayout()
@@ -770,6 +772,7 @@ class BigPicture(Backdrop):
         self.setting_lines: list[QLabel] = []
         self.categories: list[str] = []
         self.labels: dict[str, str] = {}
+        self.counted: set[str] = set()              # the categories whose tab shows a count (set_counts)
         self.pages: dict[str, QScrollArea] = {}
         self.grids: dict[str, QGridLayout] = {}
         self.tiles: dict[str, BigTile] = {}
@@ -805,7 +808,6 @@ class BigPicture(Backdrop):
                 tile.navigate.connect(self.navigate)
                 tile.clicked.connect(lambda _=False, k=key: self.open_requested.emit(self.entries[k]))
                 tile.menu_requested.connect(lambda k=key: self.menu_requested.emit(self.entries[k]))
-                tile.update_requested.connect(lambda k=key: self.update_requested.emit(self.entries[k]))
                 self.tiles[key] = tile
         self.hints = {category: SHORT_HINTS.get(category, text) for category, text in hints.items()}
         self.full_hints = hints
@@ -937,8 +939,31 @@ class BigPicture(Backdrop):
             n = counts.get(category, 0)
             self.bar.setTabText(index, f"{self.labels[category]}  ● {n}" if n else self.labels[category])
             self.bar.setTabTextColor(index, QColor(RED) if n else QColor())
+        self.counted = {category for category in self.categories if counts.get(category, 0)}
+        self._style_tabs()
+
+    def tab_style(self, text: str = "white") -> str:
+        """The tabs' style: the open category's tab a box with a white border, rounded at the top, its text *text*,
+        dimmed on hover (owner, 02-12-2026: in place of the line under it)."""
+        s = self.scale
+        radius, edge = round(10 * s), max(1, round(2 * s))
+        return (f"QTabBar::tab {{ font-size:{max(15, round(24 * s))}px; font-weight:700;"
+                f" padding:{round(10 * s)}px {round(26 * s)}px; margin-right:6px; background:transparent; border:none;"
+                f" border-top-left-radius:{radius}px; border-top-right-radius:{radius}px; }}"
+                "QTabBar::tab:hover { background:rgba(128,128,128,40); }"
+                f"QTabBar::tab:selected {{ background:transparent; color:{text}; border:{edge}px solid white; }}"
+                "QTabBar::tab:selected:hover { border-color:#a0a0a0; }"
+                + ("" if text == RED else "QTabBar::tab:selected:hover { color:#a0a0a0; }"))
+
+    def _style_tabs(self) -> None:
+        """The style sheet sets the open tab's text, over its tab text color: red while its category has a count
+        (owner, 02-12-2026), as the other tabs show theirs."""
+        style = self.tab_style(RED if self.current_category() in self.counted else "white")
+        if self.bar.styleSheet() != style:
+            self.bar.setStyleSheet(style)
 
     def _category_changed(self, index: int) -> None:
+        self._style_tabs()
         if 0 <= index < self.stack.count() and not self.in_settings():
             self.stack.setCurrentIndex(index)
             self.hint.setText(self.hints.get(self.categories[index], ""))
@@ -1007,13 +1032,9 @@ class BigPicture(Backdrop):
                                      f" padding:{round(2 * s)}px {round(8 * s)}px;")
         self.status.set_scale(s)
         self.keys.setStyleSheet(f"color:{muted(theme)}; font-size:{max(16, round(24 * s))}px; font-weight:700;")
-        self.bar.setStyleSheet(
-            f"QTabBar::tab {{ font-size:{max(15, round(24 * s))}px; font-weight:700;"
-            f" padding:{round(10 * s)}px {round(26 * s)}px; margin-right:6px; background:transparent; border:none;"
-            " border-bottom:4px solid transparent; }"
-            f"QTabBar::tab:selected {{ border-bottom:4px solid {outline(theme)}; }}"
-            "QTabBar::tab:hover { background:rgba(128,128,128,40); }")
-        self.settings_heading.setStyleSheet(self.bar.styleSheet())
+        self.rule.setFixedHeight(1)
+        self._style_tabs()
+        self.settings_heading.setStyleSheet(self.tab_style())
         for button in (self.update_banner, self.notice):
             button.set_scale(s)
         for symbol in self.corner:

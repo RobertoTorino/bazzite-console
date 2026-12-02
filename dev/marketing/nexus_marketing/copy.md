@@ -25,7 +25,8 @@ The portal runs fullscreen. It works as well on a TV with a controller as on a m
 - The keyboard, the mouse or a controller, all alike
 - A red dot as soon as an update is out
 - Install all apps or all updates with one press
-- Shortcuts to Steam, Discord, YouTube, Twitch and GitHub
+- Shortcuts to Steam, Discord, YouTube, Twitch, GitHub and the screenshot app
+- Any app on your Desktop with a right click
 - Live CPU and GPU temperatures, time and weather
 - Three themes, your own wallpaper and your own music
 - Every download checked against its checksum
@@ -40,6 +41,9 @@ Small touches that make the PS5 a joy to use, everywhere you look.
 - You pick an emulator version or add your own, the tested one is marked
 - Steam covers for your games from SteamGridDB, with your own API key
 - Share + Options brings up the quit menu in PS3 and PS4 games
+- Start a game straight away, or through Steam
+- A screen setting for each game, to fill the screen or keep its shape
+- Record a PS5 game or take a screenshot with one key
 - The weather for your own place, with the forecast one click away
 - The on-screen keyboard at a press of R3
 - Check out The Portal's Tour with a click on the suite's icon

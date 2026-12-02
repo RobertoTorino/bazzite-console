@@ -1,3 +1,13 @@
+Changelog: 02-12-2026 12:22:05
+
+Breaking. A right click on a tile opens its menu. It no longer starts the update, and Y still does. The tile's menu has
+Shortcut to Desktop, which puts that one app's icon on the Desktop. A quickfix's tile gets an icon that opens the
+quickfix. The "Icons on Desktop" switch leaves these shortcuts, and removing the app removes them. A Screenshot symbol
+before the changelog opens the desktop's screenshot app. The open category's name has a white frame with rounded top
+corners. A thin white line runs between the symbols and the category names. The state under a tile's name is closer
+to it, so the rows move up. The count on the open category's name was white. It is now red, as on
+the other names. The wiki's chapter The portal describes these changes.
+
 Changelog: 02-12-2026 11:25:22
 
 Release 8.3.0. Pins ps5-board-v0.19.0, ps5-quickfix-v0.15.0, ps5-upscaler-v0.15.0, ps5-rpcs3-v2.2.0, ps5-remoteplay-v1.13.0, ps5-clb-v1.13.0, ps5-shadps4-v3.1.0, ps5-datstation-v1.15.0, ps5-ppsspp-v3.1.0, ps5-pcsx2-v3.1.0, ps5-vita3k-v3.1.0, ps5-xenia-v3.1.0, ps5-sftp-v1.15.0, ps5-webcam-v1.14.0, ps5-controller-v1.14.0, ps5-ssd-v1.16.0, ps5-overlay-v1.13.0, ps5-fan-v3.1.0, ps5-cec-v3.1.0, ps5-bluetooth-v0.15.0, ps5-password-v0.12.0, ps5-turing-v0.9.0, ps5-kytyps5-v0.7.0, ps5-vram-v0.2.0.

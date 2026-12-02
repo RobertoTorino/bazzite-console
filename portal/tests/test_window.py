@@ -112,7 +112,8 @@ def test_the_quickfixes_are_tiles_of_their_own(window, home, launched, monkeypat
     window.records.set("quickfix", quickfixes.tag)
     window.refresh()
     assert tools.status == mapcount.status == "Installed" and tools.opens
-    assert menu_texts(window, "quickfix") == ["Open", "Reinstall"]           # comes with the portal: no Uninstall
+    assert menu_texts(window, "quickfix") == ["Open", "Reinstall", "Shortcut to Desktop"]   # no Uninstall: it comes
+    # with the portal
     opened, asked = [], []
     monkeypatch.setattr(window, "open_app", lambda entry, command: opened.append((entry.name, command)))
     window.big.tiles["quickfix/tools"].click()
@@ -242,7 +243,7 @@ def test_bazzite_test_has_only_reinstall(window, home):
     window.records.set("board", state.entry.tag)
     window.refresh()
     assert state.action_tip == f"Reinstall PS5 Board Test v{state.entry.version}"
-    assert menu_texts(window, "board") == ["Open", "Reinstall"]
+    assert menu_texts(window, "board") == ["Open", "Reinstall", "Shortcut to Desktop"]
     assert not state.reinstall
     window.records.set("board", "")                                      # not installed by the portal
     window.refresh()
@@ -348,8 +349,11 @@ def test_red_dot_and_count_for_updates(window, home):
     assert "HelixSR" not in window.big.notice.text()
     assert tab_text(window, "sustainable") == "Sustainable  ● 1"                # the count on its tab
     assert tab_text(window, "graphics") == "Graphics"
+    bar = window.big.bar                                # red, also on the open tab (owner, 02-12-2026)
+    assert bar.currentIndex() == window.big.categories.index("sustainable") and f"color:{mw.RED};" in bar.styleSheet()
     window.records.set("fan", entry_of(window, "fan").tag)
     window.refresh()
+    assert "color:white;" in bar.styleSheet()
     assert not window.states["fan"].update and window.big.notice.isHidden() and window.notice_lines == []
     assert tab_text(window, "sustainable") == "Sustainable"
     assert "No updates" in window.updates_button.toolTip()
@@ -662,8 +666,8 @@ def test_the_desktops_close_asks_only_while_something_runs(window, monkeypatch):
 
 def test_a_shortcut_starts_its_program(window, monkeypatch):
     """The header's shortcuts (owner, 12-11-2026): the file manager, Steam, Discord, YouTube and Twitch in Brave
-    Browser, GitHub, and the desktop's Bluetooth, network, sound and display settings. One whose program is missing says what is needed and
-    starts nothing."""
+    Browser, GitHub, and the desktop's Bluetooth, network, sound and display settings, and its screenshot app (owner,
+    02-12-2026). One whose program is missing says what is needed and starts nothing."""
     from bazzite_console_portal import shortcuts
     started, raised, said = [], [], []
     window.launch = lambda argv: (started.append(argv), True)[1]
@@ -682,8 +686,8 @@ def test_a_shortcut_starts_its_program(window, monkeypatch):
                        ["flatpak", "run", "com.brave.Browser", "--start-maximized", "https://www.twitch.tv/"],
                        ["xdg-open", "https://github.com/"],
                        ["systemsettings", "kcm_bluetooth"], ["systemsettings", "kcm_networkmanagement"],
-                       ["systemsettings", "kcm_pulseaudio"], ["systemsettings", "kcm_kscreen"]]
-    assert raised[1] == ("steam",) and len(raised) == 10 and said == []
+                       ["systemsettings", "kcm_pulseaudio"], ["systemsettings", "kcm_kscreen"], ["spectacle"]]
+    assert raised[1] == ("steam",) and raised[-1] == ("org.kde.spectacle",) and len(raised) == 11 and said == []
     started.clear()
     flatpaks[0] = 1                                             # Brave Browser is not installed
     window.youtube_button.click()
@@ -701,6 +705,8 @@ def test_a_shortcut_starts_its_program(window, monkeypatch):
     window.volume_button.click()
     window.screen_button.click()
     assert started == [] and "sound settings" in said[-2] and "display settings" in said[-1]
+    window.screenshot_button.click()
+    assert started == [] and "No screenshot app could be found" in said[-1]
     monkeypatch.setattr(shortcuts.shutil, "which", lambda name: f"/usr/bin/{name}")
     window.launch = lambda argv: False
     window.files_button.click()
@@ -981,6 +987,38 @@ def test_an_install_with_icons_off_removes_the_new_icon(qapp, home, settings_dir
     w.close()
 
 
+def test_a_shortcut_to_desktop_stays_with_icons_off(qapp, home, settings_dir, tmp_path, launched, desktop,
+                                                     monkeypatch):
+    """A tile's menu puts one app on the Desktop (owner, 02-12-2026), apart from the "Icons on Desktop" pill: off,
+    the portal leaves the shortcut. Once there, the entry is grayed out. The app's removal takes it along."""
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.No)
+    w = icons_window(tmp_path, desktop)
+    menu = tmp_path / "applications"
+    (menu / "ps5-cec-manager.desktop").write_text(
+        f"[Desktop Entry]\nName=PS5 CEC Manager\nExec={home}/.local/bin/ps5-cec-manager\n")
+    (home / ".local" / "bin" / "ps5-cec-manager").write_text("#!/bin/sh\n")
+    entry = entry_of(w, "cec")
+    w.records.set("cec", entry.tag)
+    w.refresh()
+    w.settle_icons()
+    assert not (desktop / "ps5-cec-manager.desktop").exists()
+    shortcut = lambda: [a for a in w.tile_menu(entry).actions() if a.text() == "Shortcut to Desktop"][0]  # noqa: E731
+    assert shortcut().isEnabled()
+    shortcut().trigger()
+    assert (desktop / "ps5-cec-manager.desktop").is_file() and not shortcut().isEnabled()
+    w.settle_icons()                                            # the next start: the pill is off
+    w.icons_box.setChecked(True)
+    w.icons_box.setChecked(False)
+    assert (desktop / "ps5-cec-manager.desktop").is_file()
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: YES)
+    w.uninstall(entry)
+    assert wait_for(lambda: launched)
+    launched[-1][1].write_text("0\n")
+    w._check_pending()
+    assert not (desktop / "ps5-cec-manager.desktop").exists() and w.kept_shortcuts() == ()
+    w.close()
+
+
 def _withdrawn_window(home, tmp_path, installed: bool):
     entries = [replace(e, withdrawn="Privacy: shows the account ID.") if e.key == "upscaler" else e
                for e in load(MANIFEST)]
@@ -1136,7 +1174,8 @@ def test_one_theme_for_every_app(window, home):
             assert qapp.palette().color(QPalette.ColorRole.Window).name() == now.window
             assert window.big.palette().color(QPalette.ColorRole.WindowText).name() == now.text
             assert now.window in pill.styleSheet()
-            assert theme.outline(now) in window.big.bar.styleSheet()
+            # the open tab: a white border and white text in every theme (owner, 02-12-2026)
+            assert "color:white; border:2px solid white" in window.big.bar.styleSheet()
             assert f"color:{now.text}; font-weight:700" in window.big.hint.styleSheet()   # owner, 24-11-2026
             assert f"background:{theme.ORANGE}" in window.big.stage.styleSheet()
             assert theme.outline(now) in window.big.info.styleSheet()      # its frame (owner, 29-11-2026)
@@ -1149,7 +1188,8 @@ def test_one_theme_for_every_app(window, home):
 def test_the_header_is_an_apps_header_with_symbols(window):
     """The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols
     (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the
-    shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume and Screen, what
+    shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume, Screen and
+    Screenshot (owner, 02-12-2026), what
     each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). The Desktop
     icons, Sound, the theme, the wallpaper, the clock and the weather on the Settings page behind ☰ (owner,
     04-11-2026 and 05-11-2026)."""
@@ -1159,16 +1199,16 @@ def test_the_header_is_an_apps_header_with_symbols(window):
     assert symbols == [window.refresh_button, window.sysinfo_button, window.apps_button, window.updates_button,
                        window.files_button, window.steam_button, window.discord_button, window.youtube_button,
                        window.twitch_button, window.github_button, window.bluetooth_button, window.network_button, window.volume_button,
-                       window.screen_button]
+                       window.screen_button, window.screenshot_button]
     assert window.big.status.weather.isHidden()                         # no place chosen: no weather
     corner = [window.settings_button, window.minimize_button, window.close_button]
     assert all(isinstance(s, mw.SymbolButton) for s in [*symbols, *corner])
     assert [s.toolTip().split(":")[0].split(".")[0] for s in [*symbols, *corner]] == [
         "Refresh", "Sys info", "Install all apps", "Install all updates", "Files", "Steam", "Discord", "YouTube",
-        "Twitch", "GitHub", "Bluetooth", "Network", "Volume", "Screen", "Settings", "Minimize",
+        "Twitch", "GitHub", "Bluetooth", "Network", "Volume", "Screen", "Screenshot", "Settings", "Minimize",
         "Exit"]
-    assert [window.big.symbol_row.indexOf(s) for s in symbols] == list(range(2, 16))
-    assert [window.big.symbol_row.indexOf(s) for s in window.big.links] == [0, 1, 16]
+    assert [window.big.symbol_row.indexOf(s) for s in symbols] == list(range(2, 17))
+    assert [window.big.symbol_row.indexOf(s) for s in window.big.links] == [0, 1, 17]
     upper = window.big.upper                                            # the top right: ☰, minimize, close
     assert [upper.indexOf(s) for s in corner] == [upper.count() - 3, upper.count() - 2, upper.count() - 1]
     assert window.big.installed.text() == f"0/{listed} installed"

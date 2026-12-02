@@ -484,7 +484,7 @@ def test_the_header_has_big_symbols_under_the_icon_and_the_status(made):
     and the close symbol in the corner (owner, 12-11-2026). Scaled with the view on a handheld's screen."""
     window, _ = made()
     symbols = window.header_buttons
-    assert len(symbols) == 14 and all(isinstance(s, bigpicture.SymbolButton) for s in symbols)
+    assert len(symbols) == 15 and all(isinstance(s, bigpicture.SymbolButton) for s in symbols)
     window.show()
     window.resize(1920, 1080)
     QApplication.processEvents()
@@ -737,22 +737,24 @@ def test_an_app_with_several_ways_to_open_offers_a_menu(made, monkeypatch):
 
 
 def test_the_tile_menu_holds_every_action(made, monkeypatch, home):
-    """X or the Menu key (owner, 01-11-2026: the desktop's buttons are gone): Open, Install (Update, Reinstall) and
-    Uninstall, grayed out where they cannot act now; Board Test has no Uninstall. A right click opens it on a tile with
-    nothing to update (owner, 04-11-2026: a right click updates)."""
+    """X, the Menu key or a right click (owner, 01-11-2026: the desktop's buttons are gone; 02-12-2026: a right
+    click opens it, also on a tile with an update): Open, Install (Update, Reinstall), Uninstall and Shortcut to
+    Desktop, grayed out where they cannot act now; Board Test has no Uninstall."""
     window, pad = made()
     start(window)
     names = lambda menu: [(a.text(), a.isEnabled()) for a in menu.actions() if not a.isSeparator()]  # noqa: E731
     fan = next(e for e in window.entries if e.key == "fan")
-    assert names(window.tile_menu(fan)) == [("Open", False), ("Install", True), ("Uninstall", False)]
+    assert names(window.tile_menu(fan)) == [("Open", False), ("Install", True), ("Uninstall", False),
+                                            ("Shortcut to Desktop", False)]
     (home / ".local" / "bin" / "ps5-fan-controller").write_text("#!/bin/sh\n")
     window.records.set("fan", "fan-v0.0.9")
     window.refresh()
     menu = window.tile_menu(fan)
-    assert names(menu) == [("Open", True), ("Update", True), ("Uninstall", True)]
+    assert names(menu) == [("Open", True), ("Update", True), ("Uninstall", True), ("Shortcut to Desktop", False)]
     assert menu.actions()[2].toolTip().startswith("Update PS5 Fan Controller v")
     board = window.entries[0]                                  # Board Test goes with the portal: no Uninstall
-    assert [a.text() for a in window.tile_menu(board).actions() if not a.isSeparator()] == ["Open", "Install"]
+    assert [a.text() for a in window.tile_menu(board).actions() if not a.isSeparator()] == [
+        "Open", "Install", "Shortcut to Desktop"]
     controller = next(e for e in window.entries if e.key == "controller")
     assert [a.text() for a in window.tile_menu(controller).actions()][:2] == ["Open", "Firmware"]
     shown = []
@@ -766,18 +768,19 @@ def test_the_tile_menu_holds_every_action(made, monkeypatch, home):
     assert len(shown) == 2
     from PyQt6.QtGui import QContextMenuEvent
     from PyQt6.QtCore import QPoint
-    tile = window.big.tiles["webcam"]                            # not installed: nothing to update
-    QApplication.sendEvent(tile, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(5, 5)))
-    assert len(shown) == 3
+    for tile in (window.big.tiles["webcam"], window.big.tiles["fan"]):  # nothing to update, and an update
+        QApplication.sendEvent(tile, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(5, 5)))
+    assert len(shown) == 4 and "Update" in shown[-1]
     installed = []
     monkeypatch.setattr(window, "install", lambda entry: installed.append(entry.key))
     window.tile_menu(fan).actions()[2].trigger()
     assert installed == ["fan"]
 
 
-def test_a_right_click_or_y_updates_the_app(made, monkeypatch, home):
-    """A right click on a tile, or Y on it (owner, 04-11-2026, as the earlier implementation's portal): its update,
-    through install() and so with the board warning for an app that changes the board; no menu."""
+def test_y_updates_the_app_and_a_right_click_does_not(made, monkeypatch, home):
+    """Y on a tile (owner, 04-11-2026, as the earlier implementation's portal): its update, through install() and so
+    with the board warning for an app that changes the board; no menu. A right click opens the menu instead (owner,
+    02-12-2026)."""
     window, pad = made()
     start(window)
     shown, installed = [], []
@@ -791,16 +794,17 @@ def test_a_right_click_or_y_updates_the_app(made, monkeypatch, home):
     from PyQt6.QtCore import QPoint
     tile = window.big.tiles["fan"]
     QApplication.sendEvent(tile, QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(5, 5)))
-    assert installed == ["fan"] and shown == []
+    assert installed == [] and shown == [1]
+    shown.clear()
     monkeypatch.setattr(QApplication, "activeWindow", staticmethod(lambda: window))
     tile.setFocus()
     pad.queue = [("button", "y", True)]
     window.gamepad.poll()
-    assert installed == ["fan", "fan"] and shown == []
+    assert installed == ["fan"] and shown == []
     window.big.tiles["overlay"].setFocus()                       # nothing to update: Y does nothing
     pad.queue = [("button", "y", False), ("button", "y", True)]
     window.gamepad.poll()
-    assert installed == ["fan", "fan"] and shown == []
+    assert installed == ["fan"] and shown == []
 
 
 def test_the_controller_drives_a_menu_with_keys(made, monkeypatch):
@@ -835,7 +839,7 @@ def test_an_install_stays_in_the_view(made, monkeypatch):
 def test_the_legend_names_the_keys(made):
     window, _ = made()
     text = window.big.keys.text()
-    assert "A / Enter" in text and "Y / Right click  Update" in text and "LB / RB" in text and "B / Esc" in text
+    assert "A / Enter" in text and "Y  Update" in text and "Right click" not in text and "LB / RB" in text and "B / Esc" in text
     # ☰ is the one menu it names (owner, 12-11-2026): X is the button that opens on a PlayStation controller
     assert "☰  Settings" in text and "X /" not in text and "Menu key" not in text
     assert "font-size:24px" in window.big.keys.styleSheet()                   # readable from the couch
@@ -873,7 +877,7 @@ def test_the_view_scales_down_for_a_handheld_screen(made, height, small):
         big.set_weather(place, "-12°C  Thunderstorm, hail" if place else "", glyphs.weather("cloudy"), True, "")
         big.fit_symbols()
         symbols = [s for s in [*big.links, *window.header_buttons] if not s.isHidden()]
-        assert len(symbols) == 17
+        assert len(symbols) == 18
         assert big.status.weather.isHidden() is (not place)                   # the weather only with a place
         row = sum(s.width() for s in symbols) + len(symbols) * big.symbol_row.spacing()
         assert row <= room

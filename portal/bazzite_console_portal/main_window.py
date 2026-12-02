@@ -10,7 +10,8 @@ shortcuts (owner, 12-11-2026; shortcuts.py): Files (the file manager), Steam, Di
 owner, 25-11-2026), YouTube (in Brave Browser), Twitch (in Brave Browser;
 owner, 25-11-2026), GitHub
 (in the desktop's browser; owner, 18-11-2026), and the
-desktop's Bluetooth, Network, Volume (sound) and Screen (display) settings. On the right of the symbols
+desktop's Bluetooth, Network, Volume (sound) and Screen (display) settings, and Screenshot (the desktop's screenshot
+app; owner, 02-12-2026). On the right of the symbols
 how many apps are installed (installed / listed), and under it the status, a line each (owner, 12-11-2026): the
 CPU's and the GPU's load and temperature, the date and time (status.py: the loads every 2 s, the clock every
 second) and, with a place chosen, the weather (weather.py, from Open-Meteo every 30 minutes): its symbol, the
@@ -24,9 +25,10 @@ first category (owner, 20-10-2026). Everything is reached with the keyboard, the
 
 A tile: a click, Enter or A opens the app (an app with two windows asks which one), or offers to install one that is
 not installed. An app that runs already comes to the front (kwin.py), also from behind the portal. Its menu (the
-Menu key, M, or the left button of the controller's four, SDL's X) holds every action: Open, Install (Update, Reinstall) and Uninstall. A right click or Y updates
-(owner, 04-11-2026, as the earlier implementation's portal): the portal itself while a newer one is out, else the
-app's update or reinstall; a right click on a tile with nothing to update opens its menu. Install, update and
+Menu key, M, a right click or the left button of the controller's four, SDL's X) holds every action: Open, Install
+(Update, Reinstall), Uninstall and Shortcut to Desktop. Y updates (owner, 04-11-2026, as the earlier implementation's
+portal): the portal itself while a newer one is out, else the app's update or reinstall. A right click opens the
+menu, not the update (owner, 02-12-2026). Install, update and
 uninstall run the app's own installer in a terminal window (they may ask for the sudo password and print what they
 do); the portal watches for the exit file the terminal writes and then refreshes. A terminal whose installer ended
 well closes by itself (owner, 26-10-2026); one that failed stays open with what happened until Enter is pressed. An
@@ -129,7 +131,8 @@ SHORTCUTS = {"files": ("The file manager", shortcuts.files), "steam": ("Steam", 
              "bluetooth": ("The Bluetooth settings", shortcuts.bluetooth_settings),
              "network": ("The network settings", shortcuts.network_settings),
              "sound": ("The sound settings", shortcuts.sound_settings),
-             "display": ("The display settings", shortcuts.display_settings)}
+             "display": ("The display settings", shortcuts.display_settings),
+             "screenshot": ("The screenshot app", shortcuts.screenshot)}
 # A key for each controller action that has none of its own, so a pad Steam turns into keys (its desktop layout) can
 # do all of them: map the buttons to these keys in Steam (owner, 05-11-2026).
 ACTION_KEYS = {Qt.Key.Key_U: "update", Qt.Key.Key_S: "settings", Qt.Key.Key_K: "keyboard", Qt.Key.Key_M: "menu"}
@@ -152,6 +155,9 @@ VEIL_MAX = 90                   # the slider's end: the picture still shows; "No
 VEIL_STEP = 5
 VEIL_KEY = "portal/wallpaper_transparency"
 DESKTOP_ICONS_KEY = "portal/desktop_icons"
+# The shortcuts the user put on the Desktop with a tile's menu (owner, 02-12-2026), "<app key>|<file name>" each: the
+# "Icons on Desktop" pill switched off leaves them, and the app's removal takes them along.
+DESKTOP_SHORTCUTS_KEY = "portal/desktop_shortcuts"
 SOUND_KEY = "portal/sound"
 MUSIC_KEY = "portal/music"
 CLOCK_KEYS = ("portal/clock_hours", "portal/clock_seconds", "portal/clock_zone")
@@ -601,7 +607,6 @@ class MainWindow(QMainWindow):
         self.big.set_veil(self.transparency())
         self.big.open_requested.connect(self._open_tile)
         self.big.menu_requested.connect(self._tile_menu)
-        self.big.update_requested.connect(self._tile_update)
         self.big.update_banner.clicked.connect(self.portal_update_action)
         self.big.wiki_requested.connect(self.open_wiki)
         self.big.website_requested.connect(self.open_website)
@@ -674,18 +679,22 @@ class MainWindow(QMainWindow):
         self.network_button = SymbolButton(glyphs.network, "Network: open the desktop's network settings.")
         self.volume_button = SymbolButton(glyphs.volume, "Volume: open the desktop's sound settings.")
         self.screen_button = SymbolButton(glyphs.screen, "Screen: open the desktop's display settings.")
+        self.screenshot_button = SymbolButton(glyphs.camera, "Screenshot: open the desktop's screenshot app.")
         # In the row's order: Files before Steam (owner, 12-11-2026), Discord after Steam (owner, 25-11-2026),
-        # Twitch after YouTube (owner, 25-11-2026), GitHub after them (owner, 18-11-2026)
+        # Twitch after YouTube (owner, 25-11-2026), GitHub after them (owner, 18-11-2026), Screenshot last, before
+        # the changelog (owner, 02-12-2026)
         self.shortcuts = {self.files_button: "files", self.steam_button: "steam", self.discord_button: "discord",
                           self.youtube_button: "youtube", self.twitch_button: "twitch",
                           self.github_button: "github", self.bluetooth_button: "bluetooth",
                           self.network_button: "network",
-                          self.volume_button: "sound", self.screen_button: "display"}
+                          self.volume_button: "sound", self.screen_button: "display",
+                          self.screenshot_button: "screenshot"}
         for button in self.shortcuts:
             button.clicked.connect(self._shortcut_clicked)      # a bound method: no lambda keeps self
         self.icons_box = TogglePill(
-            "Icons on Desktop", "On: every installed app gets an icon on the Desktop. Off: only the portal's icon is "
-            "there, and you start the apps from here. The apps stay in the app menu either way. Click to switch.",
+            "Icons on Desktop", "On: every installed app gets an icon on the Desktop. Off: only the portal's icon and "
+            "the shortcuts you added are there, and you start the apps from here. The apps stay in the app menu either "
+            "way. Click to switch.",
             self.settings.value(DESKTOP_ICONS_KEY, False, type=bool))
         self.icons_box.toggled.connect(self._show_icons)
         self.sound_tip = ("The sound of the intro when the portal opens, and a short one for each action. Click to "
@@ -1075,7 +1084,7 @@ class MainWindow(QMainWindow):
         return f" {size / 1_000_000:.0f} MB" if size else ""
 
     def portal_update_action(self) -> None:
-        """Y, a right click or a click on the banner while a newer portal is out: its download and install. While an
+        """Y or a click on the banner while a newer portal is out: its download and install. While an
         app is downloaded or installed it waits, and says so."""
         if not self.update_available() or self.portal_stage:
             return
@@ -1341,7 +1350,7 @@ class MainWindow(QMainWindow):
             self.icons_box.setChecked(show)
             self.icons_box.blockSignals(False)
         if not self.icons_box.isChecked():
-            desktop_icons.remove(self.desktop, self.menu)
+            desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
 
     def _next_theme(self) -> None:
         """The theme pill: the next theme, for every app. The portal shows it at once and stays open (owner,
@@ -1663,7 +1672,10 @@ class MainWindow(QMainWindow):
     def _show_icons(self, show: bool) -> None:
         self.settings.setValue(DESKTOP_ICONS_KEY, show)
         try:
-            desktop_icons.apply(show, self.desktop, self.menu)
+            if show:
+                desktop_icons.add(self.desktop, self.menu)
+            else:
+                desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
         except OSError as exc:
             QMessageBox.warning(self, APP_NAME, f"The Desktop icons could not be changed:\n\n{exc}")
 
@@ -1871,7 +1883,8 @@ class MainWindow(QMainWindow):
 
     def tile_menu(self, entry: AppEntry) -> QMenu:
         """A tile's menu, every action on the app: Open (each window of an app with two), Install (Update,
-        Reinstall) and, for every app but check, Uninstall. What cannot be done now is grayed out."""
+        Reinstall), for every app but check Uninstall, and Shortcut to Desktop (owner, 02-12-2026). What cannot be
+        done now is grayed out, as a shortcut that is on the Desktop already."""
         # The actions carry what to do as data and one bound method does it (_menu_action): a lambda over self in
         # a menu that is the window's child would keep the window in a reference cycle.
         state = self.state_of(entry)
@@ -1892,6 +1905,14 @@ class MainWindow(QMainWindow):
             uninstall = menu.addAction(glyphs.uninstall(ink), "Uninstall")
             uninstall.setData(("uninstall", entry.tile, ""))
             uninstall.setEnabled(state.installed and not self.busy())
+        if entry.launch:
+            menu.addSeparator()
+        for label, command in entry.launch:
+            found = desktop_icons.shortcut(command, self.menu) if state.installed else None
+            shortcut = menu.addAction(glyphs.screen(ink), "Shortcut to Desktop" if len(entry.launch) == 1
+                                      else f"Shortcut to Desktop: {label}")
+            shortcut.setData(("shortcut", entry.tile, command))
+            shortcut.setEnabled(found is not None and not (self.desktop / found[0]).is_file())
         menu.setToolTipsVisible(True)
         menu.triggered.connect(self._menu_action)
         return menu
@@ -1909,9 +1930,40 @@ class MainWindow(QMainWindow):
             self.install(entry)
         elif kind == "uninstall":
             self.uninstall(entry)
+        elif kind == "shortcut":
+            self.add_shortcut(entry, command)
+
+    def kept_shortcuts(self) -> tuple[str, ...]:
+        """The file names of the shortcuts the user put on the Desktop."""
+        return tuple(one.partition("|")[2] for one in self.settings.value(DESKTOP_SHORTCUTS_KEY, [], type=list))
+
+    def add_shortcut(self, entry: AppEntry, command: str) -> None:
+        """The app's icon on the Desktop, which the portal then leaves there; a quickfix's tile gets one that opens
+        the quickfix."""
+        found = desktop_icons.shortcut(command, self.menu)
+        if found is None:
+            return
+        name, text = found
+        try:
+            desktop_icons.add_shortcut(self.desktop, name, text, entry.name if entry.quickfix else "")
+        except OSError as exc:
+            QMessageBox.warning(self, APP_NAME, f"The shortcut could not be put on the Desktop:\n\n{exc}")
+            return
+        kept = self.settings.value(DESKTOP_SHORTCUTS_KEY, [], type=list)
+        if f"{entry.key}|{name}" not in kept:
+            self.settings.setValue(DESKTOP_SHORTCUTS_KEY, [*kept, f"{entry.key}|{name}"])
+
+    def drop_shortcuts(self, entry: AppEntry) -> None:
+        """A removed app's shortcuts: off the Desktop, and forgotten."""
+        kept = self.settings.value(DESKTOP_SHORTCUTS_KEY, [], type=list)
+        for one in kept:
+            key, _, name = one.partition("|")
+            if key == entry.key:
+                (self.desktop / name).unlink(missing_ok=True)
+        self.settings.setValue(DESKTOP_SHORTCUTS_KEY, [one for one in kept if one.partition("|")[0] != entry.key])
 
     def update_action(self, entry: AppEntry | None) -> bool:
-        """Y, or a right click on a tile: the portal's own update while a newer portal is out, else the app's update
+        """Y: the portal's own update while a newer portal is out, else the app's update
         or reinstall (with the board warning for an app that changes the board). False when there is nothing to
         update."""
         if self.update_available():
@@ -1923,11 +1975,6 @@ class MainWindow(QMainWindow):
         if not state.busy:
             self.install(entry)
         return True
-
-    def _tile_update(self, entry: AppEntry) -> None:
-        """A right click on a tile: its update; with nothing to update, its menu."""
-        if not self.update_action(entry):
-            self._tile_menu(entry)
 
     def _tile_menu(self, entry: AppEntry) -> None:
         tile = self.big.tiles[entry.tile]
@@ -2157,10 +2204,11 @@ class MainWindow(QMainWindow):
             self.records.set(entry.key, pending.tag)
             self.sources.prune(entry)                   # an update: the previous release's folder goes
             if not self.icons_box.isChecked():          # the installer put its icon on the Desktop
-                desktop_icons.remove(self.desktop, self.menu)
+                desktop_icons.remove(self.desktop, self.menu, self.kept_shortcuts())
         elif ok:
             self.records.remove(entry.key)
             self.sources.forget(entry)
+            self.drop_shortcuts(entry)
         if self.batch is not None:
             if not ok:
                 self.batch_failed.append(f"{entry.name}: exit status {status or '?'}")

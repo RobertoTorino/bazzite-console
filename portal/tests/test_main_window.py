@@ -202,7 +202,8 @@ def test_the_theme_pill_shows_the_next_theme_at_once_and_the_portal_stays_open(w
             assert qapp.palette().color(QPalette.ColorRole.Window).name() == now.window
             assert window.big.palette().color(QPalette.ColorRole.WindowText).name() == now.text
             assert now.window in window.theme_pill.styleSheet()
-            assert theme.outline(now) in window.big.bar.styleSheet()
+            # the open tab: a white border and white text in every theme (owner, 02-12-2026)
+            assert "color:white; border:2px solid white" in window.big.bar.styleSheet()
             assert f"color:{now.text}; font-weight:700" in window.big.hint.styleSheet()   # owner, 24-11-2026
             assert theme.outline(now) in window.big.info.styleSheet()      # its frame (owner, 29-11-2026)
     finally:

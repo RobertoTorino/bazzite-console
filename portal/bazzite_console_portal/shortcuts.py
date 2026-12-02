@@ -7,8 +7,9 @@ machine has: Steam's own launcher, the desktop's file manager on the home folder
 Discord's web app in a maximized window of Brave Browser,
 YouTube in a maximized window of Brave Browser (its Flatpak, which must be installed), Twitch in one as well,
 GitHub in the desktop's
-own browser (xdg-open), and the settings of KDE
-Plasma (System Settings, else the module alone) or of GNOME. A click on the weather opens the place's forecast at
+own browser (xdg-open), the settings of KDE
+Plasma (System Settings, else the module alone) or of GNOME, and the desktop's screenshot app (owner, 02-12-2026:
+Spectacle on KDE Plasma, else GNOME's Screenshot). A click on the weather opens the place's forecast at
 wttr.in in Brave Browser (owner, 24-11-2026: a page without ads). A shortcut whose program is missing raises Missing
 with the line the window shows."""
 
@@ -41,6 +42,10 @@ SETTINGS = {
                 ("kcmshell6", ("kcm_kscreen",), "kcmshell6"),
                 ("gnome-control-center", ("display",), "org.gnome.Settings")),
 }
+
+# The desktop's screenshot app, the first whose program is there: (program, its arguments, its window's id).
+SCREENSHOT = (("spectacle", (), "org.kde.spectacle"),
+              ("gnome-screenshot", ("--interactive",), "org.gnome.Screenshot"))
 
 # Looked up when called, so a test can replace them.
 Which = Callable[[str], str | None]
@@ -151,3 +156,12 @@ def sound_settings() -> Start:
 
 def display_settings() -> Start:
     return settings("display")
+
+
+def screenshot(which: Which | None = None) -> Start:
+    """The desktop's screenshot app."""
+    for program, arguments, app_id in SCREENSHOT:
+        if (which or shutil.which)(program) is not None:
+            return Start([program, *arguments], (app_id,))
+    raise Missing("No screenshot app could be found. The portal looks for KDE Plasma's Spectacle or GNOME's "
+                  "Screenshot.")

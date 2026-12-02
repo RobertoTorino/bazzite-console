@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3677 test functions (4063 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
+3681 test functions (4067 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -50,9 +50,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 19 | 247 | 30.2 s |
+| [portal](#portal) | 19 | 251 | 30.2 s |
 | [tools](#tools) | 43 | 253 | 10.2 s |
-| **All** | | **3677** | **153 s** |
+| **All** | | **3681** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3565,7 +3565,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-247 tests in 19 files, 30.2 s in a local run.
+251 tests in 19 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3609,8 +3609,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_the_controller_is_ignored_while_the_portal_has_no_focus` |  | 0.2 s | The controller is ignored while the portal has no focus. |
 | `test_bigpicture.py` | `test_a_tile_that_is_not_installed_offers_to_install_it` |  | 0.2 s | A tile that is not installed offers to install it. |
 | `test_bigpicture.py` | `test_an_app_with_several_ways_to_open_offers_a_menu` |  | 0.2 s | An app with several ways to open offers a menu. |
-| `test_bigpicture.py` | `test_the_tile_menu_holds_every_action` |  | 0.2 s | X or the Menu key (owner, 01-11-2026: the desktop's buttons are gone): Open, Install (Update, Reinstall) and Uninstall, grayed out where they cannot act now; Board Test has no Uninstall. |
-| `test_bigpicture.py` | `test_a_right_click_or_y_updates_the_app` |  | 0.2 s | A right click on a tile, or Y on it (owner, 04-11-2026, as the earlier implementation's portal): its update, through install() and so with the board warning for an app that changes the board; no menu. |
+| `test_bigpicture.py` | `test_the_tile_menu_holds_every_action` |  | 0.2 s | X, the Menu key or a right click (owner, 01-11-2026: the desktop's buttons are gone; 02-12-2026: a right click opens it, also on a tile with an update): Open, Install (Update, Reinstall), Uninstall and Shortcut to Desktop, grayed out where they cannot act now; Board Test has no Uninstall. |
+| `test_bigpicture.py` | `test_y_updates_the_app_and_a_right_click_does_not` |  |  | Y on a tile (owner, 04-11-2026, as the earlier implementation's portal): its update, through install() and so with the board warning for an app that changes the board; no menu. |
 | `test_bigpicture.py` | `test_the_controller_drives_a_menu_with_keys` |  | 0.2 s | The controller drives a menu with keys. |
 | `test_bigpicture.py` | `test_an_install_stays_in_the_view` |  | 0.2 s | An install stays in the view. |
 | `test_bigpicture.py` | `test_the_legend_names_the_keys` |  | 0.2 s | The legend names the keys. |
@@ -3635,6 +3635,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_desktop_icons.py` | `test_add_and_remove_only_the_apps_icons` |  |  | Add and remove only the apps icons. |
 | `test_desktop_icons.py` | `test_an_icon_without_a_menu_entry_is_not_the_suites` |  |  | An icon without a menu entry is not the suites. |
 | `test_desktop_icons.py` | `test_no_menu_or_desktop_folder` |  |  | No menu or desktop folder. |
+| `test_desktop_icons.py` | `test_remove_leaves_the_shortcuts_the_user_chose` |  |  | Remove leaves the shortcuts the user chose. |
+| `test_desktop_icons.py` | `test_a_shortcut_is_the_menu_entry_that_starts_the_tiles_program` |  |  | Found by the Exec line, as the entry's name may differ from the launcher's (owner, 02-12-2026). |
 | `test_desktop_icons.py` | `test_every_installers_menu_entry_is_known` |  |  | A new app whose menu entry is not ps5-*.desktop needs adding to OTHERS, or its Desktop icon stays. |
 | `test_keyboard.py` | `test_r3_shows_the_keyboard_for_any_input_and_hides_it_with_the_users_mode_back` |  |  | R3 shows the keyboard for any input and hides it with the users mode back. |
 | `test_keyboard.py` | `test_a_keyboard_closed_some_other_way_and_the_portal_closing` |  |  | A keyboard closed some other way and the portal closing. |
@@ -3687,6 +3689,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_shortcuts.py` | `test_the_weather_opens_its_forecast_in_brave` |  |  | A click on the weather (owner, 24-11-2026): the place's forecast at wttr.in, a page without ads, by its coordinates, in a window of Brave Browser. |
 | `test_shortcuts.py` | `test_github_opens_in_the_desktops_own_browser` |  |  | github.com with xdg-open; the browser's window is the one KWin brings to the front, when it can be asked. |
 | `test_shortcuts.py` | `test_the_settings_of_the_desktop_that_is_there` | 4 |  | KDE Plasma's System Settings, else the module alone, else GNOME's Settings (not only the owner's desktop). |
+| `test_shortcuts.py` | `test_the_screenshot_app_is_the_desktops` |  |  | Spectacle on KDE Plasma, else GNOME's Screenshot (owner, 02-12-2026); neither says what is looked for. |
 | `test_sources.py` | `test_expected_sha256` |  |  | Expected sha256. |
 | `test_sources.py` | `test_release_download_verified_with_sha256sums` |  |  | Release download verified with sha256sums. |
 | `test_sources.py` | `test_pinned_sha256_wins_and_mismatch_refuses` |  |  | Pinned sha256 wins and mismatch refuses. |
@@ -3770,7 +3773,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_a_download_counts_its_megabytes` |  | 0.2 s | The tile says how far a download is (owner, 03-11-2026: Downloading… for a 90 MB release looked like a hang): the part file's size, read every PROGRESS_MS while the job runs. |
 | `test_window.py` | `test_the_exit_asks_nothing` |  | 0.2 s | Escape (B) and the close symbol close the portal without a question (owner, 12-11-2026). |
 | `test_window.py` | `test_the_desktops_close_asks_only_while_something_runs` |  | 0.2 s | The desktops close asks only while something runs. |
-| `test_window.py` | `test_a_shortcut_starts_its_program` |  | 0.2 s | The header's shortcuts (owner, 12-11-2026): the file manager, Steam, Discord, YouTube and Twitch in Brave Browser, GitHub, and the desktop's Bluetooth, network, sound and display settings. |
+| `test_window.py` | `test_a_shortcut_starts_its_program` |  | 0.2 s | The header's shortcuts (owner, 12-11-2026): the file manager, Steam, Discord, YouTube and Twitch in Brave Browser, GitHub, and the desktop's Bluetooth, network, sound and display settings, and its screenshot app (owner, 02-12-2026). |
 | `test_window.py` | `test_a_key_for_each_controller_action` |  | 0.2 s | Steam's desktop layout turns a pad's buttons into keys (owner, 05-11-2026): U, S, K and M do what Y, ☰, R3 and X do, for the buttons it gives no key of their own. |
 | `test_window.py` | `test_the_s_key_opens_the_settings` |  | 0.2 s | The s key opens the settings. |
 | `test_window.py` | `test_the_arrow_keys_move_between_a_questions_buttons` |  | 0.2 s | With Steam's desktop layout a controller is the arrow keys and Enter: Qt's questions take them as they are. |
@@ -3789,6 +3792,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_keeping_the_icons` |  | 0.2 s | Keeping the icons. |
 | `test_window.py` | `test_no_question_without_app_icons` |  | 0.2 s | No question without app icons. |
 | `test_window.py` | `test_an_install_with_icons_off_removes_the_new_icon` |  | 0.2 s | An install with icons off removes the new icon. |
+| `test_window.py` | `test_a_shortcut_to_desktop_stays_with_icons_off` |  |  | A tile's menu puts one app on the Desktop (owner, 02-12-2026), apart from the "Icons on Desktop" pill: off, the portal leaves the shortcut. |
 | `test_window.py` | `test_a_withdrawn_app_is_not_available` |  | 0.2 s | A withdrawn app is not available. |
 | `test_window.py` | `test_the_portal_removes_a_withdrawn_app` |  | 0.2 s | The portal removes a withdrawn app. |
 | `test_window.py` | `test_a_withdrawn_app_that_could_not_be_removed_stays_removable` |  | 0.2 s | A withdrawn app that could not be removed stays removable. |
@@ -3797,7 +3801,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_restart_that_cannot_start` |  | 0.2 s | Restart that cannot start. |
 | `test_window.py` | `test_no_restart_from_a_checkout` |  | 0.2 s | No restart from a checkout. |
 | `test_window.py` | `test_one_theme_for_every_app` |  | 0.7 s | The theme pill shows the chosen theme; a click takes the next one, for every app; its tooltip says when it shows. |
-| `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  | 0.2 s | The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume and Screen, what each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). |
+| `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  | 0.2 s | The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume, Screen and Screenshot (owner, 02-12-2026), what each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). |
 | `test_window.py` | `test_the_sys_info_symbol_opens_one_window_read_each_time` |  | 0.2 s | Sys info (owner, 20-10-2026): a small window with what the system reports, read again each time it opens; Copy puts it on the clipboard as text. |
 | `test_window.py` | `test_the_wallpaper` |  | 0.4 s | A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a copy in the portal's state folder); another is refused, with the rules (owner, 20-10-2026). |
 | `test_window.py` | `test_the_example_wallpaper` |  | 0.5 s | The portal ships an example wallpaper (owner, 20-10-2026) and starts with it (owner, 15-11-2026): it is the wallpaper until the user chooses a picture of their own or none, and No wallpaper is remembered. |
