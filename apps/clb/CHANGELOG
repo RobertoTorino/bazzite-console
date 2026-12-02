@@ -1,3 +1,7 @@
+Changelog: 02-12-2026 11:25:21
+
+Release 1.13.0.
+
 Changelog: 02-12-2026 11:14:47
 
 Fixed. The installer keeps cryptography below version 51. With cryptography 51.0.0 the DTLS handshake fails in the

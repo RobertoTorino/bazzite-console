@@ -1,3 +1,7 @@
+Changelog: 02-12-2026 11:25:22
+
+Version 4.13.0.
+
 Changelog: 02-12-2026 10:42:17
 
 Added. The recording module records a game's X11 window and the default sound output to a video with ffmpeg. The

@@ -4,7 +4,7 @@ memory, fan, temperatures, network and disk."""
 
 APP_NAME = "PS5 Screen Manager"
 APP_ID = "ps5-turing-screen"
-__version__ = "0.8.2"
+__version__ = "0.9.0"
 
 from pathlib import Path
 
