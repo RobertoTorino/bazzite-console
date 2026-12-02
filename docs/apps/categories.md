@@ -68,3 +68,4 @@ Every app with its icon and its category.
 | ![](../assets/apps/clb.webp){ .app-icon } [XBOX Remote Play](clb.md) | Gaming |
 | ![](../assets/apps/xenia.webp){ .app-icon } [PS5 Xenia Manager](xenia.md) | Gaming |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [PS5 KytyPS5 Manager](kytyps5.md) | Gaming |
+| ![](../assets/apps/quiz.webp){ .app-icon } [PS5 PlayStation Quiz](quiz.md) | Gaming |

@@ -76,7 +76,7 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | ![#fdd835](design/colors/block-fdd835.svg) | `#fdd835` | the family | Running. |
 | ![#ffb74d](design/colors/block-ffb74d.svg) | `#ffb74d` | text tint | Orange text on a dark surface: PS5 Board Test's warnings, log and in-game checks; SFTP Tools' password warning. |
 | ![#ffd166](design/colors/block-ffd166.svg) | `#ffd166` | brand or icon | DatStation's PS News symbol. |
-| ![#ffd700](design/colors/block-ffd700.svg) | `#ffd700` | brand or icon | DatStation's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze. |
+| ![#ffd700](design/colors/block-ffd700.svg) | `#ffd700` | brand or icon | PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze. |
 | ![#ffff00](design/colors/block-ffff00.svg) | `#ffff00` | hardware | The color wheel's yellow. |
 
 ### Green
@@ -85,7 +85,7 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | --- | --- | --- | --- |
 | ![#2e7d32](design/colors/block-2e7d32.svg) | `#2e7d32` | the family | Ok: passed, valid, unlocked, a pressed controller button; a right answer. |
 | ![#81c784](design/colors/block-81c784.svg) | `#81c784` | text tint | Green text on a dark surface: PS5 Board Test's log success, in-game ok and a better result in its history; SFTP Manager's password advice followed. |
-| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | brand or icon | PlayStation's triangle: PS5 Controller Manager's triangle button, DatStation's triangle symbol. |
+| ![#3dbf9c](design/colors/block-3dbf9c.svg) | `#3dbf9c` | brand or icon | PlayStation's triangle: PS5 Controller Manager's triangle button. |
 | ![#10d040](design/colors/block-10d040.svg) | `#10d040` | hardware | The light bar's green; `#00ff00` the color wheel's. |
 
 ### Blue
@@ -95,7 +95,7 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 | ![#1565c0](design/colors/block-1565c0.svg) | `#1565c0` | the family | Info; PS5 Board Test's GPU score box; CEC Manager's adapter and display boxes. |
 | ![#64b5f6](design/colors/block-64b5f6.svg) | `#64b5f6` | text tint | Blue text on a dark surface: PS5 Board Test's info and hint findings. |
 | ![#0a55b0](design/colors/block-0a55b0.svg) | `#0a55b0` | brand or icon | Gaming blue, the gaming apps': the emulator managers' primary button, with `#2a6cc4` under the pointer and `#08448d` pressed; `#5b93da` their links. |
-| ![#003791](design/colors/block-003791.svg) | `#003791` | brand or icon | PlayStation blue (DatStation), `#0072ce` light, `#1a85e0` under the pointer, `#00589f` pressed; `#4da3ef` its links. |
+| ![#003791](design/colors/block-003791.svg) | `#003791` | brand or icon | PlayStation blue (DatStation and PS5 PlayStation Quiz), `#0072ce` light, `#1a85e0` under the pointer, `#00589f` pressed; `#4da3ef` its links. |
 | ![#6f9fe8](design/colors/block-6f9fe8.svg) | `#6f9fe8` | brand or icon | PlayStation's cross: PS5 Controller Manager's cross button, DatStation's cross symbol (the square is `#e48fc0` in both). |
 | ![#0050ff](design/colors/block-0050ff.svg) | `#0050ff` | hardware | The light bar's blue (the default); `#0000ff` the color wheel's. |
 
@@ -382,11 +382,7 @@ Text colors:
 
   ![Sample text in #0072ce](design/colors/text-0072ce.svg)
 
-- `#3dbf9c` Triangle: the Quiz symbol (the face-button colors, as PS5 Controller Manager draws them).
-
-  ![Sample text in #3dbf9c](design/colors/text-3dbf9c.svg)
-
-- `#e8505b` Circle: the History symbol.
+- `#e8505b` Circle: the History symbol (the face-button colors, as PS5 Controller Manager draws them).
 
   ![Sample text in #e8505b](design/colors/text-e8505b.svg)
 
@@ -402,7 +398,30 @@ Text colors:
 
   ![Sample text in #ffd166](design/colors/text-ffd166.svg)
 
-- `#ffd700` Gold: the Scores & Trophies symbol, a perfect quiz, gold stars.
+Background colors:
+
+| Color | Hex | Used for |
+| --- | --- | --- |
+| ![#003791](design/colors/block-003791.svg) | `#003791` | PlayStation blue. |
+| ![#0072ce](design/colors/block-0072ce.svg) | `#0072ce` | PlayStation light blue: hover borders. |
+| ![#1a85e0](design/colors/block-1a85e0.svg) | `#1a85e0` | Blue on hover. |
+| ![#00589f](design/colors/block-00589f.svg) | `#00589f` | Blue while pressed. |
+
+### PS5 PlayStation Quiz
+
+The PlayStation blue of DatStation, where the quiz came from.
+
+Text colors:
+
+- `#4da3ef` Links on a dark window.
+
+  ![Sample text in #4da3ef](design/colors/text-4da3ef.svg)
+
+- `#0072ce` Links on a light window.
+
+  ![Sample text in #0072ce](design/colors/text-0072ce.svg)
+
+- `#ffd700` Gold: a perfect round, gold stars.
 
   ![Sample text in #ffd700](design/colors/text-ffd700.svg)
 
@@ -640,7 +659,7 @@ Every app has the icon of its category. `icons/categories.toml` assigns them, an
 
 | Icon | Category | Apps |
 | --- | --- | --- |
-| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
+| <img src="icons/gaming/gaming-128.png" width="64" alt=""> | Gaming | PS5 DatStation (`datstation`)<br>PS5 KytyPS5 Manager (`kytyps5`)<br>PS5 PCSX2 Manager (`pcsx2`)<br>PS5 PPSSPP Manager (`ppsspp`)<br>PS5 PlayStation Quiz (`quiz`)<br>PS5 RPCS3 Manager (`rpcs3`)<br>PS5 Vita3K Manager (`vita3k`)<br>PS5 Xenia Manager (`xenia`)<br>PS5 shadPS4 Manager (`shadps4`)<br>Remote Play (`remoteplay`)<br>XBOX Remote Play (`clb`) |
 | <img src="icons/graphics/graphics-128.png" width="64" alt=""> | Graphics | PS5 Upscaler Manager (`upscaler`) |
 | <img src="icons/management/management-128.png" width="64" alt=""> | Management | PS5 Bluetooth Manager (`bluetooth`)<br>PS5 CEC Manager (`cec`)<br>PS5 Controller Manager (`controller`)<br>PS5 Password Manager (`password`)<br>PS5 SFTP Manager (`sftp`)<br>PS5 Screen Manager (`turing`)<br>PS5 Webcam Manager (`webcam`) |
 | <img src="icons/sustainable/sustainable-128.png" width="64" alt=""> | Sustainable | PS5 Board Test (`board`)<br>PS5 CU Unlock (`compute`)<br>PS5 Core Unlock (`cores`)<br>PS5 Fan Controller (`fan`)<br>PS5 GPU Manager (`gpu`)<br>PS5 Memory Manager (`vram`)<br>PS5 SSD Check (`ssd`)<br>PS5 System Overlay (`overlay`) |
@@ -735,9 +754,10 @@ Characters of the font that the apps use as icons in labels and buttons.
 | PS5 CU Unlock | ■ |
 | PS5 Controller Manager | ✓ ✕ › △ ○ □ |
 | PS5 Core Unlock | ✔ ✖ ▶ ■ |
-| PS5 DatStation | ← △ ○ □ ◇ ◆ ★ |
+| PS5 DatStation | ← ○ □ ◇ ◆ |
 | PS5 GPU Manager | ✔ ✖ ⚠ ▶ ● |
 | PS5 Memory Manager | ✔ ✖ ▶ ■ |
+| PS5 PlayStation Quiz | ← ★ |
 | PS5 Quickfix | ● ○ |
 | PS5 SFTP Manager | ✓ ✗ ⚠ ↓ ↑ ← |
 | PS5 Screen Manager | ↓ ↑ |

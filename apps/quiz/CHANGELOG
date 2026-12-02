@@ -1,0 +1,7 @@
+Changelog: 02-12-2026 19:01:42
+
+Added. PS5 PlayStation Quiz is a new app in Gaming. It is the quiz of PS5 DatStation, moved into an app of its own.
+The window opens on the quiz's categories. Scores & Trophies opens from a button beside the quiz title and from the
+Menu. Escape leaves a round for the categories and goes back from the scores. On the categories it closes the
+window. The scores are kept in ~/.local/share/ps5-playstation-quiz/scores.json. DatStation's scores are not carried
+over. The app adds itself to Steam as DatStation does.

@@ -55,8 +55,8 @@ apps/<name>/
   apart from the app's, so that no folder is called test). Apps from before this convention still have a
   `ps5_<something>` package (`apps/bluetooth/ps5_bluetooth/`) or another name of their own
   (`apps/clb/console_linkb/`); they move to it one at a time.
-- **Data** the package reads ships inside the package (DatStation's `data/questions.json`) or next to it in the app
-  folder. Never one folder up from where the installer copies the app.
+- **Data** the package reads ships inside the package (PS5 PlayStation Quiz's `data/questions.json`) or next to it in
+  the app folder. Never one folder up from where the installer copies the app.
 - An app with a shell script as its engine keeps that script in the app folder too (`apps/board/test-board.sh`,
   and the emulator managers' start scripts, such as `apps/shadps4/ps5-shadps4-run`).
 - **No placeholder folders** for future work. Plans and status stay out of the app and the wiki.
@@ -277,6 +277,7 @@ Where the pictures come from depends on what the app has:
 | Remote Play | Drawn from the app's icon (`steam_art`), with the console's name and model |
 | PS5 PCSX2 Manager | Drawn from the app's icon (`steam_art`), with the game's title: a PS2 disc has no pictures |
 | PS5 DatStation | Drawn from the app's icon (`steam_art`), with the app's name |
+| PS5 PlayStation Quiz | Drawn from the app's icon (`steam_art`), with the app's name |
 | PS5 shadPS4 Manager | The game's own pictures (`icon0.png`, `pic1.png`), its icon as the logo |
 | PS5 RPCS3 Manager | The game's own pictures (`ICON0.PNG`, `PIC1.PNG`), its icon as the logo |
 | PS5 Xenia Manager | Drawn from the app's icon (`steam_art`), with the game's title |

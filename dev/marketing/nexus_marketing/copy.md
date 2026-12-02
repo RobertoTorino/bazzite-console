@@ -61,7 +61,7 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | graphics | Sharper games with HelixSR upscaling. |
 | system | Quickfixes for the console's system, one small window for each job. |
 | management | Manage what goes with the console, from the TV remote to file transfer. |
-| gaming | Classic consoles, Remote Play and PlayStation trivia with DatStation. |
+| gaming | Classic consoles, Remote Play, PlayStation history and a PlayStation quiz. |
 
 ## Apps
 
@@ -74,7 +74,8 @@ asks before it installs or opens them. Every change is software-only, and you ca
 | clb | Stream your XBOX or XBOX Cloud Gaming, signed in with your Microsoft account. |
 | shadps4 | PS4 games in Game Mode. It installs shadPS4, manages your game libraries and adds your games. |
 | kytyps5 | PS5 games in Steam. It installs KytyPS5-Native, checks the memory settings and adds your games. |
-| datstation | A PlayStation quiz, plus console history, system versions, region codes, manuals and news. |
+| datstation | PlayStation's console history, system versions, region codes, manuals and news. |
+| quiz | A PlayStation quiz against the clock. Perfect rounds earn trophies. |
 | ppsspp | PSP games in Game Mode. It installs PPSSPP, manages your game libraries and adds your games. |
 | pcsx2 | PS2 favorites in Game Mode. It installs PCSX2, manages your BIOS and game libraries, and adds your games. |
 | vita3k | PS Vita games in Game Mode. It installs Vita3K and adds your installed titles. |

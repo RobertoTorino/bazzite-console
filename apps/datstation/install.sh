@@ -4,15 +4,14 @@
 #
 #   ./install.sh                         # install or update
 #   ./install.sh --no-desktop-shortcut   # app menu entry only, no icon on the Desktop
-#   ./install.sh --uninstall             # remove the app; keeps its settings and scores
-#   ./install.sh --uninstall --purge     # also remove its settings and scores
+#   ./install.sh --uninstall             # remove the app; keeps its settings
+#   ./install.sh --uninstall --purge     # also remove its settings
 #
 # Run it as your own user; installing needs no root and nothing is layered with rpm-ostree.
 #  * ~/.local/share/ps5-datstation/app: the app, with bazzite_console_core (bundled in the
 #    release; taken from the suite checkout when run from there).
 #  * ~/.local/share/ps5-datstation/venv: the app's own Python venv with PyQt6 (the wheel bundles Qt).
-#  * ~/.local/share/ps5-datstation/scores.json: the quiz scores and trophies.
-#  * ~/.config/ps5-datstation/ps5-datstation.ini: the window size and the music setting.
+#  * ~/.config/ps5-datstation/ps5-datstation.ini: the window size.
 #  * ~/.local/bin/ps5-datstation (the window), plus an app menu entry and a Desktop icon.
 set -euo pipefail
 
@@ -77,7 +76,7 @@ if $UNINSTALL; then
     command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q "$DATA_DIR/applications" || true
     rm -rf "$APP_DIR" "$VENV"
     if $PURGE; then
-        info "Removing the settings and the scores"
+        info "Removing the settings"
         rm -rf "${CONFIG_DIR:?}/$APP_ID"
         rm -rf "${APP_HOME:?}"
     else
@@ -104,6 +103,8 @@ info "Installing $APP_NAME $VERSION"
 # --- 1. The app and its bazzite_console_core ---------------------------------------------------------------
 info "Copying the app to $APP_DIR"
 rm -rf "$APP_DIR"
+# The quiz moved to PS5 PlayStation Quiz (owner, 02-12-2026): the scores an older DatStation kept are not carried over.
+rm -f "$APP_HOME/scores.json"
 mkdir -p "$APP_DIR"
 (cd "$SRC" && tar --exclude='./.git' --exclude='./.github' --exclude='./.idea' --exclude='./.venv*' \
     --exclude='./tests' --exclude='./tools' --exclude='__pycache__' --exclude='.pytest_cache' -cf - .) \
@@ -147,13 +148,13 @@ DESKTOP_FILE_CONTENT="[Desktop Entry]
 Type=Application
 Version=1.0
 Name=$APP_NAME
-GenericName=PlayStation Quiz and Reference
-Comment=PlayStation quiz, history, system versions, region codes, user guides and news
+GenericName=PlayStation Reference
+Comment=PlayStation history, system versions, region codes, user guides and news
 Exec=$LAUNCHER
 Icon=$APP_DIR/images/$APP_ID-128.png
 Terminal=false
 Categories=Game;Education;
-Keywords=PlayStation;PS1;PS2;PS3;PS4;PS5;PSP;Vita;quiz;Bazzite;
+Keywords=PlayStation;PS1;PS2;PS3;PS4;PS5;PSP;Vita;Bazzite;
 StartupNotify=true
 StartupWMClass=$APP_ID"
 

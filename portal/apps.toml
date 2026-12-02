@@ -85,7 +85,7 @@ launch = [["Open", "~/.local/bin/ps5-shadps4-manager"]]
 
 [apps.datstation]
 name = "PS5 DatStation"
-summary = "Play a PlayStation quiz and explore console history, system versions, region codes, manuals, and news."
+summary = "Explore PlayStation console history, system versions, region codes, manuals, and news."
 tag = "ps5-datstation-v1.15.0"
 sha256 = "b961c0708c2eded209945c4b56afff82bd1e81f343b63fdb494bb3444344a3a2"
 required = false
@@ -95,6 +95,19 @@ install = ["bash install.sh"]
 uninstall = ["bash install.sh --uninstall"]
 detect = ["~/.local/bin/ps5-datstation"]
 launch = [["Open", "~/.local/bin/ps5-datstation"]]
+
+[apps.quiz]
+name = "PS5 PlayStation Quiz"
+summary = "Play a PlayStation quiz against the clock, and keep your scores and trophies."
+tag = "ps5-quiz-v0.1.0"
+sha256 = ""
+required = false
+changes_board = false
+category = "gaming"
+install = ["bash install.sh"]
+uninstall = ["bash install.sh --uninstall"]
+detect = ["~/.local/bin/ps5-playstation-quiz"]
+launch = [["Open", "~/.local/bin/ps5-playstation-quiz"]]
 
 [apps.ppsspp]
 name = "PS5 PPSSPP Manager"

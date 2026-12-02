@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Exercise apps/datstation/install.sh: install from the checkout (core bundled, app venv, no sudo), a staged release
-# replacing it, uninstall, --purge, and the refusal to run as root.
+# Exercise apps/datstation/install.sh: install from the checkout (core bundled, app venv, no sudo, the old quiz
+# scores removed), a staged release replacing it, uninstall, --purge, and the refusal to run as root.
 # Runs with the shims from shims.sh (as CI does).
 set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -17,9 +17,11 @@ A=$D/$APP/app
 V=$D/$APP/venv
 printf '#!/bin/sh\necho "sudo called: $*" >&2\nexit 1\n' > "$T/shims/sudo"     # nothing here needs root
 
-echo "== 1. install from the suite checkout"
+echo "== 1. install from the suite checkout, over the scores an older DatStation kept"
+mkdir -p "$D/$APP" && echo '{"scores": [], "trophies": []}' > "$D/$APP/scores.json"
 bash "$SUITE/apps/datstation/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
+check "old quiz scores removed" "[ ! -e $D/$APP/scores.json ]"
 check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
 check "app copied" "[ -f $A/datstation/main_window.py ] && [ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
 check "core bundled from checkout" "[ -f $A/bazzite_console_core/theme.py ] && [ -f $A/bazzite_console_core/widgets.py ]"

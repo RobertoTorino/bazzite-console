@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What every page of the window shares: the Back button with the page's title on the first line, the body under
 it, and a status line for the window's status bar. HtmlPage is a page whose body is one QTextBrowser (the history,
-the versions, the region codes, the news and the scores: text that scrolls, with links the page handles)."""
+the versions, the region codes and the news: text that scrolls, with links the page handles)."""
 
 from __future__ import annotations
 

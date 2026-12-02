@@ -21,6 +21,7 @@
 -r apps/pcsx2/requirements-dev.txt
 -r apps/ppsspp/requirements-dev.txt
 -r apps/quickfix/requirements-dev.txt
+-r apps/quiz/requirements-dev.txt
 -r apps/remoteplay/requirements-dev.txt
 -r apps/rpcs3/requirements-dev.txt
 -r apps/sftp/requirements-dev.txt       # paramiko: its tests import it

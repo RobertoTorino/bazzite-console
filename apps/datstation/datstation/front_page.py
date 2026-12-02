@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The front page: one tile per feature, in a grid of four by four; the slots no feature fills yet hold a grayed-out
 Coming Soon tile, which takes no focus and opens nothing. A tile is a button with the feature's symbol (the shapes of
-the controller's buttons for the first four) beside its name, and a few lines on what it opens. The arrow keys move between
+the controller's buttons for the first three) beside its name, and a few lines on what it opens. The arrow keys move between
 the tiles, so a controller through Steam Input (a D-pad as arrow keys, A as Enter) works as well as a mouse.
 
 The symbols are characters every common font has (the geometric shapes, the multiplication sign, the star): the
@@ -16,12 +16,11 @@ from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QKeyEvent, QShowEvent
 from PyQt6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
-from .quiz import DATA_CATEGORIES, load_questions
 from .style import TEXT, label
 
 COLUMNS, ROWS = 4, 4
 TILE_MIN_WIDTH, TILE_HEIGHT = 200, 118          # the tiles share the width of the row
-TRIANGLE, CIRCLE, CROSS, SQUARE = "#3dbf9c", "#e8505b", "#6f9fe8", "#e48fc0"   # as Controller draws them
+CIRCLE, CROSS, SQUARE = "#e8505b", "#6f9fe8", "#e48fc0"   # as Controller draws them
 
 
 @dataclass(frozen=True)
@@ -34,9 +33,6 @@ class Feature:
 
 
 FEATURES = (
-    Feature("quiz", "△", TRIANGLE, "PlayStation Quiz",            # the count follows the shipped questions file
-            f"{len(load_questions()):,} questions in {len(DATA_CATEGORIES)} categories, against the clock. "
-            "Perfect rounds earn trophies."),
     Feature("history", "○", CIRCLE, "PlayStation History",
             "Every console since 1994: what it sold, how many titles, and its legacy."),
     Feature("versions", "×", CROSS, "System Version History",
@@ -47,8 +43,6 @@ FEATURES = (
             "Sony's online manuals for every PlayStation product, in your browser."),
     Feature("news", "◆", "#FFD166", "PS News",
             "The latest announcements from the PlayStation Blog, upcoming games and new releases."),
-    Feature("scores", "★", "#FFD700", "Scores & Trophies",
-            "Your best quiz scores and the trophies your perfect rounds earned."),
 )
 KEYS = tuple(feature.key for feature in FEATURES)
 

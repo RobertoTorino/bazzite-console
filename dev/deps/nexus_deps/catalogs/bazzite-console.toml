@@ -109,6 +109,10 @@ launchers = ["~/.local/bin/ps5-kytyps5"]
 name = "PS5 Memory Manager"
 launchers = ["~/.local/bin/ps5-memory-manager"]
 
+[app.quiz]
+name = "PS5 PlayStation Quiz"
+launchers = ["~/.local/bin/ps5-playstation-quiz"]
+
 [[tool]]
 name = "umr"
 rpm = "umr"
@@ -524,6 +528,10 @@ specifier = ">=6.11,<7"
 owner = "vram"
 specifier = ">=6.11,<7"
 
+[[dependency.source]]
+owner = "quiz"
+specifier = ">=6.11,<7"
+
 [[dependency]]
 name = "PyQt6-Charts"
 description = "The Qt charts used for Board Test's graphs."
@@ -554,6 +562,10 @@ specifier = ">=2.5,<3"
 
 [[dependency.source]]
 owner = "datstation"
+specifier = ">=2.5,<3"
+
+[[dependency.source]]
+owner = "quiz"
 specifier = ">=2.5,<3"
 
 [[dependency.source]]
@@ -1395,6 +1407,12 @@ anchor = "steam"
 
 [[tool.source]]
 owner = "datstation"
+need = "optional"
+usage = "Add to Steam and Remove from Steam (the app's own shortcut) close Steam with steam -shutdown and start it again with bazzite-steam."
+anchor = "install"
+
+[[tool.source]]
+owner = "quiz"
 need = "optional"
 usage = "Add to Steam and Remove from Steam (the app's own shortcut) close Steam with steam -shutdown and start it again with bazzite-steam."
 anchor = "install"

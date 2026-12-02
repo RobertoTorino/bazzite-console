@@ -1,3 +1,12 @@
+Changelog: 02-12-2026 19:01:42
+
+Breaking. The quiz and Scores & Trophies moved to a new app, PS5 PlayStation Quiz. DatStation keeps PlayStation
+History, System Version History, Region Codes Explained, PlayStation User Guides and PS News. Their tiles now fill
+the front page from the first place. --page takes history, versions, regions, guides or news, no longer quiz or
+scores. An install removes ~/.local/share/ps5-datstation/scores.json, the scores of the old quiz. The Menu has no
+Scores & Trophies anymore. The questions and the quiz music are gone from the app. The README links to the wiki by
+that name.
+
 Changelog: 02-12-2026 11:25:21
 
 Release 1.15.0.

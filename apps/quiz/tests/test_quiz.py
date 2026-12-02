@@ -8,8 +8,8 @@ import random
 
 import pytest
 
-from datstation import quiz
-from datstation.quiz import (ALL, CATEGORIES, DATA_CATEGORIES, PENALTY, QUICK, QUICK_QUESTIONS,
+from playstation_quiz import quiz
+from playstation_quiz.quiz import (ALL, CATEGORIES, DATA_CATEGORIES, PENALTY, QUICK, QUICK_QUESTIONS,
                                      ROUND_GROWTH, ROUND_QUESTIONS, START_TIME, TRUE_FALSE, Quiz, State,
                                      load_questions, matches, review)
 

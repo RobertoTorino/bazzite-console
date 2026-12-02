@@ -260,14 +260,14 @@ FAMILIES = [
         ("#ffb74d", "tint", "Orange text on a dark surface: PS5 Board Test's warnings, log and in-game checks; SFTP "
                             "Tools' password warning."),
         ("#ffd166", "brand", "DatStation's PS News symbol."),
-        ("#ffd700", "brand", "DatStation's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze."),
+        ("#ffd700", "brand", "PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze."),
         ("#ffff00", "hardware", "The color wheel's yellow."),
     ]),
     ("Green", [
         ("#2e7d32", "family", "Ok: passed, valid, unlocked, a pressed controller button; a right answer."),
         ("#81c784", "tint", "Green text on a dark surface: PS5 Board Test's log success, in-game ok and a better "
                             "result in its history; SFTP Manager's password advice followed."),
-        ("#3dbf9c", "brand", "PlayStation's triangle: PS5 Controller Manager's triangle button, DatStation's triangle symbol."),
+        ("#3dbf9c", "brand", "PlayStation's triangle: PS5 Controller Manager's triangle button."),
         ("#10d040", "hardware", "The light bar's green; `#00ff00` the color wheel's."),
     ]),
     ("Blue", [
@@ -275,7 +275,7 @@ FAMILIES = [
         ("#64b5f6", "tint", "Blue text on a dark surface: PS5 Board Test's info and hint findings."),
         ("#0a55b0", "brand", "Gaming blue, the gaming apps': the emulator managers' primary button, with `#2a6cc4` "
                              "under the pointer and `#08448d` pressed; `#5b93da` their links."),
-        ("#003791", "brand", "PlayStation blue (DatStation), `#0072ce` light, `#1a85e0` under the pointer, "
+        ("#003791", "brand", "PlayStation blue (DatStation and PS5 PlayStation Quiz), `#0072ce` light, `#1a85e0` under the pointer, "
                              "`#00589f` pressed; `#4da3ef` its links."),
         ("#6f9fe8", "brand", "PlayStation's cross: PS5 Controller Manager's cross button, DatStation's cross symbol (the "
                              "square is `#e48fc0` in both)."),
@@ -348,18 +348,28 @@ GAMING_BLOCKS = [
 DAT_TEXT = [
     ("#4da3ef", "Links on a dark window."),
     ("#0072ce", "Links on a light window."),
-    ("#3dbf9c", "Triangle: the Quiz symbol (the face-button colors, as PS5 Controller Manager draws them)."),
-    ("#e8505b", "Circle: the History symbol."),
+    ("#e8505b", "Circle: the History symbol (the face-button colors, as PS5 Controller Manager draws them)."),
     ("#6f9fe8", "Cross: the System Version History symbol."),
     ("#e48fc0", "Square: the Region Codes symbol."),
     ("#ffd166", "The PS News symbol."),
-    ("#ffd700", "Gold: the Scores & Trophies symbol, a perfect quiz, gold stars."),
+]
+DAT_BLOCKS = [
+    ("#003791", "PlayStation blue."),
+    ("#0072ce", "PlayStation light blue: hover borders."),
+    ("#1a85e0", "Blue on hover."),
+    ("#00589f", "Blue while pressed."),
+]
+
+QUIZ_TEXT = [
+    ("#4da3ef", "Links on a dark window."),
+    ("#0072ce", "Links on a light window."),
+    ("#ffd700", "Gold: a perfect round, gold stars."),
     ("#c0c0c0", "Silver stars."),
     ("#cd7f32", "Bronze stars."),
     ("#2e7d32", "Right answers: the count and the feedback."),
     ("#c62828", "Wrong answers: the count; little time left."),
 ]
-DAT_BLOCKS = [
+QUIZ_BLOCKS = [
     ("#003791", "PlayStation blue."),
     ("#0072ce", "PlayStation light blue: hover borders."),
     ("#1a85e0", "Blue on hover."),
@@ -499,6 +509,8 @@ apps that are not on core yet carry a copy). The theme is one choice for every a
     out.append(section("Gaming apps", "Remote Play, XBOX Remote Play, PS5 Controller Manager, "
                        "PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.", GAMING_TEXT, GAMING_BLOCKS))
     out.append(section("DatStation", "", DAT_TEXT, DAT_BLOCKS))
+    out.append(section("PS5 PlayStation Quiz", "The PlayStation blue of DatStation, where the quiz came from.",
+                       QUIZ_TEXT, QUIZ_BLOCKS))
     out.append(section("Upscaler", "", UPSCALER_TEXT, UPSCALER_BLOCKS))
     out.append(section("PS5 Board Test (board)", "", CHECK_TEXT, CHECK_BLOCKS))
     out.append(section("Other apps", "", OTHER_TEXT, OTHER_BLOCKS))

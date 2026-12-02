@@ -8,11 +8,11 @@
 # PS5 DatStation
 
 The PlayStation knowledge part of the [DatStation](https://github.com/RobertoTorino/DatStation) Android app, on
-**Bazzite**: a front page of tiles that opens a PlayStation quiz against the clock, the history of every
-PlayStation console, every system software release, the region codes explained, Sony's user guides and the latest
-PlayStation news, and keeps your quiz scores and trophies.
+**Bazzite**. A front page of tiles opens the history of every PlayStation console and every system software release.
+Other tiles open the region codes explained, Sony's user guides and the latest PlayStation news. The quiz is an app of
+its own, PS5 PlayStation Quiz.
 
-How to install and use it: [PS5 DatStation in the manual](https://robertotorino.github.io/bazzite-console/apps/datstation/).
+How to install and use it: [PS5 DatStation in the wiki](https://robertotorino.github.io/bazzite-console/apps/datstation/).
 
 Press Escape or the controller’s B/back button to close the active window or dialog.
 

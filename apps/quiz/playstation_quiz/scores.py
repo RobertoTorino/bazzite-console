@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The quiz scores and trophies, in ~/.local/share/ps5-datstation/scores.json (the Android app kept them in its
+"""The quiz scores and trophies, in ~/.local/share/ps5-playstation-quiz/scores.json (the Android app kept them in its
 user database). Every round of a saved game adds a score; a perfect round adds a Perfect trophy. The quick quiz
 adds nothing."""
 

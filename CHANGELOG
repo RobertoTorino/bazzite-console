@@ -1,3 +1,10 @@
+Changelog: 02-12-2026 19:01:42
+
+Added. PS5 PlayStation Quiz (apps/quiz) is a new app in Gaming, with the quiz and the scores that were in PS5
+DatStation. It is listed in the wiki, the README, the bug report's App list and the Dependency catalog. The wiki has
+a chapter for it, and DatStation's chapter, the home page and the development chapter follow the move. DESIGN.md
+lists the quiz's colors under PS5 PlayStation Quiz, and DESIGN.md and ALL-TESTS.md are written again.
+
 Changelog: 30-11-2026 23:17:31
 
 Added. A new category, Management, follows System. It has the key management in portal/apps.toml and

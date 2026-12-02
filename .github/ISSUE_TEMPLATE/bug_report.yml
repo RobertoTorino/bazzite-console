@@ -16,6 +16,7 @@ body:
         - clb
         - shadps4
         - datstation
+        - quiz
         - ppsspp
         - pcsx2
         - vita3k

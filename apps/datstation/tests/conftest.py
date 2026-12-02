@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Shared fixtures: an offscreen QApplication, settings and the XDG folders in a temp folder (so no test touches the
-user's scores, settings or the Windows registry), and a small set of questions."""
+user's settings or the Windows registry)."""
 
 from __future__ import annotations
 
@@ -53,17 +53,3 @@ def no_real_steam(tmp_path, monkeypatch):
     monkeypatch.setattr(steam.with_steam_closed, "__defaults__",
                         (no_command, lambda: False, steam.SHUTDOWN_TIMEOUT, time.sleep))
 
-
-@pytest.fixture
-def questions():
-    """Twelve questions: ten multiple choice over four categories and two true/false, one with an explanation."""
-    from datstation.quiz import Question
-    items = []
-    for n in range(10):
-        category = ("PlayStation1", "PlayStation2", "General", "App")[n % 4]
-        items.append(Question(f"q{n}", f"Question {n}?", "MC", category, ("Right", "Wrong A", "Wrong B", "Wrong C"),
-                              "Right", 10))
-    items.append(Question("tf1", "The PS2 used Blu-ray discs.", "TF", "PlayStation2", ("True", "False"), "False", 10,
-                          "PlayStation 2 used CDs and DVDs for games, not Blu-ray discs."))
-    items.append(Question("tf2", "The PS1 launched in 1994.", "TF", "PlayStation1", ("True", "False"), "True", 10))
-    return items

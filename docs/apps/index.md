@@ -68,7 +68,7 @@ of it.
 
 | App | What it does |
 |---|---|
-| ![](../assets/apps/datstation.webp){ .app-icon } [PS5 DatStation](datstation.md) | Play a PlayStation quiz and explore console history, system versions, region codes, manuals, and news. |
+| ![](../assets/apps/datstation.webp){ .app-icon } [PS5 DatStation](datstation.md) | Explore PlayStation console history, system versions, region codes, manuals, and news. |
 | ![](../assets/apps/pcsx2.webp){ .app-icon } [PS5 PCSX2 Manager](pcsx2.md) | Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode. |
 | ![](../assets/apps/ppsspp.webp){ .app-icon } [PS5 PPSSPP Manager](ppsspp.md) | Install PPSSPP for PSP games, manage game libraries, and add games to Game Mode. |
 | ![](../assets/apps/remoteplay.webp){ .app-icon } [Remote Play](remoteplay.md) | Find, wake, and register PS4 and PS5 consoles on the network, and stream Remote Play. |
@@ -78,6 +78,7 @@ of it.
 | ![](../assets/apps/clb.webp){ .app-icon } [XBOX Remote Play](clb.md) | Stream XBOX consoles or XBOX Cloud Gaming after signing in with a Microsoft account. |
 | ![](../assets/apps/xenia.webp){ .app-icon } [PS5 Xenia Manager](xenia.md) | Install Xenia Canary for XBOX 360 games and add games to Game Mode. |
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [PS5 KytyPS5 Manager](kytyps5.md) | PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam. |
+| ![](../assets/apps/quiz.webp){ .app-icon } [PS5 PlayStation Quiz](quiz.md) | Play a PlayStation quiz against the clock, and keep your scores and trophies. |
 
 The tools for working on the suite run from a checkout of the repository. They are not in the portal.
 [Nexus Dashboard for PS5](../development/dashboard.md) opens them all.

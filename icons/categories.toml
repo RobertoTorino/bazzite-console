@@ -136,3 +136,8 @@ tile = "portal/images/apps/kytyps5.webp"
 category = "sustainable"
 icons = ["apps/vram/images/ps5-memory-manager"]
 tile = "portal/images/apps/vram.webp"
+
+[quiz]
+category = "gaming"
+icons = ["apps/quiz/images/ps5-playstation-quiz"]
+tile = "portal/images/apps/quiz.webp"

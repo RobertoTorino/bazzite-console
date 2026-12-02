@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import json
 
-from datstation.quiz import QUICK, Result
-from datstation.scores import PERFECT, ScoreStore, default_path
+from playstation_quiz.quiz import QUICK, Result
+from playstation_quiz.scores import PERFECT, ScoreStore, default_path
 
 
 def _result(score: int, category: str = "PS1", perfect: bool = False, round_number: int = 1) -> Result:
@@ -43,7 +43,7 @@ def test_a_damaged_or_missing_file_is_an_empty_store(tmp_path):
 
 def test_the_default_path_is_under_the_data_home(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
-    assert default_path() == tmp_path / "share" / "ps5-datstation" / "scores.json"
+    assert default_path() == tmp_path / "share" / "ps5-playstation-quiz" / "scores.json"
     store = ScoreStore()
     store.add(_result(10))
-    assert (tmp_path / "share" / "ps5-datstation" / "scores.json").is_file()
+    assert (tmp_path / "share" / "ps5-playstation-quiz" / "scores.json").is_file()

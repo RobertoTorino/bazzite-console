@@ -1,3 +1,7 @@
+Changelog: 02-12-2026 19:01:42
+
+Added. The PS5 catalog lists PS5 PlayStation Quiz, with PyQt6, pygame-ce and Steam as DatStation has them.
+
 Changelog: 02-12-2026 11:14:47
 
 Fixed. The PS5 catalog lists cryptography for XBOX Remote Play too, below version 51.

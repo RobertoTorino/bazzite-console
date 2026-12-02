@@ -23,18 +23,14 @@ from .front_page import FrontPage
 from .history_page import HistoryPage
 from .news_page import NewsPage
 from .pages import Page
-from .quiz_page import QuizPage
 from .regions_page import RegionsPage
-from .scores import ScoreStore
-from .scores_page import ScoresPage
 from .style import label
 from .versions_page import VersionsPage
 
 GUIDES_URL = "https://manuals.playstation.net/document/en/products.html"
 ABOUT = (f"<b>{APP_NAME} {__version__}</b><br><br>"
-         "The PlayStation knowledge part of the DatStation Android app, on Bazzite: the quiz, the PlayStation "
-         "history, the system version history, the region codes explained, the user guides and the PlayStation "
-         "news.<br><br>"
+         "The PlayStation knowledge part of the DatStation Android app, on Bazzite: the PlayStation history, the "
+         "system version history, the region codes explained, the user guides and the PlayStation news.<br><br>"
          f"<a href='{REPO_URL}'>{REPO_URL}</a><br>"
          "<a href='https://github.com/RobertoTorino/DatStation'>github.com/RobertoTorino/DatStation</a> "
          "(the Android app)<br><br>GPL-3.0-or-later.")
@@ -61,7 +57,7 @@ class SteamWorker(QThread):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, store: ScoreStore | None = None, steam_dir: Path | None = None, opener=xdg_open,
+    def __init__(self, steam_dir: Path | None = None, opener=xdg_open,
                  launcher: Path | None = None):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
@@ -72,8 +68,7 @@ class MainWindow(QMainWindow):
         self.launcher = launcher
         self.worker: SteamWorker | None = None
         self.settings = open_settings(INFO)
-        self.store = store or ScoreStore()
-        self.last_key = "quiz"
+        self.last_key = "history"
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -91,20 +86,18 @@ class MainWindow(QMainWindow):
         self.settings_button.setText("Menu")
         self.settings_button.setProperty("quiet", True)         # the look of the pages' Back button
         self.settings_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.settings_button.setToolTip("Add to Steam, the scores, about the app")
+        self.settings_button.setToolTip("Add to Steam, about the app")
         self.settings_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.settings_menu = QMenu(self.settings_button)
         self.add_steam_action = self.settings_menu.addAction("Add to Steam (Game Mode)", self.add_to_steam)
         self.remove_steam_action = self.settings_menu.addAction("Remove from Steam", self.remove_from_steam)
         self.settings_menu.addSeparator()
-        self.settings_menu.addAction("Scores & Trophies", lambda: self.open("scores"))
-        self.settings_menu.addSeparator()
         self.settings_menu.addAction("Project page", lambda: self.open_url(REPO_URL))
         self.settings_menu.addAction("About", self.about)
         self.settings_button.setMenu(self.settings_menu)
         self.header.add_action(self.settings_button)
-        self.header.add_second(label("PlayStation knowledge from DatStation: the quiz, the history, the system "
-                                     "versions, the region codes, the user guides and the news.", muted=True,
+        self.header.add_second(label("PlayStation knowledge from DatStation: the history, the system versions, "
+                                     "the region codes, the user guides and the news.", muted=True,
                                      wrap=True), 1)
         root.addLayout(self.header)
 
@@ -114,12 +107,10 @@ class MainWindow(QMainWindow):
         self.front.opened.connect(self.open)
         self.stack.addWidget(self.front)
         self.pages: dict[str, Page] = {
-            "quiz": QuizPage(self.store, self.settings),
             "history": HistoryPage(opener=opener),
             "versions": VersionsPage(),
             "regions": RegionsPage(),
             "news": NewsPage(opener=opener),
-            "scores": ScoresPage(self.store),
         }
         for page in self.pages.values():
             page.back.connect(self.back)
