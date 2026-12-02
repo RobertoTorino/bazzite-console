@@ -943,13 +943,13 @@ class BigPicture(Backdrop):
         self._style_tabs()
 
     def tab_style(self, text: str = "white") -> str:
-        """The tabs' style: the open category's tab a box with a white border, rounded at the top, its text *text*,
-        dimmed on hover (owner, 02-12-2026: in place of the line under it)."""
+        """The tabs' style: the open category's tab a box with a white border, its 4 corners rounded (owner,
+        02-12-2026), its text *text*, dimmed on hover (owner, 02-12-2026: in place of the line under it)."""
         s = self.scale
         radius, edge = round(10 * s), max(1, round(2 * s))
         return (f"QTabBar::tab {{ font-size:{max(15, round(24 * s))}px; font-weight:700;"
                 f" padding:{round(10 * s)}px {round(26 * s)}px; margin-right:6px; background:transparent; border:none;"
-                f" border-top-left-radius:{radius}px; border-top-right-radius:{radius}px; }}"
+                f" border-radius:{radius}px; }}"
                 "QTabBar::tab:hover { background:rgba(128,128,128,40); }"
                 f"QTabBar::tab:selected {{ background:transparent; color:{text}; border:{edge}px solid white; }}"
                 "QTabBar::tab:selected:hover { border-color:#a0a0a0; }"
