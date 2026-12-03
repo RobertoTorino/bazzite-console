@@ -1,3 +1,7 @@
+Changelog: 03-12-2026 03:27:03
+
+Release 0.3.0.
+
 Changelog: 03-12-2026 02:00:45
 
 Added. An orange banner at the top of the window reads "Beta: in active development". The four tiles' symbols are drawn, all four the same size. Each symbol is as high as the tile's name, with thicker lines than before. The tiles' names grow from 15 to 22 pixels and their lines from 12 to 15 pixels. The tiles are 112 pixels high, up from 96. The window's default size is 1120 by 920, up from 1120 by 840. Its smallest size is 1040 by 880, up from 1040 by 800.

@@ -99,8 +99,8 @@ launch = [["Open", "~/.local/bin/ps5-datstation"]]
 [apps.quiz]
 name = "PS5 PlayStation Quiz"
 summary = "Play a PlayStation quiz against the clock, and keep your scores and trophies."
-tag = "ps5-quiz-v0.2.0"
-sha256 = "797b087d9f5cb581b601a0239cd7919db9d479c9a6e36127e65df725c23c4d6f"
+tag = "ps5-quiz-v0.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -254,8 +254,8 @@ launch = [["Open", "~/.local/bin/ps5-fan-controller"]]
 [apps.compute]
 name = "PS5 CU Unlock"
 summary = "Tell bad CUs apart from an unstable CU unlock, and apply a tested unlock."
-tag = "ps5-compute-v1.5.0"
-sha256 = "37061cfb0de7c1341899abf452d4e68a948c9e587001765e96abdd96a594f144"
+tag = "ps5-compute-v1.5.1"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -279,8 +279,8 @@ launch = [["Open", "~/.local/bin/ps5-bisect-gui"]]
 [apps.cores]
 name = "PS5 Core Unlock"
 summary = "Tell bad CPU cores apart from an unstable core unlock, before you persist the 8C/16T unlock."
-tag = "ps5-cores-v1.2.3"
-sha256 = "675ea6cc72d0c48c18f6c83da38eb6b940758d507d1cd01ed91248738cca2de0"
+tag = "ps5-cores-v1.2.4"
+sha256 = ""
 required = false
 changes_board = true
 board_change = """
@@ -366,8 +366,8 @@ launch = [["Open", "~/.local/bin/ps5-bluetooth"]]
 [apps.quickfix]
 name = "PS5 Quickfix"
 summary = "Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed."
-tag = "ps5-quickfix-v0.16.0"
-sha256 = "5e0cc24d5fa21fdb1acd8aed0c3386209a2be97c8e086b62db82d8c32915a303"
+tag = "ps5-quickfix-v0.17.0"
+sha256 = ""
 required = true
 changes_board = false
 category = "system"
