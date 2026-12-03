@@ -1,3 +1,7 @@
+Changelog: 03-12-2026 20:23:10
+
+Release 3.3.0.
+
 Changelog: 03-12-2026 20:19:04
 
 Added. Install puts in Xenia Canary build 60622f4, where it put in build 078898c. Not tried on a board yet.

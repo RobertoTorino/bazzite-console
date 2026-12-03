@@ -34,8 +34,8 @@ launch = [["Open", "~/.local/bin/ps5-upscaler"]]
 [apps.rpcs3]
 name = "PS5 RPCS3 Manager"
 summary = "Install RPCS3 for PS3 games, manage game libraries, and add games to Game Mode."
-tag = "ps5-rpcs3-v2.3.3"
-sha256 = "d3815af03efb0e692bc2c3e11bc4eb54f8e8155a8ad6f0951eb52a57c8ae8f5b"
+tag = "ps5-rpcs3-v2.4.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -73,8 +73,8 @@ launch = [["Open", "~/.local/bin/ps5-xbox-remoteplay"]]
 [apps.shadps4]
 name = "PS5 shadPS4 Manager"
 summary = "Install shadPS4 for PS4 games, manage game libraries, and add games to Game Mode."
-tag = "ps5-shadps4-v3.2.3"
-sha256 = "6c1fec2af18279eda129e65463b3517a229ade5d40dfd3bc7b08bad509910b1a"
+tag = "ps5-shadps4-v3.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -125,8 +125,8 @@ launch = [["Open", "~/.local/bin/ps5-ppsspp-manager"]]
 [apps.pcsx2]
 name = "PS5 PCSX2 Manager"
 summary = "Install PCSX2 for PS2 games, manage BIOS and game libraries, and add games to Game Mode."
-tag = "ps5-pcsx2-v3.2.3"
-sha256 = "b483316a05d98e1acef5040d605b058dc6fd5e6885d8f04d38ced1e8942a9561"
+tag = "ps5-pcsx2-v3.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -138,8 +138,8 @@ launch = [["Open", "~/.local/bin/ps5-pcsx2-manager"]]
 [apps.vita3k]
 name = "PS5 Vita3K Manager"
 summary = "Install Vita3K for PS Vita games and add installed titles to Game Mode."
-tag = "ps5-vita3k-v3.2.3"
-sha256 = "6600d94acf103298803f37eac3b29caafce04c9afe26969a670f9d444ff6fea6"
+tag = "ps5-vita3k-v3.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
@@ -151,8 +151,8 @@ launch = [["Open", "~/.local/bin/ps5-vita3k-manager"]]
 [apps.xenia]
 name = "PS5 Xenia Manager"
 summary = "Install Xenia Canary for XBOX 360 games and add games to Game Mode."
-tag = "ps5-xenia-v3.2.3"
-sha256 = "9ac88e0ecb56c9e0b69137d655de88c01775df498a81c6b6f1d6acee2c9179b6"
+tag = "ps5-xenia-v3.3.0"
+sha256 = ""
 required = false
 changes_board = false
 category = "gaming"
