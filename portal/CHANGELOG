@@ -1,3 +1,7 @@
+Changelog: 03-12-2026 20:00:42
+
+Release 10.3.0. Pins ps5-rpcs3-v2.3.3, ps5-shadps4-v3.2.3, ps5-ppsspp-v3.2.3, ps5-pcsx2-v3.2.3, ps5-vita3k-v3.2.3, ps5-xenia-v3.2.3, ps5-kytyps5-v0.9.0.
+
 Changelog: 03-12-2026 15:48:31
 
 Release 10.2.2. Pins ps5-board-v0.20.1, ps5-quickfix-v0.17.1, ps5-upscaler-v0.16.1, ps5-rpcs3-v2.3.2, ps5-remoteplay-v1.14.2, ps5-clb-v1.14.2, ps5-shadps4-v3.2.2, ps5-datstation-v2.1.2, ps5-quiz-v0.3.2, ps5-ppsspp-v3.2.2, ps5-pcsx2-v3.2.2, ps5-vita3k-v3.2.2, ps5-xenia-v3.2.2, ps5-sftp-v1.16.1, ps5-webcam-v1.15.1, ps5-controller-v1.15.1, ps5-ssd-v1.17.1, ps5-overlay-v1.14.1, ps5-fan-v3.2.1, ps5-cec-v3.2.1, ps5-bluetooth-v0.16.1, ps5-password-v0.13.1, ps5-turing-v0.10.1, ps5-kytyps5-v0.8.2, ps5-vram-v0.3.1.
