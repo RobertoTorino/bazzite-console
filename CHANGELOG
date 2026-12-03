@@ -1,3 +1,10 @@
+Changelog: 03-12-2026 12:51:46
+
+Fixed. The Gaming category has a new icon in icons/gaming/, a brushed steel controller in place of the silver one.
+It comes from one 1024 px PNG, made into the four sizes. Three are WebP and the 128 px one is PNG.
+tools/sync_icons.py copied it to the category's apps and the portal. Their CHANGELOGs say so.
+DESIGN.md names the new icon.
+
 Changelog: 02-12-2026 22:22:36
 
 Added. The wiki has a new page, Recording and screenshots, for the keys every emulator manager shares. The

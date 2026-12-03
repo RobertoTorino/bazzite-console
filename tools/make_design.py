@@ -226,8 +226,8 @@ Each design (the suite's, the development apps') has its own; none is carried ov
   poorly as text on the dark views. The log in PS5 Board Test uses them; a second tint of a hue is a deviation.
 - **Brand and hardware colors stay what they are:** PlayStation blue and the face-button colors in the PlayStation
   apps, the light bar's and the color wheel's pure colors in PS5 Controller Manager, a game's own artwork, the gaming blue
-  `#0a55b0` of the gaming apps in the emulator managers (blue; their icon is a silver controller with a blue light
-  since 13-11-2026).
+  `#0a55b0` of the gaming apps in the emulator managers (blue; their icon is a brushed steel controller with a
+  blue light since 03-12-2026).
 - **Anything else is a deviation**, listed under Color families below with the app it is in. A new color is
   added to the family it belongs to, or it needs a reason here.
 
@@ -327,8 +327,8 @@ GAMING_TEXT = [
     ("#ffffff", "Text on the blue primary button and on the shortcut artwork."),
 ]
 GAMING_BLOCKS = [
-    ("#0a55b0", "Gaming blue: the primary button, hover borders; the gaming apps' color (their icon is a silver controller since "
-                "13-11-2026)."),
+    ("#0a55b0", "Gaming blue: the primary button, hover borders; the gaming apps' color (their icon is a brushed steel controller "
+                "since 03-12-2026)."),
     ("#2a6cc4", "Gaming blue on hover."),
     ("#08448d", "Gaming blue while pressed."),
     ("#0a55b01a", "Blue tint (10 %): hover, every other table row."),
