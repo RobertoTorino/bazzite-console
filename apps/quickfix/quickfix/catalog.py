@@ -31,6 +31,9 @@ QUICKFIXES: tuple[Quickfix, ...] = (
            changes_board=True),
     Quickfix("cmdline", "Boot Command Line",
            "Edit cmdline.txt, the kernel command line the PS5 loader starts Linux with.", changes_board=True),
+    Quickfix("ertm", "Bluetooth ERTM On",
+           "Turn on Bluetooth's ERTM mode, which sending files over Bluetooth needs (bluetooth.disable_ertm=0).",
+           changes_board=True),
 )
 
 BY_KEY = {quickfix.key: quickfix for quickfix in QUICKFIXES}

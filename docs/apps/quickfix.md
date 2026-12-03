@@ -23,6 +23,7 @@ turns on only what is off, and turns off only what it turned on itself.
 | [Persistent Journal](#persistent-journal) | Keep the system journal on the disk, so the logs of a boot that crashed can be read after it. | Yes |
 | [Ethernet First](#ethernet-first) | Turn the Wi-Fi off while a network cable is connected, and on again when the cable is gone. | Yes |
 | [Boot Command Line](#boot-command-line) | Edit cmdline.txt, the kernel command line the PS5 loader starts Linux with. | Yes |
+| [Bluetooth ERTM On](#bluetooth-ertm-on) | Turns on Bluetooth's ERTM mode, which sending files over Bluetooth needs (`bluetooth.disable_ertm=0`). | Yes |
 
 ## Quickfix
 
@@ -170,6 +171,32 @@ To undo a change, edit the line back, or copy a backup over the file (`cmdline.t
 it). A board that no longer starts Linux after a change needs the file fixed on another computer: the partition is
 FAT, so any computer can open the USB drive.
 
+## Bluetooth ERTM On
+
+!!! warning "Changes the board"
+    Turn on puts the kernel argument bluetooth.disable_ertm=0 on /boot/efi/cmdline.txt, the kernel command line the PS5
+    loader starts Linux with. It takes the place of another value of that argument, or goes at the end of the line. It
+    keeps the file it replaces as a dated backup beside it (for example cmdline.txt.bak-YYYYMMDD-HHMMSS), and notes in
+    /var/lib/ps5-quickfix/ertm.karg what it replaced. From the next boot Bluetooth's ERTM mode is on, which sending files
+    over Bluetooth needs. The file stays across reboots and power offs. Nothing is written to the board's firmware. Turn
+    off works only on an argument this quickfix added. It puts back what was there, with a new backup. Both need a
+    restart, which the quickfix advises and never does.
+
+**Bluetooth ERTM On** lets the board send files over Bluetooth, for example from the share window of PS5 CU Unlock.
+Sending a file needs ERTM, a Bluetooth mode. The kernel argument `bluetooth.disable_ertm=1` turns ERTM off. Sending then
+fails with "Unable to find service record".
+
+The boxes show you four things:
+
+- whether ERTM is on in the running kernel (`/sys/module/bluetooth/parameters/disable_ertm` is `N`)
+- whether `bluetooth.disable_ertm=0` is on the running kernel's command line
+- whether it is on `cmdline.txt`, which the next boot starts with
+- who added it
+
+**Turn on** is offered when `cmdline.txt` lacks `bluetooth.disable_ertm=0`. **Turn off** puts back what Turn on
+replaced. After a change, the window says **Reboot to apply** (`systemctl reboot`). After the restart, check your
+Bluetooth controllers, keyboard and mouse.
+
 ## Install
 
 The portal installs the quickfixes with itself, and its uninstall removes them; the portal lists no Uninstall for them.
@@ -182,7 +209,7 @@ apps/quickfix/install.sh --uninstall             # remove it; --purge removes it
 ```
 
 The launcher is `~/.local/bin/ps5-quickfix`: without an argument it opens the list, with a quickfix's key the quickfix's
-own window (`ps5-quickfix tools`, `mangohud`, `mapcount`, `journal`, `ethernet`, `cmdline`). The app runs on the
+own window (`ps5-quickfix tools`, `mangohud`, `mapcount`, `journal`, `ethernet`, `cmdline`, `ertm`). The app runs on the
 suite's shared Python environment.
 
 ## Files
@@ -195,6 +222,8 @@ suite's shared Python environment.
   hook keeps the Wi-Fi off for the cable.
 - `/boot/efi/cmdline.txt`, the fallback lines `cmdline.txt.m2` and `cmdline.txt.usb`, and their `.bak-*` backups: the
   kernel command lines Boot Command Line saved, and the files it replaced.
+- `/var/lib/ps5-quickfix/ertm.karg`: Bluetooth ERTM On added its argument to `cmdline.txt`, and what it replaced. It
+  is there while the quickfix is on.
 
 Uninstalling the app leaves all of them as they are: turn a quickfix off first to undo it.
 

@@ -3,7 +3,9 @@
 every update system wide; it took over from tools/dev-updates.sh and its hourly timer): Bazzite's image, the Flatpaks,
 Homebrew's formulae and casks, the Rust toolchain, the checkout's development venv (.venv-linux) and Prime95's mprime
 when Quickfix installed it (owner, 20-11-2026: its update check and install belong here).
-Xtreme Download Manager too, when it is unpacked into ~/.local/opt/xdm-app (owner, 30-11-2026).
+Xtreme Download Manager too, when it is unpacked into ~/.local/opt/xdm-app (owner, 30-11-2026). And Nexus Flight
+Recorder's service, when its installed copy is not this checkout's (owner, 02-12-2026: the recorder's own window
+said so, and nothing else did).
 
 Each source is asked with its own tool, without root; a source whose tool is not on the machine is left out.
 `brew update` fetches Homebrew's formulae first, else `brew outdated` only knows what the last fetch knew. A source
@@ -33,6 +35,8 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+
+from bazzite_console_core import sensors
 
 from . import CHECKOUT
 from .bazzite import ostree_booted, parse_status
@@ -71,7 +75,7 @@ class Update:
 
 @dataclass(frozen=True)
 class Source:
-    key: str                            # "image", "dnf", "flatpak", "brew", "rust", "venv", "mprime" or "xdm"
+    key: str                            # "image", "dnf", "flatpak", "brew", "rust", "venv", "mprime", "xdm", "flight"
     name: str                           # the card's title
     updates: tuple[Update, ...] = ()
     held: tuple[Update, ...] = ()       # newer than the requirements allow (the venv): shown, not updated
@@ -540,6 +544,41 @@ def check_xdm(run: Run, home: Path) -> Source:
                   detail=detail, note="" if installed else "Its version is not known. Update installs the latest.")
 
 
+# --- Nexus Flight Recorder's service ---------------------------------------------------------------------------
+
+FLIGHT_NAME = "Nexus Flight Recorder"
+FLIGHT_LIB = Path("/usr/local/lib/nexus-flight-recorder")   # the service's copies (dev/flight's helper.py, LIB)
+FLIGHT_FILES = ("recorder.py", "sensors.py")
+FLIGHT_ABOUT = ("<p>Nexus Flight Recorder's service runs copies of two files, in <code>"
+                f"{FLIGHT_LIB}</code>. They are <code>recorder.py</code> of <code>dev/flight/</code> and core's "
+                "<code>sensors.py</code>. The copies stay as they were installed. A new commit in this checkout, or "
+                "a recorder installed from another checkout, leaves them different from this checkout's. "
+                "<b>Update</b> copies this checkout's files with the recorder's helper (<code>helper.py update</code>, "
+                "pkexec asks for your password). A running recorder restarts with them. Whether it runs and starts "
+                "with the board stays as it was. Nothing needs a restart of the machine.</p>")
+
+
+def flight_sources(checkout: Path) -> tuple[Path, Path, Path]:
+    """This checkout's recorder.py, core's sensors.py and the recorder's root helper."""
+    package = checkout / "dev" / "flight" / "nexus_flight_recorder"
+    return package / "recorder.py", Path(sensors.__file__), package / "helper.py"
+
+
+def check_flight(checkout: Path, lib: Path = FLIGHT_LIB) -> Source:
+    """Whether the installed recorder's copies are this checkout's files, byte for byte."""
+    recorder, sensor, helper = flight_sources(checkout)
+    differ = tuple(name for name, source in zip(FLIGHT_FILES, (recorder, sensor))
+                   if (lib / name).read_bytes() != source.read_bytes())
+    if not differ:
+        return Source("flight", FLIGHT_NAME, about=FLIGHT_ABOUT, detail="The installed recorder is this checkout's.")
+    updates = tuple(Update(name, "installed copy", "this checkout's") for name in differ)
+    step = Step("flight", f"this checkout's {' and '.join(differ)} into {FLIGHT_LIB}",
+                ("pkexec", "/usr/bin/python3", "-I", str(helper), "update", str(recorder), str(sensor)))
+    return Source("flight", FLIGHT_NAME, updates, step=step, about=FLIGHT_ABOUT, note=(
+        "The installed recorder is not this checkout's. A newer commit here or another checkout's recorder does "
+        "that. Update installs this checkout's."))
+
+
 def _guarded(key: str, name: str, job: Callable[[], Source]) -> Source:
     try:
         return job()
@@ -551,7 +590,7 @@ def _guarded(key: str, name: str, job: Callable[[], Source]) -> Source:
 
 def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
                  checkout: Path = CHECKOUT, booted: Callable[[], bool] = ostree_booted,
-                 home: Path | None = None) -> tuple[Source, ...]:
+                 home: Path | None = None, flight_lib: Path = FLIGHT_LIB) -> tuple[Source, ...]:
     """Every source this machine has, asked at the same time; in a fixed order. The system's own: the image on an
     Atomic system, dnf's packages on a flattened one."""
     jobs: list[tuple[str, str, Callable[[], Source]]] = []
@@ -573,6 +612,8 @@ def read_sources(run: Run = subprocess.run, which: Which = shutil.which,
         jobs.append(("mprime", "Prime95 (mprime)", lambda: check_mprime(run, home, checkout)))
     if (home / XDM_DIR / "bin" / "xdm-app").is_file() and which("curl"):
         jobs.append(("xdm", XDM_NAME, lambda: check_xdm(run, home)))
+    if (flight_lib / "recorder.py").is_file() and flight_sources(checkout)[0].is_file():
+        jobs.append(("flight", FLIGHT_NAME, lambda: check_flight(checkout, flight_lib)))
     if not jobs:
         return ()
     with ThreadPoolExecutor(max_workers=len(jobs)) as pool:

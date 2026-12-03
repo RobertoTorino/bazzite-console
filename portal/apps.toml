@@ -444,6 +444,22 @@ starting. The file stays across reboots and power offs. A line without root=, or
 saved. Nothing is written to the board's firmware. To undo it, edit the line back, or copy a backup over the file.
 """
 
+[[apps.quickfix.quickfixes]]
+key = "ertm"
+name = "Bluetooth ERTM On"
+summary = "Turn on Bluetooth's ERTM mode, which sending files over Bluetooth needs (bluetooth.disable_ertm=0)."
+launch = "~/.local/bin/ps5-quickfix ertm"
+changes_board = true
+board_change = """
+Turn on puts the kernel argument bluetooth.disable_ertm=0 on /boot/efi/cmdline.txt, the kernel command line the PS5
+loader starts Linux with. It takes the place of another value of that argument, or goes at the end of the line. It
+keeps the file it replaces as a dated backup beside it (for example cmdline.txt.bak-YYYYMMDD-HHMMSS), and notes in
+/var/lib/ps5-quickfix/ertm.karg what it replaced. From the next boot Bluetooth's ERTM mode is on, which sending files
+over Bluetooth needs. The file stays across reboots and power offs. Nothing is written to the board's firmware. Turn
+off works only on an argument this quickfix added. It puts back what was there, with a new backup. Both need a
+restart, which the quickfix advises and never does.
+"""
+
 [apps.password]
 name = "PS5 Password Manager"
 summary = "Makes a random password of 8 or 15 characters with a capital letter, a small letter, a number and a special character, and keeps it nowhere."

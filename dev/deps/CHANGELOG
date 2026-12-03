@@ -1,3 +1,9 @@
+Changelog: 02-12-2026 22:59:48
+
+Added. A Nexus Flight Recorder card under System shows when the installed recorder's copies of recorder.py
+and sensors.py are not this checkout's, and the hourly notification says so. Its Update copies this checkout's
+files with the recorder's helper. A running recorder restarts, and Start and At boot stay as they were.
+
 Changelog: 02-12-2026 19:01:42
 
 Added. The PS5 catalog lists PS5 PlayStation Quiz, with PyQt6, pygame-ce and Steam as DatStation has them.

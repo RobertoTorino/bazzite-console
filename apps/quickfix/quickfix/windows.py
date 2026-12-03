@@ -286,7 +286,7 @@ class SwitchWindow(QuickfixWindow):
     """A quickfix that turns one thing on or off: its status boxes, Turn on and Turn off. A subclass reads its state
     in read() and returns what the window shows."""
 
-    CHANGE = ""                         # system.py's change: mapcount, journal, ethernet
+    CHANGE = ""                         # system.py's change: mapcount, journal, ethernet, ertm
 
     def __init__(self, quickfix: Quickfix, info: str, boxes: tuple[str, ...], **kwargs) -> None:
         super().__init__(quickfix, info, **kwargs)
@@ -406,6 +406,50 @@ class EthernetWindow(SwitchWindow):
         self.on_button.setEnabled(not e.on)
         self.off_button.setEnabled(e.on)
         self.state.set_status("On" if e.on else "Off", "ok" if e.on else "info")
+
+
+# ------------------------------------------------------------------------------------------- Bluetooth ERTM On
+ERTM_INFO = ("<b>Bluetooth ERTM On</b> turns on ERTM, a Bluetooth mode that sending files needs. The kernel argument "
+             "<code>bluetooth.disable_ertm=1</code> turns ERTM off. Sending a file then fails with \"Unable to find "
+             "service record\".<br><br>Turn on puts "
+             f"<code>{system.ERTM_ARG}</code> on <code>/boot/{system.CMDLINE}</code>, the kernel command line the "
+             "PS5 loader starts Linux with. It takes the place of another value of the argument. Like Boot Command "
+             "Line, it keeps a dated backup of the file beside it. It notes in "
+             f"<code>/var/{system.ERTM_MARK}</code> what it replaced. Turn off puts back what was there. Either "
+             "applies from the next boot. Restart the board with <code>systemctl reboot</code>. Check your Bluetooth "
+             "controllers, keyboard and mouse afterward.")
+
+
+class ErtmWindow(SwitchWindow):
+    CHANGE = "ertm"
+
+    def __init__(self, **kwargs) -> None:
+        super().__init__(BY_KEY["ertm"], ERTM_INFO, ("ERTM", "Now", "Next boot", "Added by"), **kwargs)
+        self.refresh()
+
+    def refresh(self) -> None:
+        e = state.ertm(self.root)
+        self.show_box("ERTM", "—" if e.on is None else "On" if e.on else "Off", "No Bluetooth module" if e.on is None
+                      else f"/{system.ERTM_PARAMETER} is {'N' if e.on else 'Y'}", e.on)
+        self.show_box("Now", "Set" if e.now else "Not set", f"{system.ERTM_ARG} on the running kernel's command line"
+                      if e.now else f"{system.ERTM_ARG} is not on /proc/cmdline", e.now or None)
+        self.show_box("Next boot", "—" if e.next is None else "Set" if e.next else "Not set",
+                      f"Your user may not read /boot/{system.CMDLINE}" if e.next is None else
+                      f"/boot/{system.CMDLINE} {'has' if e.next else 'lacks'} {system.ERTM_ARG}", e.next or None)
+        self.show_box("Added by", "This quickfix" if e.ours else "The system" if e.now or e.next else "—",
+                      f"/var/{system.ERTM_MARK}" if e.ours else "Set by hand. Turn off removes only what this "
+                      "quickfix added" if e.now or e.next else "", True if e.ours or e.now or e.next else None)
+        self.on_button.setEnabled(e.there and e.next is not True)
+        self.off_button.setEnabled(e.ours)
+        if not e.there:
+            self.state.set_status("No cmdline.txt", "warn", f"/boot/{system.CMDLINE} is not there.")
+        elif e.pending:
+            self.state.set_status("Reboot to apply", "warn", "Restart the board with systemctl reboot to apply it.")
+        elif e.next:
+            self.state.set_status("On", "ok")
+        else:
+            self.state.set_status("Off", "info")
+        self.note.setText("Restart the board with systemctl reboot to apply it." if e.pending else "")
 
 
 # ------------------------------------------------------------------------------------------- Boot Command Line
@@ -696,5 +740,5 @@ class CmdlineWindow(QuickfixWindow):
 
 WINDOWS: dict[str, Callable[..., QuickfixWindow]] = {
     "tools": ToolsWindow, "mangohud": MangoHudWindow, "mapcount": MapCountWindow, "journal": JournalWindow,
-    "ethernet": EthernetWindow, "cmdline": CmdlineWindow,
+    "ethernet": EthernetWindow, "cmdline": CmdlineWindow, "ertm": ErtmWindow,
 }

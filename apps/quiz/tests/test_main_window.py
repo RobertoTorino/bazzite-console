@@ -82,6 +82,26 @@ def test_the_headline_and_the_four_tiles(window):
     assert "DatStation" not in texts and "Not in Steam" not in texts
 
 
+def test_the_beta_banner_and_the_tiles_symbols(window):
+    """An orange beta banner over the headline, and the four symbols drawn alike, as high as the tiles' names
+    (owner, 03-12-2026)."""
+    from bazzite_console_core import theme
+    from playstation_quiz import tiles as tiles_module
+    banner = window.beta_banner
+    assert banner.text() == "Beta: in active development" and banner.isVisible()
+    assert theme.ORANGE in banner.styleSheet()
+    top = lambda widget: widget.mapTo(window, widget.rect().topLeft()).y()   # noqa: E731
+    assert top(banner) < top(window.headline)
+    quiz = window.pages["quiz"]
+    tiles = [quiz.quick_button, window.scores_button, quiz.mute_button, window.settings_button]
+    assert {tile.symbol.size().height() for tile in tiles} == {tiles_module.NAME_PX}
+    assert {tile.symbol.size().width() for tile in tiles} == {tiles_module.NAME_PX}
+    assert all(f"font-size:{tiles_module.NAME_PX}px" in tile.name.styleSheet() for tile in tiles)
+    image = tiles[2].symbol.grab().toImage()                            # the cross is drawn, in its color
+    assert any(image.pixelColor(x, y).name() == tiles_module.CROSS
+               for x in range(image.width()) for y in range(image.height()))
+
+
 def test_the_quick_quiz_tile_starts_a_round_from_the_scores(window, questions):
     quiz = window.pages["quiz"]
     quiz.quiz.questions = questions

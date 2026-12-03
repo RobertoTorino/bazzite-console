@@ -14,7 +14,7 @@ from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMenu, QMessageBox, QStackedWidget, QVBoxLayout,
                              QWidget)
 
-from bazzite_console_core import steam
+from bazzite_console_core import steam, theme
 from bazzite_console_core.platform import xdg_open
 from bazzite_console_core.settings import open_settings, restore_geometry, save_geometry
 
@@ -59,8 +59,8 @@ class MainWindow(QMainWindow):
                  launcher: Path | None = None):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
-        self.resize(1120, 840)
-        self.setMinimumSize(1040, 800)                  # a round's question on two lines under the tiles
+        self.resize(1120, 920)
+        self.setMinimumSize(1040, 880)                  # a round's question on two lines under the banner and tiles
         self.opener = opener
         self.steam_dir = steam_dir
         self.launcher = launcher
@@ -76,6 +76,12 @@ class MainWindow(QMainWindow):
 
         # No icon, no name and no Steam state (owner, 02-12-2026): one big headline with a line under it, then a row
         # of four tiles: Quick Quiz, Scores & Trophies, Music and Menu.
+        # Beta (owner, 03-12-2026): an orange banner over the window while the quiz is being improved.
+        self.beta_banner = label("Beta: in active development")
+        self.beta_banner.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.beta_banner.setStyleSheet(f"background:{theme.ORANGE}; color:white; font-size:16px; font-weight:800; "
+                                       "border-radius:8px; padding:6px;")
+        root.addWidget(self.beta_banner)
         titles = QVBoxLayout()
         titles.setSpacing(2)
         self.headline = label("PlayStation Quiz", headline=True)
@@ -120,7 +126,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Ready.")
 
         if not restore_geometry(self, self.settings):
-            self.resize(1120, 840)
+            self.resize(1120, 920)
         QApplication.instance().aboutToQuit.connect(self._save_settings)
         self.refresh_steam_state()
         QTimer.singleShot(0, lambda: self.open("quiz"))

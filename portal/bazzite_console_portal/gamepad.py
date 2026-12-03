@@ -2,7 +2,8 @@
 """A game controller for the portal, read with pygame-ce (SDL's game controller layer, which gives every pad the
 same button names): d-pad and left stick move, A accepts, B goes back, X opens the focused tile's menu, the shoulder
 buttons change the category. The portal only listens while its own window has the focus, so a game's input never
-moves it. Without pygame-ce, or without a controller, nothing happens.
+moves it. R3 is the exception while a terminal of the portal runs (main_window.py). Without pygame-ce, or
+without a controller, nothing happens.
 
 The touchpad of a DualShock 4 or a DualSense moves the mouse pointer (owner, 05-11-2026: as Steam Input does for the
 Steam Controller): a finger moves it as on a laptop's touchpad, a press of the pad clicks, and a press with two

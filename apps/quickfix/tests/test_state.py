@@ -85,6 +85,17 @@ def test_cmdline(tmp_path):
     assert (usb.text, usb.backups) == ("root=UUID=2 rw\n", 0)                 # cmdline.txt's backups are not its own
 
 
+def test_bluetooth_ertm(tmp_path):
+    e = state.ertm(tmp_path)
+    assert (e.on, e.now, e.next, e.there, e.ours) == (None, False, False, False, False)
+    put(tmp_path, system.ERTM_PARAMETER, "Y\n")
+    put(tmp_path, "proc/cmdline", "root=UUID=1 rw bluetooth.disable_ertm=1\n")
+    put(tmp_path, f"boot/{system.CMDLINE}", "root=UUID=1 rw bluetooth.disable_ertm=0\n")
+    put(tmp_path, f"var/{system.ERTM_MARK}", "bluetooth.disable_ertm=0\nbluetooth.disable_ertm=1\n")
+    e = state.ertm(tmp_path)
+    assert (e.on, e.now, e.next, e.there, e.ours, e.pending) == (False, False, True, True, True, True)
+
+
 def test_find_tool_where_the_tests_look(tmp_path, monkeypatch):
     monkeypatch.setattr(state, "BREW_BIN", tmp_path / "brew")
     tool = put(tmp_path, "home/.local/bin/vkpeak", "#!/bin/sh\n")

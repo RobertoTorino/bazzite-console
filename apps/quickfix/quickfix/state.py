@@ -226,6 +226,36 @@ class Cmdline:
         return self.text is None or self.path.is_file()
 
 
+# ------------------------------------------------------------------------------------------- Bluetooth ERTM On
+@dataclass(frozen=True)
+class Ertm:
+    on: bool | None             # ERTM in the running kernel (its disable_ertm is N); None without Bluetooth's module
+    now: bool                   # bluetooth.disable_ertm=0 on the running kernel's command line (/proc/cmdline)
+    next: bool | None           # on cmdline.txt's line, which the next boot starts with; None when it is unreadable
+    there: bool                 # cmdline.txt is there (or your user may not read it)
+    ours: bool                  # the quickfix put it there (its note in /var/lib/ps5-quickfix)
+
+    @property
+    def pending(self) -> bool:
+        """The next boot differs from the running one: a restart applies it."""
+        return self.next is not None and self.next != self.now
+
+
+def ertm(root: Path = ROOT) -> Ertm:
+    try:
+        value: str | None = (root / system.ERTM_PARAMETER).read_text(encoding="utf-8").strip().upper()
+    except OSError:
+        value = None
+    try:
+        now = system.ERTM_ARG in (root / "proc" / "cmdline").read_text(encoding="utf-8", errors="replace").split()
+    except OSError:
+        now = False
+    line = cmdline(root)
+    return Ertm(None if value is None else value in ("N", "0"), now,
+                None if line.text is None else system.ERTM_ARG in line.text.split(), line.exists,
+                (root / "var" / system.ERTM_MARK).is_file())
+
+
 def cmdline_files(root: Path = ROOT) -> list[str]:
     """The command lines on the loader's partition: cmdline.txt always, the fallback lines when they are there."""
     folder = root / "boot" / system.CMDLINE_DIR

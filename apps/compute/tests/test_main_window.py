@@ -684,7 +684,16 @@ def test_share_and_load(qapp, results, runs, yes, monkeypatch, tmp_path):
     monkeypatch.setattr(main_window.share, "available", lambda: True)
     monkeypatch.setattr(main_window.QProcess, "startDetached", lambda self: started.append(
         (self.program(), self.arguments(), self.processEnvironment().value("XDG_DATA_DIRS"))) or (True, 1))
+    calls = []
+    monkeypatch.setattr(main_window.MainWindow, "_kwin", staticmethod(
+        lambda method, arguments, *where: calls.append((method, arguments)) or (7 if method == "loadScript" else None)))
     w.share_button.click()
     assert started[0][:2] == ("plasmawindowed", [main_window.share.WIDGET_ID])
+    # KWin holds the window above the others and out of the taskbar, found by its process (owner, 02-12-2026).
+    script = results_file.share_dir().parent / "share-list" / f"{main_window.share.KWIN_PLUGIN}.js"
+    assert calls == [("unloadScript", [main_window.share.KWIN_PLUGIN]),
+                     ("loadScript", [str(script), main_window.share.KWIN_PLUGIN]), ("run", [])]
+    assert script.read_text().startswith("const pid = 1;") and "w.skipTaskbar = true;" in script.read_text()
+    assert w._share_held
     assert started[0][2].startswith(str(results_file.share_dir().parent / "share-list"))
     assert results_file.share_dir().joinpath(results_file.file_name()).is_file()

@@ -4,6 +4,8 @@
 
     helper.py install <recorder.py> <sensors.py>   copy both to /usr/local/lib/nexus-flight-recorder, write the
                                                    unit, start the recorder and turn it on at boot
+    helper.py update <recorder.py> <sensors.py>    copy both and write the unit the same way; a running recorder
+                                                   restarts with them, start and boot stay as they were
     helper.py start | stop                         the recorder now
     helper.py boot-on | boot-off                   whether it starts with the board
     helper.py remove                               stop it and remove the unit and the copies; the recordings stay
@@ -47,7 +49,7 @@ def run(argv: list[str]) -> None:
         raise OSError((done.stderr or done.stdout).strip() or f"{' '.join(argv)} failed")
 
 
-def install(root: Path, recorder: Path, sensors: Path, run=run) -> None:
+def _copy(root: Path, recorder: Path, sensors: Path, run=run) -> None:
     lib = root / LIB
     lib.mkdir(mode=0o755, parents=True, exist_ok=True)
     for source, name, mode in ((recorder, "recorder.py", 0o755), (sensors, "sensors.py", 0o644)):
@@ -60,8 +62,18 @@ def install(root: Path, recorder: Path, sensors: Path, run=run) -> None:
     if shutil.which("restorecon"):
         run(["restorecon", "-R", str(lib), str(unit)])
     run(["systemctl", "daemon-reload"])
+
+
+def install(root: Path, recorder: Path, sensors: Path, run=run) -> None:
+    _copy(root, recorder, sensors, run)
     run(["systemctl", "enable", UNIT])
     run(["systemctl", "restart", UNIT])         # this copy of the recorder, after an update too
+
+
+def update(root: Path, recorder: Path, sensors: Path, run=run) -> None:
+    """Nexus Dependencies' Update: this checkout's copies, without turning on what was turned off."""
+    _copy(root, recorder, sensors, run)
+    run(["systemctl", "try-restart", UNIT])     # restarts it only when it runs
 
 
 def remove(root: Path, run=run) -> None:
@@ -76,15 +88,15 @@ def main(argv: list[str]) -> int:
     simple = {"start": ["start", UNIT], "stop": ["stop", UNIT], "boot-on": ["enable", UNIT],
               "boot-off": ["disable", UNIT]}
     try:
-        if len(argv) == 3 and argv[0] == "install":
-            install(root, Path(argv[1]), Path(argv[2]))
+        if len(argv) == 3 and argv[0] in ("install", "update"):
+            (install if argv[0] == "install" else update)(root, Path(argv[1]), Path(argv[2]))
         elif argv == ["remove"]:
             remove(root)
         elif len(argv) == 1 and argv[0] in simple:
             run(["systemctl", *simple[argv[0]]])
         else:
-            print(json.dumps({"ok": False, "error": "usage: install <recorder.py> <sensors.py> | start | stop | "
-                                                    "boot-on | boot-off | remove"}))
+            print(json.dumps({"ok": False, "error": "usage: install|update <recorder.py> <sensors.py> | start | "
+                                                    "stop | boot-on | boot-off | remove"}))
             return 2
     except OSError as exc:
         print(json.dumps({"ok": False, "error": str(exc)}))

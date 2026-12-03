@@ -44,7 +44,8 @@ def state(root: Path = Path("/"), out=_out) -> State:
         stamp = out(["systemctl", "show", "-p", "ActiveEnterTimestamp", "--value", UNIT]).split()
         since = stamp[2][:5] if len(stamp) >= 3 else ""
     try:
-        current = (root / LIB / "recorder.py").read_bytes() == RECORDER.read_bytes()
+        current = all((root / LIB / name).read_bytes() == Path(source).read_bytes()
+                      for name, source in (("recorder.py", RECORDER), ("sensors.py", sensors.__file__)))
     except OSError:
         current = True
     return State(True, running, out(["systemctl", "is-enabled", UNIT]) == "enabled", since, current)

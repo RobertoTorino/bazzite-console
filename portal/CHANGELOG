@@ -1,3 +1,21 @@
+Changelog: 03-12-2026 03:23:40
+
+Release 10.2.0.
+
+Changelog: 03-12-2026 01:53:19
+
+Fixed. R3 shows the on-screen keyboard while an app installs, an app is removed or the portal updates in a terminal. That terminal has the focus when it asks for the password. Before, the portal ignored R3 there.
+
+Changelog: 03-12-2026 00:45:41
+
+Added. apps.toml lists PS5 Quickfix's Bluetooth ERTM On, a tile of its own on System that changes the board, with
+what it changes.
+
+Changelog: 02-12-2026 23:21:32
+
+Fixed. A click on the weather opens the place's forecast at yr.no. The forecast at wttr.in showed only "weather
+data source not available".
+
 Changelog: 02-12-2026 22:39:18
 
 Release 10.1.0. Pins ps5-board-v0.20.0, ps5-quickfix-v0.16.0, ps5-upscaler-v0.16.0, ps5-rpcs3-v2.3.0, ps5-remoteplay-v1.14.0, ps5-clb-v1.14.0, ps5-shadps4-v3.2.0, ps5-datstation-v2.1.0, ps5-quiz-v0.2.0, ps5-ppsspp-v3.2.0, ps5-pcsx2-v3.2.0, ps5-vita3k-v3.2.0, ps5-xenia-v3.2.0, ps5-sftp-v1.16.0, ps5-webcam-v1.15.0, ps5-controller-v1.15.0, ps5-ssd-v1.17.0, ps5-overlay-v1.14.0, ps5-fan-v3.2.0, ps5-compute-v1.5.0, ps5-cec-v3.2.0, ps5-bluetooth-v0.16.0, ps5-password-v0.13.0, ps5-turing-v0.10.0, ps5-kytyps5-v0.8.0, ps5-vram-v0.3.0.

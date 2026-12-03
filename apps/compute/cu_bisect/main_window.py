@@ -291,6 +291,7 @@ class MainWindow(QWidget):
         # The results as one file, for Google Drive, email or a phone: KDE's share list (owner, 29-11-2026).
         self.share_button = ShareButton("Shares the test's results as one file")
         self.share_button.clicked.connect(self._share)
+        self._share_held = False                        # KWin holds a share window (_hold_share)
         title_row.addWidget(self.share_button)
         right.addLayout(title_row)
         boxes = QHBoxLayout()
@@ -501,6 +502,8 @@ class MainWindow(QWidget):
             self.session.stop()
         self.session.close()
         self._tick.stop()
+        if self._share_held:
+            self._kwin("unloadScript", [share.KWIN_PLUGIN])      # the share window's script
         QSettings().setValue("main_window/geometry", self.saveGeometry())
         super().closeEvent(event)
 
@@ -1240,11 +1243,41 @@ class MainWindow(QWidget):
             for key, value in env.items():
                 environment.insert(key, value)
             proc.setProcessEnvironment(environment)
-            if proc.startDetached()[0]:
+            started, pid = proc.startDetached()
+            if started:
+                self._hold_share(pid)
                 return
         QMessageBox.information(self, APP_NAME, f"The system has no share list, so the folder with {path.name} "
                                 "opens.\n\nSend the file from there.")
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
+    def _hold_share(self, pid: int) -> None:
+        """KWin keeps the share window above the others and out of the taskbar (share.KWIN_SCRIPT). Without KWin
+        the window stays as plasmawindowed opens it."""
+        try:
+            path = share.kwin_script(pid, results.share_dir().parent / "share-list")
+        except OSError:
+            return
+        self._kwin("unloadScript", [share.KWIN_PLUGIN])
+        number = self._kwin("loadScript", [str(path), share.KWIN_PLUGIN])
+        if number is not None and int(number) >= 0:
+            self._kwin("run", [], f"/Scripting/Script{int(number)}", "org.kde.kwin.Script")
+            self._share_held = True
+
+    @staticmethod
+    def _kwin(method: str, arguments: list, path: str = "/Scripting",
+              interface: str = "org.kde.kwin.Scripting"):
+        """One call to KWin on the session bus: its answer, or None without KWin."""
+        from PyQt6.QtDBus import QDBusConnection, QDBusMessage
+        bus = QDBusConnection.sessionBus()
+        if not bus.isConnected():
+            return None
+        message = QDBusMessage.createMethodCall("org.kde.KWin", path, interface, method)
+        message.setArguments(arguments)
+        reply = bus.call(message)
+        if reply.type() == QDBusMessage.MessageType.ErrorMessage or not reply.arguments():
+            return None
+        return reply.arguments()[0]
 
     def _load(self) -> None:
         name, _ = QFileDialog.getOpenFileName(self, "Load saved results", str(Path.home()),

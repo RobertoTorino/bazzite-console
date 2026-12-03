@@ -129,11 +129,13 @@ controller, for example a file name when you choose a wallpaper. Bazzite shows i
 which a controller is not, so while it shows the portal sets it to show for any input, and R3 again (or closing the
 portal) hides it and sets your own choice back. When no virtual keyboard is chosen for the desktop, R3 says where to
 choose it: System Settings, Keyboard, Virtual Keyboard, Plasma Keyboard.
+R3 also works while an app installs, an app is removed or the portal updates in a terminal.
+Type the password there with the keyboard.
 
 The controller is read with [pygame-ce](https://pypi.org/project/pygame-ce/), which the portal's installer adds to
 the suite's venv; it takes any controller SDL knows (XBOX, PlayStation, Switch Pro and most others). The portal
-listens to the controller only while its own window has the focus, so a game's input never moves it. Without a
-controller, the keyboard and the mouse work as always.
+listens to the controller only while its own window has the focus, so a game's input never moves it. R3 in the
+portal's terminals is the only exception. Without a controller, the keyboard and the mouse work as always.
 
 **The touchpad as the mouse.** On a DualShock 4, a DualSense or a DualSense Edge the touchpad moves the mouse
 pointer, as Steam does for the Steam Controller: slide a finger to move it, press the pad to click, and press it
@@ -316,8 +318,7 @@ checkout, or give it a menu entry with its `install.sh`.
   city or town (R3 brings the on-screen keyboard), **Search**, pick the right one from the list and **Use this
   place**. Its symbol (sun or moon, clouds, fog, rain, snow or thunder), its name, the temperature and the sky then
   show at the start of the status, before the loads. Hover over the weather for the wind and the humidity too.
-  Click the weather to open the forecast for the place at [wttr.in](https://wttr.in/), a page without ads, in Brave
-  Browser. Brave Browser must be installed as a Flatpak. Without it, the portal says so.
+  Click the weather to open the forecast for the place at [Yr](https://www.yr.no/en) in Brave Browser. Brave Browser must be installed as a Flatpak. Without it, the portal says so.
   The weather comes again every 30 minutes while the portal is not minimized, and **Update the weather now** asks at
   once. When Open-Meteo cannot be reached, the last weather stays and its tooltip says why. **No weather** removes
   it, and nothing goes to Open-Meteo anymore. Until you choose a place nothing is sent; see

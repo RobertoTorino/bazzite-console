@@ -113,5 +113,14 @@ def test_share_widget(tmp_path):
     assert '"mimeType": "application/json"' in qml
     # Google Drive opens in the browser, without KDE's own upload (owner, 02-12-2026).
     assert f'Qt.openUrlExternally("{share.DRIVE_URL}")' in qml
+    # The window says what was done and closes a few seconds later: by then the browser has Google Drive's address
+    # (owner, 02-12-2026: nothing opened, and a window that just vanished left you guessing).
+    assert f"page.finish({json.dumps(share.DRIVE_DONE)})" in qml and f"page.finish({json.dumps(share.COPIED)})" in qml
+    assert "interval: 5000" in qml
+    assert 'if (error === 0 && page.chosen === "bluetoothplugin")' in qml      # Bluetooth's own window says it
     assert f'disabledPlugins: ["saveasplugin", "{share.DRIVE_PLUGIN}"]' in qml
-    assert share.WIDGET_ID in (package / "metadata.json").read_text()
+    # Only Copy to clipboard and Bluetooth of KDE's list, and the app's icon in the title bar (owner, 02-12-2026).
+    assert 'shown: ["clipboardplugin", "bluetoothplugin"].includes(pluginId)' in qml
+    meta = json.loads((package / "metadata.json").read_text())
+    assert meta["KPlugin"]["Id"] == share.WIDGET_ID
+    assert meta["KPlugin"]["Icon"] == str(share.ICON_PATH) and share.ICON_PATH.is_file()

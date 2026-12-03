@@ -347,9 +347,23 @@ The info symbol says what the app does. The round symbol at the right end of the
 cores and the boot service again.
 
 The share symbol beside it shares the test's results as one file. It stays gray until there are results. A click opens
-KDE's share list, with ways such as Google Drive, email or KDE Connect. **Google Drive** opens Google Drive in the
-browser. Upload and share the file there. When the system has no share list, the folder with the file opens. Send the
-file from there. The window writes the file in `~/.cache/ps5-cores-bisect/share/`.
+the share window. It stays above the other windows and has no button in the taskbar. It offers three ways:
+
+- **Google Drive** opens Google Drive in the browser. Upload and share the file there.
+- **Copy to Clipboard** copies the file. Paste it where you want it, for example in Dolphin or a chat.
+- **Send via Bluetooth** sends the file to a paired phone or computer. Pick the device in the window, then accept the
+  file on the device.
+
+After Google Drive and Copy to Clipboard, the window says what was done and closes after a few seconds. After
+Bluetooth, Bluetooth's own window shows how it went.
+
+Sending via Bluetooth needs the Bluetooth mode ERTM. The kernel argument `bluetooth.disable_ertm=1` turns ERTM off.
+Sending then fails with "Unable to find service record". `cat /sys/module/bluetooth/parameters/disable_ertm` shows
+`Y` when ERTM is off. [Bluetooth ERTM On](quickfix.md#bluetooth-ertm-on) in PS5 Quickfix turns ERTM on and off
+again.
+
+When the system has no share list, the folder with the file opens. Send the file from there. The window writes the
+file in `~/.cache/ps5-cores-bisect/share/`.
 
 The file is `ps5-core-unlock-results-<computer name>.json`, for example `ps5-core-unlock-results-ps5-1.json`. The whole
 file is plain text. It holds every result file and one sha256 of them all. The logs and the files tied to one boot stay

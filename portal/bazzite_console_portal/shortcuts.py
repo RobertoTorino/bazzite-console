@@ -10,8 +10,8 @@ GitHub in the desktop's
 own browser (xdg-open), the settings of KDE
 Plasma (System Settings, else the module alone) or of GNOME, and the desktop's screenshot app (owner, 02-12-2026:
 Spectacle on KDE Plasma, else GNOME's Screenshot). A click on the weather opens the place's forecast at
-wttr.in in Brave Browser (owner, 24-11-2026: a page without ads). A shortcut whose program is missing raises Missing
-with the line the window shows."""
+yr.no in Brave Browser (owner, 02-12-2026: wttr.in had no weather data anymore). A shortcut whose program is
+missing raises Missing with the line the window shows."""
 
 from __future__ import annotations
 
@@ -26,7 +26,8 @@ YOUTUBE_URL = "https://www.youtube.com/"
 TWITCH_URL = "https://www.twitch.tv/"
 GITHUB_URL = "https://github.com/"
 DISCORD_URL = "https://discord.com/app"
-WEATHER_URL = "https://wttr.in/{latitude:.4f},{longitude:.4f}"      # the forecast of a place, by its coordinates
+# The forecast of a place, by its coordinates
+WEATHER_URL = "https://www.yr.no/en/forecast/daily-table/{latitude:.4f},{longitude:.4f}"
 # The settings page of each desktop, the first whose program is there: (program, its arguments, its window's id).
 SETTINGS = {
     "bluetooth": (("systemsettings", ("kcm_bluetooth",), "systemsettings"),
@@ -108,7 +109,7 @@ def twitch(run: Run | None = None) -> Start:
 
 
 def weather(latitude: float, longitude: float, run: Run | None = None) -> Start:
-    """The forecast of the place at *latitude*, *longitude* at wttr.in, in a window of Brave Browser."""
+    """The forecast of the place at *latitude*, *longitude* at yr.no, in a window of Brave Browser."""
     if not flatpak_installed(BRAVE_ID, run):
         raise Missing(f"{BRAVE_NAME} is required. Install its Flatpak ({BRAVE_ID}) to open the weather.")
     return Start(["flatpak", "run", BRAVE_ID, WEATHER_URL.format(latitude=latitude, longitude=longitude)],

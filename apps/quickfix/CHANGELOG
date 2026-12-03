@@ -1,3 +1,9 @@
+Changelog: 03-12-2026 00:45:41
+
+Added. The quickfix Bluetooth ERTM On turns on Bluetooth's ERTM mode, which sending files over Bluetooth needs. It
+puts bluetooth.disable_ertm=0 on cmdline.txt, in place of another value of it, with a dated backup of the file. Turn
+off puts back what was there. Both apply after a restart. Boot Command Line describes the argument.
+
 Changelog: 02-12-2026 22:39:17
 
 Release 0.16.0.

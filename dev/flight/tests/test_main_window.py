@@ -4,6 +4,8 @@ time. The service is a fake here: the tests see the actions it would get."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PyQt6.QtWidgets import QMessageBox
 
 from nexus_flight_recorder import main_window, service
@@ -116,9 +118,13 @@ def test_the_service_state_and_its_commands(tmp_path):
     lib = tmp_path / service.LIB
     lib.mkdir(parents=True)
     (lib / "recorder.py").write_bytes(service.RECORDER.read_bytes())
+    (lib / "sensors.py").write_bytes(Path(service.sensors.__file__).read_bytes())
     answers = {"is-active": "active", "is-enabled": "enabled", "show": "Fri 2026-11-27 17:34:50 CET"}
     state = service.state(tmp_path, out=lambda argv: answers[argv[1]])
     assert state == service.State(True, True, True, "17:34", True)
+    (lib / "sensors.py").write_text("# another core's\n")
+    assert not service.state(tmp_path, out=lambda argv: "inactive").current
+    (lib / "sensors.py").write_bytes(Path(service.sensors.__file__).read_bytes())
     (lib / "recorder.py").write_text("# older\n")
     assert not service.state(tmp_path, out=lambda argv: "inactive").current
     assert service.command("stop") == ["pkexec", "/usr/bin/python3", "-I", str(service.HELPER), "stop"]

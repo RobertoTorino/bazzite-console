@@ -6,7 +6,12 @@ list is KDE's Purpose: Google Drive, email, a phone through KDE Connect, Bluetoo
 This app's PyQt6 brings its own Qt, which can't load KDE's libraries. So the list runs in plasmawindowed, Plasma's
 window for a widget, from a small widget package this module writes to the cache. Nothing is installed in Plasma:
 plasmawindowed finds the package through XDG_DATA_DIRS. When the system has no plasmawindowed or no Purpose, the
-window opens the file's folder instead. No Qt here."""
+window opens the file's folder instead. No Qt here.
+
+The window stays above the others and has no taskbar entry, with the app's icon in its title bar (owner,
+02-12-2026: it fell behind the app, and plasmawindowed's own icon in the taskbar was not recognizable). KWin does
+that, from the short script kwin_script() writes: plasmawindowed's taskbar icon can't be changed. Only Google Drive,
+Copy to clipboard and Bluetooth are offered (owner, 02-12-2026)."""
 
 from __future__ import annotations
 
@@ -16,12 +21,32 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import APP_NAME
+from . import APP_NAME, LOGO_PATH
 from .results import MIME
 
 WIDGET_ID = "ps5-cu-bisect-share"
 DRIVE_PLUGIN = "purpose_gdrive"                 # Google Drive in KDE's share list (kio-gdrive)
-DRIVE_URL = "https://drive.google.com/drive/my-drive"
+DRIVE_URL = "https://drive.google.com/"
+# What the window says before it closes, after Google Drive and after Copy to clipboard
+DRIVE_DONE = "Google Drive opens in your browser. Upload the file there and share it."
+COPIED = "The file is copied. Paste it where you want it."
+KEEP = ["clipboardplugin", "bluetoothplugin"]   # the ways of KDE's list that are offered, after Google Drive
+ICON_PATH = LOGO_PATH.with_name(f"{LOGO_PATH.stem}-128.png")    # the system's Qt may read no WebP
+KWIN_PLUGIN = f"{WIDGET_ID}-hold"
+# The share window, found by its process: kept above the others, out of the taskbar and the pager, and given the
+# focus. Without an activation token from the app, Wayland would leave it unfocused.
+KWIN_SCRIPT = """const pid = %d;
+function hold(w) {
+    if (w.pid === pid) {
+        w.keepAbove = true;
+        w.skipTaskbar = true;
+        w.skipPager = true;
+        workspace.activeWindow = w;
+    }
+}
+workspace.windowList().forEach(hold);
+workspace.windowAdded.connect(hold);
+"""
 # The trial design's colors (owner, 02-12-2026: black, silver text), here so the share window needs no Qt import.
 # design.py builds the window's theme from them.
 WINDOW, TEXT, EDGE, BUTTON, BUTTON_DOWN = "#000000", "#c0c0c0", "#3a3a3a", "#1a1a1a", "#0a0a0a"
@@ -51,15 +76,17 @@ PlasmoidItem {{
         Kirigami.Theme.colorSet: Kirigami.Theme.Window
         Kirigami.Theme.inherit: false
         color: {window}
-        // A name and its Use button.
+        // A name and its Use button. A way that isn't offered gets a row without height.
         component ShareRow: RowLayout {{
             property alias name: name.text
+            property bool shown: true
             signal used()
             width: list.width
-            height: implicitHeight + 8                          // a small gap between the buttons
+            visible: shown
+            height: shown ? implicitHeight + 8 : 0              // a small gap between the buttons
             spacing: 24
-            Component.onCompleted: page.rows = Math.max(page.rows, name.implicitWidth + spacing
-                                                         + use.Layout.preferredWidth)
+            Component.onCompleted: if (shown) page.rows = Math.max(page.rows, name.implicitWidth + spacing
+                                                                    + use.Layout.preferredWidth)
             PlasmaComponents.Label {{
                 id: name
                 Layout.fillWidth: true
@@ -87,6 +114,20 @@ PlasmoidItem {{
                     onClicked: use.parent.used()
                 }}
             }}
+        }}
+        // What was done, in place of the list, until the window closes by itself (owner, 02-12-2026: a window that
+        // just vanished left you guessing). It also gives KDE the time to hand Google Drive's address to the
+        // browser: a window closed at once ends plasmawindowed before that, and no browser opens.
+        property string done: ""
+        property string chosen: ""                      // the way used, by its plugin id
+        function finish(text) {{
+            done = text
+            closing.start()
+        }}
+        Timer {{
+            id: closing
+            interval: 5000
+            onTriggered: page.Window.window.close()
         }}
         // plasmawindowed opens the window at 500 x 500 whatever the widget asks, so its size is held here.
         Binding {{
@@ -120,11 +161,22 @@ PlasmoidItem {{
             spacing: 12
             PlasmaComponents.Label {{
                 id: heading
+                visible: page.done === ""
                 color: {text}
                 text: {heading}
             }}
+            PlasmaComponents.Label {{
+                Layout.fillWidth: true
+                Layout.maximumWidth: page.wide - 32
+                visible: page.done !== ""
+                wrapMode: Text.Wrap
+                font.bold: true
+                color: {text}
+                text: page.done
+            }}
             Purpose.AlternativesView {{
                 id: list
+                visible: page.done === ""
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
                 pluginType: "Export"
@@ -136,20 +188,32 @@ PlasmoidItem {{
                     name: "Google Drive"
                     onUsed: {{
                         Qt.openUrlExternally({drive_url})
-                        page.Window.window.close()
+                        page.finish({drive_done})
                     }}
                 }}
                 delegate: ShareRow {{
                     required property string display
+                    required property string pluginId
                     required property int index
                     name: display
-                    onUsed: list.createJob(index)
+                    shown: {keep}.includes(pluginId)
+                    onUsed: {{
+                        // The window stays: Bluetooth asks for the device in it (owner, 03-12-2026: hidden, it
+                        // seemed gone).
+                        status.text = ""
+                        page.chosen = pluginId
+                        list.createJob(index)
+                    }}
                 }}
                 onFinished: (output, error, message) => {{
-                    if (error === 0)
-                        page.Window.window.close()
-                    else
+                    if (error === 0 && page.chosen === "bluetoothplugin")
+                        page.Window.window.close()          // Bluetooth's own window said how it went
+                    else if (error === 0)
+                        page.finish({copied})
+                    else {{
                         status.text = message
+                        list.reset()
+                    }}
                 }}
             }}
             PlasmaComponents.Label {{
@@ -189,14 +253,16 @@ def write_widget(file: Path, root: Path) -> Path:
     """Writes the widget package that shares *file* under root/plasma/plasmoids and returns root."""
     package = root / "plasma" / "plasmoids" / WIDGET_ID
     (package / "contents" / "ui").mkdir(parents=True, exist_ok=True)
-    meta = {"KPlugin": {"Id": WIDGET_ID, "Name": f"{APP_NAME} · Share", "Icon": "emblem-shared-symbolic"},
+    icon = str(ICON_PATH) if ICON_PATH.is_file() else "emblem-shared-symbolic"
+    meta = {"KPlugin": {"Id": WIDGET_ID, "Name": f"{APP_NAME} · Share", "Icon": icon},
             "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"}
     (package / "metadata.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
     (package / "contents" / "ui" / "main.qml").write_text(MAIN_QML.format(
         app=APP_NAME, heading=json.dumps(f"Share {file.name} with:"), url=json.dumps(file.as_uri()),
         mime=json.dumps(MIME), drive=json.dumps(DRIVE_PLUGIN), drive_url=json.dumps(DRIVE_URL),
         window=json.dumps(WINDOW), text=json.dumps(TEXT), edge=json.dumps(EDGE), button=json.dumps(BUTTON),
-        button_down=json.dumps(BUTTON_DOWN)))
+        button_down=json.dumps(BUTTON_DOWN), keep=json.dumps(KEEP), drive_done=json.dumps(DRIVE_DONE),
+        copied=json.dumps(COPIED)))
     return root
 
 
@@ -207,3 +273,12 @@ def command(file: Path, root: Path, env: dict[str, str] | None = None) -> tuple[
     env = dict(os.environ if env is None else env)
     env["XDG_DATA_DIRS"] = os.pathsep.join([str(root), env.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share"])
     return ["plasmawindowed", WIDGET_ID], env
+
+
+def kwin_script(pid: int, root: Path) -> Path:
+    """Writes the KWin script that holds the share window of process *pid* above the others, out of the taskbar,
+    and returns its path."""
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / f"{KWIN_PLUGIN}.js"
+    path.write_text(KWIN_SCRIPT % pid)
+    return path

@@ -70,6 +70,9 @@ SETTINGS = (
     Setting("ttm.pages_limit", "How many 4 KiB pages of system memory the GPU may use: GB × 262144 "
             "(<code>ttm.pages_limit=3145728</code> is 12 GB). The other way to give the GPU more memory is the "
             "fixed VRAM in the loader's <code>vram.txt</code>.", example="ttm.pages_limit=3145728"),
+    Setting("bluetooth.disable_ertm", "Bluetooth's ERTM mode, which sending files over Bluetooth needs.",
+            {"1": "turns ERTM off: sending a file over Bluetooth then fails", "0": "keeps ERTM on"},
+            "bluetooth.disable_ertm=0"),
 )
 BY_KEY = {s.key: s for s in SETTINGS}
 
@@ -120,6 +123,7 @@ CHAPTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Processor", ("mitigations", "idle", "preempt")),
     ("SSD", ("nvme.max_host_mem_size_mb", "nvme_core.default_ps_max_latency_us")),
     ("Memory and GPU", ("amd_iommu", "ttm.pages_limit")),
+    ("Bluetooth", ("bluetooth.disable_ertm",)),
 )
 
 

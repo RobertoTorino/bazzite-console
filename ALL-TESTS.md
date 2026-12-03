@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3725 test functions (4104 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3734 test functions (4113 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -25,8 +25,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
 | [apps/pcsx2](#appspcsx2) | 14 | 155 | 19.0 s |
 | [apps/ppsspp](#appsppsspp) | 11 | 105 | 4.5 s |
-| [apps/quickfix](#appsquickfix) | 6 | 45 |  |
-| [apps/quiz](#appsquiz) | 4 | 27 |  |
+| [apps/quickfix](#appsquickfix) | 6 | 50 |  |
+| [apps/quiz](#appsquiz) | 4 | 28 |  |
 | [apps/remoteplay](#appsremoteplay) | 26 | 244 | 9.6 s |
 | [apps/rpcs3](#appsrpcs3) | 11 | 123 | 5.6 s |
 | [apps/sftp](#appssftp) | 11 | 86 | 5.6 s |
@@ -41,8 +41,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [core](#core) | 32 | 252 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 50 | 2.3 s |
 | [dev/demo](#devdemo) | 3 | 32 | 0.4 s |
-| [dev/deps](#devdeps) | 6 | 107 | 2.1 s |
-| [dev/flight](#devflight) | 3 | 21 |  |
+| [dev/deps](#devdeps) | 6 | 108 | 2.1 s |
+| [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
 | [dev/marketing](#devmarketing) | 2 | 31 |  |
@@ -51,9 +51,9 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 19 | 251 | 30.2 s |
+| [portal](#portal) | 19 | 252 | 30.2 s |
 | [tools](#tools) | 43 | 254 | 10.2 s |
-| **All** | | **3725** | **153 s** |
+| **All** | | **3734** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -1294,7 +1294,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/quickfix
 
-45 tests in 6 files.
+50 tests in 6 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1314,6 +1314,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_state.py` | `test_mapcount_and_journal` |  |  | Mapcount and journal. |
 | `test_state.py` | `test_ethernet` |  |  | Ethernet. |
 | `test_state.py` | `test_cmdline` |  |  | Cmdline. |
+| `test_state.py` | `test_bluetooth_ertm` |  |  | Bluetooth ertm. |
 | `test_state.py` | `test_find_tool_where_the_tests_look` |  |  | Find tool where the tests look. |
 | `test_state.py` | `test_board_tests_installer` |  |  | Board tests installer. |
 | `test_system.py` | `test_mapcount_on_and_off` |  |  | Mapcount on and off. |
@@ -1325,6 +1326,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_system.py` | `test_cmdline_refuses_a_line_that_would_not_boot` |  |  | Cmdline refuses a line that would not boot. |
 | `test_system.py` | `test_cmdline_saves_a_fallback_line` |  |  | Cmdline saves a fallback line. |
 | `test_system.py` | `test_cmdline_without_the_loaders_partition` |  |  | Cmdline without the loaders partition. |
+| `test_system.py` | `test_ertm_on_and_off_puts_back_what_was_there` |  |  | bluetooth.disable_ertm=1 turns off the ERTM that sending a file over Bluetooth needs (owner, 03-12-2026). |
+| `test_system.py` | `test_ertm_on_a_line_without_the_argument` |  |  | Ertm on a line without the argument. |
 | `test_system.py` | `test_the_changes_take_only_their_own_states` |  |  | The changes take only their own states. |
 | `test_windows.py` | `test_quickfix_lists_and_installs` |  |  | Quickfix lists and installs. |
 | `test_windows.py` | `test_a_switch_is_one_row_of_even_places_with_the_refresh_symbol_in_the_title_row` |  |  | Three boxes, Turn on and Turn off fill the row under the title; Refresh is the symbol at the right end of the title row, not a pill. |
@@ -1340,19 +1343,22 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_windows.py` | `test_boot_command_line_will_not_save_a_line_that_would_not_boot` |  |  | Boot command line will not save a line that would not boot. |
 | `test_windows.py` | `test_boot_command_line_a_failed_save_keeps_the_edits` |  |  | Boot command line a failed save keeps the edits. |
 | `test_windows.py` | `test_boot_command_line_reads_a_locked_file_with_the_password` |  |  | Boot command line reads a locked file with the password. |
+| `test_windows.py` | `test_bluetooth_ertm_on_from_the_next_boot` |  |  | Bluetooth ertm on from the next boot. |
+| `test_windows.py` | `test_bluetooth_ertm_without_cmdline_txt` |  |  | Bluetooth ertm without cmdline txt. |
 | `test_windows.py` | `test_a_canceled_password_says_so` |  |  | A canceled password says so. |
 | `test_windows.py` | `test_every_window_says_what_it_does` |  |  | Every window says what it does. |
 | `test_windows.py` | `test_the_system_part_runs_from_the_app` |  |  | The system part runs from the app. |
 
 ## apps/quiz
 
-27 tests in 4 files.
+28 tests in 4 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
 | `test_main_window.py` | `test_it_opens_on_the_quiz_and_the_scores_return_to_it` |  |  | It opens on the quiz and the scores return to it. |
 | `test_main_window.py` | `test_escape_in_a_round_returns_to_the_categories` |  |  | Escape in a round returns to the categories. |
 | `test_main_window.py` | `test_the_headline_and_the_four_tiles` |  |  | No icon, no name and no Steam state at the top (owner, 02-12-2026): the headline, then the four tiles. |
+| `test_main_window.py` | `test_the_beta_banner_and_the_tiles_symbols` |  |  | An orange beta banner over the headline, and the four symbols drawn alike, as high as the tiles' names (owner, 03-12-2026). |
 | `test_main_window.py` | `test_the_quick_quiz_tile_starts_a_round_from_the_scores` |  |  | The quick quiz tile starts a round from the scores. |
 | `test_main_window.py` | `test_one_quiz_at_a_time` |  |  | The Quick Quiz tile is off from a round's start to its results, and on again on the categories and the scores (owner, 02-12-2026). |
 | `test_main_window.py` | `test_the_menu_tile_and_adding_to_steam` |  |  | The menu tile and adding to steam. |
@@ -3078,7 +3084,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-107 tests in 6 files, 2.1 s in a local run.
+108 tests in 6 files, 2.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3153,6 +3159,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_system.py` | `test_mprime_is_checked_against_mersenne_orgs_page_and_updated_by_board_tests_installer` |  |  | Prime95's mprime, when Quickfix installed it: the release in ~/mprime/.release against the one the download page lists; Update runs Board Test's installer, which installs that release (owner, 20-11-2026). |
 | `test_system.py` | `test_xdm_is_checked_against_githubs_latest_release_and_updated_from_its_archive` |  |  | Xtreme Download Manager, unpacked into ~/.local/opt/xdm-app: the version its launcher was built as against GitHub's latest release; Update takes the release's Linux x64 archive with the SHA-256 GitHub lists. |
 | `test_system.py` | `test_xdms_update_puts_the_checked_archive_in_the_folders_place` |  |  | xdm_update.sh, run as Update runs it: the archive is checked against its SHA-256 and replaces the folder; a wrong SHA-256 changes nothing. |
+| `test_system.py` | `test_the_flight_recorder_card_says_when_the_installed_copy_is_another` |  |  | The service's copies against this checkout's recorder.py and core's sensors.py; owner, 02-12-2026: another suite's checkout had installed its recorder on this board, and only the recorder's own window said so. |
 | `test_upstreams.py` | `test_the_catalog_is_in_sync_with_the_apps` |  |  | The apps' names and launchers are the portal's: dev/deps/run.sh --sync-upstreams fixes this. |
 | `test_upstreams.py` | `test_every_emulator_app_is_listed` |  |  | Every app with an emulator.py has its card, with its pins read from that file (owner, 28-11-2026). |
 | `test_upstreams.py` | `test_a_new_pin_makes_the_catalog_stale` |  |  | A new pin makes the catalog stale. |
@@ -3192,7 +3199,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/flight
 
-21 tests in 3 files.
+22 tests in 3 files.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3214,6 +3221,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_recorder.py` | `test_the_busiest_program_is_the_one_that_used_most_cpu_since_the_last_look` |  |  | The busiest program is the one that used most cpu since the last look. |
 | `test_recorder.py` | `test_a_new_day_gets_its_heading_and_the_oldest_days_go` |  |  | A new day gets its heading and the oldest days go. |
 | `test_recorder.py` | `test_the_helper_installs_switches_and_removes` |  |  | The helper installs switches and removes. |
+| `test_recorder.py` | `test_the_helpers_update_keeps_start_and_boot` |  |  | The helpers update keeps start and boot. |
 | `test_recorder.py` | `test_the_helpers_simple_actions` |  |  | The helpers simple actions. |
 | `test_recorder.py` | `test_the_helper_says_why_it_failed` |  |  | The helper says why it failed. |
 | `test_recorder.py` | `test_the_recorder_and_the_helper_need_only_the_standard_library` |  |  | The recorder and the helper need only the standard library. |
@@ -3617,7 +3625,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## portal
 
-251 tests in 19 files, 30.2 s in a local run.
+252 tests in 19 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3738,7 +3746,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_shortcuts.py` | `test_youtube_needs_brave_browsers_flatpak` |  |  | Youtube needs brave browsers flatpak. |
 | `test_shortcuts.py` | `test_discord_opens_in_brave` |  |  | Discord (owner, 25-11-2026): its web app in a maximized window of Brave Browser, and a message while it is missing. |
 | `test_shortcuts.py` | `test_twitch_opens_in_brave` |  |  | Twitch (owner, 25-11-2026): in a maximized window of Brave Browser, and a message while it is missing. |
-| `test_shortcuts.py` | `test_the_weather_opens_its_forecast_in_brave` |  |  | A click on the weather (owner, 24-11-2026): the place's forecast at wttr.in, a page without ads, by its coordinates, in a window of Brave Browser. |
+| `test_shortcuts.py` | `test_the_weather_opens_its_forecast_in_brave` |  |  | A click on the weather (owner, 02-12-2026): the place's forecast at yr.no, by its coordinates, in a window of Brave Browser. |
 | `test_shortcuts.py` | `test_github_opens_in_the_desktops_own_browser` |  |  | github.com with xdg-open; the browser's window is the one KWin brings to the front, when it can be asked. |
 | `test_shortcuts.py` | `test_the_settings_of_the_desktop_that_is_there` | 4 |  | KDE Plasma's System Settings, else the module alone, else GNOME's Settings (not only the owner's desktop). |
 | `test_shortcuts.py` | `test_the_screenshot_app_is_the_desktops` |  |  | Spectacle on KDE Plasma, else GNOME's Screenshot (owner, 02-12-2026); neither says what is looked for. |
@@ -3866,9 +3874,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_clock_pill_sets_the_hours_the_seconds_and_the_zone` |  | 0.2 s | The clock pill sets the hours the seconds and the zone. |
 | `test_window.py` | `test_the_status_is_one_line` |  |  | One line (owner, 02-12-2026): the weather first with a place chosen (its symbol, the place, the temperature and the sky), then the loads and the date and time; without a place it starts with the loads. |
 | `test_window.py` | `test_the_weather_shows_once_a_place_is_chosen` |  |  | No place: no weather, nothing asked. |
-| `test_window.py` | `test_a_click_on_the_weather_opens_its_forecast` |  |  | The place's forecast at wttr.in in Brave Browser (owner, 24-11-2026); without Brave the portal says so. |
+| `test_window.py` | `test_a_click_on_the_weather_opens_its_forecast` |  |  | The place's forecast at yr.no in Brave Browser (owner, 02-12-2026); without Brave the portal says so. |
 | `test_window.py` | `test_a_long_place_name_ends_in_an_ellipsis_on_its_pill` |  | 0.3 s | A long place name ends in an ellipsis on its pill. |
 | `test_window.py` | `test_the_touchpad_moves_the_pointer_only_while_the_portal_has_the_focus` |  | 0.2 s | The touchpad moves the pointer only while the portal has the focus. |
+| `test_window.py` | `test_r3_shows_the_keyboard_while_a_terminal_of_the_portal_runs` |  |  | The installer's terminal asks for the password and has the focus (owner, 03-12-2026): R3 still toggles the keyboard there, and only R3. |
 | `test_window.py` | `test_the_touchpad_pill_steps_through_the_speeds` |  | 0.2 s | The Touchpad pill (owner, 05-11-2026): a click for the next speed, at once and kept, round to the slowest. |
 | `test_window.py` | `test_minimize_hides_the_portal_in_the_tray` |  |  | The minimize symbol (owner, 25-11-2026): the portal hides and its icon shows in the system tray; a click on that icon, or a second launch, brings the portal back as it was, and the tray icon goes. |
 | `test_window.py` | `test_an_unexpected_error_while_preparing_frees_the_window` |  |  | An unexpected error while preparing frees the window. |

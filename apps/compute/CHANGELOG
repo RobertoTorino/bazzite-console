@@ -1,3 +1,16 @@
+Changelog: 03-12-2026 00:24:34
+
+Fixed. The share window stays above the other windows and has no button in the taskbar. It shows the app's icon in its
+title bar. It offers only Google Drive, Copy to Clipboard and Send via Bluetooth. After Google Drive and Copy to
+Clipboard, it says what was done and closes after a few seconds. Bluetooth asks for the device in the window. Sending
+via Bluetooth needs the Bluetooth mode ERTM, which `bluetooth.disable_ertm=1` turns off.
+
+Changelog: 02-12-2026 23:21:32
+
+Fixed. **Google Drive** in the Share window now opens Google Drive in the browser. The window closed at once,
+before the browser had the address, so nothing opened. The window now closes a few seconds later. Google
+Drive opens at drive.google.com.
+
 Changelog: 02-12-2026 22:39:17
 
 Release 1.5.0.

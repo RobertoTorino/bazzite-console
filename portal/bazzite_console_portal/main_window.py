@@ -15,7 +15,7 @@ app; owner, 02-12-2026). On the right of the symbols
 how many apps are installed (installed / listed), and under it the status, a line each (owner, 12-11-2026): the
 CPU's and the GPU's load and temperature, the date and time (status.py: the loads every 2 s, the clock every
 second) and, with a place chosen, the weather (weather.py, from Open-Meteo every 30 minutes): its symbol, the
-place's name, the temperature and the sky; a click opens its forecast at wttr.in in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the earlier implementation's portal;
+place's name, the temperature and the sky; a click opens its forecast at yr.no in Brave Browser. ☰ opens the Settings page (owner, 04-11-2026, as the earlier implementation's portal;
 the ☰ button on the controller too, B back): the Desktop icons (Yes or No; a click switches), Sound, the theme (a
 click goes to the next one), the wallpaper, the clock (12 or 24 hours, the seconds, the system's time zone, CET or
 UTC), the weather's place and the touchpad's speed, each pill with a short line. Then a category strip (the category of the apps' icons, apps.toml) with the notice of updates beside it, and the tiles of
@@ -851,6 +851,10 @@ class MainWindow(QMainWindow):
     def downloading(self) -> bool:
         return self._job is not None or self.portal_stage == "download"
 
+    def terminal_open(self) -> bool:
+        """An install, uninstall or portal update runs in a terminal the portal opened."""
+        return self.pending is not None or self.portal_stage == "install"
+
     def refresh(self) -> None:
         marked: list[tuple[AppEntry, str]] = []
         for entry in self.entries:
@@ -1635,7 +1639,7 @@ class MainWindow(QMainWindow):
         if self.weather_error:
             tip += f"\n\n{self.weather_error} Asked again in {weather.INTERVAL_S // 60} minutes."
         self.big.set_weather(name, detail, glyph, now is not None,
-                             tip + "\n\nClick for the forecast at wttr.in in Brave Browser. The Weather pill on the "
+                             tip + "\n\nClick for the forecast at yr.no in Brave Browser. The Weather pill on the "
                              "Settings page updates it or changes the place.")
 
     # ------------------------------------------------------------------------------------------- the touchpad
@@ -1990,8 +1994,11 @@ class MainWindow(QMainWindow):
     def _gamepad_action(self, action: str) -> None:
         """What the controller does reaches the portal as the keys it would press: in a menu or a dialog the keys
         Qt knows, in the view its own moves. Only while the portal's window has the focus, and B only once it has
-        had it for a moment (BACK_GRACE_S)."""
+        had it for a moment (BACK_GRACE_S). R3 also while a terminal the portal opened still runs: its installer
+        may ask for the password there (owner, 03-12-2026)."""
         if QApplication.activeWindow() is None:
+            if action == "keyboard" and self.terminal_open():
+                self.toggle_keyboard()
             return
         if action == "back" and time.monotonic() - self.active_since < BACK_GRACE_S:
             return
@@ -2279,7 +2286,7 @@ class MainWindow(QMainWindow):
         self.raiser.bring_to_front(start.app_ids)
 
     def open_weather(self) -> None:
-        """A click on the weather: the place's forecast at wttr.in in Brave Browser, or what is needed for it."""
+        """A click on the weather: the place's forecast at yr.no in Brave Browser, or what is needed for it."""
         if self.place is None:
             return
         try:

@@ -1590,7 +1590,7 @@ def test_the_weather_shows_once_a_place_is_chosen(qapp, home, settings_dir, tmp_
 
 
 def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
-    """The place's forecast at wttr.in in Brave Browser (owner, 24-11-2026); without Brave the portal says so."""
+    """The place's forecast at yr.no in Brave Browser (owner, 02-12-2026); without Brave the portal says so."""
     from PyQt6.QtCore import QPointF, Qt
     from PyQt6.QtGui import QMouseEvent
     from PyQt6.QtWidgets import QApplication
@@ -1612,8 +1612,9 @@ def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
             QApplication.sendEvent(line, QMouseEvent(kind, QPointF(5, 5), QPointF(5, 5), Qt.MouseButton.LeftButton,
                                                      Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
     click()
-    assert started == [["flatpak", "run", "com.brave.Browser", "https://wttr.in/52.3700,4.8900"]] and said == []
-    assert "Click for the forecast at wttr.in in Brave Browser" in line.toolTip()
+    assert started == [["flatpak", "run", "com.brave.Browser", "https://www.yr.no/en/forecast/daily-table/52.3700,4.8900"]]
+    assert said == []
+    assert "Click for the forecast at yr.no in Brave Browser" in line.toolTip()
     installed[0] = 1                                                        # Brave Browser is not installed
     click()
     assert len(started) == 1 and "Brave Browser is required" in said[-1]
@@ -1645,6 +1646,29 @@ def test_the_touchpad_moves_the_pointer_only_while_the_portal_has_the_focus(qapp
     assert mouse.moves == [(10.0, 5.0)] and mouse.presses[-1] == (mw.pointer.BTN_RIGHT, True)
     w.close()
     assert mouse.closed
+
+
+def test_r3_shows_the_keyboard_while_a_terminal_of_the_portal_runs(window, tmp_path, monkeypatch):
+    """The installer's terminal asks for the password and has the focus (owner, 03-12-2026): R3 still toggles the
+    keyboard there, and only R3. Without such a terminal a game has the focus, and R3 stays the game's."""
+    toggled, acted = [], []
+    monkeypatch.setattr(window, "toggle_keyboard", lambda: toggled.append(True))
+    monkeypatch.setattr(window, "act", acted.append)
+    monkeypatch.setattr(mw.QApplication, "activeWindow", staticmethod(lambda: None))
+    window._gamepad_action("keyboard")
+    assert toggled == []                                                # a game's R3
+    window.pending = mw.Pending(window.entries[0], "install", tmp_path / "app.exit", "v1")
+    window._gamepad_action("keyboard")
+    window._gamepad_action("update")
+    assert toggled == [True] and acted == []                            # Y stays ignored
+    window.pending = None
+    window.portal_stage = "download"
+    window._gamepad_action("keyboard")
+    assert toggled == [True]                                            # no terminal yet
+    window.portal_stage = "install"
+    window._gamepad_action("keyboard")
+    assert toggled == [True, True]
+    window.portal_stage = ""
 
 
 def test_the_touchpad_pill_steps_through_the_speeds(window):

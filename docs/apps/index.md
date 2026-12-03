@@ -50,7 +50,7 @@ of it.
 
 | App | What it does |
 |---|---|
-| ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First and the boot command line. Always installed. |
+| ![](../assets/apps/quickfix.webp){ .app-icon } [PS5 Quickfix](quickfix.md) | Small quickfixes for one job each: Board Test's optional tools, MangoHud's config, the memory map, the journal, Ethernet First, the boot command line and Bluetooth's ERTM. Always installed. |
 
 **Management**: Manage devices, connections, files and passwords.
 

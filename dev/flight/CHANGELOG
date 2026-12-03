@@ -1,3 +1,10 @@
+Changelog: 02-12-2026 22:59:48
+
+Added. The helper has an update action for Nexus Dependencies. It copies this checkout's files and restarts
+the recorder only when it runs. It leaves At boot as it was.
+
+Fixed. The window also compares the installed sensors.py with core's. A change in core alone went unnoticed.
+
 Changelog: 27-11-2026 17:54:15
 
 Added. Nexus Flight Recorder, a new development app. A system service writes one line per second

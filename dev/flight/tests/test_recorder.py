@@ -90,6 +90,19 @@ def test_the_helper_installs_switches_and_removes(tmp_path, monkeypatch):
     assert calls == [["systemctl", "disable", "--now", helper.UNIT], ["systemctl", "daemon-reload"]]
 
 
+def test_the_helpers_update_keeps_start_and_boot(tmp_path, monkeypatch):
+    root, calls = tmp_path / "root", []
+    monkeypatch.setattr(helper.shutil, "which", lambda name: None)
+    source, sensors = tmp_path / "recorder.py", tmp_path / "sensors.py"
+    source.write_text("# recorder\n")
+    sensors.write_text("# sensors\n")
+    helper.update(root, source, sensors, run=calls.append)
+    lib = root / helper.LIB
+    assert (lib / "recorder.py").read_text() == "# recorder\n" and (lib / "sensors.py").read_text() == "# sensors\n"
+    assert (root / "etc/systemd/system" / helper.UNIT).is_file()
+    assert calls == [["systemctl", "daemon-reload"], ["systemctl", "try-restart", helper.UNIT]]
+
+
 @pytest.mark.parametrize(("argv", "systemctl"), [(["start"], ["start"]), (["stop"], ["stop"]),
                                                  (["boot-on"], ["enable"]), (["boot-off"], ["disable"])])
 def test_the_helpers_simple_actions(argv, systemctl, monkeypatch, capsys):

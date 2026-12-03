@@ -8,6 +8,8 @@ in isolated mode (-I), one change per call, and it needs only the standard libra
     system.py cmdline show [--file NAME]        prints /boot/efi/cmdline.txt (or NAME, one of CMDLINES), when your
                                                 user may not read it
     system.py cmdline save --text FILE [--file NAME]   writes FILE's line to it, after a dated backup of it beside it
+    system.py ertm on | off                     bluetooth.disable_ertm=0 on cmdline.txt's line, in place of another
+                                                value of it, with the same backup
 
 Each change touches only its own file and is undone by its "off"; a new command line keeps the old one as a backup.
 The reading side is in the app (state.py): it needs no password."""
@@ -33,6 +35,11 @@ ETHERNET_MARK = "lib/ps5-quickfix/wifi-off-by-ethernet-first"                 # 
 CMDLINE_DIR = "efi"                                               # in /boot: the PS5 loader's partition
 CMDLINES = ("cmdline.txt", "cmdline.txt.m2", "cmdline.txt.usb")   # the line it starts Linux with; the fallback lines
 CMDLINE = f"{CMDLINE_DIR}/{CMDLINES[0]}"
+# Bluetooth ERTM On: sending a file over Bluetooth needs ERTM, which bluetooth.disable_ertm=1 turns off (owner,
+# 03-12-2026). The note keeps the argument, then the values it took the place of, for turn off to put back.
+ERTM_ARG = "bluetooth.disable_ertm=0"
+ERTM_MARK = "lib/ps5-quickfix/ertm.karg"                           # in /var
+ERTM_PARAMETER = "sys/module/bluetooth/parameters/disable_ertm"    # Y or N: ERTM off or on in the running kernel
 
 
 def command(args: list[str], own: Path = Path(__file__)) -> list[str]:
@@ -200,6 +207,16 @@ def cmdline_save(boot: Path, source: Path, name: str = CMDLINES[0]) -> int:
     if not target.parent.is_dir():
         print(f"{target.parent} is not there: is the loader's partition mounted?")
         return 1
+    write_line(target, text)
+    if name == CMDLINES[0]:
+        print(f"Wrote {target}. Restart the board to start Linux with it: systemctl reboot.")
+    else:
+        print(f"Wrote {target}. The loader starts Linux with it once it is copied over {CMDLINES[0]}.")
+    return 0
+
+
+def write_line(target: Path, text: str) -> None:
+    """*text* as the command line in *target*, after a dated backup of the file beside it."""
     if target.is_file():
         backup = target.with_name(f"{target.name}.bak-{datetime.datetime.now():%Y%m%d-%H%M%S}")
         shutil.copyfile(target, backup)
@@ -210,17 +227,62 @@ def cmdline_save(boot: Path, source: Path, name: str = CMDLINES[0]) -> int:
         out.flush()
         os.fsync(out.fileno())
     tmp.replace(target)
-    if name == CMDLINES[0]:
-        print(f"Wrote {target}. Restart the board to start Linux with it: systemctl reboot.")
+
+
+def ertm(boot: Path, var: Path, on: bool) -> int:
+    """Puts ERTM_ARG on cmdline.txt's line, in place of the other values of bluetooth.disable_ertm, or takes it off
+    again and puts those back. Turn off works only on what turn on put there (its note)."""
+    target, mark = boot / CMDLINE, var / ERTM_MARK
+    try:
+        text = target.read_text(encoding="utf-8")
+    except OSError as exc:
+        print(f"{target} could not be read: {exc}")
+        return 1
+    problem = cmdline_problem(text)
+    if problem:
+        print(problem)
+        return 1
+    args, name = text.split(), ERTM_ARG.split("=", 1)[0] + "="
+    if on:
+        if ERTM_ARG in args:
+            print(f"{ERTM_ARG} is on {target} already. There is nothing to do.")
+            return 1
+        others = [a for a in args if a.startswith(name)]
+        line = []
+        for arg in args:
+            if not arg.startswith(name):
+                line.append(arg)
+            elif arg == others[0]:
+                line.append(ERTM_ARG)                          # in the place of the first other value
+        if not others:
+            line.append(ERTM_ARG)
+        mark.parent.mkdir(parents=True, exist_ok=True)
+        mark.write_text("".join(f"{a}\n" for a in [ERTM_ARG, *others]), encoding="utf-8")
+        write_line(target, " ".join(line))
+        print(f"Added {ERTM_ARG}" + (f" in place of {', '.join(others)}" if others else "")
+              + ". Restart the board to apply it: systemctl reboot.")
+        return 0
+    if not mark.is_file():
+        print(f"PS5 Quickfix did not add {ERTM_ARG}, so it stays.")
+        return 1
+    back = mark.read_text(encoding="utf-8").split()[1:]       # the values turn on took out
+    if ERTM_ARG in args:
+        i = args.index(ERTM_ARG)
+        line = args[:i] + back + [a for a in args[i + 1:] if a != ERTM_ARG]
     else:
-        print(f"Wrote {target}. The loader starts Linux with it once it is copied over {CMDLINES[0]}.")
+        line = args + [a for a in back if a not in args]
+    if line != args:
+        write_line(target, " ".join(line))
+    mark.unlink()
+    print(f"Removed {ERTM_ARG}" + (f" and put back {', '.join(back)}" if back else "")
+          + ". Restart the board to apply it: systemctl reboot.")
     return 0
 
 
 def main(argv: list[str] | None = None, etc: Path = Path("/etc"), var: Path = Path("/var"),
          boot: Path = Path("/boot")) -> int:
     parser = argparse.ArgumentParser(prog="system.py", description="PS5 Quickfix, the part that runs as root")
-    parser.add_argument("change", choices=("mapcount", "journal", "ethernet", "cmdline"))
+    parser.add_argument("change", choices=("mapcount", "journal", "ethernet", "cmdline", "ertm"))
     parser.add_argument("state", choices=("on", "off", "show", "save"))
     parser.add_argument("--text", type=Path, help="cmdline save: the file with the new line")
     parser.add_argument("--file", choices=CMDLINES, default=CMDLINES[0], help="cmdline: which command line")
@@ -234,6 +296,8 @@ def main(argv: list[str] | None = None, etc: Path = Path("/etc"), var: Path = Pa
         return mapcount(etc, on)
     if args.change == "ethernet":
         return ethernet(etc, var, on)
+    if args.change == "ertm":
+        return ertm(boot, var, on)
     return journal(var, on)
 
 

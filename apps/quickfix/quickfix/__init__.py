@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Small quickfixes for one job each, which come with the suite: Board Test's optional tools, MangoHud's config, the memory map,
-the journal and the boot command line."""
+the journal, the boot command line and Bluetooth's ERTM."""
 
 APP_NAME = "PS5 Quickfix"
 APP_ID = "ps5-quickfix"

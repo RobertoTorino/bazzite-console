@@ -301,6 +301,27 @@ def test_boot_command_line_reads_a_locked_file_with_the_password(qapp, root, mon
     assert window.line.text() == LINE.strip() and window.state.text() == "Saved"
 
 
+def test_bluetooth_ertm_on_from_the_next_boot(qapp, root, asked):
+    put(root, system.ERTM_PARAMETER, "Y\n")
+    put(root, "proc/cmdline", "root=UUID=1 rw bluetooth.disable_ertm=1\n")
+    put(root, f"boot/{system.CMDLINE}", "root=UUID=1 rw bluetooth.disable_ertm=1\n")
+    window = windows.ErtmWindow(root=root, run_root=asked)
+    assert window.boxes["ERTM"].value.text() == "Off" and window.state.text() == "Off"
+    assert window.on_button.isEnabled() and not window.off_button.isEnabled()
+    window.on_button.click()
+    assert change(asked) == [["ertm", "on"]]
+    put(root, f"boot/{system.CMDLINE}", "root=UUID=1 rw bluetooth.disable_ertm=0\n")
+    put(root, f"var/{system.ERTM_MARK}", "bluetooth.disable_ertm=0\nbluetooth.disable_ertm=1\n")
+    window.refresh()
+    assert window.state.text() == "Reboot to apply" and window.off_button.isEnabled()
+    assert window.boxes["Added by"].value.text() == "This quickfix" and not window.on_button.isEnabled()
+
+
+def test_bluetooth_ertm_without_cmdline_txt(qapp, root, asked):
+    window = windows.ErtmWindow(root=root, run_root=asked)
+    assert window.state.text() == "No cmdline.txt" and not window.on_button.isEnabled()
+
+
 def test_a_canceled_password_says_so(qapp, root, monkeypatch):
     shown = []
     monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a[2]))

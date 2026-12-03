@@ -126,7 +126,38 @@ def test_cmdline_without_the_loaders_partition(tmp_path, capsys):
     assert system.main(["cmdline", "show"], boot=tmp_path / "boot") == 1
 
 
-@pytest.mark.parametrize("argv", [["cmdline", "on"], ["mapcount", "show"], ["ethernet", "show"], ["cmdline", "save"]])
+def test_ertm_on_and_off_puts_back_what_was_there(tmp_path, capsys):
+    """bluetooth.disable_ertm=1 turns off the ERTM that sending a file over Bluetooth needs (owner, 03-12-2026). Turn
+    on takes its place on cmdline.txt, with a backup; turn off puts it back."""
+    boot, var = tmp_path / "boot", tmp_path / "var"
+    target = boot / system.CMDLINE
+    target.parent.mkdir(parents=True)
+    target.write_text("root=UUID=1234 rw bluetooth.disable_ertm=1 quiet\n")
+    assert system.main(["ertm", "off"], boot=boot, var=var) == 1                   # not added by the quickfix
+    assert system.main(["ertm", "on"], boot=boot, var=var) == 0
+    assert target.read_text() == "root=UUID=1234 rw bluetooth.disable_ertm=0 quiet\n"
+    assert (var / system.ERTM_MARK).read_text() == "bluetooth.disable_ertm=0\nbluetooth.disable_ertm=1\n"
+    assert len(list(target.parent.glob("cmdline.txt.bak-*"))) == 1
+    assert "in place of bluetooth.disable_ertm=1" in capsys.readouterr().out
+    assert system.main(["ertm", "on"], boot=boot, var=var) == 1                    # there already
+    assert system.main(["ertm", "off"], boot=boot, var=var) == 0
+    assert target.read_text() == "root=UUID=1234 rw bluetooth.disable_ertm=1 quiet\n"
+    assert not (var / system.ERTM_MARK).exists() and "systemctl reboot" in capsys.readouterr().out
+
+
+def test_ertm_on_a_line_without_the_argument(tmp_path):
+    boot, var = tmp_path / "boot", tmp_path / "var"
+    target = boot / system.CMDLINE
+    target.parent.mkdir(parents=True)
+    target.write_text(LINE)
+    assert system.main(["ertm", "on"], boot=boot, var=var) == 0
+    assert target.read_text() == LINE.strip() + " bluetooth.disable_ertm=0\n"
+    assert system.main(["ertm", "off"], boot=boot, var=var) == 0 and target.read_text() == LINE
+    assert system.main(["ertm", "on"], boot=tmp_path / "none", var=var) == 1         # no loader's partition
+
+
+@pytest.mark.parametrize("argv", [["cmdline", "on"], ["mapcount", "show"], ["ethernet", "show"], ["cmdline", "save"],
+                                  ["ertm", "show"]])
 def test_the_changes_take_only_their_own_states(argv):
     with pytest.raises(SystemExit):
         system.main(argv)
