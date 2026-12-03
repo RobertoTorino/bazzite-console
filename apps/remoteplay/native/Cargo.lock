@@ -362,7 +362,7 @@ dependencies = [
 
 [[package]]
 name = "ps5-remoteplay-core"
-version = "1.14.0"
+version = "1.14.1"
 dependencies = [
  "aes",
  "aes-gcm",
