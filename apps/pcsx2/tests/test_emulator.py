@@ -7,6 +7,7 @@ owner, 20-11-2026)."""
 from __future__ import annotations
 
 import hashlib
+import re
 import urllib.error
 from pathlib import Path
 
@@ -34,11 +35,13 @@ def pinned(monkeypatch):
 
 
 def test_the_pin_points_at_the_release():
-    assert emulator.URL == ("https://github.com/PCSX2/pcsx2/releases/download/v2.9.201/"
-                            "pcsx2-v2.9.201-linux-appimage-x64-Qt.AppImage")
-    assert emulator.VERSION == "2.9.201" and len(emulator.SHA256) == 64          # a nightly (owner, 28-11-2026)
-    assert emulator.RELEASE_PAGE == "https://github.com/PCSX2/pcsx2/releases/tag/v2.9.201"
-    assert emulator.SIZE_MB == 58 and emulator.tested().kind == "Pre-release"
+    """The addresses follow the pinned version, whichever it is: moving the pin changes no test."""
+    version = emulator.VERSION
+    assert emulator.URL == (f"https://github.com/PCSX2/pcsx2/releases/download/v{version}/"
+                            f"pcsx2-v{version}-linux-appimage-x64-Qt.AppImage")
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version) and len(emulator.SHA256) == 64   # a nightly (owner, 28-11-2026)
+    assert emulator.RELEASE_PAGE == f"https://github.com/PCSX2/pcsx2/releases/tag/v{version}"
+    assert emulator.SIZE_MB == round(emulator.SIZE / (1 << 20)) and emulator.tested().kind == "Pre-release"
 
 
 def test_install_and_remove(tmp_path, pinned):
@@ -51,7 +54,7 @@ def test_install_and_remove(tmp_path, pinned):
     assert image.read_bytes() == APPIMAGE and image.stat().st_mode & 0o777 == 0o755
     assert image.name == "pcsx2.AppImage"                                        # the same name for every version
     assert (home / "current").is_symlink() and emulator.installed_version(home) == emulator.VERSION
-    assert sorted(p.name for p in home.iterdir()) == ["2.9.201", "current"]      # no download left behind
+    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]   # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == ""
 
@@ -155,12 +158,19 @@ def _releases(*tags: str):
     return fetch
 
 
+def _nightly(steps: int) -> str:
+    """The nightly *steps* after the pinned one (before it when negative), as PCSX2 counts them."""
+    *front, last = emulator.VERSION.split(".")
+    return ".".join([*front, str(int(last) + steps)])
+
+
 def test_a_newer_pcsx2_build():
     """Any build newer than the pinned nightly, a nightly or a stable (owner, 28-11-2026: the nightly builds)."""
-    newer = emulator.newer_release(_releases("v2.9.230", "v2.9.229"))
-    assert (newer.version, newer.published) == ("2.9.230", "2026-11-30") and newer.url.endswith("/v2.9.230")
-    assert emulator.newer_release(_releases("v2.9.201")) is None                  # the one the app brings
-    assert emulator.newer_release(_releases("v2.9.200")) is None                  # older; the stable 2.8.2 too
+    newest = _nightly(2)
+    newer = emulator.newer_release(_releases(f"v{newest}", f"v{_nightly(1)}"))
+    assert (newer.version, newer.published) == (newest, "2026-11-30") and newer.url.endswith(f"/v{newest}")
+    assert emulator.newer_release(_releases(f"v{emulator.VERSION}")) is None      # the one the app brings
+    assert emulator.newer_release(_releases(f"v{_nightly(-1)}")) is None          # older; the stable 2.8.2 too
 
     def offline(url: str):
         raise urllib.error.URLError("no network")

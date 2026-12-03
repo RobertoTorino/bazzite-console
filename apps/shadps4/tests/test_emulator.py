@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 import urllib.error
 import zipfile
 from pathlib import Path
@@ -41,9 +42,12 @@ def pinned(monkeypatch):
 
 
 def test_the_pin_points_at_the_release():
+    """The addresses follow the pinned nightly, whichever it is: moving the pin changes no test."""
     assert emulator.URL == ("https://github.com/shadps4-emu/shadPS4/releases/download/"
-                            "Pre-release-shadPS4-2026-11-28-86aad15dbcdb58756effc507d4142f5996e5f348/"
-                            "shadps4-linux-sdl-2026-11-28-86aad15.zip")
+                            f"{emulator.TAG}/shadps4-linux-sdl-{emulator.VERSION}.zip")
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d-[0-9a-f]{7}", emulator.VERSION)
+    assert re.fullmatch(rf"Pre-release-shadPS4-{emulator.VERSION}[0-9a-f]{{33}}", emulator.TAG)
+    assert emulator.NAME == f"Pre-release-shadPS4-{emulator.VERSION}"
     assert len(emulator.SHA256) == 64 and emulator._pick({}, {"name": emulator.ASSET}) == emulator.VERSION
     assert emulator.tested().kind == builds.PRERELEASE
 

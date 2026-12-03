@@ -73,7 +73,7 @@ def test_before_installing(qapp, folders):
     assert window.pill.text() == "Not installed"
     # The state alone, in the words every manager uses (owner, 07-11-2026); what Install does in the tip.
     assert window.emulator_state.text() == "Not installed. Install it with the Install button."
-    assert "Install downloads Xenia 078898c" in window.emulator_state.toolTip()
+    assert f"Install downloads Xenia {emulator.VERSION}" in window.emulator_state.toolTip()
     assert window.install_pill.isEnabled() and not window.remove_pill.isEnabled()
     assert not window.xenia_button.isEnabled() and not hasattr(window, "play_button")
     for name in ("folder_button", "forget_button"):
@@ -107,7 +107,7 @@ def test_an_older_build_is_offered_the_pinned_one(qapp, folders):
     window = _window(folders)
     assert window.emulator_state.text() == "Installed. Uninstall with the Uninstall button."
     assert "Xenia f42147a is in use; it was not tried on the board" in window.emulator_state.toolTip()
-    assert "tried with 078898c: Install puts it back in use" in window.emulator_state.toolTip()
+    assert f"tried with {emulator.VERSION}: Install puts it back in use" in window.emulator_state.toolTip()
     assert window.install_pill.isEnabled()
     window.refresh()
     assert window.output.toPlainText().count("Xenia f42147a is in use") == 1           # logged once

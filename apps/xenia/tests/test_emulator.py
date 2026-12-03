@@ -5,7 +5,9 @@ found on GitHub by when it was published."""
 
 from __future__ import annotations
 
+import datetime
 import hashlib
+import re
 import urllib.error
 from pathlib import Path
 
@@ -32,11 +34,14 @@ def pinned(monkeypatch):
 
 
 def test_the_pin_points_at_the_release():
-    assert emulator.URL == ("https://github.com/xenia-canary/xenia-canary/releases/download/078898c/"
+    """The addresses follow the pinned build, whichever it is: moving the pin changes no test."""
+    build = emulator.VERSION
+    assert emulator.URL == (f"https://github.com/xenia-canary/xenia-canary/releases/download/{build}/"
                             "xenia_canary_linux.AppImage")
-    assert emulator.VERSION == "078898c" and emulator.COMMIT.startswith("078898c") and len(emulator.SHA256) == 64
-    assert emulator.RELEASE_PAGE == "https://github.com/xenia-canary/xenia-canary/releases/tag/078898c"
-    assert emulator.SIZE_MB == 16
+    assert re.fullmatch(r"[0-9a-f]{7}", build) and re.fullmatch(r"[0-9a-f]{40}", emulator.COMMIT)
+    assert emulator.COMMIT.startswith(build) and len(emulator.SHA256) == 64
+    assert emulator.RELEASE_PAGE == f"https://github.com/xenia-canary/xenia-canary/releases/tag/{build}"
+    assert emulator.SIZE_MB == round(emulator.SIZE / (1 << 20))
 
 
 def test_install_and_remove(tmp_path, pinned):
@@ -49,7 +54,7 @@ def test_install_and_remove(tmp_path, pinned):
     assert image.read_bytes() == APPIMAGE and image.stat().st_mode & 0o777 == 0o755
     assert image.name == "xenia.AppImage"                                        # the same name for every build
     assert (home / "current").is_symlink() and emulator.installed_version(home) == emulator.VERSION
-    assert sorted(p.name for p in home.iterdir()) == ["078898c", "current"]       # no download left behind
+    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]   # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == ""
 
@@ -105,7 +110,13 @@ def test_download_errors_say_what_happened(tmp_path):
         emulator.install(tmp_path, offline)
 
 
-def _releases(tag: str, published: str = "2026-11-30T22:00:00Z"):
+def _later() -> str:
+    """A day after the pinned build was published, as GitHub writes it."""
+    pinned = datetime.datetime.fromisoformat(emulator.PUBLISHED)
+    return (pinned + datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _releases(tag: str, published: str):
     """GitHub's answer for Xenia Canary's /releases/latest."""
     def fetch(url: str):
         assert url == "https://api.github.com/repos/xenia-canary/xenia-canary/releases/latest"
@@ -115,9 +126,10 @@ def _releases(tag: str, published: str = "2026-11-30T22:00:00Z"):
 
 
 def test_a_newer_xenia():
-    newer = emulator.newer_release(_releases("0a1b2c3"))
-    assert (newer.version, newer.published) == ("0a1b2c3", "2026-11-30") and newer.url.endswith("/0a1b2c3")
-    assert emulator.newer_release(_releases("078898c", emulator.PUBLISHED)) is None  # the one the app brings
+    newer = emulator.newer_release(_releases("0a1b2c3", _later()))
+    assert (newer.version, newer.published) == ("0a1b2c3", _later()[:10]) and newer.url.endswith("/0a1b2c3")
+    assert emulator.newer_release(_releases(emulator.VERSION, emulator.PUBLISHED)) is None   # the one the app brings
+    assert emulator.newer_release(_releases(emulator.VERSION, _later())) is None   # the same build, published again
     assert emulator.newer_release(_releases("f42147a", "2026-10-20T09:40:37Z")) is None   # an older build
     assert emulator.newer_release(lambda url: ["not a release"]) is None
 

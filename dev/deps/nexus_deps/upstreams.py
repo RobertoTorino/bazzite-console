@@ -39,6 +39,7 @@ from html import escape
 from pathlib import Path
 
 from . import CATALOGS, CHECKOUT
+from .fixes import Step
 from .system import Source, Update
 
 CATALOG = CATALOGS / "upstreams.json"
@@ -47,6 +48,8 @@ USER_AGENT = "nexus-deps"
 Get = Callable[[str], bytes]             # a URL -> its body
 Fetch = Callable[[str], object]          # a GitHub API URL -> its decoded JSON
 SYNCED = ("repo", "pin", "version", "name", "launcher")
+MOVE_PIN = Path("tools") / "move_pin.py"     # in the checkout: puts an emulator manager's pin on the newest build
+MOVABLE = ("kytyps5", "rpcs3", "vita3k", "xenia", "pcsx2", "ppsspp", "shadps4")     # the ids it knows (its PINS)
 
 
 class UpstreamError(Exception):
@@ -227,10 +230,52 @@ def newer(compare: str, latest: dict, pin: str) -> bool:
     return bool(numbers(tag)) and numbers(tag) > numbers(pin)
 
 
-def check_github(entry: dict, fetch: Fetch = _fetch) -> Source:
-    """An emulator's card: the build its app was tested with, and GitHub's latest release."""
+def move_step(entry: dict, checkout: Path = CHECKOUT) -> Step | None:
+    """Move pin for an emulator's card (owner, 03-12-2026): the checkout's tools/move_pin.py for that emulator,
+    which writes the newest build into the app's emulator.py. None when the checkout has no such tool for it."""
+    tool = checkout / MOVE_PIN
+    if entry["id"] not in MOVABLE or not tool.is_file():
+        return None
+    app = entry["apps"][0]
+    return Step("pin", f"{app['name']}'s pin to the newest {entry['name']} build, in this checkout",
+                ("python3", str(tool), entry["id"]))
+
+
+def other_release(entry: dict, fetch: Fetch = _fetch) -> tuple[str, tuple[tuple[str, str], ...]]:
+    """The emulator's other kind of release, for the card (owner, 03-12-2026: always both): the latest stable
+    release beside a nightly, or the latest nightly or build beside a release. The catalog's "other" says which:
+    its label, "pick" ("latest": GitHub's latest release; "prerelease": the pre-release published last), "repo"
+    when it is in another repository and "show" when the release's name says more than its tag (RPCS3's builds).
+    Returns the sentence for the card and its link; ("", ()) for an emulator with one kind only."""
+    other = entry.get("other")
+    if not other:
+        return "", ()
+    api = f"https://api.github.com/repos/{other.get('repo') or entry['apps'][0]['repo']}/releases"
+    try:
+        if other["pick"] == "prerelease":       # GitHub does not list them by date: the one published last
+            found = fetch(f"{api}?per_page=30")
+            nightlies = [r for r in found if isinstance(r, dict) and r.get("prerelease")] if isinstance(
+                found, list) else []
+            latest = max(nightlies, key=lambda r: str(r.get("published_at", "")), default={})
+        else:
+            latest = fetch(f"{api}/latest")
+        shown = str(latest.get(other.get("show", "tag_name")) or "") if isinstance(latest, dict) else ""
+        if not shown:
+            raise ValueError("not a release")
+    except (OSError, ValueError):
+        return f" {other['label']}: could not be asked.", ()
+    link = str(latest.get("html_url") or "")
+    text = other["label"].replace("Latest", "The latest", 1).removesuffix(" on GitHub")
+    text += " release" if text.endswith("stable") else ""
+    return f" {other['label']}: {shown}.", ((text, link),) if link else ()
+
+
+def check_github(entry: dict, fetch: Fetch = _fetch, checkout: Path = CHECKOUT) -> Source:
+    """An emulator's card: the build its app was tested with, and GitHub's latest release. With a newer one, Move
+    pin (move_step)."""
     name, key, app = entry["name"], f"upstream-{entry['id']}", entry["apps"][0]
     kind = ("Latest nightly on GitHub" if entry.get("nightly") else "Latest stable on GitHub" if entry["stable"]
+            else "Latest release on GitHub" if entry.get("other")      # KytyPS5: releases, with nightlies beside
             else "Latest build on GitHub (no stable releases)")
     try:
         if entry.get("nightly"):            # the app installs nightlies (owner, 28-11-2026): the newest release of all
@@ -244,13 +289,16 @@ def check_github(entry: dict, fetch: Fetch = _fetch) -> Source:
         return Source(key, name, error=f"GitHub could not be asked: {exc}", group="emulators",
                       about=_github_about(entry, {}), links=_github_links(entry, {}))
     tag = str(latest["tag_name"])
-    updates, note = (), ""
+    also, also_link = other_release(entry, fetch)
+    updates, note, move = (), "", None
     if newer(entry["compare"], latest, app["pin"]):
         updates = (Update(f"{name} on GitHub", app["version"], tag),)
+        move = move_step(entry, checkout)
         note = (f"A newer nightly is out. Install in {app['name']} puts it in." if entry.get("newest") else
                 f"A newer build is out. It comes with a release of {app['name']}, after a test on a board.")
     return Source(key, name, updates, note=note, group="emulators", about=_github_about(entry, latest),
-                  links=_github_links(entry, latest), detail=f"Tested build in {app['name']}: {app['version']}. {kind}: {tag}.")
+                  links=_github_links(entry, latest) + also_link, move=move,
+                  detail=f"Tested build in {app['name']}: {app['version']}. {kind}: {tag}.{also}")
 
 
 def _github_links(entry: dict, latest: dict) -> tuple[tuple[str, str], ...]:
@@ -270,7 +318,9 @@ def _github_about(entry: dict, latest: dict) -> str:
     return (f"<p>{escape(entry['what'][0].upper() + entry['what'][1:])}.</p>"
             f"<p>{escape(app['name'])} installs the build it was tested with on a board: {escape(app['version'])}. "
             f"A newer build comes with a release of the app, after a test on a board. Nothing is installed from "
-            f"here.</p><p><a href=\"{escape(page)}\">The release on GitHub</a></p>")
+            f"here.</p><p><b>Move pin</b> shows when a newer build is out. It runs tools/move_pin.py, which writes "
+            f"the newest build into the app's emulator.py in this checkout and adds the CHANGELOG entry.</p>"
+            f"<p><a href=\"{escape(page)}\">The release on GitHub</a></p>")
 
 
 def parse_controllers(text: bytes, targets: dict[str, str]) -> dict[str, str]:

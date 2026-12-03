@@ -6,6 +6,7 @@ or three-number release tags read right."""
 from __future__ import annotations
 
 import hashlib
+import re
 import urllib.error
 from pathlib import Path
 
@@ -32,11 +33,13 @@ def pinned(monkeypatch):
 
 
 def test_the_pin_points_at_the_release():
-    assert emulator.URL == ("https://github.com/hrydgard/ppsspp/releases/download/v1.20.4/"
-                            "PPSSPP-v1.20.4-anylinux-x86_64.AppImage")
-    assert emulator.VERSION == "1.20.4" and len(emulator.SHA256) == 64
-    assert emulator.RELEASE_PAGE == "https://github.com/hrydgard/ppsspp/releases/tag/v1.20.4"
-    assert emulator.SIZE_MB == 48
+    """The addresses follow the pinned version, whichever it is: moving the pin changes no test."""
+    version = emulator.VERSION
+    assert emulator.URL == (f"https://github.com/hrydgard/ppsspp/releases/download/v{version}/"
+                            f"PPSSPP-v{version}-anylinux-x86_64.AppImage")
+    assert re.fullmatch(r"\d+\.\d+(\.\d+)?", version) and len(emulator.SHA256) == 64
+    assert emulator.RELEASE_PAGE == f"https://github.com/hrydgard/ppsspp/releases/tag/v{version}"
+    assert emulator.SIZE_MB == round(emulator.SIZE / (1 << 20))
 
 
 def test_install_and_remove(tmp_path, pinned):
@@ -49,7 +52,7 @@ def test_install_and_remove(tmp_path, pinned):
     assert image.read_bytes() == APPIMAGE and image.stat().st_mode & 0o777 == 0o755
     assert image.name == "ppsspp.AppImage"                                       # the same name for every version
     assert (home / "current").is_symlink() and emulator.installed_version(home) == emulator.VERSION
-    assert sorted(p.name for p in home.iterdir()) == ["1.20.4", "current"]       # no download left behind
+    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]   # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == ""
 
@@ -121,12 +124,15 @@ def test_ppsspp_tags_with_two_or_three_numbers():
 
 
 def test_a_newer_ppsspp_release():
-    newer = emulator.newer_release(_releases("v1.21"))
-    assert (newer.version, newer.tag, newer.published) == ("1.21.0", "v1.21", "2026-11-30")
-    assert newer.url.endswith("/v1.21")
-    assert emulator.newer_release(_releases("v1.20.5")).version == "1.20.5"
-    assert emulator.newer_release(_releases("v1.20.4")) is None                 # the one the app brings
-    assert emulator.newer_release(_releases("v1.19.3")) is None
+    major, minor, patch = (*emulator.version_tuple(emulator.VERSION), 0, 0)[:3]   # the pinned one, whichever it is
+    series = f"v{major}.{minor + 1}"                                            # the first release of the next series
+    newer = emulator.newer_release(_releases(series))
+    assert (newer.version, newer.tag, newer.published) == (f"{major}.{minor + 1}.0", series, "2026-11-30")
+    assert newer.url.endswith(f"/{series}")
+    after = f"{major}.{minor}.{patch + 1}"
+    assert emulator.newer_release(_releases(f"v{after}")).version == after
+    assert emulator.newer_release(_releases(f"v{emulator.VERSION}")) is None    # the one the app brings
+    assert emulator.newer_release(_releases(f"v{major}.{minor - 1}.3")) is None
     assert emulator.newer_release(_releases("not a version")) is None
 
     def offline(url: str):

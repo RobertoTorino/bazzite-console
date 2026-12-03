@@ -153,7 +153,7 @@ def test_installed_with_firmware_and_games(qapp, folders, tmp_path):
     assert window.pill.text() == "Ready" and window.firmware_state.text() == "Installed."
     assert window.firmware_state.toolTip().splitlines()[:3] == ["System software: installed", "Font package: installed",
                                                                 "Preinstalled apps: not installed"]
-    assert window.emulator_box.value.text() == "4464"
+    assert window.emulator_box.value.text() == emulator.VERSION
     assert window.table.rowCount() == 1 and window.steam_box.value.text() == "0"
     assert window.emulator_state.text() == "Installed. Uninstall with the Uninstall button."
     assert window.emulator_state.toolTip() == (f"Vita3K build {emulator.VERSION} ({emulator.SEMVER}), the build this "
@@ -197,8 +197,8 @@ def test_install_runs_off_the_window(qapp, folders, monkeypatch):
     window.on_install()
     assert not window.install_pill.isEnabled()                                  # busy
     _wait(window, qapp)
-    assert window.running.text() == "Vita3K build 4464 is installed."
-    assert window.version == "4464" and window.pill.text() == "No firmware"
+    assert window.running.text() == f"Vita3K build {emulator.VERSION} is installed."
+    assert window.version == emulator.VERSION and window.pill.text() == "No firmware"
     window.close()
 
 

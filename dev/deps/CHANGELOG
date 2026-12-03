@@ -1,3 +1,16 @@
+Changelog: 03-12-2026 18:17:28
+
+Added. An emulator's card always shows both kinds of release where the emulator publishes both. KytyPS5 shows its
+latest release and nightly, PCSX2 and shadPS4 their latest nightly and stable release, RPCS3 its latest stable
+release and build. The catalog's new field other says which. KytyPS5's card now says Latest release on GitHub,
+where it said Latest build on GitHub (no stable releases).
+
+Changelog: 03-12-2026 18:11:23
+
+Added. An emulator's card with a newer build has a Move pin button. It runs tools/move_pin.py for that emulator,
+after the same question as Fix. The tool writes the newest build into the app's emulator.py in the checkout.
+Fix and the hourly reminder never move a pin.
+
 Changelog: 02-12-2026 22:59:48
 
 Added. A Nexus Flight Recorder card under System shows when the installed recorder's copies of recorder.py

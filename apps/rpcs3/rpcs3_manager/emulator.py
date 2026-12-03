@@ -29,7 +29,7 @@ from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch, lates
 
 from . import APP_ID, __version__
 
-LANDMARK = "0.0.43"                     # the tagged version (v0.0.43) the build is of
+LANDMARK = "0.0.43"                     # the tagged version the build is of
 BUILD = 20664                           # RPCS3's build number, counted over its whole history (28-11-2026; every
 #                                         pin since 24-10-2026 is after 19-10-2026, when RPCS3 began to re-attach
 #                                         a controller that reconnects with a new device path; owner)

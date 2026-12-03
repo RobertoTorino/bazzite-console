@@ -1,3 +1,10 @@
+Changelog: 03-12-2026 18:01:59
+
+Added. tools/move_pin.py moves an emulator manager's pin to its upstream's newest build in one command.
+It writes the version, SHA-256, size and day GitHub publishes into the app's emulator.py and adds the app's
+CHANGELOG entry. It works for KytyPS5, RPCS3, Vita3K, Xenia, PCSX2, PPSSPP and shadPS4. The wiki's Development
+chapter describes it under Upstream releases an app pins or follows.
+
 Changelog: 03-12-2026 15:34:17
 
 Breaking. Nexus Demo Recorder is dropped (owner, 3 December 2026). dev/demo, its installer test and its packages

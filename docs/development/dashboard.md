@@ -370,8 +370,22 @@ that build and the latest release on GitHub.
 | PCSX2, PPSSPP, RPCS3, shadPS4 | the latest stable release on GitHub | A newer release. It comes with a release of the manager, after a test on a board. |
 | KytyPS5, Vita3K, Xenia | the latest build on GitHub | These publish builds only, with no stable releases. A newer build comes with a release of the manager, after a test on a board. |
 
+A card always shows both kinds of release where the emulator publishes both:
+
+- KytyPS5: the latest release and the latest nightly
+- PCSX2 and shadPS4: the latest nightly and the latest stable release
+- RPCS3: the latest stable release and the latest build
+
+PPSSPP, Vita3K and Xenia publish one kind. The second kind is shown only. It never marks a card as newer.
+
 Nothing is installed from here. The card shows a newer build until the manager's release has it. The hourly
 reminder names it once. Each card's i links to the release on GitHub.
+
+A card with a newer build has a **Move pin** button. It runs `tools/move_pin.py` for that emulator, after the same
+question as **Fix**. The tool writes the newest build into the app's `emulator.py` in this checkout. It also adds the
+entry to the app's CHANGELOG. **Fix** and the hourly reminder never move a pin. Afterward, run the app's tests and try
+the build on a board. [Upstream releases an app pins or follows](index.md#upstream-releases-an-app-pins-or-follows)
+describes the tool.
 
 GitHub answers 60 requests an hour without a sign-in. Signed in with `gh auth login`, it answers 5,000. Nexus
 Dependencies sends the token of that sign-in to GitHub's API only and stores none of it.

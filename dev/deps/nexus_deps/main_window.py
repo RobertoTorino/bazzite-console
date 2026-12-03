@@ -417,6 +417,9 @@ class SystemCard(QFrame):
         self.update_button = QPushButton("Update")
         self.update_button.setAccessibleName(f"Update {source.name}")
         title_row.addWidget(self.update_button)
+        self.move_button = QPushButton("Move pin")
+        self.move_button.setAccessibleName(f"Move the pin of {source.name}")
+        title_row.addWidget(self.move_button)
         layout.addLayout(title_row)
         self.text = QLabel()
         self.text.setWordWrap(True)
@@ -444,13 +447,19 @@ class SystemCard(QFrame):
         if step is not None:
             self.update_button.setToolTip(f"Runs, after asking: {' '.join(step.command)}")
             self.update_button.clicked.connect(lambda _checked=False: update(step))
+        move = source.move if not source.error else None
+        self.move_button.setVisible(move is not None)
+        if move is not None:
+            self.move_button.setToolTip(f"Runs, after asking: {' '.join(move.command)}")
+            self.move_button.clicked.connect(lambda _checked=False: update(move))
         if not source.checked:
             self.status.set_status("On the device", "neutral", "Nothing a program can ask: the i says where to look.")
         elif source.error:
             self.status.set_status("Check failed", "bad", source.error)
             self.text.setText(escape(f"Could not be checked: {source.error}"))
         elif source.manual:
-            self.status.set_status("By hand", "warn", "Not installed from here: the i beside the name says how.")
+            self.status.set_status("By hand", "warn", "Not installed from here: the i beside the name says how."
+                                   + (" Move pin puts the newest build in this checkout." if move else ""))
             rows = "".join(f"<li>{escape(update_row(item))}</li>" for item in source.updates)
             self.text.setText(f"<ul style='margin:0;'>{rows}</ul>" + (escape(source.detail) if source.detail else ""))
         elif source.updates:

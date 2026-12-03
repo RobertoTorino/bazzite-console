@@ -46,7 +46,8 @@ NOTIFY_WAIT = 3000                       # a notification nobody answers lets th
 
 @dataclass(frozen=True)
 class Step:
-    kind: str                            # "pip", "brew", "rpm-ostree", "dnf", "flatpak", "rustup", "mprime", "xdm", "flight"
+    kind: str                            # "pip", "brew", "rpm-ostree", "dnf", "flatpak", "rustup", "mprime", "xdm",
+    #                                      "flight", "pin" (an emulator card's Move pin)
     title: str                           # what it does, for the confirmation and the log
     command: tuple[str, ...]
     restart: bool = False                # active only after a restart (rpm-ostree; dnf with a kernel)

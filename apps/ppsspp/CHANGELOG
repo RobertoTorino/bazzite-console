@@ -1,3 +1,7 @@
+Changelog: 03-12-2026 19:21:42
+
+Fixed. The tests read the pinned PPSSPP build from emulator.py, where they repeated its number. Moving the pin would have failed them. The app itself is unchanged.
+
 Changelog: 03-12-2026 15:48:30
 
 Release 3.2.2.

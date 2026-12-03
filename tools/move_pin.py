@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Move pin: put an emulator manager's pin on its upstream's newest build, in one command.
+
+    python3 tools/move_pin.py kytyps5 [rpcs3] [vita3k] [xenia] [pcsx2] [ppsspp] [shadps4]
+    python3 tools/move_pin.py --dry-run xenia      # say what would change, write nothing
+
+For each app named it asks GitHub for the newest build, as tools/check_upstream.py does, and writes what GitHub
+publishes for it into the app's emulator.py: the version, the SHA-256, the size and the day. A build GitHub
+publishes without a SHA-256 is refused. Then it adds the app's CHANGELOG entry (Added, "Not tried on a board yet.")
+and brings Nexus Dependencies' upstreams.json in line (dev/deps/run.sh --sync-upstreams). It ends with the lines
+that still name the old build (comments, tests, the wiki), to look at by hand.
+
+What "newest" is, per app:
+ * kytyps5: KytyPS5-Native's latest release (VERSION, SHA256, SIZE_MB, PUBLISHED);
+ * ppsspp: PPSSPP's latest release (VERSION, SHA256, SIZE and the day in tested());
+ * pcsx2: the highest version among PCSX2's newest 30 releases, nightlies included (the same constants);
+ * rpcs3: the latest build of RPCS3/rpcs3-binaries-linux (LANDMARK, BUILD, COMMIT, SHA256, SIZE and the day);
+ * vita3k: the latest build of Vita3K/Vita3K-builds (BUILD, COMMIT, SHA256, SIZE and the day). SEMVER stays: only
+   Vita3K --version gives it;
+ * xenia: Xenia Canary's latest release (BUILD, COMMIT, PUBLISHED, SHA256, SIZE);
+ * shadps4: the newest nightly, the one that version of the app is made with (VERSION, TAG, ASSET, SHA256, SIZE_MB,
+   NAME, PUBLISHED). Install takes the newest nightly whatever these say.
+
+It changes the working tree only. The build still has to be tried on a board, and the release is the owner's.
+Exits with 0 when every app named is on its newest build, 2 when one could not be moved."""
+
+from __future__ import annotations
+
+import datetime
+import json
+import re
+import subprocess
+import sys
+import zoneinfo
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_upstream  # noqa: E402
+from check_upstream import API, SUITE, CheckError, Fetch, fetch  # noqa: E402
+
+SHA = "sha256:"
+COMMIT = re.compile(r"[0-9a-f]{40}")
+DAY = re.compile(r'"\d{4}-\d\d-\d\d"')
+RPCS3_NAME = re.compile(r"(\d+(?:\.\d+)+)-(\d+)")                   # a build's release name: "0.0.44-20684"
+RPCS3_TAG = re.compile(r"build-([0-9a-f]{40})")
+VITA3K_COMMIT = re.compile(r"github\.com/Vita3K/Vita3K/commit/([0-9a-f]{40})")
+PCSX2_ASSET = "pcsx2-{tag}-linux-appimage-x64-Qt.AppImage"          # as emulator.py's ASSET, which follows VERSION
+PPSSPP_ASSET = "PPSSPP-{tag}-anylinux-x86_64.AppImage"
+SYNC = SUITE / "dev" / "deps" / "run.sh"
+LOOK_IN = ("apps", "docs", "tools/installer-tests")                # where a line may still name the old build
+
+
+@dataclass
+class Newest:
+    """An upstream's newest build: the constants of emulator.py it gives, by name, and the day it was published."""
+    label: str                                  # how the CHANGELOG names it: "2026-12-02-9782895", "build 4509"
+    values: dict[str, str | int]
+    day: str = ""                               # for the day written in tested(), where emulator.py has one there
+    notes: list[str] = field(default_factory=list)
+
+
+def _file(release: dict, name: str) -> tuple[str, int]:
+    """The SHA-256 and the size GitHub publishes for *release*'s file *name*."""
+    found = {a.get("name"): a for a in release.get("assets", [])}.get(name)
+    tag = release.get("tag_name", "the release")
+    if found is None:
+        raise CheckError(f"{tag} has no {name}")
+    digest = str(found.get("digest") or "")
+    if not digest.startswith(SHA):
+        raise CheckError(f"{tag}'s {name} is published without a SHA-256")
+    return digest[len(SHA):], int(found["size"])
+
+
+def _megabytes(size: int) -> int:
+    return round(size / (1 << 20))
+
+
+def newest_kytyps5(pin: dict, get: Fetch = fetch) -> Newest:
+    latest = json.loads(get(f"{API.format(repo=pin['REPO'])}/releases/latest"))
+    tag, prefix = str(latest.get("tag_name", "")), check_upstream.KYTY_TAG.format(version="")
+    if not tag.startswith(prefix):
+        raise CheckError(f"the latest release is {tag or 'unnamed'}, not a {prefix}<version>")
+    version = tag[len(prefix):]
+    sha256, size = _file(latest, check_upstream.KYTY_ASSET.format(version=version))
+    return Newest(version, {"VERSION": version, "SHA256": sha256, "SIZE_MB": _megabytes(size),
+                            "PUBLISHED": str(latest.get("published_at", ""))[:10]})
+
+
+def newest_ppsspp(pin: dict, get: Fetch = fetch) -> Newest:
+    latest = json.loads(get(f"{API.format(repo=pin['REPO'])}/releases/latest"))
+    tag = str(latest.get("tag_name", ""))
+    sha256, size = _file(latest, PPSSPP_ASSET.format(tag=tag))
+    version = tag.removeprefix("v")
+    return Newest(version, {"VERSION": version, "SHA256": sha256, "SIZE": size},
+                  str(latest.get("published_at", ""))[:10])
+
+
+def newest_pcsx2(pin: dict, get: Fetch = fetch) -> Newest:
+    releases = json.loads(get(f"{API.format(repo=pin['REPO'])}/releases?per_page=30"))
+    built = [r for r in releases if isinstance(r, dict) and not r.get("draft")
+             and any(a.get("name") == PCSX2_ASSET.format(tag=r.get("tag_name")) for a in r.get("assets", []))]
+    if not built:
+        raise CheckError("none of the newest 30 releases has the Linux AppImage")
+    latest = max(built, key=lambda r: check_upstream._version(str(r["tag_name"])))
+    tag = str(latest["tag_name"])
+    sha256, size = _file(latest, PCSX2_ASSET.format(tag=tag))
+    version = tag.removeprefix("v")
+    return Newest(version, {"VERSION": version, "SHA256": sha256, "SIZE": size},
+                  str(latest.get("published_at", ""))[:10])
+
+
+def newest_rpcs3(pin: dict, get: Fetch = fetch) -> Newest:
+    latest = json.loads(get(f"{API.format(repo=pin['BUILDS'])}/releases/latest"))
+    name = RPCS3_NAME.fullmatch(str(latest.get("name", "")))
+    tag = RPCS3_TAG.fullmatch(str(latest.get("tag_name", "")))
+    if not name or not tag:
+        raise CheckError(f"the latest build is {latest.get('tag_name')} ({latest.get('name')}), not build-<commit> "
+                         "named <version>-<build>")
+    commit = tag[1]
+    sha256, size = _file(latest, f"rpcs3-v{name[0]}-{commit[:8]}_linux64.AppImage")
+    return Newest(name[0], {"LANDMARK": name[1], "BUILD": int(name[2]), "COMMIT": commit, "SHA256": sha256,
+                            "SIZE": size}, str(latest.get("published_at", ""))[:10])
+
+
+def newest_vita3k(pin: dict, get: Fetch = fetch) -> Newest:
+    latest = json.loads(get(f"{API.format(repo=pin['BUILDS'])}/releases/latest"))
+    tag = str(latest.get("tag_name", ""))
+    commit = VITA3K_COMMIT.search(str(latest.get("body") or ""))
+    if not tag.isdigit() or not commit:
+        raise CheckError(f"the latest build is {tag or 'unnamed'}: no build number, or no commit in its notes")
+    sha256, size = _file(latest, str(pin["ASSET"]))
+    return Newest(f"build {tag}", {"BUILD": int(tag), "COMMIT": commit[1], "SHA256": sha256, "SIZE": size},
+                  str(latest.get("published_at", ""))[:10],
+                  [f"SEMVER stays {pin['SEMVER']}: read it from Vita3K --version on a board."])
+
+
+def newest_xenia(pin: dict, get: Fetch = fetch) -> Newest:
+    latest = json.loads(get(f"{API.format(repo=pin['REPO'])}/releases/latest"))
+    tag, commit = str(latest.get("tag_name", "")), str(latest.get("target_commitish", ""))
+    if not tag or not COMMIT.fullmatch(commit) or not commit.startswith(tag):
+        raise CheckError(f"the latest release is {tag or 'unnamed'} of {commit or 'no commit'}: not a build tagged "
+                         "with the commit it was built from")
+    sha256, size = _file(latest, str(pin["ASSET"]))
+    return Newest(f"build {tag}", {"BUILD": tag, "COMMIT": commit, "PUBLISHED": str(latest.get("published_at", "")),
+                                   "SHA256": sha256, "SIZE": size})
+
+
+def newest_shadps4(pin: dict, get: Fetch = fetch) -> Newest:
+    releases = json.loads(get(f"{API.format(repo=pin['REPO'])}/releases?per_page=30"))
+    nightly = next((r for r in releases if isinstance(r, dict) and r.get("prerelease")), None)
+    if nightly is None:
+        raise CheckError("GitHub has no shadPS4 nightly")
+    names = [str(a.get("name", "")) for a in nightly.get("assets", [])]
+    asset = next((n for n in names if check_upstream.SHAD_ASSET.fullmatch(n)), None)
+    if asset is None:
+        raise CheckError(f"{nightly.get('tag_name')} has no Linux SDL zip")
+    sha256, size = _file(nightly, asset)
+    version = check_upstream.SHAD_ASSET.fullmatch(asset)[1]
+    return Newest(version, {"VERSION": version, "TAG": str(nightly.get("tag_name", "")), "ASSET": asset,
+                            "SHA256": sha256, "SIZE_MB": _megabytes(size), "NAME": str(nightly.get("name", "")),
+                            "PUBLISHED": str(nightly.get("published_at", ""))[:10]})
+
+
+# The apps: the emulator's name, its emulator.py, the constant that names the build in use, and how to ask.
+PINS: dict[str, tuple[str, Path, str, Callable[..., Newest]]] = {
+    "kytyps5": ("KytyPS5-Native", check_upstream.KYTY_EMULATOR, "VERSION", newest_kytyps5),
+    "rpcs3": ("RPCS3", check_upstream.RPCS3, "VERSION", newest_rpcs3),
+    "vita3k": ("Vita3K", check_upstream.VITA3K, "BUILD", newest_vita3k),
+    "xenia": ("Xenia Canary", check_upstream.XENIA, "BUILD", newest_xenia),
+    "pcsx2": ("PCSX2", check_upstream.PCSX2, "VERSION", newest_pcsx2),
+    "ppsspp": ("PPSSPP", check_upstream.PPSSPP, "VERSION", newest_ppsspp),
+    "shadps4": ("shadPS4", check_upstream.EMULATOR, "VERSION", newest_shadps4),
+}
+
+
+def constants(path: Path) -> dict:
+    """emulator.py's plain constants. RPCS3's VERSION is put together from two of them, so it is added here."""
+    values = check_upstream._string_constants(path, (str, int))
+    if "VERSION" not in values and "LANDMARK" in values:
+        values["VERSION"] = f"{values['LANDMARK']}-{values['BUILD']}"
+    return values
+
+
+def rewrite(text: str, values: dict[str, str | int], day: str = "") -> str:
+    """*text* (an emulator.py) with each constant of *values* set, its comment kept in its column, and the day in
+    tested() set where it is written there. A constant that is not there exactly once as a plain value is an error."""
+    for name, value in values.items():
+        line = re.compile(rf'^({name} = )("[^"\n]*"|\d+)([ \t]*)(#.*)?$', re.MULTILINE)
+        found = line.findall(text)
+        if len(found) != 1:
+            raise CheckError(f"{name} is written {len(found)} times as a plain value, not once")
+
+        def put(match: re.Match, value: str | int = value) -> str:
+            start = match[1] + (json.dumps(value) if isinstance(value, str) else str(value))
+            if not match[4]:
+                return start
+            column = len(match[1] + match[2] + match[3])
+            return start.ljust(max(column, len(start) + 2)) + match[4]
+
+        text = line.sub(put, text)
+    if day:
+        tested = re.search(r"^def tested\(.*?(?=^def |\Z)", text, re.MULTILINE | re.DOTALL)
+        if tested and DAY.search(tested[0]):
+            text = text[:tested.start()] + DAY.sub(json.dumps(day), tested[0], count=1) + text[tested.end():]
+    return text
+
+
+def now() -> str:
+    """The CHANGELOG's time: Amsterdam's."""
+    return datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Amsterdam")).strftime("%d-%m-%Y %H:%M:%S")
+
+
+def add_entry(changelog: Path, sentence: str, stamp: str) -> None:
+    """A new entry on top of *changelog*, before its newest one."""
+    text = changelog.read_text(encoding="utf-8")
+    at = text.find("Changelog: ")
+    at = len(text) if at < 0 else at
+    entry = f"Changelog: {stamp}\n\n{sentence}\n\n"
+    changelog.write_text(text[:at] + entry + text[at:], encoding="utf-8", newline="\n")
+
+
+def leftovers(suite: Path, old: str, skip: Path) -> list[str]:
+    """The lines under the apps, the wiki and the installer tests that still name *old*, as "file:line: text". The
+    CHANGELOGs are history and keep it."""
+    lines = []
+    for folder in LOOK_IN:
+        for path in sorted((suite / folder).rglob("*")):
+            if path.suffix not in (".py", ".sh", ".md", ".toml", ".json") or path.name == "CHANGELOG" or path == skip:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            lines += [f"{path.relative_to(suite)}:{number}: {line.strip()[:110]}"
+                      for number, line in enumerate(text.splitlines(), 1) if old in line]
+    return lines
+
+
+def move(name: str, get: Fetch = fetch, dry_run: bool = False, path: Path | None = None,
+         stamp: str | None = None) -> bool:
+    """Moves *name*'s pin and says what it did. True when emulator.py changed (or would, with *dry_run*)."""
+    title, default, key, ask = PINS[name]
+    path = path or default
+    pin = constants(path)
+    found = ask(pin, get)
+    old_text = path.read_text(encoding="utf-8")
+    new_text = rewrite(old_text, found.values, found.day)
+    old = str(pin["VERSION"] if key == "VERSION" else pin[key])
+    if new_text == old_text:
+        print(f"{title}: {found.label} is the newest build, and the pin is on it.")
+        return False
+    changed = [f"{constant} {pin.get(constant)} -> {value}" for constant, value in found.values.items()
+               if pin.get(constant) != value]
+    print(f"{title}: {'would move' if dry_run else 'moved'} to {found.label}.")
+    for line in changed + found.notes:
+        print(f"  {line}")
+    if dry_run:
+        return True
+    path.write_text(new_text, encoding="utf-8", newline="\n")
+    before = old if old[:1].isalpha() or found.label.split()[0] != "build" else f"build {old}"
+    add_entry(path.parent.parent / "CHANGELOG",
+              f"Added. Install puts in {title} {found.label}, where it put in {before}. Not tried on a board yet.",
+              stamp or now())
+    suite = path.parents[3]
+    still = leftovers(suite, old, path) if len(old) >= 4 else []
+    if still:
+        print(f"  Still naming {old}, to look at by hand:")
+        for line in still:
+            print(f"    {line}")
+    return True
+
+
+def sync_upstreams() -> None:
+    """Nexus Dependencies' upstreams.json in line with the apps again, where the suite has it."""
+    if SYNC.is_file():
+        subprocess.run([str(SYNC), "--sync-upstreams"], check=False)
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(argv or [])
+    dry_run = "--dry-run" in argv
+    names = [a for a in argv if a != "--dry-run"]
+    unknown = [n for n in names if n not in PINS]
+    if not names or unknown:
+        print(f"Name the apps to move ({', '.join(PINS)}), with --dry-run to only look."
+              + (f" Unknown: {', '.join(unknown)}." if unknown else ""), file=sys.stderr)
+        return 2
+    code, moved = 0, False
+    for name in names:
+        try:
+            moved = move(name, dry_run=dry_run) or moved
+        except (CheckError, KeyError, ValueError) as error:
+            print(f"{PINS[name][0]} could not be moved: {error}", file=sys.stderr)
+            code = 2
+    if moved and not dry_run:
+        sync_upstreams()
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

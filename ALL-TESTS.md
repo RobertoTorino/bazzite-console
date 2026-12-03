@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3702 test functions (4081 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
+3717 test functions (4096 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -40,7 +40,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 32 | 252 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 50 | 2.3 s |
-| [dev/deps](#devdeps) | 6 | 108 | 2.1 s |
+| [dev/deps](#devdeps) | 6 | 112 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
@@ -51,8 +51,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 252 | 30.2 s |
-| [tools](#tools) | 43 | 254 | 10.2 s |
-| **All** | | **3702** | **153 s** |
+| [tools](#tools) | 44 | 265 | 10.2 s |
+| **All** | | **3717** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -1028,7 +1028,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_catalogue.py` | `test_the_files_are_taken_out_of_the_appimage` |  |  | --appimage-extract with each file's path inside, in a work folder beside the AppImage; the files land beside it and the work folder goes. |
 | `test_catalogue.py` | `test_a_failed_extraction_leaves_nothing_behind` |  |  | A failed extraction leaves nothing behind. |
 | `test_controllers.py` | `test_the_controllers_connected` |  |  | The controllers connected. |
-| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The pin points at the release. |
+| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned version, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_install_takes_pcsx2s_catalogue_out` |  |  | PCSX2's titles and patches come out of the AppImage beside it; without them the install stands all the same. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
@@ -1184,7 +1184,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The pin points at the release. |
+| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned version, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
 | `test_emulator.py` | `test_a_different_file_is_refused` |  |  | A different file is refused. |
@@ -1641,7 +1641,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 |---|---|---|---|---|
 | `test_controllers.py` | `test_the_controllers_connected` |  |  | The controllers connected. |
 | `test_controllers.py` | `test_the_controllers_as_sdl_names_them` |  | 0.2 s | The names come from SDL3 itself, in a process of the app's own Python: one a line, in SDL's order; None when SDL3 is not there (the probe exits 3), when Python fails or when it does not answer in time. |
-| `test_emulator.py` | `test_the_pin_points_at_the_build` |  |  | The pin points at the build. |
+| `test_emulator.py` | `test_the_pin_points_at_the_build` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
 | `test_emulator.py` | `test_rpcs3_updated_itself` |  |  | RPCS3's own update writes another build over the AppImage it runs from, in the same folder. |
@@ -1880,7 +1880,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_crypto.py` | `test_pfs_gen_crypto_key_layout` |  |  | Pfs gen crypto key layout. |
 | `test_crypto.py` | `test_rsa_pkcs1v15_roundtrip` | 2 |  | Rsa pkcs1v15 roundtrip. |
 | `test_crypto.py` | `test_rsa_invalid_padding_returns_none` |  |  | Rsa invalid padding returns none. |
-| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The pin points at the release. |
+| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned nightly, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
 | `test_emulator.py` | `test_the_builds_on_github` |  |  | The version manager's list: the Linux SDL zip of each release and of the pre-release, with GitHub's SHA-256; one is unpacked as the pinned release is. |
@@ -2308,7 +2308,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_emulator.py` | `test_the_pin_points_at_the_build` |  |  | The pin points at the build. |
+| `test_emulator.py` | `test_the_pin_points_at_the_build` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_build_stays_beside_it` |  |  | Install puts the pinned build in use; another build stays, one click away in the version manager. |
 | `test_emulator.py` | `test_the_pinned_build_back_in_use_without_a_download` |  |  | The pinned build back in use without a download. |
@@ -2634,7 +2634,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
-| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The pin points at the release. |
+| `test_emulator.py` | `test_the_pin_points_at_the_release` |  |  | The addresses follow the pinned build, whichever it is: moving the pin changes no test. |
 | `test_emulator.py` | `test_install_and_remove` |  |  | Install and remove. |
 | `test_emulator.py` | `test_an_older_version_stays_beside_it` |  |  | An older version stays beside it. |
 | `test_emulator.py` | `test_a_different_file_is_refused` |  |  | A different file is refused. |
@@ -3043,7 +3043,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-108 tests in 6 files, 2.1 s in a local run.
+112 tests in 6 files, 2.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3124,6 +3124,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_upstreams.py` | `test_a_new_pin_makes_the_catalog_stale` |  |  | A new pin makes the catalog stale. |
 | `test_upstreams.py` | `test_newer_by_version_build_and_date` |  |  | Newer by version build and date. |
 | `test_upstreams.py` | `test_an_emulator_card_compares_the_pin_with_github` |  |  | An emulator card compares the pin with github. |
+| `test_upstreams.py` | `test_a_newer_build_offers_move_pin_and_fix_never_moves_it` |  |  | Move pin (owner, 03-12-2026): the checkout's tools/move_pin.py for that emulator, on a card of its own. |
+| `test_upstreams.py` | `test_move_pin_is_offered_for_the_emulators_the_tool_knows` |  |  | Move pin is offered for the emulators the tool knows. |
+| `test_upstreams.py` | `test_a_card_shows_both_kinds_of_release_where_the_emulator_has_both` |  |  | Owner, 03-12-2026: always both, the latest stable release and the latest build or nightly. |
 | `test_upstreams.py` | `test_the_reminder_names_a_newer_build_once` |  |  | The reminder names a newer build once. |
 | `test_upstreams.py` | `test_a_renamed_app_makes_the_catalog_stale` |  |  | A renamed app makes the catalog stale. |
 | `test_upstreams.py` | `test_sonys_firmware_is_news_once` |  |  | The first look learns the versions; a later one names what changed; the one after says nothing again. |
@@ -3147,6 +3150,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_fix_dialog_runs_the_steps_and_stops_at_a_failure` |  |  | The fix dialog runs the steps and stops at a failure. |
 | `test_window.py` | `test_the_machines_updates_have_a_card_each` |  | 0.1 s | Every update system wide is shown (09-11-2026: the hourly notice named updates the window did not). |
 | `test_window.py` | `test_a_cards_update_asks_for_its_own_step_alone` |  | 0.1 s | A cards update asks for its own step alone. |
+| `test_window.py` | `test_an_emulator_cards_move_pin_asks_for_its_own_step_alone` |  |  | An emulator cards move pin asks for its own step alone. |
 | `test_window.py` | `test_fix_offered_for_the_machines_updates_alone` |  | 0.1 s | --fix from a notification about Homebrew alone: the question comes once both checks are done. |
 | `test_window.py` | `test_an_image_of_a_new_fedora_release_is_by_hand` |  | 0.1 s | A system-wide change has no Update: the card says why, and its i gives the steps. |
 | `test_window.py` | `test_the_firmware_has_a_section_of_its_own` |  |  | The firmware has a section of its own. |
@@ -3843,7 +3847,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-254 tests in 43 files, 10.2 s in a local run.
+265 tests in 44 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -4010,6 +4014,17 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_mkdocs_hooks.py` | `test_only_pictures_a_page_names_are_converted` |  |  | Only pictures a page names are converted. |
 | `test_mkdocs_hooks.py` | `test_every_app_chapter_shows_its_icon` |  |  | An app's chapter starts with the app's icon beside its heading (two chapters once lacked it). |
 | `test_mkdocs_hooks.py` | `test_every_wiki_page_starts_with_an_icon_or_a_symbol` |  |  | Every page of the wiki starts with an app's icon or a symbol (a page-icon) above its heading (owner, 15-11-2026); the Home page starts with its pictures. |
+| `test_move_pin.py` | `test_kytyps5_takes_the_latest_release_with_what_github_publishes` |  |  | Kytyps5 takes the latest release with what github publishes. |
+| `test_move_pin.py` | `test_a_build_that_cannot_be_checked_is_refused` |  |  | A build that cannot be checked is refused. |
+| `test_move_pin.py` | `test_rpcs3_reads_the_build_from_the_latest_binaries_release` |  |  | Rpcs3 reads the build from the latest binaries release. |
+| `test_move_pin.py` | `test_vita3k_reads_the_commit_from_the_notes_and_leaves_semver` |  |  | Vita3k reads the commit from the notes and leaves semver. |
+| `test_move_pin.py` | `test_xenia_takes_the_tag_its_commit_and_the_time` |  |  | Xenia takes the tag its commit and the time. |
+| `test_move_pin.py` | `test_pcsx2_takes_the_highest_version_nightlies_included` |  |  | Pcsx2 takes the highest version nightlies included. |
+| `test_move_pin.py` | `test_ppsspp_and_shadps4` |  |  | Ppsspp and shadps4. |
+| `test_move_pin.py` | `test_rewrite_keeps_the_comments_in_their_column_and_sets_the_day` |  |  | Rewrite keeps the comments in their column and sets the day. |
+| `test_move_pin.py` | `test_every_apps_constants_can_be_rewritten` |  |  | Each emulator.py still has the constants its newest build sets, as plain values, and rewriting them with the values they have changes nothing. |
+| `test_move_pin.py` | `test_move_writes_the_pin_and_the_changelog_and_names_what_is_left` |  |  | Move writes the pin and the changelog and names what is left. |
+| `test_move_pin.py` | `test_main_needs_known_names` |  |  | Main needs known names. |
 | `test_new_app.py` | `test_defaults` |  |  | Defaults. |
 | `test_new_app.py` | `test_writes_the_app_and_lists_it_everywhere` |  | 0.1 s | Writes the app and lists it everywhere. |
 | `test_new_app.py` | `test_names_are_the_owners` |  | 0.1 s | Names are the owners. |

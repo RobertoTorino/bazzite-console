@@ -5,6 +5,7 @@ its SHA-256 first, "current" switched, other versions kept beside it, and nothin
 from __future__ import annotations
 
 import hashlib
+import re
 import urllib.error
 from pathlib import Path
 
@@ -32,12 +33,14 @@ def pinned(monkeypatch):
 
 
 def test_the_pin_points_at_the_build():
+    """The addresses follow the pinned build, whichever it is: moving the pin changes no test."""
     assert emulator.URL == ("https://github.com/RPCS3/rpcs3-binaries-linux/releases/download/"
-                            "build-6ecaa5607ad51159291a82ba78d54fae2fcb8f35/"
-                            "rpcs3-v0.0.43-20664-6ecaa560_linux64.AppImage")
-    assert emulator.VERSION == "0.0.43-20664" and len(emulator.SHA256) == 64
-    assert emulator.RELEASE_PAGE == "https://github.com/RPCS3/rpcs3/releases/tag/v0.0.43"
-    assert emulator.SIZE_MB == 79
+                            f"build-{emulator.COMMIT}/"
+                            f"rpcs3-v{emulator.VERSION}-{emulator.COMMIT[:8]}_linux64.AppImage")
+    assert emulator.VERSION == f"{emulator.LANDMARK}-{emulator.BUILD}" and len(emulator.SHA256) == 64
+    assert re.fullmatch(r"\d+\.\d+\.\d+-\d+", emulator.VERSION) and re.fullmatch(r"[0-9a-f]{40}", emulator.COMMIT)
+    assert emulator.RELEASE_PAGE == f"https://github.com/RPCS3/rpcs3/releases/tag/v{emulator.LANDMARK}"
+    assert emulator.SIZE_MB == round(emulator.SIZE / (1 << 20))
 
 
 def test_install_and_remove(tmp_path, pinned):
@@ -50,7 +53,7 @@ def test_install_and_remove(tmp_path, pinned):
     assert image.read_bytes() == APPIMAGE and image.stat().st_mode & 0o777 == 0o755
     assert image.name == "rpcs3.AppImage"                                        # the same name for every version
     assert (home / "current").is_symlink() and emulator.installed_version(home) == emulator.VERSION
-    assert sorted(p.name for p in home.iterdir()) == ["0.0.43-20664", "current"]   # no download left behind
+    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]   # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == ""
 
@@ -127,11 +130,18 @@ def _releases(tag: str):
     return fetch
 
 
+def _landmark(steps: int) -> str:
+    """The landmark *steps* after the pinned one (before it when negative)."""
+    *front, last = emulator.LANDMARK.split(".")
+    return ".".join([*front, str(int(last) + steps)])
+
+
 def test_a_newer_rpcs3_landmark():
-    newer = emulator.newer_release(_releases("v0.0.44"))
-    assert (newer.version, newer.published) == ("0.0.44", "2026-11-30") and newer.url.endswith("/v0.0.44")
-    assert emulator.newer_release(_releases("v0.0.43")) is None                    # the one the app brings
-    assert emulator.newer_release(_releases("v0.0.42")) is None
+    after = _landmark(1)
+    newer = emulator.newer_release(_releases(f"v{after}"))
+    assert (newer.version, newer.published) == (after, "2026-11-30") and newer.url.endswith(f"/v{after}")
+    assert emulator.newer_release(_releases(f"v{emulator.LANDMARK}")) is None      # the one the app brings
+    assert emulator.newer_release(_releases(f"v{_landmark(-1)}")) is None
 
     def offline(url: str):
         raise urllib.error.URLError("no network")

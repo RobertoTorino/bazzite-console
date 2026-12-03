@@ -243,7 +243,7 @@ from the [portal](../portal.md). The version manager can download it now.
 
 ### The version manager
 
-Click the version pill, such as **2026-11-28**, for a menu of the builds installed. Choose one to put it in use.
+Click the version pill, such as **2026-12-02**, for a menu of the builds installed. Choose one to put it in use.
 **Manage versions…** opens the version manager:
 
 - On the left, the builds installed, with **Use**, **Delete** and **Add**.

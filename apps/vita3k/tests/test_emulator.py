@@ -6,6 +6,7 @@ build on GitHub read from its tag, a number; the builds the version manager offe
 from __future__ import annotations
 
 import hashlib
+import re
 import urllib.error
 from pathlib import Path
 
@@ -33,23 +34,25 @@ def pinned(monkeypatch):
 
 
 def test_the_pin_points_at_the_build():
-    assert emulator.URL == "https://github.com/Vita3K/Vita3K-builds/releases/download/4464/Vita3K-x86_64.AppImage"
-    assert emulator.VERSION == "4464" and len(emulator.SHA256) == 64 and emulator.COMMIT.startswith("586891c5")
-    assert emulator.RELEASE_PAGE == "https://github.com/Vita3K/Vita3K-builds/releases/tag/4464"
-    assert emulator.SIZE_MB == 86
+    """The addresses follow the pinned build, whichever it is: moving the pin changes no test."""
+    build = emulator.VERSION
+    assert emulator.URL == f"https://github.com/Vita3K/Vita3K-builds/releases/download/{build}/Vita3K-x86_64.AppImage"
+    assert build == str(emulator.BUILD) and len(emulator.SHA256) == 64 and re.fullmatch(r"[0-9a-f]{40}", emulator.COMMIT)
+    assert emulator.RELEASE_PAGE == f"https://github.com/Vita3K/Vita3K-builds/releases/tag/{build}"
+    assert emulator.SIZE_MB == round(emulator.SIZE / (1 << 20))
 
 
 def test_install_and_remove(tmp_path, pinned):
     home = tmp_path / "emulator"
     assert emulator.installed_version(home) == ""
     calls = []
-    assert emulator.install(home, _fetch(pinned, calls)) == "Vita3K build 4464 is installed."
+    assert emulator.install(home, _fetch(pinned, calls)) == f"Vita3K build {emulator.VERSION} is installed."
     assert calls == [emulator.URL]
     image = emulator.appimage(home)
     assert image.read_bytes() == APPIMAGE and image.stat().st_mode & 0o777 == 0o755
     assert image.name == "vita3k.AppImage"                                       # the same name for every build
-    assert (home / "current").is_symlink() and emulator.installed_version(home) == "4464"
-    assert sorted(p.name for p in home.iterdir()) == ["4464", "current"]          # no download left behind
+    assert (home / "current").is_symlink() and emulator.installed_version(home) == emulator.VERSION
+    assert sorted(p.name for p in home.iterdir()) == [emulator.VERSION, "current"]   # no download left behind
     emulator.remove(home)
     assert not home.exists() and emulator.installed_version(home) == ""
 
@@ -62,7 +65,8 @@ def test_an_older_build_stays_beside_it(tmp_path, pinned):
     (home / "current").symlink_to("4100")
     assert emulator.installed_version(home) == "4100"
     emulator.install(home, _fetch(pinned))
-    assert emulator.installed_version(home) == "4464" and (home / "4100" / emulator.MEMBER).read_text() == "old"
+    assert emulator.installed_version(home) == emulator.VERSION
+    assert (home / "4100" / emulator.MEMBER).read_text() == "old"
 
 
 def test_the_pinned_build_back_in_use_without_a_download(tmp_path, pinned):
@@ -73,8 +77,8 @@ def test_the_pinned_build_back_in_use_without_a_download(tmp_path, pinned):
     (home / "current").unlink()
     (home / "current").symlink_to("4500")
     calls = []
-    assert emulator.install(home, _fetch(pinned, calls)) == "Vita3K build 4464 is in use."
-    assert calls == [] and emulator.installed_version(home) == "4464"
+    assert emulator.install(home, _fetch(pinned, calls)) == f"Vita3K build {emulator.VERSION} is in use."
+    assert calls == [] and emulator.installed_version(home) == emulator.VERSION
 
 
 def _release(tag: str, digest: str = "sha256:" + "ab" * 32, name: str = "Vita3K-x86_64.AppImage") -> dict:
@@ -107,7 +111,8 @@ def test_another_build_beside_the_pinned_one(tmp_path, pinned):
     newer = b"#!/bin/sh\necho Vita3K 4500, a longer file\n"
     build = emulator.available(lambda url: [_release("4500", "sha256:" + hashlib.sha256(newer).hexdigest())])[0]
     emulator.install_build(home, build, _fetch(newer))
-    assert emulator.installed_version(home) == "4464" and (home / "4500" / emulator.MEMBER).read_bytes() == newer
+    assert emulator.installed_version(home) == emulator.VERSION
+    assert (home / "4500" / emulator.MEMBER).read_bytes() == newer
     builds.use(home, "4500", emulator.MEMBER)
     assert emulator.installed_version(home) == "4500" and not emulator.replaced(home)
     with pytest.raises(builds.BuildError, match="GitHub published"):
@@ -122,7 +127,7 @@ def test_the_appimage_updated_itself(tmp_path, pinned):
     emulator.install(home, _fetch(pinned))
     assert not emulator.replaced(home)
     emulator.appimage(home).write_bytes(APPIMAGE + b"a newer build")
-    assert emulator.replaced(home) and emulator.installed_version(home) == "4464"
+    assert emulator.replaced(home) and emulator.installed_version(home) == emulator.VERSION
     emulator.install(home, _fetch(pinned))
     assert not emulator.replaced(home)
 
@@ -140,7 +145,8 @@ def test_a_failed_install_keeps_the_installed_one(tmp_path, pinned):
     emulator.appimage(home).write_bytes(b"updated itself")                     # so Install downloads it again
     with pytest.raises(emulator.EmulatorError):
         emulator.install(home, _fetch(b"broken"))
-    assert emulator.installed_version(home) == "4464" and emulator.appimage(home).read_bytes() == b"updated itself"
+    assert emulator.installed_version(home) == emulator.VERSION
+    assert emulator.appimage(home).read_bytes() == b"updated itself"
 
 
 def test_download_errors_say_what_happened(tmp_path):
@@ -165,10 +171,11 @@ def _builds(tag: str):
 
 
 def test_a_newer_vita3k_build():
-    newer = emulator.newer_release(_builds("4500"))
-    assert (newer.version, newer.published) == ("4500", "2026-11-30") and newer.url.endswith("/tag/4500")
-    assert emulator.newer_release(_builds("4464")) is None                         # the one the app brings
-    assert emulator.newer_release(_builds("4376")) is None
+    after = str(emulator.BUILD + 1)
+    newer = emulator.newer_release(_builds(after))
+    assert (newer.version, newer.published) == (after, "2026-11-30") and newer.url.endswith(f"/tag/{after}")
+    assert emulator.newer_release(_builds(emulator.VERSION)) is None               # the one the app brings
+    assert emulator.newer_release(_builds(str(emulator.BUILD - 1))) is None
     assert emulator.newer_release(_builds("continuous")) is None                   # not a build number
 
     def offline(url: str):

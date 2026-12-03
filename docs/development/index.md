@@ -21,8 +21,8 @@ core/bazzite_console_core/    the shared Python package the apps bundle at relea
                               below)
 tools/                        release and CI (build_release, stage_app, check_versions, check_manifest, pin_app,
                               tag-release.sh, ci_state, ci_matrix, check-release.sh, ci-local.sh), all_tests, new_app,
-                              sync_icons (the category icons), check_upstream, the screenshot and tour scripts,
-                              mkdocs/ (the wiki's hooks and design panel), tests/ and installer-tests/
+                              sync_icons (the category icons), check_upstream, move_pin, the screenshot and tour
+                              scripts, mkdocs/ (the wiki's hooks and design panel), tests/ and installer-tests/
 dev/<name>/                   the development apps, run from the checkout and never released: dev/dash/ is Nexus
                               Dashboard (the door to the others), dev/nrt/ Nexus Release Tool,
                               dev/itests/ Nexus Installer Tests, dev/sounds/ Nexus Sound Lab,
@@ -460,6 +460,23 @@ gh issue close <number> --comment "PPSSPP pinned at 1.20."     # close one, sayi
 The run fails only when an upstream could not be checked. A moved pin means a new version of the app is due, with
 the new pin tried on the board first. Until then, users can choose the newer build themselves in the manager's
 version manager.
+
+`tools/move_pin.py` moves an emulator manager's pin to the upstream's newest build:
+
+```bash
+python3 tools/move_pin.py --dry-run rpcs3 xenia    # say what would change, write nothing
+python3 tools/move_pin.py kytyps5                  # one or more of: kytyps5, rpcs3, vita3k, xenia, pcsx2, ppsspp,
+                                                   # shadps4
+```
+
+It asks GitHub for the newest build and writes its version, SHA-256, size and day into the app's `emulator.py`.
+It refuses a build that GitHub publishes without a SHA-256.
+It adds the entry to the app's CHANGELOG and brings `upstreams.json` of Nexus Dependencies in line.
+The apps' tests read the pin from `emulator.py`. So they need no change when the pin moves.
+It ends with the lines that still name the old build, such as a comment or a wiki page. Correct those by hand.
+Vita3K's `SEMVER` stays as it is, because only `Vita3K --version` gives it.
+The tool changes the working tree only. Run the app's tests, then try the build on a board before the release.
+In Nexus Dependencies, **Move pin** on an emulator's card runs it for that emulator.
 
 Each emulator manager pins the build that version of the app was tried with. **Install** installs that build and puts
 it back in use. In the manager's version manager (core's `builds`), you can download

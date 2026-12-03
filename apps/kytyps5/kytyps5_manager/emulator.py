@@ -30,13 +30,13 @@ from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch, lates
 
 from . import APP_ID, __version__
 
-VERSION = "2026-11-28-b4520f4"          # KytyPS5-Native names a release after its date and commit
+VERSION = "2026-12-02-9782895"          # KytyPS5-Native names a release after its date and commit
 TAG = f"KytyPS5-Native-{VERSION}"
 ASSET = f"{TAG}-Linux-x86_64.tar.gz"
-SHA256 = "b678615e2aadf55a55e2a62fc919cb6199112b9ad468c402db1a794fc52ac1a0"
+SHA256 = "40f2c6ed88fe7d523815c53c1e630284afe819bbca12a4c9ee057ebc5c03367b"
 SIZE_MB = 41                            # the archive, for the question before downloading
 NAME = TAG                              # the release's name on GitHub
-PUBLISHED = "2026-11-28"
+PUBLISHED = "2026-12-02"
 MEMBER = "kyty_emulator"                # the emulator in a build's folder
 LAUNCHER = "kyty_launcher"              # its own window, beside it
 HELPER_INSTALL = "install-helper.sh"    # installs the GPU helper kyty-lodhw as a system service (root)
@@ -71,7 +71,7 @@ def kyty_data() -> Path:
 
 
 def installed_version(home: Path) -> str:
-    """The installed KytyPS5-Native version ("2026-11-28-b4520f4"), "" when none is."""
+    """The installed KytyPS5-Native version ("2026-12-02-9782895"), "" when none is."""
     return builds.current(home, MEMBER)
 
 

@@ -1,5 +1,5 @@
 {
-  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev/deps/run.sh --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
+  "about": "The firmware and the emulators the suite's apps work with, and where Nexus Dependencies learns of their updates (nexus_deps/upstreams.py). Hand-written: id, name, what, kind, url, targets, label, how, pages, compare, stable, nightly (the app installs nightlies), newest (its Install takes the newest one), other (the emulator's other kind of release, shown beside it: label, pick, repo, show), project (an emulator's GitHub project when its builds are elsewhere), and per app its app, module and constants. Synced from the portal's apps.toml and each app's emulator.py by `dev/deps/run.sh --sync-upstreams` (tests/test_upstreams.py fails while it is stale): name and launcher, and an emulator's repo, pin and version.",
   "github": [
     {
       "id": "kytyps5",
@@ -7,6 +7,10 @@
       "what": "the PlayStation 5 emulator KytyPS5-Native",
       "compare": "published",
       "stable": false,
+      "other": {
+        "label": "Latest nightly on GitHub",
+        "pick": "prerelease"
+      },
       "apps": [
         {
           "app": "kytyps5",
@@ -17,8 +21,8 @@
             "version": "VERSION"
           },
           "repo": "superkeka/KytyPS5-Native",
-          "pin": "2026-11-28",
-          "version": "2026-11-28-b4520f4",
+          "pin": "2026-12-02",
+          "version": "2026-12-02-9782895",
           "name": "PS5 KytyPS5 Manager",
           "launcher": "~/.local/bin/ps5-kytyps5"
         }
@@ -30,6 +34,11 @@
       "what": "the PlayStation 2 emulator",
       "compare": "version",
       "stable": false,
+      "nightly": true,
+      "other": {
+        "label": "Latest stable on GitHub",
+        "pick": "latest"
+      },
       "apps": [
         {
           "app": "pcsx2",
@@ -45,8 +54,7 @@
           "name": "PS5 PCSX2 Manager",
           "launcher": "~/.local/bin/ps5-pcsx2-manager"
         }
-      ],
-      "nightly": true
+      ]
     },
     {
       "id": "ppsspp",
@@ -77,6 +85,12 @@
       "what": "the PlayStation 3 emulator",
       "compare": "version",
       "stable": true,
+      "other": {
+        "label": "Latest build on GitHub",
+        "pick": "latest",
+        "repo": "RPCS3/rpcs3-binaries-linux",
+        "show": "name"
+      },
       "apps": [
         {
           "app": "rpcs3",
@@ -100,6 +114,12 @@
       "what": "the PlayStation 4 emulator",
       "compare": "published",
       "stable": false,
+      "nightly": true,
+      "newest": true,
+      "other": {
+        "label": "Latest stable on GitHub",
+        "pick": "latest"
+      },
       "apps": [
         {
           "app": "shadps4",
@@ -115,9 +135,7 @@
           "name": "PS5 shadPS4 Manager",
           "launcher": "~/.local/bin/ps5-shadps4-manager"
         }
-      ],
-      "nightly": true,
-      "newest": true
+      ]
     },
     {
       "id": "vita3k",

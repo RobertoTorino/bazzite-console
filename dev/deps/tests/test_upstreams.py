@@ -83,7 +83,8 @@ def test_an_emulator_card_compares_the_pin_with_github():
     same = upstreams.check_github(pcsx2, fetch=lambda url: asked.append(url)
                                   or [{"tag_name": "v" + pcsx2["apps"][0]["pin"]}])
     assert same.updates == () and "Latest nightly on GitHub" in same.detail
-    assert asked == ["https://api.github.com/repos/PCSX2/pcsx2/releases?per_page=1"]
+    assert asked == ["https://api.github.com/repos/PCSX2/pcsx2/releases?per_page=1",
+                     "https://api.github.com/repos/PCSX2/pcsx2/releases/latest"]      # its stable release beside it
     later = upstreams.check_github(pcsx2, fetch=lambda url: [{"tag_name": "v2.9.999"}])
     assert [u.latest for u in later.updates] == ["v2.9.999"] and "after a test on a board" in later.note
     shad = _github("shadps4")                   # its Install takes the newest nightly itself
@@ -92,6 +93,72 @@ def test_an_emulator_card_compares_the_pin_with_github():
     assert newer.updates and newer.note.startswith("A newer nightly is out. Install in")
     failed = upstreams.check_github(_github("pcsx2"), fetch=lambda url: (_ for _ in ()).throw(OSError("offline")))
     assert failed.error.startswith("GitHub could not be asked") and failed.group == "emulators"
+
+
+def test_a_newer_build_offers_move_pin_and_fix_never_moves_it(tmp_path):
+    """Move pin (owner, 03-12-2026): the checkout's tools/move_pin.py for that emulator, on a card of its own."""
+    from nexus_deps import CHECKOUT, system
+    xenia = _github("xenia")
+    pin = xenia["apps"][0]["pin"]
+    later = lambda url: {"tag_name": "b85977e", "published_at": "2099-01-01T00:00:00Z"}      # noqa: E731
+    source = upstreams.check_github(xenia, fetch=later)
+    assert source.move.kind == "pin" and "in this checkout" in source.move.title
+    assert source.move.command == ("python3", str(CHECKOUT / "tools" / "move_pin.py"), "xenia")
+    assert source.step is None and system.steps((source,)) == ()                 # Fix and the reminder leave it
+    assert "Move pin" in source.about
+    assert upstreams.check_github(xenia, fetch=later, checkout=tmp_path).move is None        # no such tool there
+    same = upstreams.check_github(xenia, fetch=lambda url: {"tag_name": "x", "published_at": pin})
+    assert same.updates == () and same.move is None                               # nothing newer: nothing to move
+
+
+def test_move_pin_is_offered_for_the_emulators_the_tool_knows():
+    import sys
+    from nexus_deps import CHECKOUT
+    sys.path.insert(0, str(CHECKOUT / "tools"))
+    import move_pin
+    assert set(upstreams.MOVABLE) == set(move_pin.PINS)
+    assert set(upstreams.MOVABLE) <= {item["id"] for item in catalog()["github"]}
+
+
+def test_a_card_shows_both_kinds_of_release_where_the_emulator_has_both():
+    """Owner, 03-12-2026: always both, the latest stable release and the latest build or nightly."""
+    api = "https://api.github.com/repos/"
+
+    def github(answers):
+        return lambda url: answers[url.removeprefix(api)]
+
+    rpcs3 = upstreams.check_github(_github("rpcs3"), fetch=github({
+        "RPCS3/rpcs3/releases/latest": {"tag_name": "v0.0.44", "html_url": "https://github.com/l"},
+        "RPCS3/rpcs3-binaries-linux/releases/latest": {"tag_name": "build-67d3", "name": "0.0.44-20684",
+                                                       "html_url": "https://github.com/b"}}))
+    assert rpcs3.detail.endswith("Latest stable on GitHub: v0.0.44. Latest build on GitHub: 0.0.44-20684.")
+    assert rpcs3.links[1:] == (("The latest release", "https://github.com/l"),
+                               ("The latest build", "https://github.com/b"))
+    pcsx2 = upstreams.check_github(_github("pcsx2"), fetch=github({
+        "PCSX2/pcsx2/releases?per_page=1": [{"tag_name": "v2.9.208"}],
+        "PCSX2/pcsx2/releases/latest": {"tag_name": "v2.8.2", "html_url": "https://github.com/s"}}))
+    assert pcsx2.detail.endswith("Latest nightly on GitHub: v2.9.208. Latest stable on GitHub: v2.8.2.")
+    assert pcsx2.links[-1] == ("The latest stable release", "https://github.com/s")
+    kyty = _github("kytyps5")
+    nightlies = [{"tag_name": "nightly-a", "prerelease": True, "published_at": "2026-12-01T09:41:56Z"},
+                 {"tag_name": "nightly-b", "prerelease": True, "published_at": "2026-12-01T22:00:47Z"},
+                 {"tag_name": "KytyPS5-Native-x", "prerelease": False, "published_at": "2026-12-02T11:02:15Z"}]
+    card = upstreams.check_github(kyty, fetch=github({
+        "superkeka/KytyPS5-Native/releases/latest": {"tag_name": "KytyPS5-Native-x",
+                                                     "published_at": kyty["apps"][0]["pin"]},
+        "superkeka/KytyPS5-Native/releases?per_page=30": nightlies}))
+    assert card.detail.endswith("Latest release on GitHub: KytyPS5-Native-x. Latest nightly on GitHub: nightly-b.")
+    assert card.updates == ()                                   # the other kind never makes a card newer
+
+    def offline_beside(url):
+        if url.endswith("releases/latest"):
+            raise OSError("offline")
+        return [{"tag_name": "v2.9.208"}]
+    half = upstreams.check_github(_github("pcsx2"), fetch=offline_beside)
+    assert not half.error and half.detail.endswith("Latest stable on GitHub: could not be asked.")
+    for one in ("ppsspp", "vita3k", "xenia"):                   # one kind of release only
+        assert "other" not in _github(one)
+    assert upstreams.other_release(_github("xenia"), fetch=lambda url: 1 / 0) == ("", ())
 
 
 def test_the_reminder_names_a_newer_build_once(tmp_path):
