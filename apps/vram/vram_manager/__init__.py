@@ -7,7 +7,7 @@ reboot."""
 
 APP_NAME = "PS5 Memory Manager"
 APP_ID = "ps5-memory-manager"
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 from pathlib import Path
 
