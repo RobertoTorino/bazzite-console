@@ -1,3 +1,8 @@
+Changelog: 03-12-2026 15:34:17
+
+Breaking. Nexus Demo Recorder is dropped (owner, 3 December 2026). dev/demo, its installer test and its packages
+in requirements-dev.txt (obsws-python, dbus-fast) are gone, with its wiki section.
+
 Changelog: 03-12-2026 12:51:46
 
 Fixed. The Gaming category has a new icon in icons/gaming/, a brushed steel controller in place of the silver one.

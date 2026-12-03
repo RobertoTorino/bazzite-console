@@ -24,8 +24,8 @@ tools/                        release and CI (build_release, stage_app, check_ve
                               sync_icons (the category icons), check_upstream, the screenshot and tour scripts,
                               mkdocs/ (the wiki's hooks and design panel), tests/ and installer-tests/
 dev/<name>/                   the development apps, run from the checkout and never released: dev/dash/ is Nexus
-                              Dashboard (the door to the others), dev/nrt/ Nexus Release Tool, dev/demo/ Nexus
-                              Demo Recorder, dev/itests/ Nexus Installer Tests, dev/sounds/ Nexus Sound Lab,
+                              Dashboard (the door to the others), dev/nrt/ Nexus Release Tool,
+                              dev/itests/ Nexus Installer Tests, dev/sounds/ Nexus Sound Lab,
                               dev/deps/ Nexus Dependencies for PS5, dev/text/ Nexus TTS, dev/studio/ Nexus Remix Studio,
                               dev/garbage/ Nexus Garbage Remover, dev/flight/ Nexus Flight Recorder,
                               dev/textcheck/ Nexus Text Check for PS5
@@ -222,7 +222,6 @@ Each one serves one tool or one kind of work. Without it, that tool does not run
 | ffmpeg | the video tours, `tools/record-tour.sh` and `tools/record-app-tour.sh` | comes with Bazzite |
 | Nexus TTS's speech engine | the voice of the Portal Tour, `tools/record-tour.sh` | **Set up the speech engine** in [Nexus TTS](dashboard.md#nexus-tts). It needs uv (`brew install uv`) or a Python from 3.10 to 3.13 |
 | Rust, maturin, nasm and the libva headers | Remote Play's native core, for `cargo test` or `maturin build` on the machine itself | rustup from [rustup.rs](https://rustup.rs), `brew install nasm`, and maturin with pip in the venv |
-| OBS Studio, with its WebSocket server on | Nexus Demo Recorder (`dev/demo/`) | the Flatpak `com.obsproject.Studio` |
 | notify-send | the hourly notifications of Nexus Dependencies and Nexus Garbage Remover | comes with Bazzite |
 | setools (`sesearch`, `seinfo`) | reading the SELinux policy on the board, such as which label a file needs | in a distrobox, see below |
 

@@ -47,7 +47,6 @@ of its own that keeps running when the dashboard closes.
 | Tile | What it opens |
 |---|---|
 | **Nexus Release Tool** | The release front end: a release's versions, CHANGELOG entries, pins and portal bump, and the board checks ([Releases](releases.md)). |
-| **Nexus Demo Recorder** | A portal installation recorded with OBS ([below](#demo-recorder)). |
 | **Nexus Dependencies for PS5** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
 | **Nexus Flight Recorder** | What the board does, one line per second, kept for after a fault ([below](#flight-recorder)). |
 | **Nexus Garbage Remover** | The garbage on this machine, with its size, and Delete for it ([below](#garbage-remover)). |
@@ -132,42 +131,6 @@ of the category, the portal's tiles and the wiki, as `icons/categories.toml` say
 The dialog shows the current icons of the chosen category; **Convert and copy to the apps** runs
 `tools/sync_icons.py`, whose output shows in the dialog; the icons and their copies are changed in the checkout, for
 you to review and commit.
-
-## Demo Recorder
-
-The **Nexus Demo Recorder** (`dev/demo/`) records a demo of a portal installation with OBS: a portal release
-extracted in Downloads (found by itself; **Find in Downloads** looks again, **Choose folder…** takes another), or,
-without one, the suite in this checkout, whose `portal/install.sh` installs the released apps from the checkout's
-source. `dev/demo/run.sh` and `dev/demo/install.sh` start and install it on their own.
-
-Before you record, have:
-
-- **The checkout's venv** with `requirements-dev.txt` installed: it brings the OBS WebSocket client (`obsws-python`)
-  and the desktop portal's client (`dbus-fast`).
-- **OBS Studio 30 or newer**, running, which has WebSocket 5.3 built in: the recorder sets the recordings folder
-  through it. On Bazzite the flatpak `com.obsproject.Studio` (or an `obs` on the PATH). **Open OBS** starts it.
-- **In OBS, a scene with a screen-capture source** (on Wayland: Screen Capture through PipeWire) whose preview
-  shows your desktop.
-- **OBS's WebSocket server on:** Tools, WebSocket Server Settings, **Enable WebSocket server**, with a password.
-  Note the port (4455 unless you changed it) and the password for step 1.
-- **A portal release:** an extracted portal release in Downloads, or the suite in this checkout. **Open the
-  releases page** goes to them.
-- **A clean system for a fresh install:** the portal not installed, and the app you want to show not installed.
-  The recorder checks both and keeps **Start recording and install portal** off until they are gone.
-- **A terminal emulator** (Konsole, GNOME Terminal, Ptyxis, Xfce Terminal, foot, Alacritty, kitty or xterm, or the
-  one `$TERMINAL` names) for the installer and its password prompts, and a desktop whose portal offers global
-  shortcuts (KDE Plasma, as on Bazzite) for the stop shortcut.
-
-1. **OBS setup:** OBS needs a scene with a screen-capture source (on Wayland, Screen Capture through PipeWire) and
-   its WebSocket server enabled (Tools, WebSocket Server Settings); **Setup instructions** has the steps. Enter the
-   port and the password and **Test connection**: the recordings go to `~/Videos/demos`.
-2. **Portal release and app:** the release and the optional app to show; the portal and that app must not be
-   installed yet, since the demo is a fresh install.
-3. **Record:** **Start recording and install portal** starts the OBS recording and the portal's installer in a
-   terminal, for its output and its password prompts; the window hides. Once the installer is done the portal
-   opens: show PS5 Board Test, install the chosen app and open it. The global shortcut the window named
-   (Ctrl+Alt+F12 by default) stops the recording and brings the window back; **Recent recordings…** lists the
-   videos and plays one.
 
 ## Installer tests
 

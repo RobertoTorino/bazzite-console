@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3734 test functions (4113 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3702 test functions (4081 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -40,7 +40,6 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 32 | 252 | 3.5 s |
 | [dev/dash](#devdash) | 6 | 50 | 2.3 s |
-| [dev/demo](#devdemo) | 3 | 32 | 0.4 s |
 | [dev/deps](#devdeps) | 6 | 108 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
@@ -53,7 +52,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 252 | 30.2 s |
 | [tools](#tools) | 43 | 254 | 10.2 s |
-| **All** | | **3734** | **153 s** |
+| **All** | | **3702** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -72,7 +71,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `cores.sh` | Exercise apps/cores/install.sh. |
 | `dash.sh` | Exercise dev/dash/install.sh, Nexus Dashboard for PS5's installer. |
 | `datstation.sh` | Exercise apps/datstation/install.sh. |
-| `demo.sh` | Exercise dev/demo/install.sh, Nexus Demo Recorder's installer. |
 | `deps.sh` | Exercise dev/deps/install.sh, Nexus Dependencies' installer. |
 | `fan.sh` | Exercise apps/fan/install.sh. |
 | `flight.sh` | Exercise dev/flight/install.sh, Nexus Flight Recorder's installer. |
@@ -3042,45 +3040,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tours.py` | `test_stop_ends_the_recording_and_what_it_started` |  |  | Stop ends the recording and what it started. |
 | `test_tours.py` | `test_the_portal_dialog_records_into_videos_with_the_wiki_copy_when_asked` |  |  | The portal dialog records into videos with the wiki copy when asked. |
 | `test_tours.py` | `test_a_checkout_without_the_tour_scripts_gets_the_dialog_greyed_out` |  |  | Without record-tour.sh the dialog says so and records nothing. |
-
-## dev/demo
-
-32 tests in 3 files, 0.4 s in a local run.
-
-| File | Test | Cases | Time | What it checks |
-|---|---|---|---|---|
-| `test_main_window.py` | `test_the_icons_are_nexus_at_512_and_128_px` |  |  | The icons are nexus at 512 and 128 px. |
-| `test_main_window.py` | `test_window_starts_with_steps_and_no_unvalidated_release` |  |  | Window starts with steps and no unvalidated release. |
-| `test_main_window.py` | `test_without_a_release_in_downloads_the_suite_in_the_checkout_is_used` |  |  | The real checkout: its portal/install.sh and portal/apps.toml, the optional apps of it. |
-| `test_main_window.py` | `test_release_selection_prefers_system_overlay` |  |  | Release selection prefers system overlay. |
-| `test_main_window.py` | `test_window_automatically_loads_release_found_in_downloads` |  |  | Window automatically loads release found in downloads. |
-| `test_main_window.py` | `test_choose_a_folder_inside_a_suite_loads_the_suite` |  |  | Choose a folder inside a suite loads the suite. |
-| `test_main_window.py` | `test_test_connection_shows_popup_if_obs_is_not_running` |  |  | Test connection shows popup if obs is not running. |
-| `test_main_window.py` | `test_test_connection_sets_and_reports_recordings_folder` |  |  | Test connection sets and reports recordings folder. |
-| `test_main_window.py` | `test_recent_recordings_uses_the_recordings_folder` |  |  | Recent recordings uses the recordings folder. |
-| `test_main_window.py` | `test_open_recording_starts_inline_player` |  |  | Open recording starts inline player. |
-| `test_main_window.py` | `test_start_hides_window_and_global_shortcut_stops_recording` |  |  | Start hides window and global shortcut stops recording. |
-| `test_main_window.py` | `test_a_second_launch_opens_no_window` |  |  | A double-click on the Desktop icon starts the app twice: the second launch hands over to the first. |
-| `test_shortcut_service.py` | `test_shortcut_service_creates_session_binds_key_and_forwards_activation` |  |  | Shortcut service creates session binds key and forwards activation. |
-| `test_workflow.py` | `test_manifest_lists_optional_apps_and_excludes_required_default` |  |  | Manifest lists optional apps and excludes required default. |
-| `test_workflow.py` | `test_invalid_portal_release_is_rejected` |  |  | Invalid portal release is rejected. |
-| `test_workflow.py` | `test_validate_release_accepts_suite_checkout_and_tool_folder` |  |  | Validate release accepts suite checkout and tool folder. |
-| `test_workflow.py` | `test_find_portal_release_selects_newest_valid_folder` |  |  | Find portal release selects newest valid folder. |
-| `test_workflow.py` | `test_find_portal_release_returns_none_for_missing_downloads` |  |  | Find portal release returns none for missing downloads. |
-| `test_workflow.py` | `test_downloads_dir_respects_xdg_download_dir` |  |  | Downloads dir respects xdg download dir. |
-| `test_workflow.py` | `test_validate_release_and_detect_installed_paths` |  |  | Validate release and detect installed paths. |
-| `test_workflow.py` | `test_launch_installer_uses_terminal_and_returns_exit_marker` |  |  | Launch installer uses terminal and returns exit marker. |
-| `test_workflow.py` | `test_recording_helpers_surface_server_errors` |  |  | Recording helpers surface server errors. |
-| `test_workflow.py` | `test_set_recording_directory_configures_obs_folder` |  |  | Set recording directory configures obs folder. |
-| `test_workflow.py` | `test_set_recording_directory_reports_obs_request_failure` |  |  | Set recording directory reports obs request failure. |
-| `test_workflow.py` | `test_recent_recordings_returns_newest_video_files` |  |  | Recent recordings returns newest video files. |
-| `test_workflow.py` | `test_recent_recordings_surfaces_unreadable_folder` |  |  | Recent recordings surfaces unreadable folder. |
-| `test_workflow.py` | `test_start_recording_trusts_successful_obs_request_without_immediate_status_check` |  |  | Start recording trusts successful obs request without immediate status check. |
-| `test_workflow.py` | `test_start_recording_reports_obs_request_failure` |  |  | Start recording reports obs request failure. |
-| `test_workflow.py` | `test_stop_recording_trusts_successful_obs_request_without_immediate_status_check` |  |  | Stop recording trusts successful obs request without immediate status check. |
-| `test_workflow.py` | `test_stop_recording_reports_obs_request_failure` |  |  | Stop recording reports obs request failure. |
-| `test_workflow.py` | `test_connect_obs_converts_websocket_timeout_to_user_error` |  |  | Connect obs converts websocket timeout to user error. |
-| `test_workflow.py` | `test_connect_obs_reports_when_obs_is_not_running` |  |  | Connect obs reports when obs is not running. |
 
 ## dev/deps
 

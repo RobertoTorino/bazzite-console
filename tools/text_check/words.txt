@@ -118,7 +118,6 @@ HelixSR
 konsole
 ptyxis
 alacritty
-obsws-python
 heatsink
 fakeroot
 vkmark

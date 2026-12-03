@@ -166,7 +166,6 @@ checkout, or give it a menu entry with its `install.sh`.
 
 - **Nexus Release Tool** prepares and starts a release.
 - **Nexus Installer Tests** runs the installer tests one at a time.
-- **Nexus Demo Recorder** records a portal installation.
 - **Nexus Sound Lab** makes short sound effects for the windows.
 - **Nexus TTS** speaks a text aloud.
 - **Nexus Remix Studio** mixes a voice with a synthesized background.
