@@ -49,8 +49,8 @@
             "version": "VERSION"
           },
           "repo": "PCSX2/pcsx2",
-          "pin": "2.9.201",
-          "version": "2.9.201",
+          "pin": "2.9.210",
+          "version": "2.9.210",
           "name": "PS5 PCSX2 Manager",
           "launcher": "~/.local/bin/ps5-pcsx2-manager"
         }
@@ -101,8 +101,8 @@
             "version": "VERSION"
           },
           "repo": "RPCS3/rpcs3",
-          "pin": "0.0.43",
-          "version": "0.0.43-20664",
+          "pin": "0.0.44",
+          "version": "0.0.44-20684",
           "name": "PS5 RPCS3 Manager",
           "launcher": "~/.local/bin/ps5-rpcs3-manager"
         }
@@ -130,8 +130,8 @@
             "version": "VERSION"
           },
           "repo": "shadps4-emu/shadPS4",
-          "pin": "2026-11-28",
-          "version": "2026-11-28-86aad15",
+          "pin": "2026-12-02",
+          "version": "2026-12-02-e771049",
           "name": "PS5 shadPS4 Manager",
           "launcher": "~/.local/bin/ps5-shadps4-manager"
         }
@@ -153,8 +153,8 @@
             "version": "VERSION"
           },
           "repo": "Vita3K/Vita3K-builds",
-          "pin": "4464",
-          "version": "4464",
+          "pin": "4509",
+          "version": "4509",
           "name": "PS5 Vita3K Manager",
           "launcher": "~/.local/bin/ps5-vita3k-manager"
         }
@@ -177,8 +177,8 @@
             "version": "VERSION"
           },
           "repo": "xenia-canary/xenia-canary",
-          "pin": "2026-11-28T15:55:34Z",
-          "version": "078898c",
+          "pin": "2026-12-02T19:28:35Z",
+          "version": "60622f4",
           "name": "PS5 Xenia Manager",
           "launcher": "~/.local/bin/ps5-xenia-manager"
         }

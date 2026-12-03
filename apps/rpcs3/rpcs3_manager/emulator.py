@@ -29,15 +29,15 @@ from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch, lates
 
 from . import APP_ID, __version__
 
-LANDMARK = "0.0.43"                     # the tagged version the build is of
-BUILD = 20664                           # RPCS3's build number, counted over its whole history (28-11-2026; every
+LANDMARK = "0.0.44"                     # the tagged version the build is of
+BUILD = 20684                           # RPCS3's build number, counted over its whole history (28-11-2026; every
 #                                         pin since 24-10-2026 is after 19-10-2026, when RPCS3 began to re-attach
 #                                         a controller that reconnects with a new device path; owner)
 VERSION = f"{LANDMARK}-{BUILD}"         # as RPCS3 names its builds; also the folder it is installed in
-COMMIT = "6ecaa5607ad51159291a82ba78d54fae2fcb8f35"
+COMMIT = "67d376314e61f6505b59cbe63734dacbac8528b4"
 ASSET = f"rpcs3-v{VERSION}-{COMMIT[:8]}_linux64.AppImage"
-SHA256 = "0db97e2f6f9ce98fc24e3bd49415f0b66b5400936ec87f38da59ea829fbae6b3"
-SIZE = 83194108                         # bytes: how the app tells that RPCS3 replaced it with another build
+SHA256 = "272b85c8b8fb1c636db709dfbc6c02c4b07e04920e8f1c5d68f8ec47c5fdebdd"
+SIZE = 83008882                         # bytes: how the app tells that RPCS3 replaced it with another build
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "rpcs3.AppImage"               # the name it is installed under, the same for every version
 REPO = "RPCS3/rpcs3"
@@ -101,7 +101,7 @@ def sha256(path: Path) -> str:
 
 def tested() -> Build:
     """The build this version of the app was tried with."""
-    return Build(VERSION, VERSION, "2026-11-28", builds.RELEASE, URL, ASSET, SHA256, SIZE, RELEASE_PAGE)
+    return Build(VERSION, VERSION, "2026-12-03", builds.RELEASE, URL, ASSET, SHA256, SIZE, RELEASE_PAGE)
 
 
 def install(home: Path, fetch: Download = download, progress: Progress | None = None) -> str:

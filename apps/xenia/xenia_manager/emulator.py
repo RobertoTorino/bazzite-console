@@ -32,13 +32,13 @@ from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-BUILD = "078898c"                       # the build's tag: the commit it was built from
-COMMIT = "078898ce11194f646adcf4478e2ccaf3e4796754"
-PUBLISHED = "2026-11-28T15:55:34Z"      # when GitHub published it: a later release is a newer build
+BUILD = "60622f4"                       # the build's tag: the commit it was built from
+COMMIT = "60622f44f12250c49d55bb719a1321cb48d8438e"
+PUBLISHED = "2026-12-02T19:28:35Z"      # when GitHub published it: a later release is a newer build
 VERSION = BUILD                         # how the app names it; also the folder it is installed in
 ASSET = "xenia_canary_linux.AppImage"   # the same name in every build's release
-SHA256 = "7edf7a80aa250e1cedf31012b9ebeda6346a9bf4f0421270393bf97b4d942b67"
-SIZE = 16570872                         # bytes of the AppImage
+SHA256 = "77cb6d9d84cc3929c8c5ca531851c566c189f7cf35467bc6fc5a2603ce254c12"
+SIZE = 17086968                         # bytes of the AppImage
 SIZE_MB = round(SIZE / (1 << 20))       # for the question before downloading
 MEMBER = "xenia.AppImage"               # the name it is installed under, the same for every build
 CONFIG = "xenia-canary.config.toml"     # Xenia's settings file, in xenia_home()
