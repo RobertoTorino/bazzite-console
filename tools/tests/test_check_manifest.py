@@ -210,6 +210,14 @@ def test_every_app_needs_a_category():
         "[apps.gpu] needs a category: one of sustainable, graphics, system, management, gaming"]   # the tab is gone
 
 
+def test_a_hidden_folder_in_apps_is_no_app(tmp_path, monkeypatch):
+    """A tool's cache beside the apps (.ruff_cache) is not an app the manifest misses."""
+    for folder in ("apps/a", "apps/.ruff_cache"):
+        (tmp_path / folder).mkdir(parents=True)
+    monkeypatch.setattr(cm, "SUITE", tmp_path)
+    assert cm.check_entries([], require_tags=False) == ["apps/a is not in portal/apps.toml"]
+
+
 def test_no_checkout_tables():
     """The portal lists only released apps (owner, 27-10-2026): the tools that run from the checkout are started
     there, not from a Development tab."""

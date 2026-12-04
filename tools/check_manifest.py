@@ -81,7 +81,7 @@ def check_entries(entries, require_tags: bool) -> list[str]:
     errors = []
     apps = {
         p.name for p in (SUITE / "apps").iterdir()
-        if p.is_dir() and not (p / STANDALONE_MARKER).is_file()
+        if p.is_dir() and not p.name.startswith(".") and not (p / STANDALONE_MARKER).is_file()
     }
     listed = {e.key for e in entries}
     errors += [f"apps/{name} is not in {MANIFEST}" for name in sorted(apps - listed)]

@@ -431,8 +431,9 @@ app reads from the board is real, so watch the video before you publish it.
 
 `core/`, `portal/` and every app have a `VERSION` file; it is the single source of the version. Versions that are
 also written in a script or package (`VERSION="…"`, `__version__ = "…"`, pyproject `version`) must match it, which
-CI checks with `tools/check_versions.py`. The development apps in `dev/` have no version: they are never released,
-and their header shows the checkout's last commit and its time.
+CI checks with `tools/check_versions.py`. A hidden folder in `apps/`, such as a tool's `.ruff_cache`, is
+not an app, and `tools/check_manifest.py` skips it too. The development apps in `dev/` have no version: they are
+never released, and their header shows the checkout's last commit and its time.
 
 Each app is released on its own tag (`ps5-board-v0.1.0`, `ps5-fan-v2.0.0`, …); the release workflow builds
 `<tag>.tar.gz` and `SHA256SUMS`. The portal has `ps5-portal-vX.Y.Z` and pins one release of every app in

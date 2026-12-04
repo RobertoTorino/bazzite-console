@@ -45,7 +45,8 @@ def test_the_suite_passes():
 def test_core_the_portal_and_the_apps_not_dev(capsys, tmp_path, monkeypatch):
     """The released folders have a VERSION; the development apps in dev/ have none and are not checked."""
     root = check_versions.ROOT
-    folders = 2 + len([p for p in (root / "apps").iterdir() if p.is_dir()])       # core, the portal, the apps
+    folders = 2 + len([p for p in (root / "apps").iterdir()                       # core, the portal, the apps
+                       if p.is_dir() and not p.name.startswith(".")])
     assert len(check_versions.units()) == folders
     assert not any(unit.parent.name == "dev" for unit in check_versions.units())
     assert check_versions.main([]) == 0
@@ -60,6 +61,7 @@ def test_venvs_caches_and_tests_hold_no_copies(tmp_path, monkeypatch):
         (tmp_path / "apps/a" / skipped).mkdir(parents=True)
         (tmp_path / "apps/a" / skipped / "x.py").write_text('__version__ = "0.0.1"\n')
     (tmp_path / "apps/a/a.py").write_text('__version__ = "1.0.0"\n')
+    (tmp_path / "apps/.ruff_cache").mkdir()                 # a tool's cache beside the apps is no app
     monkeypatch.setattr(check_versions, "ROOT", tmp_path)
     assert check_versions.units(tmp_path) == [tmp_path / "core", tmp_path / "portal", tmp_path / "apps/a"]
     monkeypatch.setattr(check_versions, "units", lambda: [tmp_path / "core", tmp_path / "portal", tmp_path / "apps/a"])

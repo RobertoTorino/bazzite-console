@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3717 test functions (4096 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
+3720 test functions (4099 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
 
 ## Summary
 
@@ -45,14 +45,14 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
 | [dev/marketing](#devmarketing) | 2 | 31 |  |
-| [dev/nrt](#devnrt) | 4 | 136 | 23.1 s |
+| [dev/nrt](#devnrt) | 5 | 138 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [portal](#portal) | 19 | 252 | 30.2 s |
-| [tools](#tools) | 44 | 265 | 10.2 s |
-| **All** | | **3717** | **153 s** |
+| [tools](#tools) | 44 | 266 | 10.2 s |
+| **All** | | **3720** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3267,7 +3267,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-136 tests in 4 files, 23.1 s in a local run.
+138 tests in 5 files, 23.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3341,6 +3341,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_start_follows_by_itself_when_this_window_saw_ci_pass` |  |  | Owner, 20-11-2026: "If CI passes in NRT we autostart". |
 | `test_flow.py` | `test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_commit_waited` |  |  | Start does not follow by itself when the settings say so or another commit waited. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
+| `test_main.py` | `test_an_uncaught_error_is_shown_without_the_user_name` |  |  | An uncaught error is shown without the user name. |
+| `test_main.py` | `test_an_error_while_the_box_shows_opens_no_second_box` |  |  | An error while the box shows opens no second box. |
 | `test_main_window.py` | `test_every_widget_keeps_qts_window_method` |  | 0.4 s | An attribute named window on a widget hides QWidget.window(), which the suite's tooltip calls on the widget it is shown for: hovering the build indicator stopped the app that way. |
 | `test_main_window.py` | `test_without_notify_send_the_tray_icon_notifies` |  | 0.3 s | A desktop without notify-send: the notification comes from the tray icon instead (owner, 28-10-2026). |
 | `test_main_window.py` | `test_tooltip_over_the_build_indicator` |  | 0.4 s | Tooltip over the build indicator. |
@@ -3847,7 +3849,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-265 tests in 44 files, 10.2 s in a local run.
+266 tests in 44 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3889,6 +3891,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_check_manifest.py` | `test_every_board_changing_app_says_what_it_changes` |  |  | An app marked changes_board has a board_change, and its wiki chapter opens with the same text in the box; an app not so marked has none (owner, 03-11-2026). |
 | `test_check_manifest.py` | `test_shipped_manifest_and_wiki_say_what_each_app_changes` |  |  | Shipped manifest and wiki say what each app changes. |
 | `test_check_manifest.py` | `test_every_app_needs_a_category` |  | 0.1 s | Every app needs a category. |
+| `test_check_manifest.py` | `test_a_hidden_folder_in_apps_is_no_app` |  |  | A tool's cache beside the apps (.ruff_cache) is not an app the manifest misses. |
 | `test_check_manifest.py` | `test_no_checkout_tables` |  |  | The portal lists only released apps (owner, 27-10-2026): the tools that run from the checkout are started there, not from a Development tab. |
 | `test_check_manifest.py` | `test_checkout_table_change_needs_a_patch_bump` |  |  | Checkout table change needs a patch bump. |
 | `test_check_release.py` | `test_draft_uses_homebrews_gh` |  |  | Draft uses homebrews gh. |

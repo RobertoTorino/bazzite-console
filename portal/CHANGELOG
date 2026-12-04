@@ -1,3 +1,8 @@
+Changelog: 03-12-2026 22:36:46
+
+Fixed. The portal shows the suite's new icon, a brushed metal console with its controller.
+It is in the header, the intro, the window, the tray, the menu entry, the Desktop icon and the portal's own tile.
+
 Changelog: 03-12-2026 20:23:10
 
 Release 10.4.0. Pins ps5-rpcs3-v2.4.0, ps5-shadps4-v3.3.0, ps5-pcsx2-v3.3.0, ps5-vita3k-v3.3.0, ps5-xenia-v3.3.0.

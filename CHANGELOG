@@ -1,3 +1,13 @@
+Changelog: 04-12-2026 02:43:09
+
+Fixed. tools/check_versions.py and tools/check_manifest.py skip a hidden folder in apps/. A stray apps/.ruff_cache
+made check_versions.py report "apps/.ruff_cache: no VERSION file", which stopped NRT's workflow. check_manifest.py
+reported it as an app missing from portal/apps.toml. The wiki's Development chapter says so.
+
+Changelog: 03-12-2026 22:36:46
+
+Fixed. The wiki's header logo, its home page's footer and its favicon show the suite's new icon.
+
 Changelog: 03-12-2026 18:01:59
 
 Added. tools/move_pin.py moves an emulator manager's pin to its upstream's newest build in one command.
