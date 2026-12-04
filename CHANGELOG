@@ -1,3 +1,8 @@
+Changelog: 04-12-2026 06:40:34
+
+Fixed. PS5-ANALYSIS.md is out of the repository again. It was committed by mistake and failed tools/tests/test_spdx.py.
+The analysis is kept outside every repository.
+
 Changelog: 04-12-2026 02:43:09
 
 Fixed. tools/check_versions.py and tools/check_manifest.py skip a hidden folder in apps/. A stray apps/.ruff_cache
