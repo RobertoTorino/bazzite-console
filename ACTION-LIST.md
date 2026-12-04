@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 # Action list
 
 Every row is open work, in the order to do it. A finished row is removed.

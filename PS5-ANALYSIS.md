@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
 # Analysis: PS5 Linux
 
 Every analysis for bazzite-console, so nothing is scattered. It is outside every repository. Work that is done
