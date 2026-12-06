@@ -112,7 +112,7 @@ def trust_unknown_host(parent: QWidget, error: UnknownHostKeyError) -> bool:
 
 
 class ErrorIndicator(QPushButton):
-    """Red dot shown after an error has been logged; click to open the log."""
+    """Orange dot shown after an error has been logged; click to open the log."""
 
     _error_logged = pyqtSignal()
 
@@ -124,7 +124,7 @@ class ErrorIndicator(QPushButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setToolTip("Errors found check the logs")
         self.setStyleSheet(
-            "QPushButton { background-color: #c62828; border: none;"
+            "QPushButton { background-color: #ef6c00; border: none;"
             " border-radius: 8px; }"
         )
         self.hide()
@@ -255,13 +255,13 @@ class ConnectionFields(QGroupBox):
 
     def _update_password_requirements(self) -> None:
         # The rules are advice (advise_on_password). Beside the form: the rules in the theme's muted text until a password is typed without a key, then what
-        # is missing in red or a check in green. Under the password: the same, but nothing until one is typed.
+        # is missing in orange or a check in green. Under the password: the same, but nothing until one is typed.
         password = self.password.text()
         if password and not self.key_filename.text().strip():
             _is_valid, error_msg = validate_password_requirements(password)
             if error_msg:       # "Password must have: at least 8 characters, at least 1 number": the list alone
                 missing = error_msg.removeprefix("Password must have: ").replace("at least ", "")
-                self._show_rules(f"✗ Missing: {missing}", "#e57373")
+                self._show_rules(f"✗ Missing: {missing}", "#ffb74d")
             else:
                 self._show_rules("✓ The password follows the advice", "#81c784")
             self.password_requirements.show()

@@ -1,25 +1,23 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The card: the template of a small window (owner, 21-11-2026), first used by the quickfixes.
 
-    ┌────────┐  Name  v1.2.3   ● State  (i)                               (↻)
-    │  icon  │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
-    │ 96 px  │  │  box   │ │  box   │ │  pill  │ │  pill  │ │  pill  │
-    └────────┘  └────────┘ └────────┘ └────────┘ └────────┘ └────────┘
+    Name   ● State                                       (↻) (i)
+    ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
+    │  box   │ │  box   │ │  pill  │ │  pill  │ │  pill  │
+    └────────┘ └────────┘ └────────┘ └────────┘ └────────┘
     the page: whatever the card holds, which gives it its height
 
-The title row has the name with the version, the state, the info symbol with what the app does, and the refresh
-symbol at the right end. No pill stands in that row. Under it are the rows of boxes and pills, five on a row at
+The title row has the name, the state, the refresh symbol and at the right end the info symbol with the version and
+what the app does. No pill stands in that row. Under it are the rows of boxes and pills, five on a row at
 most, all as wide as the widest. The card is as wide as a full row, so the fifth place ends at the right border.
 A place takes its hover text when it is filled (MetricBox.set_value(), Pill's tooltip). A card that needs another
 width sets it after set_rows(): an exception, which is the owner's decision."""
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from PyQt6.QtWidgets import QMainWindow, QVBoxLayout, QWidget
 
-from .widgets import AppHeader, InfoButton, MetricBox, RefreshButton, StatusText, same_width
+from .widgets import AppHeader, MetricBox, RefreshButton, StatusText, same_width
 
 
 class CardWindow(QMainWindow):
@@ -29,16 +27,13 @@ class CardWindow(QMainWindow):
     ROW_MAX = 5                         # boxes and pills on one row under the title
     HEIGHT = 420                        # to start with; a card resizes to what it holds
 
-    def __init__(self, logo: str | Path, name: str, version: str = "", info: str = "",
-                 parent: QWidget | None = None) -> None:
+    def __init__(self, name: str, version: str = "", info: str = "", parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(name)
-        self.header = AppHeader(logo, name, version)
+        self.header = AppHeader(name, version, info)
         self.state = StatusText()
         self.header.add_state(self.state)
-        self.info = InfoButton(info)
-        self.info.setVisible(bool(info))
-        self.header.add_state(self.info)
+        self.info = self.header.info                # the version and what the app does, at the right end
         self.refresh_button = RefreshButton()
         self.refresh_button.clicked.connect(lambda: self.refresh())
         self.header.add_action(self.refresh_button)
@@ -49,8 +44,8 @@ class CardWindow(QMainWindow):
         self.resize(self.card_width(MetricBox.MIN_WIDTH), self.HEIGHT)
 
     def set_rows(self, *rows: list[QWidget]) -> None:
-        """The boxes and pills under the title, left to right: the first row beside the icon, each further one under
-        it."""
+        """The boxes and pills under the title, left to right: the first row under the title, each further one
+        under it."""
         for number, widgets in enumerate(rows):
             assert len(widgets) <= self.ROW_MAX, f"{len(widgets)} on one row"
             row = self.header.second_row if number == 0 else self.header.add_row()
@@ -70,8 +65,7 @@ class CardWindow(QMainWindow):
     def card_width(self, place: int) -> int:
         """The card's width with places of *place* pixels."""
         margins, gap = self.page.contentsMargins(), self.header.second_row.spacing()
-        return (margins.left() + margins.right() + AppHeader.LOGO_PX + self.header.spacing()
-                + self.ROW_MAX * place + (self.ROW_MAX - 1) * gap)
+        return (margins.left() + margins.right() + self.ROW_MAX * place + (self.ROW_MAX - 1) * gap)
 
     def refresh(self) -> None:
         raise NotImplementedError

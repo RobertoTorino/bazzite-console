@@ -27,8 +27,8 @@ program the app starts later (Steam, an emulator) does not inherit it. Wayland l
 the touchpad moves a mouse of the app's own, made through the kernel's uinput at the first touch (as the portal's
 pointer.py): without access to /dev/uinput the touchpad does nothing and the rest works.
 
-Self-contained (PyQt6 and the standard library; pygame-ce only when it is there), so an app not on core yet carries
-a copy; tools/tests/test_instance_copies.py keeps the copies equal."""
+Self-contained (PyQt6 and the standard library; pygame-ce only when it is there). Every app takes it from core;
+tools/tests/test_no_core_copies.py fails on a copy."""
 
 from __future__ import annotations
 

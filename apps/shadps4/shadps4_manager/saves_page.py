@@ -19,7 +19,6 @@ from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QFrame, QHBoxLayout
 
 from bazzite_console_core import window_title
 from bazzite_console_core.platform import private
-from bazzite_console_core.theme import surface_style
 from bazzite_console_core.widgets import hint_label
 
 from . import saves, style
@@ -70,7 +69,7 @@ class SavesPage(QWidget):
         self.details.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.side = QFrame()
         self.side.setObjectName("side")
-        self.side.setStyleSheet(surface_style(style.BLUE, "QFrame#side")
+        self.side.setStyleSheet(style.surface_style(style.BLUE, "QFrame#side")
                                 + "#side QLabel { background:transparent; border:none; }")
         side = QVBoxLayout(self.side)
         side.setContentsMargins(9, 12, 12, 12)
@@ -175,7 +174,7 @@ class SavesPage(QWidget):
 
     def _say(self, text: str, ok: bool = True) -> None:
         text = private(text)                            # a path in it: the user's folders as ~
-        self.status.setStyleSheet("" if ok else "font-weight:600;color:#c62828;")
+        self.status.setStyleSheet("" if ok else f"font-weight:600;color:{style.BAD};")
         self.status.setText(text)
         self.status.show()
         (self.log.info if ok else self.log.error)("Memory cards: %s", text)

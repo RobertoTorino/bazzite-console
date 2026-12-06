@@ -439,7 +439,7 @@ class TuningPage(ConfigPage):
         right.addStretch(1)
 
         self.problem = hint_label("")
-        self.problem.setStyleSheet("color:#c62828;")
+        self.problem.setStyleSheet("color:#ef6c00;")
         layout.addWidget(self.problem)
         self._apply_row("the tuning sections")
         layout.addStretch(1)

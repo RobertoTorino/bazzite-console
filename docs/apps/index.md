@@ -80,13 +80,15 @@ of it.
 | ![](../assets/apps/kytyps5.webp){ .app-icon } [PS5 KytyPS5 Manager](kytyps5.md) | PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam. |
 | ![](../assets/apps/quiz.webp){ .app-icon } [PS5 PlayStation Quiz](quiz.md) | Play a PlayStation quiz against the clock, and keep your scores and trophies. |
 
-The tools for working on the suite run from a checkout of the repository. They are not in the portal.
-[Nexus Dashboard for PS5](../development/dashboard.md) opens them all.
+The tools for working on the suite run from a checkout of the repository. They are not portal tiles. The portal's
+Development tab opens [Nexus Dashboard for PS5](../development/dashboard.md), which opens them all.
 
 - Nexus Release Tool
+- Nexus Improvements for PS5
 - Nexus Installer Tests
 - Nexus Sound Lab
 - Nexus TTS
+- Nexus Website for PS5
 - Nexus Remix Studio
 - The video tours and the icons
 

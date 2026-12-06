@@ -23,7 +23,7 @@ from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.theme import BLUE, ORANGE, RED, STATE_COLORS
 from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, accent_button, hint_label
 
-from . import APP_NAME, INFO, LOGO_PATH, __version__
+from . import APP_NAME, INFO, __version__
 from . import guard, privileged
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/fan/"
@@ -53,7 +53,7 @@ class MainWindow(QMainWindow):
         self.clock = clock
         self.settings = FanSettings(INFO, self)
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.badge = StatusText()
         header.add_state(self.badge)
         self.soc_box = MetricBox("SoC", BLUE)                 # the suite's blue edge while nothing is wrong

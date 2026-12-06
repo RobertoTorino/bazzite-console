@@ -21,7 +21,7 @@ An app that opens what it is given on the command line (a file from the menu ent
 already_running(APP_ID, args) sends them after the show request, and serve(APP_ID, window, on_args) hands them to
 on_args in the running instance. Without arguments the request is the plain show request it always was, and an
 instance that has no on_args only shows its window.
-The apps that are not on bazzite_console_core yet carry a copy of this file; tools/tests checks that the copies match."""
+Every app takes it from core; tools/tests/test_no_core_copies.py fails on a copy."""
 
 from __future__ import annotations
 

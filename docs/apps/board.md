@@ -74,7 +74,7 @@ read it before you post it. Security problems: see [Security](../SECURITY.md).
 
 * **Run all tests** runs the passive diagnostics, plus the stress test when *Include stress test (41) in run* is
   checked. Or open a category on the left and run one test, or all tests of that category.
-* A test button turns **yellow** while it runs, then **green** (passed), **orange** (warning), **red** (failure)
+* A test button turns **yellow** while it runs, then **green** (passed), **orange** (warning or failure)
   or **blue** (information only).
 * The output appears in the terminal of the page, fix suggestions in the **Hints** panel next to it.
 * The boxes at the top count the latest result of every test and give a **health score**. Click *Warnings*,
@@ -116,7 +116,7 @@ The test buttons show that result too; their tooltip has its date. Behind *Warni
 test name to open its page, or *Show in log* to open the run log at that test.
 
 * **Health score:** passed and info tests count 100%, warnings 50% and failures 0%, averaged over the tests that
-  ran. Green from 90%, orange from 70%, red below.
+  ran. Green from 90%, orange below.
 * **CPU score** (purple) and **GPU score** (blue): the last performance benchmark (test 42), where 100 is the
   baseline you saved on this PS5. Hover for details.
 
@@ -198,7 +198,7 @@ On the **History** page, **From** / **to** pick the dates and **All dates** show
 * **One run selected:** its results per category, its measurements and the files it wrote. **Show logs** opens
   its log and full report; click a test name to open its page.
 * **Two runs selected** (Ctrl-click or Shift-click): side by side, the older run on the left, with the tests
-  whose result changed and every measurement with the difference. Green is better, red is worse; differences
+  whose result changed and every measurement with the difference. Green is better, orange is worse; differences
   under 2% count as the same (measurement noise). Uncheck *Only differences* to see every test.
 
 Typical use: run everything and the benchmark, change something (a kernel update, the CPU boost, the cooling),
@@ -208,7 +208,7 @@ run them again, and compare the two runs.
 
 Before every run the app checks that the test files are exactly the ones that came with this version and that
 only an administrator can change them (see *Why `/opt`?* above). If not, no tests run, since they would run with
-administrator rights, and a red bar at the top says so: reinstall the app.
+administrator rights, and an orange bar at the top says so: reinstall the app.
 
 ### Graphs
 

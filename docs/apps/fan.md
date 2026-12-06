@@ -27,8 +27,7 @@ CPU boost off, and a clean shutdown.
 ## Using it
 
 The top row has four boxes: the **SoC** temperature, the **CPU (Tctl)** temperature, the **Fan** with its duty and
-mode, and the state of the **Thermal guard**. A temperature box turns orange at the warning limit and red at the
-cooling limit. The status next to the title says the same as the guard's box: **Guard off**, **Guard on**, **Hot**,
+mode, and the state of the **Thermal guard**. A temperature box turns orange from the warning limit. The status next to the title says the same as the guard's box: **Guard off**, **Guard on**, **Hot**,
 **Cooling**, **Shutting down** or **Guard not running**.
 
 Under **Thermal guard** you set the limits and turn the guard on or off.

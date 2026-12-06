@@ -25,7 +25,7 @@ MUTED = theme.muted()
 LINK = "#4DA3EF" if theme.THEME.dark else PS_LIGHT_BLUE      # the light blue reads on a dark window only
 SHEEN = f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {theme.THEME.button}, stop:1 {theme.THEME.button_low})"
 GREEN = "#2E7D32"
-RED = "#C62828"
+RED = "#EF6C00"                         # our orange: no red (owner, 05-12-2026)
 GOLD = "#FFD700"
 SILVER = "#C0C0C0"
 BRONZE = "#CD7F32"
@@ -94,7 +94,7 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
 QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 2px; }}
 QScrollBar::handle:horizontal {{ background: {CARD_LINE}; border-radius: 5px; min-width: 30px; }}
 QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{ width: 0; }}
-QMenu {{ background: {CARD}; border: 1px solid {CARD_LINE}; border-radius: 8px; padding: 4px; }}
+QMenu {{ background: {theme.THEME.window}; border: 1px solid {CARD_LINE}; border-radius: 8px; padding: 4px; }}
 QMenu::item {{ padding: 6px 18px; border-radius: 6px; }}
 QMenu::item:selected {{ background: {PS_LIGHT_BLUE}; color: white; }}
 QMenu::separator {{ height: 1px; background: {CARD_LINE}; margin: 4px 8px; }}

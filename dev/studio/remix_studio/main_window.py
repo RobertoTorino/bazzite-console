@@ -33,7 +33,7 @@ from bazzite_console_core import SUITE_MANUAL_URL
 from bazzite_console_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
 from bazzite_console_core.widgets import ActionPill, InfoButton, StatusText, hint_label, same_width
 
-from . import APP_ID, APP_NAME, CHECKOUT, LOGO_PATH, audio, mix as mixer, pad as synth
+from . import APP_ID, APP_NAME, CHECKOUT, audio, mix as mixer, pad as synth
 from .audio import FORMATS, OPEN_FILTER, AudioError
 from .mix import Mix, Result
 from .pad import RATE, Pad
@@ -137,7 +137,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         self.state = StatusText()
         header.add_state(self.state)
         header.add_action(InfoButton(ABOUT, "What this app does"))

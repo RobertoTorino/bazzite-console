@@ -13,7 +13,7 @@ from nexus_deps.dependencies import (
     ToolStatus, Vulnerability, load_apps, refused_fix,
     load_catalog, load_tools,
 )
-from nexus_deps.fixes import Plan, Step, dnf_step, notify, plan, problems, reminder_text, requirement
+from nexus_deps.fixes import Plan, Step, cap_step, dnf_step, notify, plan, problems, reminder_text, requirement
 from nexus_deps.main_window import package_advice
 from nexus_deps.system import Source, Update
 
@@ -69,7 +69,8 @@ def test_missing_and_outdated_packages_go_into_their_own_venv():
     assert [step.kind for step in steps] == ["pip", "pip"]
     assert steps[0].command[:6] == (f"{VENV}/bin/python", "-m", "pip", "install", "--disable-pip-version-check",
                                     "--upgrade")
-    assert steps[0].command[6:] == ("PyQt6>=6.11,<7",)                  # the apps' one specifier, once
+    wanted = {s.specifier for s in pyqt.sources if s.owner in ("portal", "board")}       # the catalog's, not a copy
+    assert len(wanted) == 1 and steps[0].command[6:] == ("PyQt6" + wanted.pop(),)   # the apps' one specifier, once
     assert steps[1].command[6:] == (requirement(statuses[1], statuses[1].environments[0]),)
     assert steps[1].command[6].startswith("paramiko") and steps[1].command[6].endswith(",>=5.0.1")
     assert not any(step.restart for step in steps)
@@ -173,6 +174,7 @@ def test_remind_opens_the_app_on_a_click(monkeypatch):
     monkeypatch.setattr(entry, "read_state", lambda: waiting)
     monkeypatch.setattr(entry, "read_sources", lambda: ())
     monkeypatch.setattr(entry, "read_upstreams", lambda section: ())         # Sony is not asked from a test
+    monkeypatch.setattr(entry, "read_pins", lambda section: ())              # nor GitHub
     monkeypatch.setattr(entry, "notify", lambda title, text, icon, actions: "open")
     monkeypatch.setattr(entry, "checkout_stamp", lambda checkout: "")  # git is not started
     monkeypatch.setattr(entry.subprocess, "Popen", lambda argv, **kw: started.append(argv))
@@ -223,3 +225,17 @@ def test_chosen_keeps_the_checked_packages_and_a_kernel_restarts():
     whole = Plan((pip, step))
     assert whole.chosen({1: ("fio",)}).steps == (pip, step.choose(("fio",)))
     assert whole.chosen({}).steps == (pip,)                          # none checked: the dnf step goes
+
+
+def test_move_cap_runs_the_checkouts_tool_for_a_package_above_a_cap(tmp_path):
+    """Move cap (owner, 04-12-2026): the checkout's tools/move_requirement.py, when a cap leaves the release out."""
+    crypto = Dependency("cryptography", (DependencySource("clb", ">=44,<51"), DependencySource("remoteplay", ">=42,<52")))
+    tool = tmp_path / "tools" / "move_requirement.py"
+    above = DependencyStatus(crypto, (), "51.0.1")
+    assert cap_step(above, checkout=tmp_path) is None                         # a checkout without the tool
+    tool.parent.mkdir()
+    tool.write_text("", encoding="utf-8")
+    step = cap_step(above, {"clb": "PS5 XB Remote Play"}.get, checkout=tmp_path)
+    assert step == Step("cap", "The cap of PS5 XB Remote Play on cryptography, to take 51.0.1, in this checkout",
+                        ("python3", str(tool), "cryptography"))
+    assert cap_step(DependencyStatus(crypto, (), "50.0.2"), checkout=tmp_path) is None

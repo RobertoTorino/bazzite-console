@@ -12,11 +12,11 @@ The portal opens with a short animated intro, about three seconds, with its own 
 name, **BAZZITE CONSOLE SUITE**, before the view appears. Press any key, click, or press any button on the controller
 to skip it. When the intro has played to its end, a short welcome sound follows. A skipped intro gets none.
 
-**The header**: the suite's icon, as high as the name and the line under it (click it to watch the [Portal Tour](portal-tour.md) over the whole screen: **A** or Space pauses it, **B** or Esc closes it, and without a connection it opens in the browser), its name with the stage, two white boxes and the red notice of updates beside it, and a line that says in a few words what the open category is
-for, with **☰ Settings** at the top right and, in the corner beside it, **✕ Exit**, which closes the portal.
+**The header**: the suite's name at the left edge with the stage, two white boxes and the orange notice of updates
+beside it, and a line that says in a few words what the open category is for, with **☰ Settings** at the top right and, in the corner beside it, **✕ Exit**, which closes the portal.
 Between them is **– Minimize**. It hides the portal in the system tray.
 Left of **☰ Settings** is a battery for each connected device with one, such as a controller, a mouse, a keyboard
-or a headset. The level is under it, and the fill turns red at 20 % or less. A yellow bolt means the device is
+or a headset. The level is under it, and the fill turns orange at 20 % or less. A yellow bolt means the device is
 charging. Hover a battery to see the device's name. Without such a device, no battery shows.
 
 Under them is the status, one line. It starts with the weather, when you have chosen a place on the Settings page.
@@ -24,8 +24,8 @@ The weather reads as **Amsterdam 8°C Partly cloudy**, after its symbol. Then co
 temperature, as in **CPU 12% 54°C | GPU 3% 61°C**. The date and the time are last, as in **Thursday 11/5/26 |
 07:44 PM CEST**.
 
-Under the status is a row of eighteen big symbols. It starts with **Wiki** and **Website** and ends with
-**Changelog**. These three are described below. Four act on the apps: **Refresh** (two
+Under the status is a row of nineteen big symbols. It starts with **Wiki**, **Portal Tour** and **Website** and
+ends with **Changelog**. These four are described below. Four act on the apps: **Refresh** (two
 circling arrows: look again at which apps are installed), **Sys info** (a chip), **Install all apps** (a grid of
 apps with an arrow down) and **Install all updates** (a circular arrow around an arrow down). Eleven are shortcuts
 to what is outside the suite: **Files** (a folder), **Steam**, **Discord** (a face with two eyes), **YouTube** (a screen with a play triangle),
@@ -36,19 +36,22 @@ has nothing to do is grayed out. On a screen 1280 pixels wide the symbols are dr
 fit otherwise. A thin white line runs under the row. The line at the bottom says what the keys and the controller's buttons
 do.
 
-**Beside the name.** The orange **Beta** says the suite is in active development. Then come two white boxes, as
-high as the **Beta** box:
+**Beside the name.** The orange **In active development** says the suite's stage. Then come two white boxes, as
+high as the orange box:
 
 - **i**: the portal's version with the date and time of its release, the core's version, and where the apps
   install from
 - The number of installed apps, for example **12/19 installed**
 
-After the boxes is the red notice of updates. It shows only when an app has an update or needs a reinstall.
+After the boxes is the orange notice of updates. It shows only when an app has an update or needs a reinstall.
 
-**In the row of symbols**, three open something to read:
+**In the row of symbols**, four open something to read or watch:
 
 - **Wiki**, a book, is the first symbol. It opens this wiki in the browser.
-- **Website**, a globe, is the second symbol. It opens the suite's website in the browser.
+- **Portal Tour**, a play symbol in a circle, is the second symbol. It plays the [Portal Tour](portal-tour.md) over
+  the whole screen. **A** or Space pauses the tour, and **B** or Esc closes it. Without a connection, the tour opens
+  in the browser.
+- **Website**, a globe, is the third symbol. It opens the suite's website in the browser.
 - **Changelog**, an orange clock, is the last symbol. It opens the changelog window.
 
 The changelog window lists what changed in the portal and in each installed app. It shows the entries that start
@@ -56,25 +59,26 @@ with Added, Fixed or Breaking. The portal comes first, then the apps, the one wi
 shows its changes when the portal installed it from a release.
 
 **Board Test** and **Quickfix** are always installed with the portal; every other app is optional. Below the header is a strip
-with a name for each [category](apps/categories.md): Sustainable, Graphics, System, Management and Gaming. The open category's name has a white frame with 4 rounded corners. Each app is a large tile under its category, left to right in the order of `apps.toml`
+with a name for each [category](apps/categories.md): Sustainable, Graphics, System, Management and Gaming. The
+Development tab comes last. The open category's name has a white frame with 4 rounded corners. Each app is a large tile under its category, left to right in the order of `apps.toml`
 and as many to a row as the screen fits; Board Test is always the first tile on Sustainable. The tile with the
-focus is framed in silver; move it with the arrow keys, the d-pad or the stick, or point at a tile with the
+focus is framed in silver; move it with the arrow keys, the d-pad or the joystick, or point at a tile with the
 mouse:
 
 - **The icon**, its category's, drawn from a 512 px picture so it stays sharp on a 4K screen. It is gray while
   the app is not installed. Hover over the tile to see what the app does, its state and the release this portal
   pins.
-- **The name** of the app.
-- **Press the tile** (click it, Enter, or A on the controller) to open the app. Pressing a tile that is not installed offers to install it. An app that is open
+- **The name** of the app, without the suite's "PS5" prefix.
+- **Press the tile** (click it, Enter, or A on the controller) to open the app. An app with two windows asks which one. Pressing a tile that is not installed offers to install it. An app that is open
   already, also one behind the portal or minimized, comes to the front instead, without the board warning again;
   that needs KDE's desktop (KWin), which Bazzite's desktop is.
 - **Update** installs the tile's update or reinstall at once. Press Y on the controller, or U on the keyboard. An
   app that changes the board asks first. While a newer portal is out, Y updates the portal instead, as
   **Updates** below describes.
-- **The tile's menu** holds every action. Right-click the tile, or press the Menu key or M. On the controller, press
+- **The tile's menu** holds every action. It is black, as the window is. Right-click the tile, or press the Menu key or M. On the controller, press
   the left button of the four. That is X on an XBOX controller and Square on a PlayStation one. The menu has
-  **Open**, or the app's two windows. It has **Install**, an arrow into a tray. That entry reads **Update**, in red, when an update is
-  waiting. It reads **Reinstall** for an installed app, in red with a circular arrow when its version is unknown.
+  **Open**, or the app's two windows. It has **Install**, an arrow into a tray. That entry reads **Update**, in orange, when an update is
+  waiting. It reads **Reinstall** for an installed app, in orange with a circular arrow when its version is unknown.
   Then comes **Uninstall**, a bin. Last comes **Shortcut to Desktop**, which puts this one app's icon on the
   Desktop. What you cannot do now is grayed out, such as a shortcut that is on the Desktop already. Board Test and
   the quickfixes have no Uninstall. The portal's own uninstall removes them.
@@ -82,15 +86,15 @@ mouse:
   tile of its own on System (Quickfix, MangoHud Config, Game Memory Map, ...). Pressing one opens that
   quickfix's window; a quickfix that changes the board says so under its name and asks first. Its menu's Reinstall
   reinstalls the whole app, as every quickfix's tile shows the app's state.
-- **A red dot** in the icon and **Update** under the name: an update is available.
-- **A red circular arrow** in the icon and **Reinstall needed** under the name: reinstall the app. It is
+- **An orange dot** in the icon and **Update** under the name: an update is available.
+- **An orange circular arrow** in the icon and **Reinstall needed** under the name: reinstall the app. It is
   installed, but not by this portal (by hand, or under an earlier name of the app), so the portal does not know its
   version. Reinstall in its menu installs the version this portal pins. An app installed from a checkout of the
   repository without its version recorded shows it too.
 - **changes the board**, in orange under the name, for apps that change how the board's system runs. Hover
   over the tile: the popup says what the app touches, what stays after a reboot or a power off and how the change
   is undone, the same text that opens the app's chapter of this wiki.
-- **App not available**, in red under the name: the release of this app was withdrawn because of a problem
+- **App not available**, in orange under the name: the release of this app was withdrawn because of a problem
   (privacy, security or another reason; hover over the tile to read which). It cannot be installed or opened. When
   it is installed, the portal says so at start and removes it with the app's own uninstaller in a terminal. If that
   fails, Uninstall stays in its menu, to try again.
@@ -101,15 +105,21 @@ mouse:
 lists the apps by category. Click a name in the strip, press LB or RB on the controller, or Page Up and Page Down
 on the keyboard, to change the category. The portal always opens on the first one, Sustainable.
 
+**The Development tab** is the last one in the strip. Its line under the title reads **Dashboard for development
+only.** It holds one tile, **Development Board**, with the Nexus icon. The tile is not an app. It has no menu, no
+Update and no state. Press it to open [Nexus Dashboard for PS5](development/dashboard.md). The portal starts the
+dashboard's launcher, `~/.local/bin/nexus-dashboard-ps5`. The dashboard's `install.sh` writes that launcher. Without
+it, the icon is gray. Then a press says to run `dev/dash/install.sh` in a checkout of the suite.
+
 | Keyboard | Controller | Mouse | Does |
 |---|---|---|---|
-| Arrow keys | D-pad or left stick | Point | Move the focus between the tiles, the symbols and the notice |
+| Arrow keys | D-pad or left joystick | Point | Move the focus between the tiles, the symbols and the notice |
 | Enter | A | Click | Open the app, press a symbol, open the notice |
 | U | Y | | Update: the portal while a newer one is out, else the tile's app (update or reinstall) |
 | Menu key, M | X (Square on a PlayStation controller) | Right click | The tile's menu: Open, Install, Update, Reinstall, Uninstall, Shortcut to Desktop |
 | Page Up, Page Down (or Q, E) | LB, RB | Click a name | The category before and after |
 | S | ☰ (Start) | Click ☰ | The Settings page, and back from it |
-| K | R3 (the right stick pressed) | | Bazzite's on-screen keyboard (Plasma Keyboard), and away again; R3 works in a question or the file dialog too |
+| K | R3 (the right joystick pressed) | | Bazzite's on-screen keyboard (Plasma Keyboard), and away again; R3 works in a question or the file dialog too |
 | Escape | B | Click ✕ | Close a menu or a question; on the Settings page, go back to the apps; else exit the portal |
 
 **The TV remote.** Your TV's remote moves the focus in the portal too, over HDMI, with no setup. Its arrows
@@ -119,9 +129,9 @@ work as the arrow keys do.
 question or Settings page open. The portal closes at once, without a question. Only while a download or an install
 runs it asks *Do you really want to exit the Portal?* first, and says what exiting does to it: the download stops,
 or the installer finishes in its terminal window without the portal recording it. **No** has the focus there: move
-to **Yes** with the arrow keys, the d-pad or the stick, and press Enter or A; B or Escape answers No.
+to **Yes** with the arrow keys, the d-pad or the joystick, and press Enter or A; B or Escape answers No.
 
-**Questions.** In a question (Yes and No, Install and Cancel) the arrow keys, the d-pad and the stick move between
+**Questions.** In a question (Yes and No, Install and Cancel) the arrow keys, the d-pad and the joystick move between
 the buttons, and Enter or A presses the one with the focus.
 
 **The on-screen keyboard.** R3 shows Plasma Keyboard, the desktop's virtual keyboard, so you can type with the
@@ -160,11 +170,16 @@ nothing in the portal. There are two ways to get every button:
   table). The back buttons can take any of these keys too. The layout is Steam's and applies to every program
   outside a game.
 
-The tools for working on the suite are not in the portal. They are in `dev/` of the repository, run from a
-checkout and have no release. [Nexus Dashboard for PS5](development/dashboard.md) opens them all. Start it from the
-checkout, or give it a menu entry with its `install.sh`.
+The tools for working on the suite are not portal tiles, and the portal never installs them. They are in `dev/` of
+the repository, run from a checkout and have no release. [Nexus Dashboard for PS5](development/dashboard.md) opens
+them all. Start it from the checkout, or give it a menu entry with its `install.sh`. After that install, the
+Development tab's tile opens it too.
 
 - **Nexus Release Tool** prepares and starts a release.
+- **Nexus Dependencies for PS5** shows the suite's packages and tools on this machine.
+- **Nexus Garbage Remover** finds crash dumps, the Trash and caches.
+- **Nexus Improvements for PS5** fills in the improvements table.
+- **Nexus Website for PS5** writes an article that presents the portal and its apps.
 - **Nexus Installer Tests** runs the installer tests one at a time.
 - **Nexus Sound Lab** makes short sound effects for the windows.
 - **Nexus TTS** speaks a text aloud.
@@ -182,13 +197,13 @@ checkout, or give it a menu entry with its `install.sh`.
   exactly those tarballs from the suite's GitHub releases and checks each against the SHA-256 pinned there, or
   against the release's `SHA256SUMS` until one is pinned. Then it unpacks the tarball without ever writing
   outside its folder.
-- **Updates:** a red dot marks every app whose installed version differs from the one this portal pins; Update in
+- **Updates:** an orange dot marks every app whose installed version differs from the one this portal pins; Update in
   its menu installs the pinned version. An app installed from a checkout of the repository counts as well:
   the portal records the checkout's version of it and compares that with the one it pins. A portal that runs from a
-  checkout shows what it installed from there as installed, whatever it pins. The red notice beside the name
+  checkout shows what it installed from there as installed, whatever it pins. The orange notice beside the name
   counts them and the apps that need a reinstall, for example **● 2 updates, 1 reinstall**. Press it to list
   each one with its category and versions, and choose one to go to its tile. A category with such an app shows
-  their number in red after its name, so none goes unseen on a category that is not open. Press Y on a tile with
+  their number in orange after its name, so none goes unseen on a category that is not open. Press Y on a tile with
   an update to install it. You can also choose **Update** in its menu.
 - **Portal updates:** newer app versions come with a newer portal release. At start the portal looks for one on
   GitHub; when there is one, an orange **PORTAL UPDATE AVAILABLE** shows under the name on the intro, and an
@@ -198,17 +213,23 @@ checkout, or give it a menu entry with its `install.sh`.
   downloads the release, checks it against the release's `SHA256SUMS`, and runs its `install.sh` in a terminal,
   as your own user. The banner says **DOWNLOADING THE UPDATE…** and then
   **INSTALLING THE UPDATE…**. When the installer has ended well, the portal starts again as the new version, and
-  the installed apps it updates show the red dot. When it fails, the terminal stays open with what happened, and
+  the installed apps it updates show the orange dot. When it fails, the terminal stays open with what happened, and
   Y tries again. While an app installs, the portal update waits for it. A release built again under the portal's
   own version is offered too (the tooltip says **a new build of this version**): the installer keeps the checksum
   of the tarball it installed from (`build.sha256` beside the program, when the tarball is next to the unpacked
   folder, as the install steps and the portal's own update leave it), and the portal compares it with the newest
   release's. A portal installed from a checkout is not offered the release of its own version (it would replace
   the checkout's portal); a newer version still is. The unpacked release is kept in `~/.local/share/bazzite-console-suite/state/portal-update/` until the next one; its tarball and `SHA256SUMS` are removed once it is installed.
+- **Outside the suite:** a tile says in orange under the name when a program outside the suite has a newer
+  release, for example **HelixSR 1.9.3 is out**. Each is a program that an installed app installs in its newest
+  version, so the app can install it now. This covers HelixSR, in the PS5 Upscaler Manager. The portal shows
+  what the app found the last time it looked, so open the app now and then. When you come back to the portal, the
+  tile follows. The tile leaves out the programs an app pins. These are shadPS4, KytyPS5, PPSSPP, RPCS3, Vita3K,
+  PCSX2's stable release and Xenia. A newer one of those comes with a new version of the app, as an update above.
 - **Restart: portal x.y.z is installed:** a portal window that is open while you install a newer portal by hand
   (its `install.sh` in a terminal) keeps running the old one, with its old app versions, and starting the portal again only brings that window to the
-  front. When you come back to the window, it sees the newer portal and shows this red button: click it to restart
-  into the new portal, which then shows the red dot on the apps it updates. While an app installs or uninstalls,
+  front. When you come back to the window, it sees the newer portal and shows this orange button: click it to restart
+  into the new portal, which then shows the orange dot on the apps it updates. While an app installs or uninstalls,
   the button waits for it to end.
 - **Installed apps**, in the white box beside the **i**: how many of the portal's apps are installed, for example
   **12/19 installed**. An app that is not available anymore is not counted.
@@ -223,7 +244,7 @@ checkout, or give it a menu entry with its `install.sh`.
 
     Nothing is read while the portal is minimized. The load is the share of the last two seconds. What the
     system does not report is left out of the line.
-- **Install all updates**, a symbol at the top, enabled when the notice names any app; a red badge on it says how
+- **Install all updates**, a symbol at the top, enabled when the notice names any app; an orange badge on it says how
   many, and its tooltip what it does.
   Click it to install them all, updates and reinstalls, one after the other. The portal asks once, with the list, and warns when one of them changes
   the system. Each app's installer runs in its own terminal, as a single install does. When one asks for your
@@ -235,7 +256,7 @@ checkout, or give it a menu entry with its `install.sh`.
   (its tooltip says how many). Click it to install them, one after the other, the same way as **Install all updates**: one question with the
   list and the board warning, each installer in its own terminal, its badge showing which one of how many. It is
   disabled once every app of the category is installed. A portal installed for the first time fills a category with
-  one click.
+  one click. On the Development tab it is always disabled, since that tab holds no apps.
 - **Files**, a symbol at the top: opens the desktop's file manager (Dolphin on Bazzite's KDE Plasma) on your home
   folder.
 - **Steam**, a symbol at the top: opens Steam, or brings its window to the front when it runs already.
@@ -265,9 +286,9 @@ checkout, or give it a menu entry with its `install.sh`.
   comes back. On a desktop without a system tray, the portal goes to the taskbar instead.
 - **☰ Settings**, the symbol at the top right, or the ☰ button on the controller (Start, Options on a PlayStation
   controller): the Settings page, in place of the category strip and the tiles, under the same header. It holds
-  the nine settings below, each a pill with a short line beside it; on a small screen the page scrolls, following
-  the focus. Move between them with the arrow keys, the
-  d-pad or the stick, and press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
+  the nine settings below, as pills in rows of five. Hold the pointer over a pill to read what it does. On a small
+  screen the page scrolls, following the focus. Move between them with the arrow keys, the
+  d-pad or the joystick, and press A or Enter to change one. B, Escape or ☰ again goes back to the apps.
 - **Icons on Desktop**, on the Settings page (Yes or No; click it to switch): on, every installed app has an icon on the Desktop; off, only the
   portal's icon is there and you start the apps from the portal. The apps stay in the app menu either way, so KDE's
   search and Steam's **Add a Non-Steam Game** still find them. The first time the portal starts with app icons on
@@ -293,11 +314,11 @@ checkout, or give it a menu entry with its `install.sh`.
   the portal's own back. The portal keeps a copy of your track in `~/.local/share/bazzite-console-suite/state/`, so the
   original may be moved or deleted; the portal's `--purge` removes it.
 - **Theme switcher**, on the Settings page, showing the theme; click it for the next one: the look of every app in the
-  suite. **Gunmetal** (dark, cool blue-gray, the default), **Silver** (light) or **Warm** (dark warm gray with a
-  bronze accent). CU Unlock keeps its own black design. It is one choice for all the apps, kept in `~/.config/bazzite-console/theme`: the portal shows it at
+  suite. **Gunmetal** (dark, cool blue-gray on a black window, the default), **Silver** (light) or **Warm** (dark warm
+  gray with a bronze accent, on a black window). CU Unlock and the emulator managers keep their own black design. It is one choice for all the apps, kept in `~/.config/bazzite-console/theme`: the portal shows it at
   once and stays open, and each app takes it the next time it starts.
 - **Wallpaper**, on the Settings page: a picture behind the portal, seen through the pills that are not active. The
-  portal starts with the picture that comes with it (**Example**). Click the pill, then
+  portal starts without a wallpaper, on the theme's window color. Click the pill, then
   **Choose a picture…** for your own (**Custom**), **Example wallpaper** for the portal's own again, or
   **No wallpaper** for none; the portal remembers that choice. Your picture must be a PNG, JPEG or WebP of at least 1920 x 1080 pixels, in 16:9 (1920 x
   1080, 2560 x 1440, 3840 x 2160); the portal refuses another and says why. It fills the window, under a veil of the
@@ -326,7 +347,7 @@ checkout, or give it a menu entry with its `install.sh`.
   the mouse pointer. Click it for the next speed: 50, 75, 100 (the normal speed, at first), 125 and 150 %, then 50
   again. The new speed applies at once, and the portal remembers it.
 - **Sys info**, a symbol at the top: a small window with what the system reports about the board: the mainboard, the
-  BIOS (with UEFI and Secure Boot), the CPU (model, cores and threads online, top clock, clock now, microcode), each GPU (name,
+  BIOS (with UEFI and Secure Boot), the CPU (model, cores and threads online, top clock, the clock of the fastest core now, microcode), each GPU (name,
   driver, VRAM, shared memory, clock levels, VBIOS, PCIe link), the memory and whether the GPU's VRAM comes out of it,
   the drives with the free space in your
   home folder, the displays (each output, the monitor's name and its preferred mode), the resolution, refresh rate and scale

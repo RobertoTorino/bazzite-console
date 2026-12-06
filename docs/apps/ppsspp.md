@@ -49,12 +49,15 @@ log go too.
 
 The header has four pills: the **PPSSPP version**, **PPSSPP Install**, **PPSSPP Uninstall** and **Refresh**, which reads everything again.
 
-Beside the title is a row of states. Each shows its name and a dot. The dot is green when all is well,
-and red when not. Hold the pointer over a state to read it in full.
+At the right end of the title row are round symbols. Each one shows a state. A symbol is blue when all is
+well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**: the app's own state, one of **Not installed**, **No games** or **Ready**
-- **Controller**: **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**: green while Steam runs and is signed in, red when it is not
+- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
+- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
+- **Steam**, Steam's logo, is blue while Steam runs and is signed in, and orange when it is not
+- **Info**, an *i*, shows the app's version and the links to PPSSPP's release notes and to this wiki on a click
+
+The window is black with silver text, whatever theme you choose in the portal.
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
 controller on or wake it.
@@ -62,7 +65,7 @@ controller on or wake it.
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
 
-Under the links to **PPSSPP's release notes** and to this wiki, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Rename** and **Games Uninstall**, **Available in Steam** (how many of your games are in Steam) and **Play time**: the time spent in all your games together, as PPSSPP counts it, with each game's time in the tooltip. Below the pills are two columns. The first says in two lines where each stands (**PPSSPP:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PPSSPP. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons. PPSSPP's own window holds its settings. Open it with **PPSSPP settings** under the games.
+Under the header, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Rename** and **Games Uninstall**, **Available in Steam** (how many of your games are in Steam) and **Play time**: the time spent in all your games together, as PPSSPP counts it, with each game's time in the tooltip. Below the pills are two columns. The first says in two lines where each stands (**PPSSPP:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PPSSPP. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons. PPSSPP's own window holds its settings. Open it with **PPSSPP settings** under the games.
 
 - **PPSSPP**: **Not installed.** or **Installed.**, with the button to use after it, on one line. The tooltip says
   which release is installed, or what Install takes, and when a newer PPSSPP is out. **Install** asks first, then

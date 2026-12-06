@@ -8,7 +8,8 @@ Small windows for one job each, which come with the suite: the portal installs t
 and keeps them. In the portal's **System** tab each quickfix is a tile of its own; the app's menu entry,
 **PS5 Quickfix**, lists them all in one window.
 
-Every quickfix's window has the suite's header: the quickfix's name with the version and its state.
+Every quickfix's window has the suite's header: the quickfix's name and its state. The info symbol at its right end
+shows the version.
 The status boxes and the pills are on the rows under it.
 The round arrow at the right end of the title row reads the state again.
 The small round **i** beside the state says what the quickfix contains and does. The quickfixes that change the board say so

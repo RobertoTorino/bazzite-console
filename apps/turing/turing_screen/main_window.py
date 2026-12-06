@@ -26,7 +26,7 @@ from bazzite_console_core.theme import ACCENT
 from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
 
-from . import APP_NAME, INFO, LOGO_PATH, __version__, access, autostart, network, render, runner, screen, weather
+from . import APP_NAME, INFO, __version__, access, autostart, network, render, runner, screen, weather
 from .link import Link, State
 
 INTERVAL_MS = 1000
@@ -95,7 +95,7 @@ class MainWindow(QWidget):
         self.image: QImage | None = None        # the screen's picture as last drawn, upright
 
         layout = QVBoxLayout(self)
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.badge = StatusText("Looking for the screen")
         header.add_state(self.badge)
         self.model_box = MetricBox("Screen")

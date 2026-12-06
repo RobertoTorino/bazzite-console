@@ -48,9 +48,9 @@ def test_status_text_with_a_name_shows_the_name_alone(qapp):
     assert theme.RED in status.dot.styleSheet()
     status.set_status("shadNet Off", "neutral")
     assert status.shown() == "shadNet" and status.toolTip() == "shadNet Off"
-    assert theme.RED in status.dot.styleSheet() and status.kind == "neutral"      # two colors: anything not ok is red
+    assert theme.RED in status.dot.styleSheet() and status.kind == "neutral"      # two colors: not ok is orange
     status.set_status("Not installed", "warn")
-    assert theme.RED in status.dot.styleSheet() and theme.ORANGE not in status.label.styleSheet()
+    assert theme.RED == theme.ORANGE and theme.RED in status.dot.styleSheet()    # no red (owner, 05-12-2026)
     status.set_status("shadNet Online", "ok")
     assert theme.GREEN in status.dot.styleSheet()
     assert StatusText("Ready").shown() == "Ready"                     # without a name: the state, as before
@@ -317,9 +317,10 @@ def test_manual_tooltip_uses_installed_instance(qapp, monkeypatch):
     assert not tip.popup.isVisible()
 
 
-def test_app_header_layout(qapp, tmp_path):
-    """Icon at 96 px spanning the title row (name, version, states, actions) and the second row."""
-    header = AppHeader(tmp_path / "missing.png", "PS5 Test", "1.2.3")
+def test_app_header_layout(qapp):
+    """From the left edge, no icon (owner, 04-12-2026): the title row (name, states, actions and the info symbol with
+    the version, owner 05-12-2026) and the second row under it."""
+    header = AppHeader("PS5 Test", "1.2.3")
     state, action, box = StatusText("Ready"), QPushButton("Refresh"), MetricBox("Load", theme.BLUE)
     header.add_state(state)
     header.add_action(action)
@@ -328,27 +329,30 @@ def test_app_header_layout(qapp, tmp_path):
     header.add_second(second)
     window = QWidget()
     window.setLayout(header)
-    assert header.logo.width() == header.logo.height() == AppHeader.LOGO_PX == 96
-    assert header.logo.cursor().shape() == Qt.CursorShape.ArrowCursor
-    assert "PS5 Test" in header.title.text() and "v1.2.3" in header.title.text()
+    assert header.count() == 1 and header.itemAt(0).layout() is header.right and not hasattr(header, "logo")
+    assert header.title.text() == "PS5 Test"                         # no version in the title
+    assert header.info.text_ == "<b>PS5 Test</b><br>Version 1.2.3" and header.info.toolTip()
     row = [header.title_row.itemAt(i).widget() for i in range(header.title_row.count())]
     assert row[0] is header.title and row[1] is state and row[2] is None and row[3] is action   # None: stretch
+    assert row[4] is header.info                                        # the info symbol at the right end
+    header.set_info("It tests.", "What it does")
+    assert header.info.text_ == "<b>PS5 Test</b><br>Version 1.2.3<br><br>It tests."
+    assert header.info.toolTip() == "What it does"
     second_state = StatusText("Two")
     header.add_state(second_state)
     assert header.title_row.itemAt(2).widget() is second_state
     assert header.second_row.itemAt(0).widget() is box and header.second_row.itemAt(1).layout() is second
-    assert "v" not in AppHeader(tmp_path / "x.png", "Name").title.text().replace("Name", "")
+    assert AppHeader("Name").info is None                               # no version: no info symbol
     assert isinstance(header.title, QLabel)
-    third, pill = header.add_row(), MetricBox("More")                    # under the second row, the icon at the top
+    third, pill = header.add_row(), MetricBox("More")                    # under the second row
     third.addWidget(pill)
     assert header.right.itemAt(2).layout() is third and third.spacing() == header.second_row.spacing()
-    assert header.itemAt(0).alignment() == Qt.AlignmentFlag.AlignTop
 
 
-def test_app_header_title_lines_up_with_the_second_row(qapp, tmp_path):
+def test_app_header_title_lines_up_with_the_second_row(qapp):
     """The title's text starts where the second row's does: no padding pushes it to the right."""
     from PyQt6.QtGui import QColor
-    header = AppHeader(tmp_path / "missing.png", "Bazzite Console Suite Releases", "0.1.0")
+    header = AppHeader("Bazzite Console Suite Releases", "0.1.0")
     second = QLabel("working tree clean")
     header.add_second(second)
     window = QWidget()
@@ -424,9 +428,8 @@ def test_info_button_opens_its_text_below_it(qapp):
     owner.show()
     assert button.text() == "i" and button.toolTip() == "What this does"
     assert button.width() == button.height() == InfoButton.SIZE
-    assert f"background:{theme.ACCENT}" in button.styleSheet() and "color:white" in button.styleSheet()  # filled
     refresh = RefreshButton()                                           # the same family, beside it
-    assert refresh.size() == button.size() and f"background:{theme.ACCENT}" in refresh.styleSheet()
+    assert refresh.size() == button.size()
     assert refresh.text() == "↻" and refresh.toolTip() == "Read again"
     button.click()
     assert button.popup is not None and button.popup.isVisible()

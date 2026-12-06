@@ -1,3 +1,8 @@
+Changelog: 06-12-2026 08:49:48
+
+Fixed. The header has no icon anymore, and a failure stays red, from core's nexus.py. The owner asked for this on
+06-12-2026, ported from bc250-bazzite.
+
 Changelog: 04-12-2026 02:43:09
 
 Fixed. An error no code caught no longer ends NRT on SIGABRT. PyQt6 ends the app when a slot raises and Python's

@@ -27,7 +27,7 @@ bash "$SUITE/apps/shadps4/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
 check "app copied" "[ -f $A/shadps4_manager/main_window.py ] && [ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
-check "core bundled from checkout" "[ -f $A/bazzite_console_core/theme.py ] && [ -f $A/bazzite_console_core/widgets.py ]"
+check "core bundled from checkout, with the choice box arrow" "[ -f $A/bazzite_console_core/theme.py ] && [ -f $A/bazzite_console_core/widgets.py ] && [ -f $A/bazzite_console_core/arrow-down.svg ]"
 check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycache__ | grep -q ."
 check "app venv" "[ -x $V/bin/python ]"
 check "launcher uses app venv" "grep -qF '$V/bin/python\" -c' $HOME/.local/bin/$APP"

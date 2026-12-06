@@ -48,12 +48,15 @@ and the log go too.
 
 The header has four pills: the **Xenia version**, **Xenia Install**, **Xenia Uninstall** and **Refresh**, which reads everything again.
 
-Beside the title is a row of states. Each shows its name and a dot. The dot is green when all is well,
-and red when not. Hold the pointer over a state to read it in full.
+At the right end of the title row are round symbols. Each one shows a state. A symbol is blue when all is
+well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**: the app's own state, one of **Not installed**, **No games** or **Ready**
-- **Controller**: **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**: green while Steam runs and is signed in, red when it is not
+- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
+- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
+- **Steam**, Steam's logo, is blue while Steam runs and is signed in, and orange when it is not
+- **Info**, an *i*, shows the app's version and the links to Xenia's release notes and to this wiki on a click
+
+The window is black with silver text, whatever theme you choose in the portal.
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
 controller on or wake it.
@@ -61,7 +64,7 @@ controller on or wake it.
 A game started from Steam reads the controller that is connected when it starts, so switch yours on first. A game
 in Steam starts only while Steam is signed in. So start Steam and sign in before you start a game.
 
-Under the links to **Xenia's release notes** and to this wiki, a second row of two pills follows, each with what it is for on top and what it does under it: **Games Uninstall** and **Available in Steam** (how many of your games are in Steam). Below the pills are two columns. The first says in two lines where each stands (**Xenia:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of Xenia. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs:
+Under the header, a second row of two pills follows, each with what it is for on top and what it does under it: **Games Uninstall** and **Available in Steam** (how many of your games are in Steam). Below the pills are two columns. The first says in two lines where each stands (**Xenia:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of Xenia. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs:
 
 - **Your games**
 - **Start game**

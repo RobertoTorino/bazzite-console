@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 from conftest import make_disc_game, make_hdd_game, write_rpcs3_files
 
 from bazzite_console_core import processes, steam
-from rpcs3_manager import library, LOGO_PATH, emulator, shortcuts, style, userdata
+from rpcs3_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, shortcuts, style, userdata
 from rpcs3_manager.games import Game
 from rpcs3_manager.main_window import RUNNING, RUNNING_INSTALL, SOUND_MUTED, STEAM_URL, MainWindow, install_message
 
@@ -137,14 +137,14 @@ def test_before_installing(qapp, folders):
     assert window.time_box.geometry().right() >= window.tabs.geometry().right() - 1    # Play time, the row's last
     assert len({p.width() for p in window.header_pills}) <= 2       # the header's pills spread the same way
     assert window.refresh_pill.geometry().right() >= window.tabs.geometry().right() - 1
-    window.place_states()                               # the states end at the middle of the last pill (owner)
     window.centralWidget().layout().activate()
-    centre = window.refresh_pill.mapTo(window, window.refresh_pill.rect().center()).x()
-    right = window.steam_state.mapTo(window, window.steam_state.rect().topRight()).x()   # Steam last
-    assert abs(right - centre) <= 8 and window.pill.x() < window.rpcn_pill.x() < window.controller.x() < window.steam_state.x()
-    assert "RPCS3's release notes" in window.intro.text() and emulator.RELEASE_PAGE in window.intro.text()
-    assert ">Wiki</a>" in window.intro.text() and "Manual" not in window.intro.text()
-    assert "Game Mode" not in window.intro.text()
+    # The states as round symbols, the info symbol last, at the right end (owner, 04-12-2026)
+    end = window.refresh_pill.mapTo(window, window.refresh_pill.rect().topRight()).x()
+    assert abs(window.about.mapTo(window, window.about.rect().topRight()).x() - end) <= 2
+    assert window.pill.x() < window.controller.x() < window.steam_state.x() < window.rpcn_pill.x() < window.about.x()
+    assert "RPCS3's release notes" in window.about.text_ and emulator.RELEASE_PAGE in window.about.text_
+    assert ">Wiki</a>" in window.about.text_ and "Manual" not in window.about.text_
+    assert "Game Mode" not in window.about.text_
     window.close()
 
 
@@ -396,7 +396,7 @@ def test_the_steam_link(qapp, folders):
 
 
 def test_the_controller_state(qapp, folders, tmp_path):
-    """Beside the title: whether a controller is connected, from the kernel's list, looked at again every few
+    """In the title row: whether a controller is connected, from the kernel's list, looked at again every few
     seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one)."""
     from test_run_wrapper import DS4_AND_STEAM, STEAM_ONLY
     devices = tmp_path / "devices"
@@ -510,7 +510,7 @@ def test_a_disc_game_rpcs3_cannot_start(qapp, folders, tmp_path):
     (tmp_path / "Games" / "PS3" / "one" / "PS3_DISC.SFB").unlink()
     window = _window(folders)
     folder = window.table.item(0, 4)
-    assert "PS3_DISC.SFB" in folder.toolTip() and folder.foreground().color().name() == "#c62828"
+    assert "PS3_DISC.SFB" in folder.toolTip() and folder.foreground().color().name() == style.BAD.lower()
     assert str(tmp_path / "Games" / "PS3" / "one") in folder.toolTip()
     window.close()
 
@@ -663,7 +663,7 @@ def test_no_steam_game_mode_or_no_wrapper(qapp, folders, monkeypatch):
 def test_the_blue_look(qapp, folders):
     _install(folders["home"])
     window = _window(folders)
-    from bazzite_console_core.theme import OUTLINE
+    OUTLINE = style.OUTLINE                             # silver, the managers' black design
     assert style.BLUE in window.styleSheet()
     assert window.covers_button.property("primary") is None and window.steam_button.property("primary")
     assert window.rpcs3_button.property("primary") is None
@@ -720,7 +720,7 @@ def test_the_log_tab(qapp, folders, tmp_path):
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
     assert lines[-1][:19].count("-") == 2 and lines[-1][10] == " "               # DD-MM-YYYY HH:MM:SS
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and "c62828" in window.running.styleSheet()
+    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
     assert str(folders["log_path"]) in window.tabs.widget(4).findChildren(QLabel)[0].text()
     window.close()
 
@@ -765,10 +765,11 @@ def test_the_blueprint_layout(qapp, folders):
     assert bar.count() == 6 and len({bar.tabRect(i).width() for i in range(6)}) <= 2    # equal but for a pixel
     assert not bar.drawBase()
     assert bar.tabRect(0).left() <= 1 and abs(bar.tabRect(5).right() - (window.tabs.width() - 1)) <= 1
-    assert re.sub(r"<[^>]+>", "", window.intro.text()) == "RPCS3's release notes · Wiki"
-    assert window.intro.styleSheet() == window.refresh_pill.caption.styleSheet() == style.CAPTION
-    assert f"href='{emulator.RELEASE_PAGE}'" in window.intro.text() and "text-decoration:none" in window.intro.text()
-    assert style.BLUE not in window.intro.text() and window.intro.openExternalLinks()
+    # The version and the two links behind the info symbol, in silver (owner, 04-12-2026)
+    lines = re.sub(r"<(?!br>)[^>]+>", "", window.about.text_).split("<br>")
+    assert lines == [APP_NAME, f"Version {__version__}", "RPCS3's release notes · Wiki"]
+    assert f"href='{emulator.RELEASE_PAGE}'" in window.about.text_ and style.SILVER in window.about.text_
+    assert window.about.width() == 28 and window.about.border() == style.SILVER
     assert [label.text() for label in window.record_keys] == [
         "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
     assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
@@ -916,7 +917,7 @@ def test_another_build_installed_than_the_app_brings(qapp, folders):
 def test_unmute_bazzites_volume(qapp, folders, tmp_path, monkeypatch):
     """Unmute in the row under the games (owner, 24-10-2026 beside Bazzite's volume, 29-11-2026 in the row): shown
     while RPCS3 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber
-    stored; a failure is said in red."""
+    stored; a failure is said in orange."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     state.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":1.000000, "mute":true}\n')
@@ -953,7 +954,7 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path, monkeypatch):
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
-    assert window.running.text().startswith("pactl is not installed") and "c62828" in window.running.styleSheet()
+    assert window.running.text().startswith("pactl is not installed") and style.BAD in window.running.styleSheet()
     assert window.unmute_button.isVisible() and window.unmute_button.isEnabled()
 
     def broken(name, path):
@@ -1173,15 +1174,15 @@ def test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one(qapp
 
 
 def test_the_steam_state_follows_the_sign_in(qapp, folders, monkeypatch):
-    """Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one
-    otherwise, looked at again with the controller."""
+    """Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is
+    signed in, orange otherwise, looked at again with the controller."""
     import rpcs3_manager.main_window as module
     signed = [False]
     monkeypatch.setattr(module.steam, "signed_in", lambda folder: signed[0])
     window = _window(folders)
-    assert window.steam_state.shown() == "Steam" and window.steam_state.kind == "bad"
+    assert window.steam_state.colour() == style.BAD and window.steam_state.kind == "bad"
     assert window.steam_state.toolTip() == "Steam not signed in\n" + module.STEAM_OFF
-    assert window.pill.shown() == "Installed" and window.controller.shown() == "Controller"
+    assert window.pill.name == "RPCS3" and window.controller.name == "Controller"
     signed[0] = True
     window.show_steam()
     assert window.steam_state.kind == "ok" and window.steam_state.toolTip() == "Steam signed in\n" + module.STEAM_ON

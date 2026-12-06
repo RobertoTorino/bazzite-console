@@ -28,47 +28,7 @@ def test_portal_shows_required_app(window):
     assert [entry.key for entry in window.entries if entry.required] == ["board", "quickfix"]
     assert window.states["board"].title == "Board Test"
     assert [action.text() for action in window.tile_menu(window.entries[0]).actions()][0] == "Open"
-    assert window.big.categories == ["sustainable", "graphics", "system", "management", "gaming"]
-
-
-class FakeTour:
-    """The tour player without Qt's multimedia: what it was asked to play, and its failed() by hand."""
-
-    made: list = []
-
-    def __init__(self, url, sound=True, parent=None):
-        self.url, self.sound, self.started, self.on_failed = url, sound, False, []
-        self.failed = type("Signal", (), {"connect": lambda _self, slot: self.on_failed.append(slot)})()
-        self.on_finished = []
-        self.finished = type("Signal", (), {"connect": lambda _self, slot: self.on_finished.append(slot)})()
-        FakeTour.made.append(self)
-
-    def start(self):
-        self.started = True
-
-    def isVisible(self):  # noqa: N802 (as the dialog)
-        return self.started
-
-
-def test_the_icon_plays_the_portal_tour_and_the_book_opens_the_wiki(window, monkeypatch):
-    """Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name
-    opens the wiki (owner, 29-11-2026: the name itself no longer does);
-    a tour that cannot be played opens the wiki's Portal Tour page in the browser."""
-    from bazzite_console_core import SUITE_MANUAL_URL
-    from bazzite_console_portal import main_window
-    opened = []
-    FakeTour.made = []
-    monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
-    monkeypatch.setattr(main_window.tour, "TourPlayer", FakeTour)
-    assert "Portal Tour" in window.big.logo.toolTip() and "wiki" in window.big.wiki_button.toolTip()
-    window.big.logo.clicked.emit()
-    played = FakeTour.made[0]
-    assert played.started and played.url == SUITE_MANUAL_URL + "videos/portal-tour.mp4" and opened == []
-    assert played.on_finished == [window._sync_music]            # the music plays on when the tour closes
-    played.on_failed[0]("no connection")
-    assert opened == [SUITE_MANUAL_URL + "portal-tour/"]
-    window.big.wiki_button.click()
-    assert opened[-1] == SUITE_MANUAL_URL
+    assert window.big.categories == ["sustainable", "graphics", "system", "management", "gaming", "development"]
 
 
 def test_settings_page_and_clock_menu(window):
@@ -196,7 +156,7 @@ def test_the_theme_pill_shows_the_next_theme_at_once_and_the_portal_stays_open(w
             window.theme_pill.clicked.emit()
             qapp.processEvents()                # a window not shown yet takes the palette on its next event
             name = theme.theme_name()
-            now = theme.THEMES[name]
+            now = theme.PORTAL_THEMES[name]                    # the portal's own (owner, 05-12-2026)
             seen.append((name, window.theme_pill.value.text()))
             assert widgets.current_theme() is now
             assert qapp.palette().color(QPalette.ColorRole.Window).name() == now.window

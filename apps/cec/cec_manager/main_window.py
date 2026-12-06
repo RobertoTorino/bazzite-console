@@ -33,7 +33,7 @@ from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.theme import ORANGE, PURPLE
 from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, TextDialog, hint_label
 
-from . import APP_NAME, INFO, LOGO_PATH, ROOT, __version__
+from . import APP_NAME, INFO, ROOT, __version__
 from . import bazzite, button, cec, keys, runner, service, system, tvinfo
 from .remote import RemoteListener
 
@@ -142,7 +142,7 @@ class MainWindow(QMainWindow):
         self.adapter: cec.Adapter | None = None
         self.audio_target = cec.TV                  # the audio system (5) once it answered a poll, else the TV
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.badge = StatusText()
         header.add_state(self.badge)
 

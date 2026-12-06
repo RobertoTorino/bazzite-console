@@ -7,9 +7,9 @@
 # Nexus Dashboard for PS5
 
 One door to the tools for working on the suite. Its tiles start the development apps of the checkout, each in a window
-of its own ([Nexus Release Tool](../nrt), [Nexus Installer Tests](../itests), [Nexus Marketing for PS5](../marketing),
-[Nexus Sound Lab](../sounds), [Nexus Dependencies for PS5](../deps), [Nexus TTS](../text),
-[Nexus Text Check for PS5](../textcheck), [Nexus Remix Studio](../studio)), and
+of its own ([Nexus Release Tool](../nrt), [Nexus Installer Tests](../itests), [Nexus Sound Lab](../sounds),
+[Nexus Dependencies for PS5](../deps), [Nexus Improvements for PS5](../improvements), [Nexus TTS](../text),
+[Nexus Text Check for PS5](../textcheck), [Nexus Website for PS5](../website), [Nexus Remix Studio](../studio)), and
 open the suite's tools: the portal's and the apps' video tours, and the category icons. A development app: it runs from the checkout it lives in and has no releases of its own.
 
 ## Start it

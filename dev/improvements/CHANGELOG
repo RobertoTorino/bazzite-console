@@ -1,0 +1,6 @@
+Changelog: 06-12-2026 08:49:48
+
+Added. Nexus Improvements for PS5, a development app that fills in the improvements table, IMPROVEMENTS.md in the root
+of the checkout. Choose an app, type its improvements, one per line, and choose its status, Open or Done. Save writes
+them into the app's row. Its installer test is tools/installer-tests/improvements.sh. The owner asked for this on
+06-12-2026, ported from bc250-bazzite.

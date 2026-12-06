@@ -22,8 +22,8 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 from conftest import make_game
 
 from bazzite_console_core import processes, steam
-from bazzite_console_core.theme import GREEN, RED
-from shadps4_manager import library, LOGO_PATH, emulator, shortcuts, style, userdata
+from bazzite_console_core.theme import GREEN
+from shadps4_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, shortcuts, style, userdata
 from shadps4_manager.games import Game
 from shadps4_manager.main_window import RUNNING, SOUND_MUTED, STEAM_URL, MainWindow
 
@@ -133,14 +133,14 @@ def test_before_installing(qapp, folders):
     assert window.time_box.geometry().right() >= window.tabs.geometry().right() - 1    # Play time, the row's last
     assert len({p.width() for p in window.header_pills}) <= 2       # the header's pills spread the same way
     assert window.refresh_pill.geometry().right() >= window.tabs.geometry().right() - 1
-    window.place_states()                               # the states end at the middle of the last pill (owner)
     window.centralWidget().layout().activate()
-    centre = window.refresh_pill.mapTo(window, window.refresh_pill.rect().center()).x()
-    right = window.steam_state.mapTo(window, window.steam_state.rect().topRight()).x()   # Steam last
-    assert abs(right - centre) <= 8 and window.pill.x() < window.shadnet_pill.x() < window.controller.x() < window.steam_state.x()
-    assert "shadPS4's release notes" in window.intro.text() and emulator.RELEASE_PAGE in window.intro.text()
-    assert ">Wiki</a>" in window.intro.text() and "Manual" not in window.intro.text()
-    assert "Game Mode" not in window.intro.text()
+    # The states as round symbols, the info symbol last, at the right end (owner, 04-12-2026)
+    end = window.refresh_pill.mapTo(window, window.refresh_pill.rect().topRight()).x()
+    assert abs(window.about.mapTo(window, window.about.rect().topRight()).x() - end) <= 2
+    assert window.pill.x() < window.controller.x() < window.steam_state.x() < window.shadnet_pill.x() < window.about.x()
+    assert "shadPS4's release notes" in window.about.text_ and emulator.RELEASE_PAGE in window.about.text_
+    assert ">Wiki</a>" in window.about.text_ and "Manual" not in window.about.text_
+    assert "Game Mode" not in window.about.text_
     window.close()
 
 
@@ -151,8 +151,8 @@ def test_installed_with_games(qapp, folders):
     assert window.emulator_box.value.text() == "nightly"                       # too long for the box
     assert window.emulator_state.text() == "Installed. Uninstall with the Uninstall button."           # the state alone (owner)
     assert window.emulator_state.toolTip() == f"shadPS4 {emulator.VERSION} is in use."
-    # Ok in green or Missing sys modules in red (owner, 24-10-2026), the count and the folder in the tooltip.
-    assert window.modules_state.text() == f"<b style='color:{RED};'>Missing sys modules</b>"
+    # Ok in green or Missing sys modules in orange (owner, 24-10-2026), the count and the folder in the tooltip.
+    assert window.modules_state.text() == f"<b style='color:{style.BAD};'>Missing sys modules</b>"
     assert str(folders["shad_home"] / "sys_modules") in window.modules_state.toolTip()
     assert window.table.rowCount() == 2 and window.steam_box.value.text() == "0"
     head = window.table.horizontalHeader().model()
@@ -168,7 +168,7 @@ def test_installed_with_games(qapp, folders):
     for name in userdata.NEEDED[:3]:
         (modules / name).touch()
     window.refresh()
-    assert window.modules_state.text() == f"<b style='color:{RED};'>Missing sys modules</b>"
+    assert window.modules_state.text() == f"<b style='color:{style.BAD};'>Missing sys modules</b>"
     assert window.modules_state.toolTip().startswith(f"3 of the {len(userdata.NEEDED)} modules")
     assert "Missing: " + userdata.NEEDED[3] in window.modules_state.toolTip()
     for name in userdata.NEEDED:
@@ -232,7 +232,7 @@ def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
     window.on_install()
     _wait(window, qapp)
     assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
-    assert "c62828" in window.running.styleSheet()
+    assert style.BAD in window.running.styleSheet()
     assert window.install_pill.isEnabled() and not window.worker.running
     window.close()
 
@@ -460,7 +460,7 @@ def test_the_play_time_in_the_header(qapp, folders):
 
 
 def test_the_controller_state(qapp, folders, tmp_path):
-    """Beside the title: whether a controller is connected, from the kernel's list, looked at again every few
+    """In the title row: whether a controller is connected, from the kernel's list, looked at again every few
     seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one)."""
     from test_run_wrapper import DS4_AND_STEAM, STEAM_ONLY
     devices = tmp_path / "devices"
@@ -529,7 +529,7 @@ def test_the_log_tab(qapp, folders, tmp_path):
     assert lines[0] == "24-10-2026 22:14:00 INFO PS5 shadPS4 Manager 0.11.1 started"
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and "c62828" in window.running.styleSheet()
+    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
     assert lines[-1][:19].count("-") == 2 and lines[-1][10] == " "               # DD-MM-YYYY HH:MM:SS
     assert str(folders["log_path"]) in window.tabs.widget(4).findChildren(QLabel)[0].text()
     window.close()
@@ -574,10 +574,11 @@ def test_the_blueprint_layout(qapp, folders):
     assert bar.count() == 6 and len({bar.tabRect(i).width() for i in range(6)}) <= 2    # equal but for a pixel
     assert not bar.drawBase()
     assert bar.tabRect(0).left() <= 1 and abs(bar.tabRect(5).right() - (window.tabs.width() - 1)) <= 1
-    assert re.sub(r"<[^>]+>", "", window.intro.text()) == "shadPS4's release notes · Wiki"
-    assert window.intro.styleSheet() == window.refresh_pill.caption.styleSheet() == style.CAPTION
-    assert f"href='{emulator.RELEASE_PAGE}'" in window.intro.text() and "text-decoration:none" in window.intro.text()
-    assert style.BLUE not in window.intro.text() and window.intro.openExternalLinks()
+    # The version and the two links behind the info symbol, in silver (owner, 04-12-2026)
+    lines = re.sub(r"<(?!br>)[^>]+>", "", window.about.text_).split("<br>")
+    assert lines == [APP_NAME, f"Version {__version__}", "shadPS4's release notes · Wiki"]
+    assert f"href='{emulator.RELEASE_PAGE}'" in window.about.text_ and style.SILVER in window.about.text_
+    assert window.about.width() == 28 and window.about.border() == style.SILVER
     assert [label.text() for label in window.record_keys] == [
         "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
     assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
@@ -588,7 +589,7 @@ def test_the_blueprint_layout(qapp, folders):
 def test_the_blue_look(qapp, folders):
     _install(folders["home"])
     window = _window(folders)
-    from bazzite_console_core.theme import OUTLINE
+    OUTLINE = style.OUTLINE                             # silver, the managers' black design
     assert style.BLUE in window.styleSheet()
     assert window.covers_button.property("primary") is None and window.steam_button.property("primary")
     assert style.BLUE in window.emulator_box.styleSheet() and style.BLUE in window.refresh_pill.styleSheet()
@@ -708,7 +709,7 @@ def test_shadnet_window_freed_after_an_unexpected_error(qapp, shad_files, monkey
         time.sleep(0.01)
     qapp.processEvents()
     assert dialog.result_label.text() == "It stopped on an error: no socket. The View logs tab has the details."
-    assert "c62828" in dialog.result_label.styleSheet() and dialog.try_button.isEnabled()
+    assert style.BAD in dialog.result_label.styleSheet() and dialog.try_button.isEnabled()
     dialog.close()
 
 
@@ -814,7 +815,7 @@ def test_covers_with_the_suites_key(qapp, folders, monkeypatch, tmp_path):
 def test_unmute_bazzites_volume(qapp, folders, tmp_path):
     """Unmute (owner, 24-10-2026; under the games since 29-11-2026): shown while shadPS4 is muted there only; a
     click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in
-    red."""
+    orange."""
     state = tmp_path / "state" / "wireplumber" / "stream-properties"
     state.parent.mkdir(parents=True)
     state.write_text('[stream-properties]\nOutput/Audio:application.name:shadPS4={"volume":1.000000, "mute":true}\n')
@@ -852,7 +853,7 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path):
         qapp.processEvents()
         time.sleep(0.01)
     qapp.processEvents()
-    assert window.running.text().startswith("pactl is not installed") and "c62828" in window.running.styleSheet()
+    assert window.running.text().startswith("pactl is not installed") and style.BAD in window.running.styleSheet()
     assert page.unmute_button.isVisible() and page.unmute_button.isEnabled()
     window.close()
 
@@ -1139,15 +1140,15 @@ def test_the_version_pill(qapp, folders, monkeypatch):
 
 
 def test_the_steam_state_follows_the_sign_in(qapp, folders, monkeypatch):
-    """Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one
-    otherwise, looked at again with the controller."""
+    """Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is
+    signed in, orange otherwise, looked at again with the controller."""
     import shadps4_manager.main_window as module
     signed = [False]
     monkeypatch.setattr(module.steam, "signed_in", lambda folder: signed[0])
     window = _window(folders)
-    assert window.steam_state.shown() == "Steam" and window.steam_state.kind == "bad"
+    assert window.steam_state.colour() == style.BAD and window.steam_state.kind == "bad"
     assert window.steam_state.toolTip() == "Steam not signed in\n" + module.STEAM_OFF
-    assert window.pill.shown() == "Installed" and window.controller.shown() == "Controller"
+    assert window.pill.name == "shadPS4" and window.controller.name == "Controller"
     signed[0] = True
     window.show_steam()
     assert window.steam_state.kind == "ok" and window.steam_state.toolTip() == "Steam signed in\n" + module.STEAM_ON

@@ -7,7 +7,6 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QImage
 
-from bazzite_console_core import SUITE_MANUAL_URL
 from nexus_dashboard import APP_NAME, CHECKOUT, LOGO_PATH, checkout, main_window
 from nexus_dashboard.main_window import MainWindow
 
@@ -21,12 +20,13 @@ def test_the_icons_are_nexus_at_512_and_128_px():
 def test_the_checkout_is_the_suite_with_its_development_apps():
     assert checkout.suite_name(CHECKOUT) == "Bazzite Console Suite"
     apps = checkout.dev_apps(CHECKOUT)
-    assert [app.key for app in apps] == ["nrt", "deps", "flight", "garbage", "itests", "marketing",
-                                          "studio", "sounds", "text", "textcheck"]   # the release tool, then by name
+    assert [app.key for app in apps] == ["nrt", "deps", "flight", "garbage", "improvements", "itests", "studio",
+                                          "sounds", "text", "textcheck", "website"]   # the release tool, then by name
     assert [app.name for app in apps] == ["Nexus Release Tool", "Nexus Dependencies for PS5",
-                                          "Nexus Flight Recorder", "Nexus Garbage Remover", "Nexus Installer Tests",
-                                          "Nexus Marketing for PS5", "Nexus Remix Studio", "Nexus Sound Lab",
-                                          "Nexus TTS", "Nexus Text Check for PS5"]
+                                          "Nexus Flight Recorder", "Nexus Garbage Remover",
+                                          "Nexus Improvements for PS5", "Nexus Installer Tests",
+                                          "Nexus Remix Studio", "Nexus Sound Lab", "Nexus TTS",
+                                          "Nexus Text Check for PS5", "Nexus Website for PS5"]
     assert all(app.icon is not None and app.icon.is_file() for app in apps)
     assert all(app.script.is_file() for app in apps)
     assert apps[1].log.name == "deps.log"
@@ -38,12 +38,12 @@ def test_the_window_lists_the_apps_then_the_suites_tools(qapp):
     assert window.windowTitle() == APP_NAME
     names = [window.tiles.item(i).text() for i in range(window.tiles.count())]
     assert names == ["Nexus Release Tool", "Nexus Dependencies for PS5", "Nexus Flight Recorder",
-                     "Nexus Garbage Remover",
-                     "Nexus Installer Tests", "Nexus Marketing for PS5", "Nexus Remix Studio", "Nexus Sound Lab",
-                     "Nexus TTS", "Nexus Text Check for PS5", "Portal video tour", "Apps video tour", "Convert icons",
-                     "Close issues"]
+                     "Nexus Garbage Remover", "Nexus Improvements for PS5", "Nexus Installer Tests",
+                     "Nexus Remix Studio",
+                     "Nexus Sound Lab", "Nexus TTS", "Nexus Text Check for PS5", "Nexus Website for PS5",
+                     "Portal video tour", "Apps video tour", "Convert icons", "Close issues"]
     enabled = [bool(window.tiles.item(i).flags() & Qt.ItemFlag.ItemIsEnabled) for i in range(window.tiles.count())]
-    assert enabled == [True] * 14
+    assert enabled == [True] * 15
     window.close()
 
 
@@ -121,15 +121,3 @@ def test_a_second_launch_opens_no_window(qapp, monkeypatch):
     monkeypatch.setattr(entry.instance, "already_running", lambda app_id: asked.append(app_id) or True)
     monkeypatch.setattr("sys.argv", ["nexus_dashboard"])
     assert entry.main() == 0 and asked == [entry.APP_ID]
-
-
-def test_a_click_on_the_header_icon_opens_the_suites_wiki(qapp, monkeypatch):
-    opened = []
-    monkeypatch.setattr(main_window, "open_url", opened.append)
-    window = MainWindow()
-
-    assert window.header.logo.cursor().shape() == Qt.CursorShape.PointingHandCursor
-    window.header.logo.clicked.emit()
-
-    assert opened == [SUITE_MANUAL_URL] and window.header.logo.toolTip() == "Open the Bazzite Console Suite's wiki"
-    window.close()

@@ -32,7 +32,7 @@ The categories are also the [portal's](../portal.md) categories: an app's tile i
 | ![](../assets/categories/sustainable.webp){ .app-icon } | **Sustainable** | The board itself. Test it, watch it, check its drives and keep it cool, so it runs well for a long time. |
 | ![](../assets/categories/graphics.webp){ .app-icon } | **Graphics** | Better pictures in games: an upscaler put into the games that can use one. |
 | ![](../assets/categories/system.webp){ .app-icon } | **System** | Small quickfixes for the board's system, one window for each job. |
-| ![](../assets/categories/management.webp){ .app-icon } | **Management** | Manage what goes with the board. They include the TV over HDMI-CEC, Bluetooth devices paired at boot, the controllers and a PlayStation camera as a webcam. Others cover file transfer, a USB status screen and passwords. |
+| ![](../assets/categories/management.webp){ .app-icon } | **Management** | Manage what goes with the board. They include the TV over HDMI-CEC, Bluetooth devices paired at boot, the controllers and a PlayStation camera as a webcam. Others cover file transfer, the Turing Smart Screen and passwords. |
 | ![](../assets/categories/gaming.webp){ .app-icon } | **Gaming** | Playing: emulators, Remote Play with your consoles, and PlayStation trivia. |
 
 ## Apps by category

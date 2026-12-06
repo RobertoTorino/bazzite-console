@@ -57,7 +57,10 @@ def make_game(folder: Path, title: str | None = None, title_id: str = "CUSA00001
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
+    from bazzite_console_core.widgets import set_theme
+    from shadps4_manager import style
     app = QApplication.instance() or QApplication([])
+    set_theme(style.THEME)                              # the widgets draw in the black design, as create_app() sets it
     yield app
 
 

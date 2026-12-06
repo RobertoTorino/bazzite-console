@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
 
         # The first line, as in every suite app: the logo, the title with the version, the Steam state and the
         # settings menu; the second row says what the app is.
-        self.header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        self.header = AppHeader(APP_NAME, __version__)
         self.steam_state = StatusText("Steam")
         self.header.add_state(self.steam_state)
         self._align_state_with_title()

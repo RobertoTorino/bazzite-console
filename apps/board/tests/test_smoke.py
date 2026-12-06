@@ -17,7 +17,7 @@ def test_constants_come_from_core():
     from board_test import INFO, __version__, dashboard, widgets
     assert (INFO.app_id, INFO.version, INFO.tag_prefix) == ("ps5-board-test", __version__, "ps5-board-v")
     assert dashboard.ACCENT == theme.ACCENT and dashboard.header_font is theme.header_font
-    assert widgets.RoundedToolTip is core_widgets.RoundedToolTip and widgets.ClickableLogo is core_widgets.ClickableLogo
+    assert widgets.RoundedToolTip is core_widgets.RoundedToolTip
 
 
 def test_settings_file_unchanged(sandbox):

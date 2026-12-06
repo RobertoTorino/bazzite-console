@@ -11,7 +11,10 @@ def test_the_example_is_shipped_and_meets_the_rules(qapp):
     assert wallpaper.EXAMPLE.is_file() and wallpaper.problem(wallpaper.EXAMPLE) == ""
 
 
-def test_the_portal_starts_with_the_example(qapp, tmp_path):
+def test_the_portal_starts_without_a_wallpaper(qapp, tmp_path):
+    """On the theme's window color (owner, 04-12-2026); the example stays in the Wallpaper menu."""
+    assert not wallpaper.is_example(tmp_path) and wallpaper.shown(tmp_path) is None
+    wallpaper.use_example(tmp_path)
     assert wallpaper.is_example(tmp_path) and wallpaper.shown(tmp_path) == wallpaper.EXAMPLE
 
 

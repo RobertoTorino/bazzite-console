@@ -205,6 +205,7 @@ def checkout(tmp_path) -> Path:
     suite = root
     write(suite / "TAG_PREFIX", "ps5-\n")
     write(root / "core" / "bazzite_console_core" / "__init__.py", "")
+    write(root / "core" / "pyproject.toml", '[project]\ndependencies = ["PyQt6>=6.11,<8"]\n')   # not the real one
     write(suite / "portal" / "apps.toml", MANIFEST)
     write(suite / "portal" / "bazzite_console_portal" / "__init__.py", 'APP_NAME = "Bazzite Console Suite"\nAPP_ID = "bazzite-console-suite"\n')
     write(suite / "portal" / "LICENSE", "GPL-3.0-or-later\n")
@@ -236,6 +237,7 @@ def test_defaults():
     assert suite.wiki == "https://robertotorino.github.io/bazzite-console/"
     assert suite.categories == ("sustainable", "graphics", "system", "management", "gaming")      # no Development tab
     assert suite.tag_prefix == "ps5-"
+    assert "PyQt6" + suite.pyqt in (ROOT / "core" / "pyproject.toml").read_text()      # core's, never a copy
 
 
 def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
@@ -251,6 +253,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
                  "images/ps5-fan2-128.png"):
         assert (app / name).is_file(), name
     assert (app / "VERSION").read_text() == "0.1.0\n" and (app / "LICENSE").read_text() == "GPL-3.0-or-later\n"
+    assert (app / "requirements.txt").read_text() == "# SPDX-License-Identifier: GPL-3.0-or-later\nPyQt6>=6.11,<8\n"
     assert (app / "CHANGELOG").read_text().startswith("Changelog: ") and "\n\nAdded. PS5 Fan Two" in (app / "CHANGELOG").read_text()
     init = (app / "fan_two" / "__init__.py").read_text()
     assert 'APP_NAME = "PS5 Fan Two"' in init and 'APP_ID = "ps5-fan2"' in init and '__version__ = "0.1.0"' in init
@@ -315,7 +318,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert ('launchers = ["~/.local/bin/ps5-alpha"]\n\n[app.fan2]\nname = "PS5 Fan Two"\n'
             'launchers = ["~/.local/bin/ps5-fan2"]\n\n[[tool]]') in catalog
     assert ('owner = "alpha"\nspecifier = ">=6.11,<7"\n\n[[dependency.source]]\nowner = "fan2"\n'
-            'specifier = ">=6.11,<7"\n\n[[dependency]]\nname = "pillow"') in catalog
+            'specifier = ">=6.11,<8"\n\n[[dependency]]\nname = "pillow"') in catalog          # core's, read
     import tomllib
     assert tomllib.loads(catalog)["app"]["fan2"]["name"] == "PS5 Fan Two"
     assert tomllib.loads(manifest)["apps"]["fan2"]["category"] == "system"

@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import QMessageBox
 
 from bazzite_console_core import __version__ as CORE_VERSION, instance
 from bazzite_console_core.app import create_app, exec_app
+from bazzite_console_core.theme import PORTAL_THEMES, theme_name
 from bazzite_console_core.updates import repo_slug
 
 from . import APP_NAME, INFO, MANIFEST, ROOT, __version__, installed_copy, state_dir, suite_checkout
@@ -36,7 +37,7 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     args, qt_args = parser.parse_known_args()
 
-    app = create_app(INFO, qt_args)
+    app = create_app(INFO, qt_args, theme=PORTAL_THEMES[theme_name()])     # its own design, not the apps'
     # PyQt6 ends the whole app on an exception in a slot. The portal may be mid-install: show it and carry on.
     sys.excepthook = _show_error
     try:

@@ -12,13 +12,14 @@ from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
+from bazzite_console_core import exit_keys, instance
+from bazzite_console_core.theme import apply_theme
+
 from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, DISPLAY_NAME, PAYLOAD_DIR, WINDOW_ICON_PATH, __version__
 from .acquire import WORK_DIR
 from .main_window import MainWindow
 from .style import set_link_colour
-from .theme import apply_theme
 from .widgets import RoundedToolTip, WheelGuard
-from . import exit_keys, instance
 
 
 def main() -> int:

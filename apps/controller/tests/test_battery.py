@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from PyQt6.QtGui import QColor
 
-from bazzite_console_core.theme import GREEN, ORANGE, RED
+from bazzite_console_core.theme import ALARM_RED, GREEN, ORANGE
 from controller import battery
 
 
@@ -14,7 +14,7 @@ def test_modules(capacity, lit):
 
 
 @pytest.mark.parametrize("capacity, status, color", [(80, "Discharging", GREEN), (20, "Discharging", ORANGE),
-                                                      (10, "Discharging", RED), (10, "Charging", GREEN),
+                                                      (10, "Discharging", ALARM_RED), (10, "Charging", GREEN),
                                                       (100, "Full", GREEN)])
 def test_colour(capacity, status, color):
     assert battery.colour(capacity, status) == color

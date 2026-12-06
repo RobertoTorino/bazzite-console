@@ -602,15 +602,15 @@ description = "Cryptographic primitives used for Remote Play, XBOX Remote Play's
 
 [[dependency.source]]
 owner = "clb"
-specifier = ">=44,<51"
+specifier = ">=44,<52"
 
 [[dependency.source]]
 owner = "remoteplay"
-specifier = ">=42,<51"
+specifier = ">=42,<52"
 
 [[dependency.source]]
 owner = "shadps4"
-specifier = ">=42,<51"
+specifier = ">=42,<52"
 
 [[dependency]]
 name = "paramiko"

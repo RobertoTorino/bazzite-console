@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from upscaler.theme import ACCENT, OUTLINE
+from bazzite_console_core.theme import ACCENT, OUTLINE
 from upscaler.widgets import RoundedToolTip
 
 

@@ -29,7 +29,7 @@ KINDS = {
     "failures": ("Failures", {ERROR}, {ERROR}, False),
     "info": ("Info / hints", {INFO}, {INFO}, True),
 }
-LEVEL_COLOR = {ERROR: "#e57373", WARNING: "#ffb74d", INFO: "#64b5f6", "hint": "#64b5f6", "note": "#9aa0a6"}
+LEVEL_COLOR = {ERROR: "#ffb74d", WARNING: "#ffb74d", INFO: "#64b5f6", "hint": "#64b5f6", "note": "#9aa0a6"}
 STATUS_WORD = {ERROR: "failure", WARNING: "warning", INFO: "info"}
 
 

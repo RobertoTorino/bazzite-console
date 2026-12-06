@@ -18,7 +18,7 @@ from conftest import make_game, make_sys
 from test_emulator import RELEASE, archive
 
 from bazzite_console_core import steam
-from bazzite_console_core.theme import GREEN, RED
+from bazzite_console_core.theme import GREEN
 from bazzite_console_core.updates import ReleaseInfo
 from bazzite_console_core.widgets import Pill
 from kytyps5_manager import APP_ID, INFO, LOGO_PATH, ROOT, __version__, emulator, shortcuts, style
@@ -129,7 +129,7 @@ def test_the_board_is_read_and_never_set(qapp, folders, tmp_path):
     stock = {**folders, "sys_root": make_sys(tmp_path / "stock", vram_mib=6144, gtt_mib=11776,
                                              options={"sched_policy": 0, "vm_update_mode": 3, "cwsr_enable": 1})}
     window = _window(stock)
-    assert window.board_state.text() == f"<b style='color:{RED};'>Not as KytyPS5-Native asks</b>"
+    assert window.board_state.text() == f"<b style='color:{style.BAD};'>Not as KytyPS5-Native asks</b>"
     assert window.board_box.value.text() == "3 to set" and window.pill.text() == "Check the board"
     assert "VRAM split: 6144 MB, asked 512 MB (to set)" in window.board_info.text_
     assert "sched_policy=0 vm_update_mode=3 cwsr_enable=1" in window.board_info.text_
@@ -164,7 +164,7 @@ def test_a_failed_install_is_said(qapp, folders, monkeypatch):
     window.on_install()
     _wait(window, qapp)
     assert window.running.text().startswith("KytyPS5-Native was not installed:") and window.version == ""
-    assert "c62828" in window.running.styleSheet()
+    assert style.BAD in window.running.styleSheet()
     window.close()
 
 
@@ -179,7 +179,7 @@ def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
     window.on_install()
     _wait(window, qapp)
     assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
-    assert "c62828" in window.running.styleSheet()
+    assert style.BAD in window.running.styleSheet()
     assert window.install_pill.isEnabled() and not window.worker.running
     window.close()
 

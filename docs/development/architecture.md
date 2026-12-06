@@ -116,18 +116,19 @@ it would at start-up (the PS5 shadPS4 Manager opens the package in Extract PKG).
 
 ## The window
 
-Every window starts with the same header: the app's icon at 96 px on the left, spanning two rows. The first row
-has the name with the version, then the app's states. The second row has the status boxes and the action pills.
+Every window starts with the same header. It starts at the left edge and has no icon. The first row has the name,
+then the app's states. Its right end holds the actions and the info symbol. The title shows no version. A click on
+the info symbol shows the version and what the app does. The second row has the status boxes and the action pills.
 
 A row holds five boxes and pills at most.
 The rest goes on a row under it, which `header.add_row()` gives.
 No action pill stands alone in the first row.
 
 ```
-┌────────┐  PS5 Example  v0.1.0   ● Ready
-│  icon  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
-│ 96 px  │  │  52 °C   │ │   on     │ │  1.0.0.0 │ │    —     │
-└────────┘  └──────────┘ └──────────┘ └──────────┘ └──────────┘
+PS5 Example   ● Ready                              (↻) (i)
+┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
+│  52 °C   │ │   on     │ │  1.0.0.0 │ │    —     │
+└──────────┘ └──────────┘ └──────────┘ └──────────┘
 ```
 
 Apps on core build it with `AppHeader`:
@@ -135,9 +136,10 @@ Apps on core build it with `AppHeader`:
 ```python
 from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText
 
-header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+header = AppHeader(APP_NAME, __version__, ABOUT)   # the info symbol: the version, then ABOUT
 self.badge = StatusText()
 header.add_state(self.badge)               # beside the title
+header.add_action(self.refresh_button)     # at the right end, before the info symbol
 for box in (self.cpu_box, self.gpu_box):
     header.add_second(box)                 # the second row, left to right
 header.add_second(self.apply_pill)         # the action pills after the boxes
@@ -150,18 +152,19 @@ layout.addLayout(header)
 A small window with a few boxes and pills is a card. `CardWindow` in core's `card.py` is its template:
 
 ```
-┌────────┐  PS5 Example  v0.1.0   ● Ready  (i)                          (↻)
-│  icon  │  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
-│ 96 px  │  │  box   │ │  box   │ │  pill  │ │  pill  │ │  pill  │
-└────────┘  └────────┘ └────────┘ └────────┘ └────────┘ └────────┘
-   the page: what the card holds
+PS5 Example   ● Ready                              (↻) (i)
+┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐
+│  box   │ │  box   │ │  pill  │ │  pill  │ │  pill  │
+└────────┘ └────────┘ └────────┘ └────────┘ └────────┘
+the page: what the card holds
 ```
 
-- **The title row:** the name with the version, the state, the info symbol and the refresh symbol at the right end.
-- **The info symbol:** it says what the app does. Elsewhere it holds a text the window has no room for.
-- **The rows:** five boxes and pills on a row at most, all as wide as the widest.
-- **The width:** exactly a full row, so the fifth place ends at the right border. A place is 120 px at least.
-- **The height:** what the page holds.
+- **The title row** holds the name and the state. The refresh symbol and the info symbol sit at its right end.
+- **The info symbol** shows the version and what the app does. In other windows it holds a text the window has no
+  room for.
+- **The rows** hold five boxes and pills at most. They are all as wide as the widest.
+- **The width** is exactly a full row, so the fifth place ends at the right border. A place is 120 px at least.
+- **The height** is what the page holds.
 - **Hover texts:** a box or pill takes its tooltip when its value is set.
 
 ```python
@@ -169,7 +172,7 @@ from bazzite_console_core.card import CardWindow
 
 class Window(CardWindow):
     def __init__(self):
-        super().__init__(LOGO_PATH, APP_NAME, __version__, "What the app does.")
+        super().__init__(APP_NAME, __version__, "What the app does.")
         self.set_rows([self.one_box, self.two_box, self.on_pill, self.off_pill])   # a second list is a second row
         self.page.addWidget(self.note)
 
@@ -178,50 +181,106 @@ class Window(CardWindow):
 ```
 
 A card that needs another layout or width is an exception, and the owner's decision.
-Quickfix's Tools window is one: its pills stand on the left with the text beside them.
+Quickfix's Tools window is one. Its pills stand on the left with the text beside them.
 
-Apps that are not on core yet build the same layout in their own code, with the same sizes: a 96 px icon, a 24 px
-bold title with the version in gray at 14 px, and 6 px between the rows.
+CU Unlock, Core Unlock, GPU Manager and Upscaler build the same layout in their own code, with
+the same sizes:
 
-Below the header, the rest of the window uses core's widgets: `MetricBox` for figures, `StatusPill` and `StatusText`
-for states (`ok`, `warn`, `bad`, `info`, `neutral`, in the theme's colors), `hint_label()` for a short line under a
-control, `InfoButton` for an explanation that would take the room (a small round "i" at the end of the control's row;
-a click opens the text below it, with its links, and it stays until a click elsewhere), `ActionPill` for an action
-(the action in large type, what it works on under it, as the status boxes look; never a small button), `accent_button()`
-for the page's main action. A window carries no long lines of text: what needs more than a line goes behind the info
-symbol, and the wiki chapter has the rest. An action that is applied already is not offered again: its button is off
-until another value is picked. Secondary windows are titled with `window_title()`.
+- no icon, the title at the left edge
+- a 24 px bold title without the version
+- the info symbol with the version in the title row
+- 6 px between the rows
 
-Every app has the suite's theme: gunmetal (the default), silver or warm, one choice for all the apps, made in the
-portal and kept in `~/.config/bazzite-console/theme`. `create_app()` applies it (an app not on core calls
-`apply_theme()` from its copy of `theme.py`). CU Unlock is the exception. Its own `design.py` gives it a black
-theme with silver text, and its copy of `theme.py` stays equal to core's. The theme gives the window, the
-buttons, the tabs and the fields their colors. A status box, pill or banner is the theme's surface with its state
-or color as a thick left edge (`MetricBox.set_colour()`, `surface_style()`), never a filled box with white text, so
-it reads in a light and a dark theme alike. Text takes the theme's colors (`THEME.text`, `muted()`), not white or a fixed gray.
+Below the header, the rest of the window uses core's widgets:
 
-Every border that shows under the mouse, with the keyboard or controller focus, or on what is chosen (a tab, a
-page in a list) is silver: the theme's outline, `OUTLINE` in `theme.py` (`outline()` in the widgets), light
-silver on gunmetal and warm, a darker silver on the light silver theme. A `style.py` keeps its own color for
-fills and edges that are always there, and uses `OUTLINE` for those borders too.
+- `MetricBox` shows figures.
+- `StatusPill` and `StatusText` show states: `ok`, `warn`, `bad`, `info` and `neutral`, in the theme's colors.
+  There is no red. A failure is orange, `#ef6c00`, and `RED` in `theme.py` is that orange. `LED_RED` is for a
+  real color, such as a red LED. `ALARM_RED` is the one exception. It is the second step of a state that has two,
+  such as a temperature from 90 °C in System Overlay.
+- `hint_label()` gives a short line under a control.
+- `InfoButton` holds an explanation that would take up too much room. It is a round "i" in a thin ring, 28 px, at
+  the end of the control's row. `RefreshButton` and `ShareButton` have the same look, which is CU Unlock's.
+  A click opens the text below it, with its links. The text stays until you click elsewhere.
+- `ActionPill` is an action. It shows the action in large type and what it works on under it, as the status boxes
+  look. An action is never a small button.
+- `accent_button()` is the page's main action.
 
-Escape and a controller's B close an app's window, and the controller works the app, when its `__main__.py`
-calls `exit_keys.install(app)` right after the application is made (core's `exit_keys`; an app not on core carries
-a copy, as of `theme.py`). The d-pad and the left stick move the focus to the nearest control in that direction
-(`ExitKeys.nearest()`), through a list's rows and an open menu first. A sends Space to what has the focus, or Enter
-to an open menu and to a list row without a box. LB and RB change the tab of the `QTabWidget` around the focus and
-pass over an `ActionTab`. The touchpad moves a uinput mouse of the app's own (`VirtualMouse`, as the portal's
-`pointer.py`) at the speed of the portal's **Touchpad** setting (`portal_touch_speed()`). Every
-app but PS5 Password Manager does. A key the window or one of its widgets takes for itself comes first, so an
-app's own Escape (back from a page) keeps working, and the window closes through its `closeEvent`, which still asks
-what it asks. An app in which the controller belongs to something else installs it with `controller=False` (Remote
-Play, XBOX Remote Play, PS5 Controller Manager, PS5 System Overlay); a window that must keep every key (a stream) sets the
-class attribute `exit_keys = False`.
+A window carries no long lines of text. What needs more than a line goes behind the info symbol. The wiki chapter
+has the rest. An action that is applied already is not offered again. Its button is off until you pick another
+value. Secondary windows get their title from `window_title()`.
 
-An app may have its own color, taken from its icon, in a `style.py` beside its window (the PS5 shadPS4 Manager's is
-the pattern): the main buttons, the table headers, the selection and the links take it, over the theme. White text
-on the color reads at 4.5:1 or more, links on a dark window use a lighter shade of it, and the color stays easy on
-the eye. Without a `style.py` the app takes the theme's accent.
+Every app has the suite's theme. The theme is gunmetal (the default), silver or warm. You make one choice for all
+the apps, in the portal. The portal keeps it in `~/.config/bazzite-console/theme`. `create_app()` applies it.
+An app that makes its own application calls core's `apply_theme()`. CU Unlock and the emulator managers are the
+exceptions. CU Unlock's own `design.py` gives it a black theme with silver text, built on core's `theme.py`. The
+emulator managers take the same design from core's `gaming.py`. The window is black
+in gunmetal and warm. PlayStation Quiz has its own black window. It takes its muted text from the gray window
+from before, `GRAY_WINDOW` in `theme.py`. The theme gives their colors to these parts:
+
+- the window
+- the buttons
+- the tabs
+- the fields
+
+The text of gunmetal and warm is silver, `#c0c0c0`. `THEMES` holds the apps' themes. In gunmetal and warm their
+pills and buttons have CU Unlock's black sheen, and every menu is black, a right-click menu too. `PORTAL_THEMES`
+holds the portal's themes. The portal keeps its own pills and Qt's own menus. It passes its theme to `create_app()`
+and `switch_theme()`. Nexus's development apps keep their own design, with its red and its filled symbols.
+
+Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, the same in each of its
+themes. They hold the white boxes, the tab strip's frame, the marks on a tile and the intro's and the tour's colors.
+The portal reads them with `colors()` in its `looks.py`. No color is written into the portal's code.
+
+The portal's sizes and fonts sit in one file, `portal/bazzite_console_portal/design.py`. That file is the portal's default
+design, beside its colors in `PORTAL_THEMES`. It holds the tiles, the symbols, the tabs, the pills, the margins and
+every font size. Each size is in pixels on a window 1000 pixels high or higher. A lower window draws the view smaller.
+A font never shrinks below its own minimum, so it stays readable on a handheld. Change a size there, and the whole
+portal follows.
+
+A status box, pill or banner is the theme's surface, with its state or color as a thick left edge
+(`MetricBox.set_colour()`, `surface_style()`). It is never a filled box with white text. That way it reads in a
+light and a dark theme alike. Text takes the theme's colors (`THEME.text`, `muted()`), not white or a fixed gray.
+
+Some borders show only at certain times:
+
+- under the mouse
+- with the keyboard or controller focus
+- on what is chosen, such as a tab or a page in a list
+
+Each of those borders is silver. It is the theme's outline, `OUTLINE` in `theme.py`, or `outline()` in the widgets.
+The outline is light silver on gunmetal and warm. It is a darker silver on the light silver theme. A `style.py` keeps
+its own color for fills and edges that are always there. It uses `OUTLINE` for those borders too.
+
+Escape and a controller's B close every app's window. The controller also works the app. `__main__.py` calls
+`exit_keys.install(app)` right after it makes the application. That is core's `exit_keys`, in every app. The
+controller works like this:
+
+- The d-pad and the left stick move the focus to the nearest control in that direction (`ExitKeys.nearest()`). They
+  move through a list's rows and an open menu first.
+- A sends Space to what has the focus. It sends Enter to an open menu, and to a list row without a box.
+- LB and RB change the tab of the `QTabWidget` around the focus. They pass over an `ActionTab`.
+- The touchpad moves a uinput mouse of the app's own. That mouse is `VirtualMouse`, as in the portal's
+  `pointer.py`. It moves at the speed of the portal's **Touchpad** setting (`portal_touch_speed()`).
+
+A key that the window or one of its widgets takes for itself comes first. So an app's own Escape, such as back from
+a page, keeps working. The window closes through its `closeEvent`, which still asks what it asks. In some apps the
+controller belongs to something else. Such an app installs it with `controller=False`. A window that must keep every
+key, such as a stream, sets the class attribute `exit_keys = False`.
+
+An app may have its own color, taken from its icon. The color is set in a `style.py` beside its window. The
+emulator managers share one look, core's `gaming.py`. Their `style.py` takes it from there and holds only what
+is the app's own. The managers pass its black theme to `create_app()`, so they stay black whatever theme is chosen.
+Their states are round symbols from core's `symbols.py` at the right end of the title row. The app's version is
+behind the info symbol after them, not in the title. These parts take the color, over the theme:
+
+- the main buttons
+- the table headers
+- the selection
+- the links
+
+White text on the color reads at 4.5:1 or more. Links on a dark window use a lighter shade of it. The color stays
+easy on the eye. Without a `style.py`, the app takes the theme's accent.
 
 ### Icons
 
@@ -264,8 +323,7 @@ that imports it, so each release runs on the core it was tested with. From a che
 checkout's core the same way. The shared venv holds only PyQt6 and pygame-ce (the portal's controller reader).
 
 Before you write a helper in an app, look in core. If two apps need the same code, move it into core and give it a
-test. Apps that are not on core yet keep a copy of core's `instance.py`, `theme.py`, `exit_keys.py` and
-`upstream.py`; `tools/tests/test_instance_copies.py` keeps those copies equal to core's.
+test. No app keeps a copy of a core module. `tools/tests/test_no_core_copies.py` fails on one.
 
 ## Steam shortcuts and their artwork
 
@@ -494,7 +552,7 @@ for a package or tool beyond PyQt6, and the portal bump the new entry asks for.
 | `VERSION`, `CHANGELOG`, `LICENSE`, `.gitignore` in every folder; LF; executable scripts | CI shell job |
 | Version copies equal `VERSION` | `tools/check_versions.py` |
 | Every app and portal entry has an installer test, and CI runs it | `tools/tests/test_installer_tests.py` |
-| Copies of `instance.py`, `theme.py`, `exit_keys.py` and `upstream.py` equal core's | `tools/tests/test_instance_copies.py` |
+| No app carries a copy of a core module | `tools/tests/test_no_core_copies.py` |
 | Nexus Dependencies' catalog matches the requirements files, the portal's apps, and the tools the apps, core and the portal use | `dev/deps/tests/test_dependencies.py` |
 | `portal/apps.toml` rules and version bumps | `tools/check_manifest.py` |
 | The wiki builds with no broken link | `mkdocs build --strict` |

@@ -190,7 +190,7 @@ class BuildsDialog(QDialog):
                                       {b.version for b in self.builds})
 
     def say(self, text: str, ok: bool = True) -> None:
-        self.status.setStyleSheet("font-weight:600;" + ("" if ok else "color:#c62828;"))
+        self.status.setStyleSheet("font-weight:600;" + ("" if ok else "color:#ef6c00;"))
         self.status.setText(text)
 
     # --- Actions ------------------------------------------------------------------------------------------------

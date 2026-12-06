@@ -34,7 +34,7 @@ from bazzite_console_core.platform import private
 MUTED = "#9aa0a6"
 ACCENT = "#ce93d8"
 # Session checks (gamecheck): one color and one mark per verdict level.
-CHECK_COLORS = {"ok": "#81c784", "info": MUTED, "warn": "#ffb74d", "error": "#e57373"}
+CHECK_COLORS = {"ok": "#81c784", "info": MUTED, "warn": "#ffb74d", "error": "#ffb74d"}
 CHECK_MARKS = {"ok": "✔", "info": "•", "warn": "!", "error": "✖"}
 
 

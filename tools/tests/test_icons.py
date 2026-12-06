@@ -52,8 +52,9 @@ def test_every_app_icon_comes_from_a_category():
 
 def test_portal_tabs_follow_the_icon_categories():
     """An app's tab in the portal (category in portal/apps.toml) is the category of its icon, and the portal knows
-    every category of icons/ (owner, 27-10-2026: no Development tab; its development icon went with PS5 Installer
-    Tests to dev/itests on 02-11-2026, where it takes Nexus's)."""
+    every category of icons/ (owner, 27-10-2026: no development category; its development icon went with PS5
+    Installer Tests to dev/itests on 02-11-2026, where it takes Nexus's). The portal's Development tab (owner,
+    05-12-2026) holds no app, so it has no category icon."""
     import tomllib
     import check_manifest
     table = tomllib.loads((SUITE / "icons" / "categories.toml").read_text(encoding="utf-8"))

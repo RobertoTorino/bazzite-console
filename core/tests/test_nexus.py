@@ -45,9 +45,9 @@ def test_the_stamp_names_the_commit_and_its_time(tmp_path):
 
 def test_the_header_shows_the_stamp_without_a_version(qapp, tmp_path):
     root, sha = _commit(tmp_path)
-    head = nexus.header(tmp_path / "logo.webp", "Nexus Sound Lab", root)
+    head = nexus.header("Nexus Sound Lab", root)
     text = head.title.text()
     assert text.startswith("Nexus Sound Lab  <span") and f">{sha} · 15-11-2026 07:20</span>" in text
     assert ">v" not in text
-    assert nexus.header(tmp_path / "logo.webp", "Nexus Sound Lab", tmp_path / "nowhere").title.text() == \
+    assert nexus.header("Nexus Sound Lab", tmp_path / "nowhere").title.text() == \
         "Nexus Sound Lab"

@@ -72,7 +72,7 @@ no storage, and a missing value is not evidence of a healthy drive. Check import
   | No drive found | udisks exposed no NVMe drive, no SATA drive with SMART values and no drive on USB. This does not mean the board has no storage. |
   | udisks does not answer | the udisks service is not running; the line under the list says what it answered |
 
-- The **Health** box is green, orange at 0 % and red when the drive reports a problem. At 0 % the drive has used
+- The **Health** box is green, and orange at 0 % or when the drive reports a problem. At 0 % the drive has used
   its rated endurance. Many drives keep working long after that, but make sure your backup is current.
 - The small **i** explains the values.
 

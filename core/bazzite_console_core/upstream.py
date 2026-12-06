@@ -11,8 +11,8 @@ and the portal lists each update under "Outside the suite", linked to the app's 
 when it found nothing to install, so a done update drops out of the notice. Pinned programs are not written: a newer
 one reaches the board with a new version of the app, which the portal announces as an app update.
 
-Standard library only; nothing here asks the network. The apps that are not on bazzite_console_core yet carry a copy of this
-file; tools/tests checks that the copies match."""
+Standard library only; nothing here asks the network. Every app takes it from core;
+tools/tests/test_no_core_copies.py fails on a copy."""
 
 from __future__ import annotations
 

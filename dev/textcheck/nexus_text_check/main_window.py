@@ -29,14 +29,14 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import header as nexus_header
+from bazzite_console_core.nexus import RED, header as nexus_header
 from bazzite_console_core.platform import private
-from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
+from bazzite_console_core.theme import GREEN, GREY, ORANGE
 from bazzite_console_core.updates import UpdateChecker
 from bazzite_console_core.widgets import (ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label,
                                           same_width)
 
-from . import APP_ID, APP_NAME, CHECKOUT, LOGO_PATH, TEXT_CHECK
+from . import APP_ID, APP_NAME, CHECKOUT, TEXT_CHECK
 from .results import CHECKS, FileResult, Server, last_lines, probe, read_problems, results, summary
 
 WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#text-check"
@@ -88,7 +88,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         self.state = StatusText("Looking")
         header.add_state(self.state)
         header.add_action(InfoButton(ABOUT, "What Nexus Text Check does"))

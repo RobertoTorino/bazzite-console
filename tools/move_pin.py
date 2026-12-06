@@ -5,7 +5,7 @@
     python3 tools/move_pin.py kytyps5 [rpcs3] [vita3k] [xenia] [pcsx2] [ppsspp] [shadps4]
     python3 tools/move_pin.py --dry-run xenia      # say what would change, write nothing
 
-For each app named it asks GitHub for the newest build, as tools/check_upstream.py does, and writes what GitHub
+For each app named it asks GitHub for the newest build, as Nexus Dependencies' card does, and writes what GitHub
 publishes for it into the app's emulator.py: the version, the SHA-256, the size and the day. A build GitHub
 publishes without a SHA-256 is refused. Then it adds the app's CHANGELOG entry (Added, "Not tried on a board yet.")
 and brings Nexus Dependencies' upstreams.json in line (dev/deps/run.sh --sync-upstreams). It ends with the lines
@@ -27,20 +27,33 @@ Exits with 0 when every app named is on its newest build, 2 when one could not b
 
 from __future__ import annotations
 
+import ast
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 import zoneinfo
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import check_upstream  # noqa: E402
-from check_upstream import API, SUITE, CheckError, Fetch, fetch  # noqa: E402
+SUITE = Path(__file__).resolve().parent.parent
+EMULATOR = SUITE / "apps" / "shadps4" / "shadps4_manager" / "emulator.py"
+PPSSPP = SUITE / "apps" / "ppsspp" / "ppsspp_manager" / "emulator.py"
+PCSX2 = SUITE / "apps" / "pcsx2" / "pcsx2_manager" / "emulator.py"
+RPCS3 = SUITE / "apps" / "rpcs3" / "rpcs3_manager" / "emulator.py"
+VITA3K = SUITE / "apps" / "vita3k" / "vita3k_manager" / "emulator.py"
+XENIA = SUITE / "apps" / "xenia" / "xenia_manager" / "emulator.py"
+KYTY_EMULATOR = SUITE / "apps" / "kytyps5" / "kytyps5_manager" / "emulator.py"
+KYTY_TAG = "KytyPS5-Native-{version}"                       # as emulator.py's TAG and ASSET, which follow VERSION
+KYTY_ASSET = "KytyPS5-Native-{version}-Linux-x86_64.tar.gz"
+SHAD_ASSET = re.compile(r"shadps4-linux-sdl-(.+)\.zip")
+API = "https://api.github.com/repos/{repo}"
+TIMEOUT = 30
 
 SHA = "sha256:"
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -52,6 +65,45 @@ PCSX2_ASSET = "pcsx2-{tag}-linux-appimage-x64-Qt.AppImage"          # as emulato
 PPSSPP_ASSET = "PPSSPP-{tag}-anylinux-x86_64.AppImage"
 SYNC = SUITE / "dev" / "deps" / "run.sh"
 LOOK_IN = ("apps", "docs", "tools/installer-tests")                # where a line may still name the old build
+
+
+Fetch = Callable[[str], bytes]
+
+
+class CheckError(Exception):
+    pass
+
+
+def fetch(url: str) -> bytes:
+    headers = {"User-Agent": "ps5-move-pin"}
+    github = "github" in url.split("/")[2]      # GitHub's API and raw files; Mesa's GitLab and FFmpeg's site as they are
+    if github:
+        headers["Accept"] = "application/vnd.github+json"
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as response:
+            return response.read()
+    except urllib.error.HTTPError as error:
+        raise CheckError(f"{url}: {'GitHub' if github else 'the server'} answered {error.code}") from error
+    except (urllib.error.URLError, OSError) as error:
+        raise CheckError(f"{url}: {getattr(error, 'reason', error)}") from error
+
+
+def _string_constants(path: Path, kinds: type | tuple[type, ...] = str) -> dict[str, str]:
+    """A module's top-level string constants (or of *kinds*), without importing it (the apps import PyQt6 and core)."""
+    values = {}
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Constant) and isinstance(node.value.value, kinds)):
+            values[node.targets[0].id] = node.value.value
+    return values
+
+
+def _version(tag: str) -> tuple[int, ...]:
+    parts = tag.lstrip("v.").split("-")[0].split(".")
+    return tuple(int(p) for p in parts if p.isdigit())
 
 
 @dataclass
@@ -81,11 +133,11 @@ def _megabytes(size: int) -> int:
 
 def newest_kytyps5(pin: dict, get: Fetch = fetch) -> Newest:
     latest = json.loads(get(f"{API.format(repo=pin['REPO'])}/releases/latest"))
-    tag, prefix = str(latest.get("tag_name", "")), check_upstream.KYTY_TAG.format(version="")
+    tag, prefix = str(latest.get("tag_name", "")), KYTY_TAG.format(version="")
     if not tag.startswith(prefix):
         raise CheckError(f"the latest release is {tag or 'unnamed'}, not a {prefix}<version>")
     version = tag[len(prefix):]
-    sha256, size = _file(latest, check_upstream.KYTY_ASSET.format(version=version))
+    sha256, size = _file(latest, KYTY_ASSET.format(version=version))
     return Newest(version, {"VERSION": version, "SHA256": sha256, "SIZE_MB": _megabytes(size),
                             "PUBLISHED": str(latest.get("published_at", ""))[:10]})
 
@@ -105,7 +157,7 @@ def newest_pcsx2(pin: dict, get: Fetch = fetch) -> Newest:
              and any(a.get("name") == PCSX2_ASSET.format(tag=r.get("tag_name")) for a in r.get("assets", []))]
     if not built:
         raise CheckError("none of the newest 30 releases has the Linux AppImage")
-    latest = max(built, key=lambda r: check_upstream._version(str(r["tag_name"])))
+    latest = max(built, key=lambda r: _version(str(r["tag_name"])))
     tag = str(latest["tag_name"])
     sha256, size = _file(latest, PCSX2_ASSET.format(tag=tag))
     version = tag.removeprefix("v")
@@ -155,11 +207,11 @@ def newest_shadps4(pin: dict, get: Fetch = fetch) -> Newest:
     if nightly is None:
         raise CheckError("GitHub has no shadPS4 nightly")
     names = [str(a.get("name", "")) for a in nightly.get("assets", [])]
-    asset = next((n for n in names if check_upstream.SHAD_ASSET.fullmatch(n)), None)
+    asset = next((n for n in names if SHAD_ASSET.fullmatch(n)), None)
     if asset is None:
         raise CheckError(f"{nightly.get('tag_name')} has no Linux SDL zip")
     sha256, size = _file(nightly, asset)
-    version = check_upstream.SHAD_ASSET.fullmatch(asset)[1]
+    version = SHAD_ASSET.fullmatch(asset)[1]
     return Newest(version, {"VERSION": version, "TAG": str(nightly.get("tag_name", "")), "ASSET": asset,
                             "SHA256": sha256, "SIZE_MB": _megabytes(size), "NAME": str(nightly.get("name", "")),
                             "PUBLISHED": str(nightly.get("published_at", ""))[:10]})
@@ -167,19 +219,19 @@ def newest_shadps4(pin: dict, get: Fetch = fetch) -> Newest:
 
 # The apps: the emulator's name, its emulator.py, the constant that names the build in use, and how to ask.
 PINS: dict[str, tuple[str, Path, str, Callable[..., Newest]]] = {
-    "kytyps5": ("KytyPS5-Native", check_upstream.KYTY_EMULATOR, "VERSION", newest_kytyps5),
-    "rpcs3": ("RPCS3", check_upstream.RPCS3, "VERSION", newest_rpcs3),
-    "vita3k": ("Vita3K", check_upstream.VITA3K, "BUILD", newest_vita3k),
-    "xenia": ("Xenia Canary", check_upstream.XENIA, "BUILD", newest_xenia),
-    "pcsx2": ("PCSX2", check_upstream.PCSX2, "VERSION", newest_pcsx2),
-    "ppsspp": ("PPSSPP", check_upstream.PPSSPP, "VERSION", newest_ppsspp),
-    "shadps4": ("shadPS4", check_upstream.EMULATOR, "VERSION", newest_shadps4),
+    "kytyps5": ("KytyPS5-Native", KYTY_EMULATOR, "VERSION", newest_kytyps5),
+    "rpcs3": ("RPCS3", RPCS3, "VERSION", newest_rpcs3),
+    "vita3k": ("Vita3K", VITA3K, "BUILD", newest_vita3k),
+    "xenia": ("Xenia Canary", XENIA, "BUILD", newest_xenia),
+    "pcsx2": ("PCSX2", PCSX2, "VERSION", newest_pcsx2),
+    "ppsspp": ("PPSSPP", PPSSPP, "VERSION", newest_ppsspp),
+    "shadps4": ("shadPS4", EMULATOR, "VERSION", newest_shadps4),
 }
 
 
 def constants(path: Path) -> dict:
     """emulator.py's plain constants. RPCS3's VERSION is put together from two of them, so it is added here."""
-    values = check_upstream._string_constants(path, (str, int))
+    values = _string_constants(path, (str, int))
     if "VERSION" not in values and "LANDMARK" in values:
         values["VERSION"] = f"{values['LANDMARK']}-{values['BUILD']}"
     return values

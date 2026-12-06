@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the suite's header (the icon at 96 px, the name with the version, the state, the info symbol, and the
+"""The window: the suite's header (no icon, the name with the version, the state, the info symbol, and the
 pills on the second row: a new password of 8 characters, one of 15, Copy and what the clipboard holds), then the
 password in large type.
 
@@ -14,10 +14,10 @@ from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QLabel, QMainWindow, QVBoxLayout, QWidget
 
 from bazzite_console_core.theme import GREEN, GREY, surface_style
-from bazzite_console_core.widgets import (ActionPill, AppHeader, InfoButton, MetricBox, StatusText, current_theme,
+from bazzite_console_core.widgets import (ActionPill, AppHeader, MetricBox, StatusText, current_theme,
                                           hint_label, same_width)
 
-from . import APP_NAME, LOGO_PATH, __version__
+from . import APP_NAME, __version__
 from .generator import LONG, SHORT, Generator
 
 CLIPBOARD_SECONDS = 60
@@ -46,10 +46,10 @@ class MainWindow(QMainWindow):
         self.timer.setInterval(1000)
         self.timer.timeout.connect(self.tick)
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.state = StatusText()
         header.add_state(self.state)
-        header.add_state(InfoButton(ABOUT))
+        header.set_info(ABOUT)                          # the version, then what it does
         self.new_buttons: dict[int, ActionPill] = {}
         for length, where in ((SHORT, "With a second sign-in step"), (LONG, "The password is the only step")):
             button = ActionPill(f"{length} characters", where,

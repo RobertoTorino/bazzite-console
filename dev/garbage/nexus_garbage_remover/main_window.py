@@ -21,12 +21,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import header as nexus_header
-from bazzite_console_core.theme import GREEN, GREY, RED
+from bazzite_console_core.nexus import RED, header as nexus_header
+from bazzite_console_core.theme import GREEN, GREY
 from bazzite_console_core.updates import UpdateChecker
 from bazzite_console_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label, same_width
 
-from . import APP_NAME, CHECKOUT, LOGO_PATH
+from . import APP_NAME, CHECKOUT
 from .garbage import Garbage, find, remove, size_text
 
 WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#garbage-remover"
@@ -59,7 +59,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         self.state = StatusText()
         header.add_state(self.state)
         header.add_action(InfoButton(ABOUT, "What Nexus Garbage Remover does"))

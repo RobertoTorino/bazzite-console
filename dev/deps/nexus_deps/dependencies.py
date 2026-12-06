@@ -156,6 +156,12 @@ class DependencyStatus:
     def update_available(self) -> bool:
         return any(env.version and compare(self.latest, env.version) > 0 for env in self.environments)
 
+    @property
+    def capped(self) -> tuple[str, ...]:
+        """The apps whose upper bound leaves PyPI's latest release out (">=42,<51" for 51.0.1): Move cap raises it."""
+        return tuple(source.owner for source in self.dependency.sources
+                     if self.latest and above_cap(self.latest, source.specifier))
+
 
 @dataclass(frozen=True)
 class ToolStatus:
@@ -378,6 +384,20 @@ def satisfies(version: str, specifier: str) -> bool:
         if not ok:
             return False
     return True
+
+
+def above_cap(version: str, specifier: str) -> bool:
+    """Whether a version misses a specifier because it is newer than its upper bound (<, <=)."""
+    if not release(version):
+        return False
+    for part in specifier.split(","):
+        match = _SPECIFIER.fullmatch(part)
+        if not match or "*" in match.group(2) or not release(match.group(2)):
+            continue
+        op, order = match.group(1), compare(version, match.group(2))
+        if (op == "<" and order >= 0) or (op == "<=" and order > 0):
+            return True
+    return False
 
 
 def too_old(version: str, specifier: str) -> bool:

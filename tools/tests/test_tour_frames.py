@@ -111,6 +111,11 @@ def test_without_sound_the_video_is_only_copied(tmp_path):
 def test_the_voice_says_a_few_words_as_written_for_it():
     assert tour_frames.spoken("Upscaling, async compute for the AMD BC-250.") == (
         "Upscaling, A-sync compute for the AMD BC twofifty.")
+    # the A button by its letter's name and ☰ by what it opens (owner, 06-12-2026); the article "A" stays
+    assert tour_frames.spoken("A press on a tile; A or Enter opens the app.") == (
+        "A press on a tile; Eh or Enter opens the app.")
+    assert tour_frames.spoken("B, Escape or ☰ again goes back.") == "B, Escape or Settings again goes back."
+    assert tour_frames.spoken("The TV over HDMI-CEC.") == "The TV over HDMI-C E C."     # letter by letter
 
 class Image:
     """A frame as QImage gives it: its bytes, and a row stride that may hold padding."""

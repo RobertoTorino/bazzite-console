@@ -73,7 +73,8 @@ def test_a_switch_is_one_row_of_even_places_with_the_refresh_symbol_in_the_title
     row = [header.second_row.itemAt(i).widget() for i in range(header.second_row.count())]
     assert row == [*window.boxes.values(), window.on_button, window.off_button, None]       # None: the stretch
     assert header.right.count() == 2 and len({widget.minimumWidth() for widget in row[:5]}) == 1
-    assert header.title_row.itemAt(header.title_row.count() - 1).widget() is window.refresh_button
+    assert header.title_row.itemAt(header.title_row.count() - 2).widget() is window.refresh_button
+    assert header.title_row.itemAt(header.title_row.count() - 1).widget() is window.info    # the version, at the end
     assert window.width() == window.card_width(window.on_button.minimumWidth())             # no blank on the right
     four = windows.SwitchWindow(quickfix, "", ("One", "Two", "Three", "Four"), root=tmp_path, home=tmp_path)
     assert four.header.right.count() == 3 and four.header.right.itemAt(2).layout().itemAt(0).widget() is four.on_button

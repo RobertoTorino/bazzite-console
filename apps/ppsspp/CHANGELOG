@@ -1,3 +1,12 @@
+Changelog: 06-12-2026 08:49:48
+
+Added. The states at the right end of the title row are round symbols in place of words, in CU Unlock's look. A symbol
+is blue when all is well and orange when not, and its tooltip gives the state. An info symbol at the end shows the
+app's version and the links to the release notes and the wiki. The window is black with silver text, whatever theme
+the portal sets. The header has no icon. The app takes its look from core's gaming.py, which the emulator managers
+share, and the choice box's arrow comes with core. Its style.py only passes it on. The README's disclaimer names
+KytyPS5-Native among the emulators.
+
 Changelog: 03-12-2026 20:00:42
 
 Release 3.2.3.

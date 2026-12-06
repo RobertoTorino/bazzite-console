@@ -63,7 +63,7 @@ how many questions it has), or the **Quick Quiz** tile: 6 questions, nothing sav
 
 A round starts with 42 seconds on the clock. A right answer adds 5 seconds and the question's points (10); a
 wrong answer or **Skip (-5s)** takes 5 seconds. The clock stops while an answer is shown and while the game is paused
-(**Pause**, then **Resume**). The right answer turns green, a wrong choice red, and for a wrong answer the right
+(**Pause**, then **Resume**). The right answer turns green, a wrong choice orange, and for a wrong answer the right
 one is named, with an explanation where the question has one.
 
 The round ends when all its questions are answered, or when the clock runs out. The results show the right and

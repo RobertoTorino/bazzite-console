@@ -1,3 +1,10 @@
+Changelog: 06-12-2026 08:49:48
+
+Breaking. The header has no icon anymore, so the title starts at the left edge. A click on the icon opened the suite's
+wiki. That click is gone with the icon. The dashboard names Nexus Website for PS5, the new name of Nexus Marketing,
+and has a tile for Nexus Improvements for PS5. The Close issues tile no longer names the weekly Upstream review. The
+owner asked for this on 06-12-2026, ported from bc250-bazzite.
+
 Changelog: 03-12-2026 15:34:17
 
 Breaking. The Nexus Demo Recorder tile is gone: the app is dropped (owner, 3 December 2026).

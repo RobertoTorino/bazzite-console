@@ -1,37 +1,23 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Reusable widgets: status pills, metric boxes, the logo, text dialogs and the rounded tooltip."""
+"""Reusable widgets: status pills, metric boxes, text dialogs and the rounded tooltip."""
 
 from __future__ import annotations
 
-import sys
-from functools import lru_cache
-
 from PyQt6 import sip
-from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt, pyqtSignal
-from PyQt6.QtGui import QFontDatabase, QMouseEvent, QPixmap
+from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt
+from PyQt6.QtGui import QFontDatabase
 from PyQt6.QtWidgets import (
     QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QHBoxLayout,
     QHeaderView, QLabel, QPlainTextEdit, QPushButton, QScrollBar, QSlider, QVBoxLayout, QWidget,
 )
 
-from . import FONT_DIR, plain_tooltip, window_title
+# The suite's theme and colors (core's theme.py): result colors, the logo's purple, the theme's accent, and the
+# bundled Inter font for the title and metric boxes.
+from bazzite_console_core.theme import (
+    ACCENT, BLUE, GREEN, GREY, ORANGE, OUTLINE, PURPLE, RED, STATE_COLORS, header_font, surface_style,
+)
 
-# The suite's theme and colors (a copy of core's theme.py): result colors, the logo's purple, the theme's accent.
-from .theme import ACCENT, BLUE, GREEN, GREY, ORANGE, OUTLINE, PURPLE, RED, STATE_COLORS, surface_style
-
-
-@lru_cache(maxsize=1)
-def header_font() -> str:
-    """CSS font-family for the title and metric boxes. macOS uses SF Pro, which has a real heavy weight;
-    elsewhere the bundled Inter (SIL OFL) gives the same look instead of a thinner fallback."""
-    if sys.platform == "darwin":
-        return ""
-    families: set[str] = set()
-    for ttf in sorted(FONT_DIR.glob("Inter-*.ttf")):
-        font_id = QFontDatabase.addApplicationFont(str(ttf))
-        if font_id >= 0:
-            families.update(QFontDatabase.applicationFontFamilies(font_id))
-    return "font-family:'Inter';" if "Inter" in families else ""
+from . import plain_tooltip, window_title
 
 
 class StatusPill(QLabel):
@@ -81,24 +67,6 @@ class MetricBox(QFrame):
         pills (owner, 26-10-2026)."""
         self.setStyleSheet(surface_style(BLUE if colour == GREY else colour)
                            + "QLabel { background:transparent; border:none; }")
-
-
-class ClickableLogo(QLabel):
-    clicked = pyqtSignal()
-
-    def __init__(self, path: str, size: int, parent: QWidget | None = None):
-        super().__init__(parent)
-        pix = QPixmap(path)
-        if not pix.isNull():
-            self.setPixmap(pix.scaled(size, size, Qt.AspectRatioMode.KeepAspectRatio,
-                                      Qt.TransformationMode.SmoothTransformation))
-        self.setFixedSize(size, size)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
-            self.clicked.emit()
-        super().mouseReleaseEvent(event)
 
 
 class Terminal(QPlainTextEdit):
@@ -154,8 +122,8 @@ def hint_label(text: str) -> QLabel:
 
 
 def set_button_active(button: QPushButton, active: bool) -> None:
-    """Fill a plain toggle button red while the state it switches is on; otherwise leave it in the native look.
-    The height is frozen at the native size hint on first use, so the red style cannot change the size."""
+    """Fill a plain toggle button orange while the state it switches is on; otherwise leave it in the native look.
+    The height is frozen at the native size hint on first use, so the orange style cannot change the size."""
     if button.property("activeRed") is None:
         button.setFixedHeight(button.sizeHint().height())
     if button.property("activeRed") == active:
@@ -164,9 +132,9 @@ def set_button_active(button: QPushButton, active: bool) -> None:
     if active:
         # Setting the border makes the stylesheet paint the whole button, so the fill is solid instead of being
         # blended over the native gradient. No font change, so the text weight matches the neighbors.
-        button.setStyleSheet("QPushButton { background:#8b0000; color:white; border:1px solid #8b0000; "
+        button.setStyleSheet("QPushButton { background:#ef6c00; color:white; border:1px solid #ef6c00; "
                              "border-radius:3px; }"
-                             f"QPushButton:hover {{ background:#a00000; border-color:{OUTLINE}; }}")
+                             f"QPushButton:hover {{ background:#f57c00; border-color:{OUTLINE}; }}")
     else:
         button.setStyleSheet("")
 

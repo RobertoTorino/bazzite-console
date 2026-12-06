@@ -51,12 +51,15 @@ pressing **Update Steam**.
 
 The header has four pills: the **PCSX2 version**, **PCSX2 Install**, **PCSX2 Uninstall** and **Refresh**, which reads everything again.
 
-Beside the title is a row of states. Each shows its name and a dot. The dot is green when all is well,
-and red when not. Hold the pointer over a state to read it in full.
+At the right end of the title row are round symbols. Each one shows a state. A symbol is blue when all is
+well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**: the app's own state, such as **Not installed**
-- **Controller**: **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**: green while Steam runs and is signed in, red when it is not
+- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed**
+- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
+- **Steam**, Steam's logo, is blue while Steam runs and is signed in, and orange when it is not
+- **Info**, an *i*, shows the app's version and the links to PCSX2's release notes and to this wiki on a click
+
+The window is black with silver text, whatever theme you choose in the portal.
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
 controller on or wake it.
@@ -66,7 +69,7 @@ start a game, or wake it. When Steam starts a game without a controller, the app
 so in a desktop notification. A game in Steam starts only while Steam is signed in. So start Steam and sign in
 before you start a game.
 
-Under the links to **PCSX2's release notes** and to this wiki, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Uninstall**, **Available in Steam** (how many of your games are in Steam), **BIOS Uninstall** and **Play time**: the time spent in all your games together, as PCSX2 counts it, with each game's time in the tooltip. Your games and your BIOS dump go into the app's own folder (see [Where your
+Under the header, a second row of four pills follows, each with what it is for on top and what it does under it: **Games Uninstall**, **Available in Steam** (how many of your games are in Steam), **BIOS Uninstall** and **Play time**: the time spent in all your games together, as PCSX2 counts it, with each game's time in the tooltip. Your games and your BIOS dump go into the app's own folder (see [Where your
 games go](#where-your-games-go)); nothing is chosen or browsed to. Below the pills are two columns. The first says in three lines where each stands (**PCSX2:**, **BIOS:**, **Game folder:**), short, with more in their tooltips. The second shows the **Installed version:** of PCSX2. Under it, **Recording** and **Screenshot** name the keys of [Record a game](#record-a-game) and [Take a screenshot](#take-a-screenshot). They show on the KDE desktop only. Then comes a row of six tabs: **Your games**, **Start game**, **Start in Steam**, **Memory cards**, **View logs** and **Clear logs**. Start game, Start in Steam and Clear logs are buttons.
 
 - **PCSX2**: **Not installed.** or **Installed.**, with the button to use under it. The tooltip says which release
@@ -142,7 +145,7 @@ list. PCSX2 writes its settings into its own settings file when it closes.
 remember a volume and a mute per application, also once it is closed. So a game plays without sound while PCSX2 is
 muted there.
 
-- The line under the tabs says so in red when PCSX2 is muted or turned down to nothing.
+- The line under the tabs says so in orange when PCSX2 is muted or turned down to nothing.
 - **Unmute** turns a muted PCSX2 on again. Bazzite keeps it on from then on.
 - To change a volume that is turned down, use the sound applet while a game plays. The applet is the speaker in the
   panel, under Applications.

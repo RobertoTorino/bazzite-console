@@ -18,7 +18,7 @@ PATH = "/org/freedesktop/UPower"
 DEVICE = "org.freedesktop.UPower.Device"
 PROPERTIES = "org.freedesktop.DBus.Properties"
 BATTERY_MS = 5000               # the batteries are read again this often
-LOW = 20                        # % and lower: the level shows red
+LOW = 20                        # % and lower: the level shows orange
 LINE_POWER = 1                  # UPower's Type of a power line, never a device's battery
 CHARGING = 1                    # UPower's State while a battery charges
 # UPower's Type to the word the tooltip starts with; another type is a "Device"

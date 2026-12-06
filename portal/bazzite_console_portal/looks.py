@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""How the portal draws its pictures: the wallpaper behind the view, and an app's icon grayed (not installed)."""
+"""How the portal draws its pictures: the wallpaper behind the view, an app's icon grayed (not installed), and the
+portal's own colors of the theme it shows."""
 
 from __future__ import annotations
 
@@ -9,7 +10,15 @@ from PyQt6.QtCore import QRect, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import QWidget
 
+from bazzite_console_core.theme import PORTAL_COLORS, PortalColors
+from bazzite_console_core.widgets import current_theme
+
 VEIL = 60                       # % of the theme's window color over the wallpaper, so the text on it stays readable
+
+
+def colors() -> PortalColors:
+    """The portal's own colors (core's PORTAL_THEMES) in the theme it shows now."""
+    return current_theme().portal or PORTAL_COLORS
 
 
 def greyed(pixmap: QPixmap) -> QPixmap:

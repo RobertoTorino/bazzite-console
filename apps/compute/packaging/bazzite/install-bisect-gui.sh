@@ -27,6 +27,8 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# bazzite_console_core: bundled next to cu_bisect in a release; in the suite checkout it lives in core/.
+if [ -d "$REPO_ROOT/bazzite_console_core" ]; then CORE_SRC="$REPO_ROOT/bazzite_console_core"; else CORE_SRC="$REPO_ROOT/../../core/bazzite_console_core"; fi
 
 for f in cu_bisect/__main__.py ps5-cu-bisect.sh ps5-cu-unlock.sh \
          images/ps5-cu-bisect.webp images/ps5-cu-bisect-128.png requirements.txt; do
@@ -35,6 +37,10 @@ for f in cu_bisect/__main__.py ps5-cu-bisect.sh ps5-cu-unlock.sh \
     exit 1
   fi
 done
+if [ ! -f "$CORE_SRC/__init__.py" ]; then
+  echo "error: bazzite_console_core is missing - run install.sh from a clone or the extracted release folder" >&2
+  exit 1
+fi
 
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN_HOME="${XDG_BIN_HOME:-$HOME/.local/bin}"
@@ -54,6 +60,9 @@ rsync -a --delete \
   "$REPO_ROOT/cu_bisect/" "$APP_SRC/cu_bisect/" \
   2>/dev/null || cp -R "$REPO_ROOT/cu_bisect" "$APP_SRC/"
 rm -rf "$APP_SRC/cu_bisect/__pycache__" "$APP_SRC/ps5_bisect_gui"   # and the package before its rename
+rsync -a --delete "$CORE_SRC/" "$APP_SRC/bazzite_console_core/" 2>/dev/null ||
+  { rm -rf "$APP_SRC/bazzite_console_core"; cp -R "$CORE_SRC" "$APP_SRC/bazzite_console_core"; }
+find "$APP_SRC/bazzite_console_core" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp "$REPO_ROOT/ps5-cu-bisect.sh" "$REPO_ROOT/ps5-cu-unlock.sh" "$APP_SRC/"
 chmod +x "$APP_SRC/ps5-cu-bisect.sh" "$APP_SRC/ps5-cu-unlock.sh"
 cp "$REPO_ROOT/requirements.txt" "$APP_SRC/requirements.txt"

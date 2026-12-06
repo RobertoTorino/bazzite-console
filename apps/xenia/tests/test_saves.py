@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtWidgets import QMessageBox
 
-from xenia_manager import saves
+from xenia_manager import saves, style
 from xenia_manager.saves_page import RUNNING, SavesPage
 
 PROFILE = "E03000001234ABCD"
@@ -158,5 +158,5 @@ def test_no_profile_yet_and_nothing_changed_while_xenia_runs(qapp, home, tmp_pat
     fresh = SavesPage(make_home(tmp_path / "fresh", None), dict, lambda: False)
     assert "no profile yet" in fresh.hint.text() and fresh.space.text() == "No saves yet"
     fresh.import_file(tmp_path / "one.zip")
-    assert "Xenia has no profile yet" in fresh.status.text() and "c62828" in fresh.status.styleSheet()
+    assert "Xenia has no profile yet" in fresh.status.text() and style.BAD in fresh.status.styleSheet()
     fresh.close()

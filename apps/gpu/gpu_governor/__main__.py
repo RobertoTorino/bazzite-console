@@ -15,12 +15,14 @@ from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
+from bazzite_console_core import exit_keys
+from bazzite_console_core.theme import apply_theme
+
 from . import APP_ID, APP_NAME, DISPLAY_NAME, WINDOW_ICON_PATH, __version__
 from .backends import BACKENDS, detect_backend
-from . import exit_keys, instance
+from . import instance
 from .main_window import MainWindow
 from .profiles import ProfileStore
-from .theme import apply_theme
 from .tray import TRAY_FLAG
 from .widgets import RoundedToolTip, WheelGuard
 

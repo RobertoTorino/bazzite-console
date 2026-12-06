@@ -1,3 +1,19 @@
+Changelog: 06-12-2026 08:49:48
+
+Breaking. AppHeader has no icon anymore. It takes the name, the version and the info text, and starts at the left
+edge. Its logo and LOGO_PX are gone, and so is ClickableLogo. The version is in the info symbol at the right end of
+the title row, through about() and set_info(). CardWindow and nexus.header() no longer take an icon either.
+
+Changelog: 06-12-2026 08:49:48
+
+Added. The apps' new design, as in CU Unlock. The Gunmetal and Warm themes have a black window, #000000, and silver
+text, #c0c0c0. GRAY_WINDOW holds their gray window from before, for the Quiz. THEMES holds the apps' themes, and
+PORTAL_THEMES and PORTAL_COLORS the portal's. RED is orange, #ef6c00. ALARM_RED, #c62828, is the one exception, for
+the second step of a state that has two. LED_RED is the red of a real LED. widgets.RoundSymbol draws a round symbol of
+28 px, and InfoButton, RefreshButton and the new ShareButton use it. symbols.py holds the round symbols of a title
+row. gaming.py holds the emulator managers' black design and the choice box's arrow. Nexus keeps its red, through
+nexus.RED. The owner asked for this on 06-12-2026, ported from bc250-bazzite.
+
 Changelog: 03-12-2026 15:48:31
 
 Version 4.14.1.

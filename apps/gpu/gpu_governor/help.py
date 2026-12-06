@@ -188,7 +188,7 @@ it. So save your work first. Only the smu governor has D-Bus.</p>
 last until the next governor restart. The app leaves <code>config.toml</code> unchanged. <i>Copy runtime values to
 the Tuning page</i> carries the current range and thresholds over to the Tuning page, so you can save them.</p>
 <ul>
-<li><b>Performance mode</b> is a toggle, red while on. On opens the full allowed safe-points range. Off returns
+<li><b>Performance mode</b> is a toggle, orange while on. On opens the full allowed safe-points range. Off returns
 to the range of <code>[frequency-range]</code>.</li>
 <li><b>Pin clock</b> fixes the frequency and turns performance mode on.</li>
 <li><b>Set range</b> applies a runtime min/max.</li>

@@ -12,7 +12,7 @@ from PyQt6.QtCore import QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from bazzite_console_core.theme import GREEN, ORANGE, RED, THEME, header_font, muted
+from bazzite_console_core.theme import ALARM_RED, GREEN, ORANGE, THEME, header_font, muted
 
 MODULES = 5
 STEP_MS = 450                       # one more module lit while charging
@@ -27,7 +27,7 @@ def modules(capacity: int) -> int:
 def colour(capacity: int, status: str) -> str:
     if status in ("Charging", "Full") or capacity > 20:
         return GREEN
-    return ORANGE if capacity > 10 else RED
+    return ORANGE if capacity > 10 else ALARM_RED
 
 
 class BatteryIcon(QWidget):

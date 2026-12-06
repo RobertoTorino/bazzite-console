@@ -20,7 +20,6 @@ from PyQt6.QtNetwork import QLocalSocket
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QListView, QListWidget,
                              QListWidgetItem, QMainWindow, QMessageBox, QVBoxLayout, QWidget)
 
-from bazzite_console_core import SUITE_MANUAL_URL
 from bazzite_console_core.instance import server_name
 from bazzite_console_core.nexus import header as nexus_header
 from bazzite_console_core.theme import ORANGE
@@ -28,7 +27,7 @@ from bazzite_console_core.widgets import InfoButton, Terminal, hint_label
 
 from . import APP_ID, APP_NAME, CHECKOUT, LOGO_PATH
 from . import local
-from .checkout import DevApp, dev_apps, start, suite_name
+from .checkout import DevApp, dev_apps, start
 from .icons import IconsDialog, has_category_icons
 from .issues import IssuesDialog, close_commands, fetch_open_issues, gh_program
 from .tours import RECORD_APP_TOUR, RECORD_TOUR, AppsTourDialog, PortalTourDialog
@@ -37,22 +36,29 @@ ICON_PX = 64
 BADGE_PX = 26                           # the warning in the corner of an app's icon that changes the board
 # Each local app's output, a log per app (the Nexus apps' logs are in checkout.LOG_DIR)
 LOCAL_LOG_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / APP_ID / "local"
-ABOUT = ("One place for the tools for working on the suite. The first tiles are the development apps of this "
-         "checkout, each a window of its own that keeps running when the dashboard closes: Nexus Release Tool (a "
-         "release's versions, CHANGELOG entries, pins and the board checks), Nexus Dependencies for PS5 (the suite's packages and "
-         "tools on this machine, and its updates), Nexus Installer Tests (the suite's installer tests one at a "
-         "time), Nexus Marketing for PS5 (an article that presents the portal and its apps, as a web page), Nexus Sound Lab (short sound "
-         "effects for the windows, made from sliders and saved as WAV), Nexus TTS (an English text "
-         "spoken in a natural voice and saved as a sound file), Nexus Text Check for PS5 (the suite's text check) "
-         "and Nexus Remix Studio (a voice mixed with a "
-         "synthesized background and saved).\n\n"
-         "The other tiles work on this checkout: Portal video tour and Apps video tour record the suite's tours "
-         "(tools/record-tour.sh and record-app-tour.sh), Convert icons makes a category's icons from your images "
-         "(tools/sync_icons.py), Close issues lists the repository's open issues on GitHub and closes the ones you "
-         "check. A tile is grayed out where it does not run here.\n\n"
-         "Test local apps, below the tiles: the suite's portal and apps as they are in this checkout, to try them "
-         "before their release, then the suite's wiki served from the checkout. A click on the icon in the header "
-         "opens the suite's wiki.")
+ABOUT = ("<p>One place for the tools for working on the suite.</p>"
+         "<p>The first tiles are the development apps of this checkout. Each opens a window of its own, which keeps "
+         "running when the dashboard closes.</p><ul>"
+         "<li>Nexus Release Tool works on a release's versions, CHANGELOG entries, pins and the board checks.</li>"
+         "<li>Nexus Dependencies for PS5 shows the suite's packages and tools on this machine, and its updates.</li>"
+         "<li>Nexus Flight Recorder records what the board does, one line per second, for after a fault.</li>"
+         "<li>Nexus Garbage Remover shows the garbage on this machine and deletes what you check.</li>"
+         "<li>Nexus Improvements for PS5 fills in the improvements table, one app at a time.</li>"
+         "<li>Nexus Installer Tests runs the suite's installer tests one at a time.</li>"
+         "<li>Nexus Sound Lab makes short sound effects for the windows from sliders and saves them as WAV.</li>"
+         "<li>Nexus TTS speaks an English text in a natural voice and saves it as a sound file.</li>"
+         "<li>Nexus Text Check for PS5 runs the suite's text check and lists the files worst first.</li>"
+         "<li>Nexus Website for PS5 writes an article that presents the portal and its apps.</li>"
+         "<li>Nexus Remix Studio mixes a voice with a synthesized background and saves it.</li></ul>"
+         "<p>The other tiles work on this checkout.</p><ul>"
+         "<li><b>Portal video tour</b> and <b>Apps video tour</b> record the suite's tours with "
+         "tools/record-tour.sh and record-app-tour.sh.</li>"
+         "<li><b>Convert icons</b> makes a category's icons from your images with tools/sync_icons.py.</li>"
+         "<li><b>Close issues</b> lists the repository's open issues on GitHub and closes the ones you check.</li></ul>"
+         "<p>A tile turns gray where it does not run here.</p>"
+         "<p><b>Test local apps</b> sits below the tiles. It starts the suite's portal and apps as they are in this "
+         "checkout, so you can try them before their release. Its last icon serves the suite's wiki from the "
+         "checkout.</p>")
 LOCAL_ABOUT = (
     "Click an app to start it from this checkout, to try it before its release: <code>python -m</code> with this "
     "venv and the checkout's core, as <code>run.sh</code> starts a development app. An app that changes how the "
@@ -151,10 +157,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_ICON, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
-        header.logo.setCursor(Qt.CursorShape.PointingHandCursor)
-        header.logo.setToolTip(f"Open the {suite_name(root)}'s wiki")
-        header.logo.clicked.connect(lambda: open_url(SUITE_MANUAL_URL))
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         self.header = header
         header.add_action(InfoButton(ABOUT, "What this app does"))
         header.add_second(hint_label("Click a tile: an app opens in a window of its own, a tool on the suite."), 1)
@@ -226,8 +229,8 @@ class MainWindow(QMainWindow):
                      f"This checkout has no {RECORD_APP_TOUR.as_posix()}.")),
             Tile("icons", "Convert icons", LOGO_ICON, "Make a category's icons from new images, and their copies "
                  "in the suite's apps", off=off_icons),
-            Tile("issues", "Close issues", LOGO_ICON, "The open issues on GitHub, such as the weekly Upstream "
-                 "review: check the ones that are handled, and Run closes them (gh issue close)"),
+            Tile("issues", "Close issues", LOGO_ICON, "The open issues on GitHub. Check the ones you have handled, "
+                 "and Run closes them (gh issue close)"),
         ]
         return found
 

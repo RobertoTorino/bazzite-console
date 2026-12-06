@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The Nexus Dependencies window: Bazzite's update state (bazzite.py) and the machine's updates (system.py) on top,
-the firmware and the emulators (upstreams.py), then the Python packages and the external tools, with Fix (fixes.py)
+the firmware and the emulators (upstreams.py), the pinned releases (pins.py), then the Python packages and the
+external tools, with Fix (fixes.py)
 for what is missing, outdated or newer. In Nexus's design (create_app(theme=NEXUS)): the colors come from the theme
 the widgets draw with, not the suite's."""
 
@@ -20,22 +21,23 @@ from PyQt6.QtWidgets import (
 )
 
 from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core.nexus import header as nexus_header
+from bazzite_console_core.nexus import RED, header as nexus_header
 from bazzite_console_core.text import window_title
-from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE, RED, header_font, surface_style
+from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE, header_font, surface_style
 from bazzite_console_core.updates import UpdateChecker
 from bazzite_console_core.widgets import (
     InfoButton, MetricBox, StatusPill, Terminal, accent, current_theme, hint_label, outline,
 )
 
-from . import APP_NAME, CHECKOUT, INFO, LOGO_PATH, SUITE_NAME
+from . import APP_NAME, CATALOG, CHECKOUT, INFO, SUITE_NAME
 from .bazzite import BazziteState, describe, read_state
 from .dependencies import (
-    App, CheckResult, Dependency, DependencyStatus, ExternalTool, ToolSource, ToolStatus, check_all, refused_fix,
-    release, tool_need,
+    App, CheckResult, Dependency, DependencyCatalogError, DependencyStatus, ExternalTool, ToolSource, ToolStatus,
+    check_all, load_catalog, refused_fix, release, tool_need,
 )
-from .fixes import RESTART, Plan, Step, plan as fix_plan
+from .fixes import RESTART, Plan, Step, cap_step, plan as fix_plan
 from .system import Source, Update, read_sources, steps as system_steps, summary as system_summary
+from .pins import read as read_pins
 from .upstreams import read as read_upstreams
 
 
@@ -186,6 +188,7 @@ class _Card(QFrame):
         title_row.addStretch(1)
         self.status = StatusPill("Not checked")
         title_row.addWidget(self.status)
+        self.title_row = title_row
         self.layout_.addLayout(title_row)
         self.advice = QLabel()
         self.advice.setWordWrap(True)
@@ -206,19 +209,36 @@ class _Card(QFrame):
         self.about_box = box
 
 
+def _catalog(dependencies: list[Dependency]) -> list[Dependency]:
+    """The packages as the catalog has them now: Move cap changes their specifiers in the checkout. The ones read
+    at the start when it cannot be read."""
+    try:
+        return load_catalog(CATALOG)
+    except DependencyCatalogError:
+        return dependencies
+
+
 class DependencyCard(_Card):
-    def __init__(self, dependency: Dependency, apps: dict[str, App], parent: QWidget | None = None):
+    def __init__(self, dependency: Dependency, apps: dict[str, App], move: Callable[[Step], None] | None = None,
+                 parent: QWidget | None = None):
         super().__init__(dependency, apps, parent)
         self.dependency = dependency
+        self.cap: Step | None = None
+        self.move_button = QPushButton("Move cap")         # owner, 04-12-2026: as an emulator card's Move pin
+        self.move_button.setAccessibleName(f"Move the apps' cap on {dependency.name}")
+        self.move_button.hide()
+        if move is not None:
+            self.move_button.clicked.connect(lambda _checked=False: self.cap and move(self.cap))
+        self.title_row.addWidget(self.move_button)
         self.installed = QLabel("Installed: not checked")
         self.installed.setWordWrap(True)
         self.installed.setTextFormat(Qt.TextFormat.RichText)
         self.latest = QLabel("Latest on PyPI: not checked")
         self.layout_.addWidget(self.installed)
         self.layout_.addWidget(self.latest)
-        requirements = "; ".join(f"{_app_name(source.owner, apps)} {source.specifier}"
-                                 for source in dependency.sources)
-        self.layout_.addWidget(hint_label(f"Requirements: {requirements}"))
+        self.requirements = hint_label("")
+        self._show_requirements(dependency)
+        self.layout_.addWidget(self.requirements)
         self.not_installed = hint_label("")
         self.not_installed.hide()
         self.layout_.addWidget(self.not_installed)
@@ -230,8 +250,13 @@ class DependencyCard(_Card):
         self.layout_.addWidget(self.vulnerabilities)
         self.layout_.addWidget(self.advice)
 
+    def _show_requirements(self, dependency: Dependency) -> None:
+        self.requirements.setText("Requirements: " + "; ".join(f"{_app_name(source.owner, self.apps)} "
+                                                               f"{source.specifier}" for source in dependency.sources))
+
     def show_result(self, result: DependencyStatus, installed: frozenset[str]) -> None:
         apps = self.apps
+        self._show_requirements(result.dependency)
         lines = []
         for env in result.environments:
             users = _names([_app_name(owner, apps) for owner in env.owners])
@@ -252,6 +277,12 @@ class DependencyCard(_Card):
         self.latest.setText(f"Latest on PyPI: {result.latest or 'unavailable'}")
         self._show_cves(result)
         self._show_advice(package_advice(result, apps))
+        self.cap = cap_step(result, lambda owner: _app_name(owner, apps))
+        self.move_button.setVisible(self.cap is not None)
+        if self.cap is not None:
+            self.move_button.setToolTip(f"Runs, after asking: python3 tools/move_requirement.py "
+                                        f"{self.dependency.name}")
+        move = " Move cap raises the apps' cap in this checkout." if self.cap else ""
 
         if not result.needed:
             self.status.set_status("Not needed", "neutral", "No installed app uses this package.")
@@ -270,7 +301,8 @@ class DependencyCard(_Card):
             self.status.set_status("Check failed", "bad", result.error)
         elif result.update_available:
             self.status.set_status("Update available", "warn", f"PyPI has {result.latest}. The apps update it "
-                                   "when they are installed again; newer versions are tested with an app release.")
+                                   "when you install them again. Newer versions are tested with an app release."
+                                   + move)
         elif result.latest:
             self.status.set_status("Up to date", "ok", f"PyPI: {result.latest}.")
         else:
@@ -752,17 +784,17 @@ class DependencyWindow(QMainWindow):
         self._bazzite = bazzite or read_state
         self.system_worker = UpdateChecker(self)
         self.system_worker.finished.connect(self._system_read)
-        self._system = system or (lambda: read_sources() + read_upstreams("seen"))
+        self._system = system or (lambda: read_sources() + read_upstreams("seen") + read_pins("seen"))
         self.system_cards: dict[str, SystemCard] = {}
         self.apps = apps
-        self._check = check or (lambda: check_all(dependencies, tools, apps, INFO.user_agent))
+        self._check = check or (lambda: check_all(_catalog(dependencies), tools, apps, INFO.user_agent))
         self.cards: dict[str, DependencyCard] = {}
         self.tool_cards: dict[str, ExternalToolCard] = {}
 
         central = QWidget()
         root = QVBoxLayout(central)
 
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         self.box_packages = MetricBox("Python packages", accent())
         self.box_tools = MetricBox("Tools available", BLUE)
         self.box_missing = MetricBox("Missing", GREY)
@@ -846,11 +878,18 @@ class DependencyWindow(QMainWindow):
         self.emulators_layout = QVBoxLayout()
         self.emulators_layout.setSpacing(10)
         cards_layout.addLayout(self.emulators_layout)
+        self.pins_heading = QLabel("Pinned releases")
+        self.pins_heading.setStyleSheet(header_font() + "font-size:18px; font-weight:700;")
+        self.pins_heading.hide()                # shown when the check has cards for it
+        cards_layout.addWidget(self.pins_heading)
+        self.pins_layout = QVBoxLayout()
+        self.pins_layout.setSpacing(10)
+        cards_layout.addLayout(self.pins_layout)
         packages_heading = QLabel("Python packages")
         packages_heading.setStyleSheet(header_font() + "font-size:18px; font-weight:700;")
         cards_layout.addWidget(packages_heading)
         for dependency in dependencies:
-            card = DependencyCard(dependency, apps)
+            card = DependencyCard(dependency, apps, self.update_source)
             self.cards[dependency.name] = card
             cards_layout.addWidget(card)
         tools_heading = QLabel("External tools")
@@ -915,10 +954,11 @@ class DependencyWindow(QMainWindow):
         for source in sources:
             card = SystemCard(source, self.update_source)
             self.system_cards[source.key] = card
-            {"apps": self.apps_layout, "emulators": self.emulators_layout}.get(
+            {"apps": self.apps_layout, "emulators": self.emulators_layout, "pins": self.pins_layout}.get(
                 source.group, self.system_layout).addWidget(card)
         self.apps_heading.setVisible(any(source.group == "apps" for source in sources))
         self.emulators_heading.setVisible(any(source.group == "emulators" for source in sources))
+        self.pins_heading.setVisible(any(source.group == "pins" for source in sources))
         count = sum(len(source.updates) for source in sources if source.outdated)
         failed = [source.name for source in sources if source.error]
         tip = system_summary(sources) or "Nothing newer on this machine."
@@ -1022,7 +1062,7 @@ class DependencyWindow(QMainWindow):
         return dialog.chosen() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
     def update_source(self, step: Step) -> None:
-        """A system card's Update: that source's step alone, asked and run as Fix does."""
+        """A system card's Update, or a card's Move pin or Move cap: that step alone, asked and run as Fix does."""
         self.fix(Plan((step,)))
 
     def fix(self, plan: Plan | None = None) -> None:

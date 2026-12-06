@@ -1,3 +1,11 @@
+Changelog: 06-12-2026 08:49:48
+
+Fixed. The window takes the apps' new design, as in CU Unlock. The header has no icon, so the title starts at the left
+edge. The window is black in the Gunmetal and Warm themes, and its text is silver. A menu is black, a right-click menu
+too. Red is orange now. The title has no version. The info symbol at the right end of the title row shows it, in the
+round look of 28 px. The app takes theme.py, instance.py, exit_keys.py, upstream.py and the Inter fonts from core, no
+longer from copies of its own.
+
 Changelog: 03-12-2026 15:48:31
 
 Release 0.16.1.

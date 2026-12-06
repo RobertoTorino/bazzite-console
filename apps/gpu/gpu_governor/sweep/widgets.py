@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The Help dialog, the masked sudo password prompt (returned once, never stored), the status box and pill (copies of
-core's MetricBox and Pill: this app is not on core), the on/off pills of the run's switches and the info symbol (a
-copy of core's InfoButton), and the rounded tooltips (a copy of core's RoundedToolTip)."""
+core's MetricBox and Pill: this app is not on core), the on/off pills of the run's switches and the info symbol (on
+core's RoundSymbol, as its refresh symbol), and the rounded tooltips (a copy of core's RoundedToolTip)."""
 
 from __future__ import annotations
 
@@ -10,14 +10,17 @@ import subprocess
 
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import (
     QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox, QDialog, QDialogButtonBox, QFrame, QLabel, QLineEdit,
-    QScrollBar, QSizePolicy, QSlider, QTextBrowser, QToolButton, QVBoxLayout, QWidget,
+    QScrollBar, QSizePolicy, QSlider, QTextBrowser, QVBoxLayout, QWidget,
 )
+
+from bazzite_console_core.theme import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
+from bazzite_console_core.widgets import RefreshButton, RoundSymbol  # noqa: F401 (the title row's)
 
 from . import window_title
 from .help_page import WINDOW, help_html, page_style
-from ..theme import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
 
 
 class HelpDialog(QDialog):
@@ -71,7 +74,7 @@ class SudoDialog(QDialog):
         layout.addWidget(text)
         if message:
             err = QLabel(message)
-            err.setStyleSheet("color:#e57373; font-weight:600;")
+            err.setStyleSheet("color:#ffb74d; font-weight:600;")
             err.setWordWrap(True)
             layout.addWidget(err)
         self.edit = QLineEdit()
@@ -213,26 +216,22 @@ class TogglePill(Pill):
             self.setChecked(not self.checked)
 
 
-class InfoButton(QToolButton):
-    """A small round "i" that opens an explanation below it on a click, where a line of text would take the room
-    (owner, 01-11-2026); its tooltip says what it explains. A copy of core's InfoButton: this app is not on core.
+class InfoButton(RoundSymbol):
+    """A round "i" in CU Unlock's look, core's RoundSymbol (owner, 05-12-2026), that opens an explanation below it
+    on a click, where a line of text would take the room (owner, 01-11-2026); its tooltip says what it explains.
     The text is rich text with its links clickable; a click outside it or Escape closes it."""
 
-    SIZE = 22
     MAX_WIDTH = 380
 
     def __init__(self, text: str, tooltip: str = "What this does", parent: QWidget | None = None):
-        super().__init__(parent)
+        super().__init__(tooltip, parent)
         self.text_ = text
         self.popup: QWidget | None = None
         self.setText("i")
-        self.setToolTip(tooltip)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(self.SIZE, self.SIZE)
-        self.setStyleSheet(
-            f"QToolButton {{ border:1px solid {ACCENT}; border-radius:{self.SIZE // 2}px; color:{ACCENT}; "
-            "background:transparent; font-weight:800; font-family:Georgia, serif; font-style:italic; padding:0; }"
-            f"QToolButton:hover, QToolButton:focus {{ background:{ACCENT}; color:white; }}")
+        font = QFont("Georgia")                     # the italic serif "i"
+        font.setStyleHint(QFont.StyleHint.Serif)
+        font.setItalic(True)
+        self.setFont(font)
         self.clicked.connect(self.show_text)
 
     def show_text(self) -> None:
@@ -255,25 +254,6 @@ class InfoButton(QToolButton):
         self.popup.adjustSize()
         self.popup.move(self.mapToGlobal(QPoint(-12, self.height() + 4)))
         self.popup.show()
-
-
-class RefreshButton(QToolButton):
-    """A small round refresh symbol, of the InfoButton's size and look, for the right end of the title row (owner,
-    21-11-2026: no pill stands alone in the title row). A copy of core's RefreshButton: this app is not on core."""
-
-    SIZE = InfoButton.SIZE
-
-    def __init__(self, tooltip: str = "Read again", parent: QWidget | None = None):
-        super().__init__(parent)
-        self.setText("\u21bb")
-        self.setToolTip(tooltip)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setFixedSize(self.SIZE, self.SIZE)
-        self.setStyleSheet(
-            f"QToolButton {{ border:1px solid {ACCENT}; border-radius:{self.SIZE // 2}px; color:white; "
-            f"background:{ACCENT}; font-weight:800; padding:0 0 2px 0; }}"
-            "QToolButton:hover, QToolButton:focus { border-color:white; }"
-            f"QToolButton:disabled {{ background:{muted()}; border-color:{muted()}; }}")
 
 
 class RoundedToolTip(QObject):

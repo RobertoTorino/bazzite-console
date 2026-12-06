@@ -92,7 +92,10 @@ def make_bios(folder: Path, name: str = "SCPH-70012.bin") -> Path:
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
+    from bazzite_console_core.widgets import set_theme
+    from pcsx2_manager import style
     app = QApplication.instance() or QApplication([])
+    set_theme(style.THEME)                              # the widgets draw in the black design, as create_app() sets it
     yield app
 
 

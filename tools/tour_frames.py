@@ -75,8 +75,11 @@ def add_music(video: Path, music: Path, out: Path, seconds: float, fade: float =
 
 
 # What the voice says in place of a word it says wrong (owner, 24-11-2026: tried in Nexus TTS). The caption keeps the
-# word as it is written.
-SPOKEN = {"async": "A-sync", "BC-250": "BC twofifty", "BC250": "BC twofifty"}
+# word as it is written. The A button is named with what follows it, so the article "A" stays as it is: alone, the
+# voice says the button as the article. ☰ it does not say at all, and CEC it says as one word, "sek" (owner,
+# 06-12-2026).
+SPOKEN = {"async": "A-sync", "BC-250": "BC twofifty", "BC250": "BC twofifty", "A or Enter": "Eh or Enter",
+          "☰": "Settings", "CEC": "C E C"}
 VOICE = "af_heart"                                  # Nexus TTS's default voice and speed
 SPEED = 0.85
 
@@ -143,6 +146,19 @@ class Speaker:
             self.process.kill()
 
 
+class Pace:
+    """A voice that only takes its time, *seconds* a word, and makes no sound: for a tour's timeline."""
+
+    def __init__(self, seconds: float):
+        self.seconds = seconds
+
+    def speak(self, text: str) -> tuple[None, float]:
+        return None, len(text.split()) * self.seconds
+
+    def close(self) -> None:
+        pass
+
+
 def mix(video: Path, out: Path, seconds: float, cues: list[tuple[float, Path, float]], music: Path | None = None,
         music_at: float = 0.0, music_volume: float = 1.0, fade: float = 2.0) -> int:
     """*video* (*seconds* long) with sound into *out* (AAC): each cue (its second, a sound file, its volume) at its
@@ -177,10 +193,34 @@ def place(window) -> None:
     window.resize(round(WIDTH / SCALE), round(HEIGHT / SCALE))
 
 
-class Recorder:
-    """Renders *window* into *out*. *logo* is the picture on the title cards."""
+def out_of_sync(events: list[dict], fps: int) -> list[str]:
+    """Where the picture, the caption and the voice of a tour part (owner, 06-12-2026), from a Recorder's events; []
+    when they keep together. A caption's own picture is what the tour does after say(), so:
+    - nothing happens while the caption before it is still spoken, and no caption is cut short
+    - what shows a caption ("show") starts while it is spoken, not after it
+    - what is put away again ("away": a tip, a menu) stays until its caption is spoken"""
+    problems, caption, start, until, before = [], "", 0, 0, 0
+    for event in events:
+        frame, kind, what = event["frame"], event["kind"], event["what"]
+        at = f"{frame / fps:.1f} s"
+        if kind == "say":
+            if frame < until:
+                problems.append(f"{at}: {caption!r} is cut short by {what!r}")
+            caption, start, before, until = what, frame, until, event["until"]
+        elif frame < before:
+            problems.append(f"{at}: {what} while the caption before {caption!r} is still spoken")
+        elif caption and kind == "show" and frame > until:
+            problems.append(f"{at}: {what} comes {(frame - until) / fps:.1f} s after {caption!r} is spoken")
+        elif caption and kind == "away" and frame < until:
+            problems.append(f"{at}: {what} goes {(until - frame) / fps:.1f} s before {caption!r} is spoken")
+    return problems
 
-    def __init__(self, out: Path, fps: int, window, logo: Path | None = None):
+
+class Recorder:
+    """Renders *window* into *out*. *logo* is the picture on the title cards. Without *out* nothing is rendered: the
+    tour only runs, for its events (what happens at which frame)."""
+
+    def __init__(self, out: Path | None, fps: int, window, logo: Path | None = None):
         from PyQt6.QtWidgets import QApplication
 
         self.fps = fps
@@ -193,8 +233,9 @@ class Recorder:
         self.popup = None
         self.overlay = None                         # a whole frame drawn instead of the window (title cards)
         self.frames = 0                             # written so far: the video's length is frames / fps
+        self.events: list[dict] = []                # what happened at which frame: out_of_sync() reads them
         self.width, self.height = size()            # the video's pixels; the layout below is in WIDTH x HEIGHT
-        self.ffmpeg = subprocess.Popen(
+        self.ffmpeg = None if out is None else subprocess.Popen(
             ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
              f"{self.width}x{self.height}",
              "-r", str(fps), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -205,10 +246,20 @@ class Recorder:
         for _ in range(3):
             self.app.processEvents()
 
+    def note(self, kind: str, what: str, **more) -> None:
+        """An event at the frame the video is at: "say" (a caption), "show" (the picture changes) or "away"
+        (something shown is put away again)."""
+        self.events.append({"frame": self.frames, "kind": kind, "what": what, **more})
+
     def frame(self):
         from PyQt6.QtCore import QPointF, QRectF, Qt
         from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen
 
+        if self.ffmpeg is None:                     # nothing is rendered: only the click ring ages
+            if self.click_at is not None:
+                x, y, age = self.click_at
+                self.click_at = (x, y, age + 1) if age < 8 else None
+            return None
         image = QImage(self.width, self.height, QImage.Format.Format_RGB888)
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -257,6 +308,9 @@ class Recorder:
         return image
 
     def emit(self, image, count: int = 1) -> None:
+        if self.ffmpeg is None:
+            self.frames += count
+            return
         data = image.constBits().asstring(image.sizeInBytes())
         stride = image.bytesPerLine()
         if stride != self.width * 3:
@@ -285,6 +339,7 @@ class Recorder:
         self.emit(self.frame(), max(frames, 0))
 
     def move(self, target: tuple[float, float], seconds: float = 0.8) -> None:
+        self.note("show", "the pointer moves")
         start, frames = self.pointer, max(1, round(seconds * self.fps))
         for i in range(1, frames + 1):
             t = i / frames
@@ -306,6 +361,7 @@ class Recorder:
         return point.x() * SCALE, point.y() * SCALE
 
     def click(self, action=None) -> None:
+        self.note("show", "a click")
         self.click_at = (*self.pointer, 0)
         self.emit(self.frame(), 2)
         if action is not None:
@@ -317,7 +373,11 @@ class Recorder:
 
     def fade(self, first, second, seconds: float = 0.6) -> None:
         from PyQt6.QtGui import QPainter
+        self.note("show", "a fade")
         frames = max(1, round(seconds * self.fps))
+        if self.ffmpeg is None:
+            self.frames += frames
+            return
         for i in range(1, frames + 1):
             image = first.copy()
             painter = QPainter(image)
@@ -331,6 +391,8 @@ class Recorder:
         from PyQt6.QtCore import QRectF, Qt
         from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPalette, QPixmap
 
+        if self.ffmpeg is None:
+            return None
         image = QImage(self.width, self.height, QImage.Format.Format_RGB888)
         image.fill(self.window.palette().color(QPalette.ColorRole.Window))
         painter = QPainter(image)
@@ -357,6 +419,8 @@ class Recorder:
         return image
 
     def finish(self) -> int:
+        if self.ffmpeg is None:
+            return 0
         assert self.ffmpeg.stdin is not None
         try:
             self.ffmpeg.stdin.close()

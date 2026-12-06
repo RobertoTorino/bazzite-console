@@ -29,7 +29,7 @@ from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.updates import UpdateChecker, failure_text
 from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, Terminal, hint_label
 
-from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, __version__, jobs, privacy, psn, steam_settings, steam_shortcuts,
+from . import (APP_ID, APP_NAME, INFO, __version__, jobs, privacy, psn, steam_settings, steam_shortcuts,
                stream_stats, style)
 from .consoles import ConsoleStore, RegisteredConsole, parse_account_id, parse_login_pin, parse_pin
 from .discovery import Console
@@ -248,7 +248,7 @@ class MainWindow(QMainWindow):
         self.log_lines: list[str] = []
         self._badge: tuple[str, str, str] = ("Ready", "neutral", "")
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.badge = StatusText()
         header.add_state(self.badge)
         self.settings_button = QPushButton("Settings…")

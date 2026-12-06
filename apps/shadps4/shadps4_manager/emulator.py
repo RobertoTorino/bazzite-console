@@ -29,13 +29,13 @@ from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 
-VERSION = "2026-12-02-e771049"          # the nightly this version of the app was made with (its folder name)
-TAG = "Pre-release-shadPS4-2026-12-02-e771049b94e75517dbb8504ed159b0dce81f33b6"
-ASSET = "shadps4-linux-sdl-2026-12-02-e771049.zip"
-SHA256 = "74f624a541f5bbd9eb5b2f9d8e1b5ed86d68a45adbdd1cd9a81494b28484b12e"
+VERSION = "2026-12-05-9c7b738"          # the nightly this version of the app was made with (its folder name)
+TAG = "Pre-release-shadPS4-2026-12-05-9c7b73828ba60463ed0d81ce05f04aea9b60396c"
+ASSET = "shadps4-linux-sdl-2026-12-05-9c7b738.zip"
+SHA256 = "012b9db635f44e9b09e0c70535e3e9d0747355926565658f95d5a3a85e811453"
 SIZE_MB = 34                            # the zip, for the question before downloading
-NAME = "Pre-release-shadPS4-2026-12-02-e771049"                 # the release's name on GitHub
-PUBLISHED = "2026-12-02"
+NAME = "Pre-release-shadPS4-2026-12-05-9c7b738"                 # the release's name on GitHub
+PUBLISHED = "2026-12-05"
 MEMBER = "Shadps4-sdl.AppImage"         # the only file in the zip
 REPO = "shadps4-emu/shadPS4"
 URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET}"

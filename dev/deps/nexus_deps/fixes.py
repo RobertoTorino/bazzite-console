@@ -30,6 +30,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from . import CHECKOUT
 from .bazzite import BazziteState, ostree_booted, reminder
 from .dependencies import CheckResult, DependencyStatus, EnvironmentVersion, refused_fix, tool_need
 
@@ -40,6 +41,7 @@ Run = Callable[..., subprocess.CompletedProcess]
 Which = Callable[[str], "str | None"]
 
 RESTART = "systemctl reboot"
+MOVE_REQUIREMENT = Path("tools") / "move_requirement.py"   # in the checkout: raises the apps' cap on a package
 KERNELS = ("kernel", "linux-")          # a package whose name starts with these is a kernel: used after a restart
 NOTIFY_WAIT = 3000                       # a notification nobody answers lets the service end before the next hour
 
@@ -47,7 +49,8 @@ NOTIFY_WAIT = 3000                       # a notification nobody answers lets th
 @dataclass(frozen=True)
 class Step:
     kind: str                            # "pip", "brew", "rpm-ostree", "dnf", "flatpak", "rustup", "mprime", "xdm",
-    #                                      "flight", "pin" (an emulator card's Move pin)
+    #                                      "flight", "pin" (an emulator card's Move pin), "cap" (a package card's
+    #                                      Move cap)
     title: str                           # what it does, for the confirmation and the log
     command: tuple[str, ...]
     restart: bool = False                # active only after a restart (rpm-ostree; dnf with a kernel)
@@ -63,6 +66,19 @@ class Step:
         command = self.command[:len(self.command) - len(self.packages)] + kept
         return replace(self, command=command, packages=kept,
                        restart=kernel_in(kept) if self.kind == "dnf" else self.restart)
+
+
+def cap_step(status: DependencyStatus, names: Callable[[str], str] = str, checkout: Path = CHECKOUT) -> Step | None:
+    """Move cap for a package's card (owner, 04-12-2026): the checkout's tools/move_requirement.py for that package,
+    which raises the apps' caps so they take PyPI's latest release. None when no cap leaves it out, or when the
+    checkout has no such tool."""
+    tool = checkout / MOVE_REQUIREMENT
+    owners = status.capped
+    if not owners or not tool.is_file():
+        return None
+    apps = ", ".join(names(owner) for owner in owners)
+    return Step("cap", f"The cap of {apps} on {status.dependency.name}, to take {status.latest}, in this checkout",
+                ("python3", str(tool), status.dependency.name))
 
 
 def kernel_in(names: tuple[str, ...]) -> bool:

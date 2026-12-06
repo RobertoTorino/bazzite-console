@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Portal Tour inside the portal (owner, 14-11-2026): a click on the suite's icon plays the video over the whole
+"""The Portal Tour inside the portal (owner, 14-11-2026): a click on the play symbol plays the video over the whole
 screen. It is the wiki's copy, played from the wiki's address, so the portal does not carry it and the tour is
 always the newest. A or Space pauses it and plays on, B or Esc closes it, and it closes by itself at its end. Its
 sound follows the portal's Sound setting.
@@ -13,6 +13,8 @@ from PyQt6.QtCore import Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtWidgets import QDialog, QLabel, QVBoxLayout, QWidget
 
 from . import APP_NAME
+from .design import TOUR_HINT_FONT, TOUR_HINT_PAD
+from .looks import colors
 
 START_S = 15                            # how long the video gets to start before the browser takes over
 HINT = "A / Space  Pause      B / Esc  Close"
@@ -27,7 +29,7 @@ class TourPlayer(QDialog):
         super().__init__(parent)
         self.setWindowTitle(f"{APP_NAME}: Portal Tour")
         self.setModal(True)
-        self.setStyleSheet("QDialog { background: black; }")
+        self.setStyleSheet(f"QDialog {{ background: {colors().tour_backdrop}; }}")
         self.url = url
         self.sound = sound
         self.player = None
@@ -40,7 +42,9 @@ class TourPlayer(QDialog):
         self.layout_ = layout
         self.hint = QLabel(HINT)
         self.hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.hint.setStyleSheet("color: #c0c0c0; background: black; padding: 8px; font-size: 16px;")
+        self.hint.setStyleSheet(f"color: {colors().tour_text}; background: {colors().tour_backdrop};"
+                                f" padding: {TOUR_HINT_PAD}px;"
+                                f" font-size: {TOUR_HINT_FONT}px;")
         self.watch = QTimer(self)
         self.watch.setSingleShot(True)
         self.watch.timeout.connect(lambda: self._fail("The video did not start."))

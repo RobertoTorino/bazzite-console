@@ -61,8 +61,7 @@ LONG_WORDS = 30
 ASIDE_WORDS = 4
 LEAD_WORDS = 4                          # a colon after fewer words ends a name: "Turn on…: ..."
 STRING_WORDS = 4                        # a shorter string in the code is text only when a window shows it as a label
-SKIP_NAMES = {"CHANGELOG", "MIGRATION.md", "LICENSE", "CLAUDE.md",
-              "ALL-TESTS.md", "DESIGN.md"}      # written from the code, a fix there is lost (owner, 28-11-2026)
+SKIP_NAMES = {"CHANGELOG", "LICENSE", "CLAUDE.md", "ALL-TESTS.md", "DESIGN.md"}      # written from the code, a fix there is lost (owner, 28-11-2026)
 SKIP_PARTS = {"tests", "node_modules", "site", "__pycache__", "styles"}
 WORDS = {
     "colour": "color", "colours": "colors", "coloured": "colored", "grey": "gray", "centre": "center",

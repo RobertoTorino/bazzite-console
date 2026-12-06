@@ -15,10 +15,12 @@ from PyQt6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core import steam
+from bazzite_console_core import steam, upstream
+from bazzite_console_core.theme import OUTLINE
+from bazzite_console_core.widgets import InfoButton, about
 
-from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, DISPLAY_NAME, LOGO_PATH, PAYLOAD_DIR, __version__, plain_tooltip
-from . import backend, upstream
+from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, DISPLAY_NAME, PAYLOAD_DIR, __version__, plain_tooltip
+from . import backend
 from .acquire import (
     DLSS_DLL, FALLBACK_VERSION, HELIXSR_DATA_DIR, WORK_DIR, DlssFinder, SetupOutcome, SetupRequest, SetupWorker,
     UpdateChecker, UpdateStatus, latest_work_release, pinned_dlss_sha, version_tuple,
@@ -29,8 +31,7 @@ from .help import HelpView
 from .pages import POLL_MS, DeployPage, IniPage, OverviewPage
 from .setup_page import SetupPage
 from .style import COPPER, TEAL
-from .theme import OUTLINE
-from .widgets import ORANGE, RED, ClickableLogo, MetricBox, header_font
+from .widgets import ORANGE, RED, MetricBox, header_font
 
 
 class MainWindow(QMainWindow):
@@ -57,15 +58,16 @@ class MainWindow(QMainWindow):
         central = QWidget()
         root = QVBoxLayout(central)
         header = QHBoxLayout()
-        header.setSpacing(14)
-        logo = ClickableLogo(str(LOGO_PATH), 96)
-        logo.setCursor(Qt.CursorShape.ArrowCursor)
-        header.addWidget(logo)
         header_right = QVBoxLayout()
         header_right.setSpacing(6)
-        title = QLabel(f"{APP_NAME}  <span style='color:#9aa0a6; font-size:14px;'>v{__version__}</span>")
+        title = QLabel(APP_NAME)                        # the version is in the info symbol (owner, 05-12-2026)
         title.setStyleSheet(header_font() + "font-size:24px; font-weight:800;")
-        header_right.addWidget(title)
+        title_row = QHBoxLayout()
+        title_row.addWidget(title)
+        title_row.addStretch(1)
+        self.about = InfoButton(about(APP_NAME, __version__), "The version")
+        title_row.addWidget(self.about)
+        header_right.addLayout(title_row)
         boxes = QHBoxLayout()
         boxes.setSpacing(8)
         self.box_payload = MetricBox("HelixSR payload", COPPER, centred=True)

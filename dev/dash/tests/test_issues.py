@@ -14,18 +14,18 @@ from nexus_dashboard import issues, main_window
 from nexus_dashboard.issues import Issue, IssuesDialog
 from nexus_dashboard.main_window import MainWindow
 
-ISSUES = [Issue(12, "Upstream review", "https://github.com/o/r/issues/12", "2026-10-20"),
+ISSUES = [Issue(12, "Fan curve", "https://github.com/o/r/issues/12", "2026-10-20"),
           Issue(9, "Backlog review", "https://github.com/o/r/issues/9", "2026-10-19")]
 
 
 def test_open_issues_without_pull_requests():
     """GitHub's issues list holds the pull requests too: Close issues shows the issues only."""
-    data = [{"number": 12, "title": "Upstream review", "html_url": "https://github.com/o/r/issues/12",
+    data = [{"number": 12, "title": "Fan curve", "html_url": "https://github.com/o/r/issues/12",
              "updated_at": "2026-10-20T06:01:02Z"},
             {"number": 13, "title": "A pull request", "pull_request": {}, "html_url": "", "updated_at": ""},
             "not an issue"]
     assert issues.parse_issues(data) == [ISSUES[0]]
-    assert issues.parse_issues(data)[0].label == "#12 Upstream review (updated 2026-10-20)"
+    assert issues.parse_issues(data)[0].label == "#12 Fan curve (updated 2026-10-20)"
     assert issues.parse_issues({"message": "Not Found"}) == []
 
 
@@ -40,7 +40,7 @@ def test_the_dialog_lists_the_open_ones_and_ticks(qapp):
     dialog = IssuesDialog(None, lambda: ISSUES)
     dialog.checker.stop(2000)
     dialog.fill(dialog._fetch(lambda: ISSUES))
-    assert dialog.list.count() == 2 and dialog.list.item(0).text() == "#12 Upstream review (updated 2026-10-20)"
+    assert dialog.list.count() == 2 and dialog.list.item(0).text() == "#12 Fan curve (updated 2026-10-20)"
     assert dialog.state.text() == "2 open issues on GitHub." and not dialog.run_button.isEnabled()
     dialog.list.item(0).setCheckState(Qt.CheckState.Checked)
     assert dialog.numbers() == [12] and dialog.run_button.isEnabled()

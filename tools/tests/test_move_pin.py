@@ -14,7 +14,6 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import check_upstream  # noqa: E402
 import move_pin  # noqa: E402
 
 SHA = "ab" * 32
@@ -26,7 +25,7 @@ def github(answers: dict):
         for end, answer in answers.items():
             if url.endswith(end):
                 return json.dumps(answer).encode()
-        raise check_upstream.CheckError(f"{url}: GitHub answered 404")
+        raise move_pin.CheckError(f"{url}: GitHub answered 404")
     return get
 
 
@@ -55,7 +54,7 @@ def test_kytyps5_takes_the_latest_release_with_what_github_publishes():
     ({"tag_name": "KytyPS5-Native-2026-12-09-abcdef0", "assets": []}, "has no KytyPS5-Native-2026-12-09-abcdef0-"),
     ({"tag_name": "nightly-2026-12-09-abcdef0", "assets": []}, "not a KytyPS5-Native-<version>")])
 def test_a_build_that_cannot_be_checked_is_refused(release, said):
-    with pytest.raises(check_upstream.CheckError, match=said):
+    with pytest.raises(move_pin.CheckError, match=said):
         move_pin.newest_kytyps5(pin("kytyps5"), github({"/releases/latest": release}))
 
 
@@ -75,7 +74,7 @@ def test_vita3k_reads_the_commit_from_the_notes_and_leaves_semver():
     assert found.values == {"BUILD": 4509, "COMMIT": COMMIT, "SHA256": SHA, "SIZE": 90909336}
     assert found.label == "build 4509" and "SEMVER stays" in found.notes[0]
     release["body"] = "no commit"
-    with pytest.raises(check_upstream.CheckError, match="no commit in its notes"):
+    with pytest.raises(move_pin.CheckError, match="no commit in its notes"):
         move_pin.newest_vita3k(pin("vita3k"), github({"/releases/latest": release}))
 
 
@@ -86,7 +85,7 @@ def test_xenia_takes_the_tag_its_commit_and_the_time():
     assert found.values == {"BUILD": "60622f4", "COMMIT": COMMIT, "PUBLISHED": "2026-12-02T19:28:35Z",
                             "SHA256": SHA, "SIZE": 17086968}
     release["target_commitish"] = "master"
-    with pytest.raises(check_upstream.CheckError, match="not a build tagged"):
+    with pytest.raises(move_pin.CheckError, match="not a build tagged"):
         move_pin.newest_xenia(pin("xenia"), github({"/releases/latest": release}))
 
 
@@ -126,7 +125,7 @@ def test_rewrite_keeps_the_comments_in_their_column_and_sets_the_day():
     assert new == text.replace("4464", "4509").replace('"aa"', '"bb"').replace("2026-11-28", "2026-12-03")
     wide = move_pin.rewrite('NAME = "a"  # why\n', {"NAME": "a longer one"})
     assert wide == 'NAME = "a longer one"  # why\n'
-    with pytest.raises(check_upstream.CheckError, match="VERSION is written 0 times"):
+    with pytest.raises(move_pin.CheckError, match="VERSION is written 0 times"):
         move_pin.rewrite(text, {"VERSION": "1"})
 
 

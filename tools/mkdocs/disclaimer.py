@@ -12,7 +12,7 @@ DISCLAIMER = (
     "programs the apps work with. Bazzite is developed by the Universal Blue project. "
     "PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX "
     "Cloud Gaming, Game Pass and Windows are Microsoft's; Steam, Steam Deck and Big Picture are Valve's; the names of "
-    "the emulators (shadPS4, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. "
+    "the emulators (shadPS4, KytyPS5-Native, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. "
     "The project uses their names only to say what its apps work with."
 )
 MARKER = "<!-- disclaimer -->"

@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import QMessageBox
 
 from conftest import make_sfo
 
-from rpcs3_manager import saves
+from rpcs3_manager import saves, style
 from rpcs3_manager.saves_page import RUNNING, SavesPage
 
 
@@ -172,7 +172,7 @@ def test_the_tab_exports_imports_and_deletes(qapp, stick, tmp_path, monkeypatch)
     page.import_file(tmp_path / "one.zip")
     assert [s.name for s in page.saves] == ["ULUS10001DATA00"] and page.table.rowCount() == 1
     page.import_file(tmp_path / "none.zip")
-    assert "could not be read as a .zip" in page.status.text() and "c62828" in page.status.styleSheet()
+    assert "could not be read as a .zip" in page.status.text() and style.BAD in page.status.styleSheet()
     page.close()
 
 

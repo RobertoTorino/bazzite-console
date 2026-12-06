@@ -91,7 +91,10 @@ def write_rpcs3_files(home: Path, firmware: str | None = "release:04.9200:\nbuil
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
+    from bazzite_console_core.widgets import set_theme
+    from rpcs3_manager import style
     app = QApplication.instance() or QApplication([])
+    set_theme(style.THEME)                              # the widgets draw in the black design, as create_app() sets it
     yield app
 
 

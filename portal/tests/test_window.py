@@ -333,7 +333,7 @@ def tab_text(window, category: str) -> str:
     return window.big.bar.tabText(window.big.categories.index(category))
 
 
-def test_red_dot_and_count_for_updates(window, home):
+def test_orange_dot_and_count_for_updates(window, home):
     for name in ("ps5-fan-controller", "ps5-upscaler"):
         (home / ".local" / "bin" / name).write_text("#!/bin/sh\n")
     window.records.set("fan", "fan-v0.0.9")              # older than the pin: an update
@@ -349,7 +349,7 @@ def test_red_dot_and_count_for_updates(window, home):
     assert "HelixSR" not in window.big.notice.text()
     assert tab_text(window, "sustainable") == "Sustainable  ● 1"                # the count on its tab
     assert tab_text(window, "graphics") == "Graphics"
-    bar = window.big.bar                                # red, also on the open tab (owner, 02-12-2026)
+    bar = window.big.bar                                # orange, also on the open tab (owner, 02-12-2026)
     assert bar.currentIndex() == window.big.categories.index("sustainable") and f"color:{mw.RED};" in bar.styleSheet()
     window.records.set("fan", entry_of(window, "fan").tag)
     window.refresh()
@@ -781,8 +781,8 @@ def test_tiles_flow_in_file_order(window, qapp):
 
 def test_a_category_per_tab_in_order(window):
     assert [window.big.bar.tabText(i) for i in range(window.big.bar.count())] == [
-        "Sustainable", "Graphics", "System", "Management", "Gaming"]     # no Development, no action tab
-    assert window.big.categories == ["sustainable", "graphics", "system", "management", "gaming"]
+        "Sustainable", "Graphics", "System", "Management", "Gaming", "Development"]     # Development last, no action tab
+    assert window.big.categories == ["sustainable", "graphics", "system", "management", "gaming", "development"]
     for key, tile in window.big.tiles.items():
         inside = [c for c, grid in window.big.grids.items() if grid.indexOf(tile) >= 0]
         assert inside in ([window.states[key].entry.category], []), key    # laid out once its category opens
@@ -819,17 +819,61 @@ def test_a_line_of_the_notice_goes_to_the_tile_of_its_app(window, home, qapp):
     assert window.big.current_category() == "sustainable" and window.focusWidget() is window.big.tiles["board"]
 
 
-def test_the_tools_of_the_development_tab_are_in_system(window):
-    """No Development tab (owner, 27-10-2026)."""
-    assert "development" not in window.big.categories
+def test_the_development_tab_holds_only_the_dashboards_tile(window):
+    """The Development tab (owner, 05-12-2026): one tile, Development Board, that starts Nexus Dashboard. It is not an
+    app: no state, no menu, no update, and no app of the manifest is on it."""
     assert "package" not in window.states                         # Nexus Deps, a Nexus app since 07-11-2026
+    assert not [e for e in window.tile_entries if e.category == "development"]
     assert window.big.bar.tabToolTip(window.big.categories.index("system")) == mw.CATEGORY_HINTS["system"]
+    window.big.bar.setCurrentIndex(window.big.categories.index("development"))
+    assert window.big.current_tiles() == [window.big.dashboard]
+    assert window.big.dashboard not in window.big.tiles.values()
+    assert window.big.dashboard.name == "Development Board"
+    assert window.big.hint.full == "Dashboard for development only."
+    assert window.big.bar.tabToolTip(window.big.categories.index("development")) == \
+        mw.CATEGORY_HINTS["development"]
+    window.big.dashboard.setFocus()
+    assert window.big.focused_tile() is None                       # Y and M have no app to act on
+    window.act("menu")
+    assert not window.apps_button.isEnabled()                      # no app to install on the tab
+
+
+def test_the_dashboards_tile_without_its_launcher(qapp, home, settings_dir, tmp_path, launched, monkeypatch):
+    """Without Nexus Dashboard's launcher the tile is gray, and a press says how to install it."""
+    monkeypatch.delenv("XDG_BIN_HOME", raising=False)
+    started, told = [], []
+    w = mw.MainWindow(load(MANIFEST), FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"),
+                      launch=lambda argv: (started.append(argv), True)[1])
+    monkeypatch.setattr(mw.QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    assert w.big.dashboard.toolTip() == mw.DASHBOARD_MISSING
+    w.big.dashboard.click()
+    assert told == [mw.DASHBOARD_MISSING] and started == []
+    w.close()
+
+
+def test_the_dashboards_tile_starts_its_launcher(qapp, home, settings_dir, tmp_path, launched, monkeypatch):
+    """With the launcher dev/dash/install.sh writes, a press starts it and brings its window to the front."""
+    monkeypatch.delenv("XDG_BIN_HOME", raising=False)
+    launcher = home / ".local" / "bin" / mw.DASHBOARD_LAUNCHER
+    launcher.write_text("#!/bin/sh\n")
+    launcher.chmod(0o755)
+    started, raised = [], []
+    w = mw.MainWindow(load(MANIFEST), FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"),
+                      launch=lambda argv: (started.append(argv), True)[1])
+    monkeypatch.setattr(w.raiser, "bring_to_front", lambda ids, pids=(): raised.append(tuple(ids)))
+    w.refresh()
+    assert w.big.dashboard.toolTip() == mw.DASHBOARD_FOUND
+    w.big.bar.setCurrentIndex(w.big.categories.index("development"))
+    w.big.dashboard.setFocus()
+    w.act("accept")                                               # A or Enter, as on an app's tile
+    assert started == [[str(launcher)]] and raised == [(mw.DASHBOARD_LAUNCHER,)]
+    w.close()
 
 
 def test_no_category_without_its_apps(qapp, home, settings_dir, tmp_path, launched):
     entries = [e for e in load(MANIFEST) if e.category != "gaming"]
     w = mw.MainWindow(entries, FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"))
-    assert w.big.categories == ["sustainable", "graphics", "system", "management"]
+    assert w.big.categories == ["sustainable", "graphics", "system", "management", "development"]
     w.close()
 
 
@@ -1168,7 +1212,7 @@ def test_one_theme_for_every_app(window, home):
             pill.click()
             qapp.processEvents()                # a window not shown yet takes the palette on its next event
             name = theme.theme_name()
-            now = theme.THEMES[name]
+            now = theme.PORTAL_THEMES[name]                    # the portal's own (owner, 05-12-2026)
             seen.append((name, pill.value.text()))
             assert widgets.current_theme() is now
             assert qapp.palette().color(QPalette.ColorRole.Window).name() == now.window
@@ -1186,13 +1230,12 @@ def test_one_theme_for_every_app(window, home):
 
 
 def test_the_header_is_an_apps_header_with_symbols(window):
-    """The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols
-    (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the
-    shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume, Screen and
-    Screenshot (owner, 02-12-2026), what
-    each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). The Desktop
-    icons, Sound, the theme, the wallpaper, the clock and the weather on the Settings page behind ☰ (owner,
-    04-11-2026 and 05-11-2026)."""
+    """The name from the left edge (owner, 04-12-2026: no icon), ☰ and the close symbol at the top right and the
+    row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all
+    updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth,
+    Network, Volume, Screen and Screenshot (owner, 02-12-2026), what each does in its tooltip, between the wiki, the
+    Portal Tour and the website and the changelog (owner, 02-12-2026). The Desktop icons, Sound, the theme, the
+    wallpaper, the clock and the weather on the Settings page behind ☰ (owner, 04-11-2026 and 05-11-2026)."""
     symbols = window.header_buttons
     listed = len(window.entries)
     sound = "Yes" if window.sounds.available() else "No"             # No on a machine without an audio output
@@ -1207,15 +1250,15 @@ def test_the_header_is_an_apps_header_with_symbols(window):
         "Refresh", "Sys info", "Install all apps", "Install all updates", "Files", "Steam", "Discord", "YouTube",
         "Twitch", "GitHub", "Bluetooth", "Network", "Volume", "Screen", "Screenshot", "Settings", "Minimize",
         "Exit"]
-    assert [window.big.symbol_row.indexOf(s) for s in symbols] == list(range(2, 17))
-    assert [window.big.symbol_row.indexOf(s) for s in window.big.links] == [0, 1, 17]
+    assert [window.big.symbol_row.indexOf(s) for s in symbols] == list(range(3, 18))
+    assert [window.big.symbol_row.indexOf(s) for s in window.big.links] == [0, 1, 2, 18]
     upper = window.big.upper                                            # the top right: ☰, minimize, close
     assert [upper.indexOf(s) for s in corner] == [upper.count() - 3, upper.count() - 2, upper.count() - 1]
     assert window.big.installed.text() == f"0/{listed} installed"
     assert " | " in window.big.status.text()
     assert [(p.value.text(), p.caption.text()) for p in window.setting_pills] == [
         ("No", "Icons on Desktop"), (sound, "Sound"), (sound, "Music"), ("Built-in", "Music track"),
-        ("Gunmetal", "Theme switcher"), ("Example", "Wallpaper"),
+        ("Gunmetal", "Theme switcher"), ("None", "Wallpaper"),
         ("12 h", "Clock"), ("None", "Weather"), ("100 %", "Touchpad")]
     assert "verified using checksums" in window.source_text
 
@@ -1277,9 +1320,8 @@ def test_the_wallpaper(window, home, tmp_path, monkeypatch):
 
 
 def test_the_example_wallpaper(window):
-    """The portal ships an example wallpaper (owner, 20-10-2026) and starts with it (owner, 15-11-2026): it is the
-    wallpaper until the user chooses a picture of their own or none, and No wallpaper is remembered. It meets the
-    portal's own rules."""
+    """The portal ships an example wallpaper (owner, 20-10-2026) and starts without a wallpaper (owner, 04-12-2026).
+    The example and No wallpaper are remembered. The example meets the portal's own rules."""
     from PyQt6.QtGui import QColor, QImage
     from bazzite_console_portal import wallpaper
 
@@ -1287,8 +1329,11 @@ def test_the_example_wallpaper(window):
         return {a.text(): (a.isChecked(), a.isEnabled()) for a in window.wallpaper_menu().actions()}
 
     assert wallpaper.EXAMPLE.is_file() and wallpaper.problem(wallpaper.EXAMPLE) == ""
-    assert wallpaper.shown() == wallpaper.EXAMPLE and wallpaper.current() is None              # the example at first
-    assert window.wallpaper_pill.value.text() == "Example" and not window.big.picture.isNull()
+    assert wallpaper.shown() is None and wallpaper.current() is None                           # none at first
+    assert window.wallpaper_pill.value.text() == "None" and window.big.picture.isNull()
+    window.example_wallpaper()
+    assert (wallpaper.state_dir() / wallpaper.USE_EXAMPLE).is_file()  # remembered, past a restart
+    assert wallpaper.shown() == wallpaper.EXAMPLE and not window.big.picture.isNull()
     window.remove_wallpaper()
     assert wallpaper.shown() is None and window.wallpaper_pill.value.text() == "None"
     assert window.big.picture.isNull() and menu()["Example wallpaper"] == (False, True)
@@ -1359,9 +1404,7 @@ def test_the_wallpapers_transparency(window):
     def slider_action():
         return next(a for a in window.wallpaper_menu().actions() if a.text() == "Transparency")
 
-    assert window.transparency() == mw.VEIL == 60 and slider_action().isEnabled()      # the example at first
-    window.remove_wallpaper()
-    assert not slider_action().isEnabled()                  # off without a wallpaper
+    assert window.transparency() == mw.VEIL == 60 and not slider_action().isEnabled()  # no wallpaper at first: off
     window.example_wallpaper()
     action = slider_action()
     assert action.isEnabled() and window.transparency_slider.value() == 60
@@ -1622,9 +1665,10 @@ def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
 
 
 def test_a_long_place_name_ends_in_an_ellipsis_on_its_pill(window):
-    window.set_place(mw.weather.Place("Llanfairpwllgwyngyll", "Wales", "United Kingdom", 53.2, -4.2))
+    name = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch"
+    window.set_place(mw.weather.Place(name, "Wales", "United Kingdom", 53.2, -4.2))
     pill = window.weather_pill
-    assert pill.full_value == "Llanfairpwllgwyngyll" and pill.value.text().endswith("…")
+    assert pill.full_value == name and pill.value.text().endswith("…")
     assert pill.value.fontMetrics().horizontalAdvance(pill.value.text()) < pill.width()
     window.set_place(None)
 

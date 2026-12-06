@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from bazzite_console_core import theme
@@ -56,7 +58,8 @@ def test_apply_theme(qapp, name):
 def test_surface_style():
     plain = theme.surface_style()
     assert f"border-left:4px solid {theme.THEME.edge};" in plain and theme.THEME.text in plain
-    assert "border-left:4px solid #c62828;" in theme.surface_style(theme.RED, "QLabel", 6)
+    assert "border-left:4px solid #ef6c00;" in theme.surface_style(theme.RED, "QLabel", 6)    # red is our orange
+    assert theme.ALARM_RED == "#c62828" != theme.RED    # but for a second step past the orange (owner, 06-12-2026)
     assert theme.surface_style(selector="QLabel", radius=6).startswith("QLabel {")
 
 
@@ -80,3 +83,35 @@ def test_hover_focus_and_chosen_borders_are_silver():
         assert f"border-top:2px solid {t.outline}" in sheet and f"border-color:{t.accent}" not in sheet
     assert theme.outline(NEXUS) == NEXUS.accent
     assert theme.OUTLINE in theme.HOVER_STYLESHEET
+
+
+@pytest.mark.parametrize("name", ["gunmetal", "warm"])
+def test_dark_themes_take_cu_unlocks_text_pills_and_menus(name):
+    """The apps' dark themes have CU Unlock's silver text, its pills' sheen and a black menu (owner, 05-12-2026)."""
+    t = theme.THEMES[name]
+    assert (t.text, t.button, t.button_low, t.menu) == ("#c0c0c0", "#1a1a1a", "#0a0a0a", "#000000")
+    assert theme.surface_style(theme.GREEN, theme=t).count("#1a1a1a") == 1
+    assert f"QMenu {{ background:#000000; color:#c0c0c0; border:1px solid {theme.RING};" in theme.stylesheet(t)
+
+
+def test_the_portal_keeps_its_own_design():
+    """The apps' design changes leave the portal alone (owner, 05-12-2026): its pills as before, with Qt's own
+    menus. Its text is silver as the apps'. The apps' themes differ from it in the sheen and the menu only."""
+    assert {name: (t.text, t.button, t.button_low) for name, t in theme.PORTAL_THEMES.items()} == {
+        "gunmetal": ("#c0c0c0", "#4a5058", "#3b4048"), "silver": ("#1e2226", "#eef0f2", "#c4c8cd"),
+        "warm": ("#c0c0c0", "#57534d", "#45423d")}
+    assert list(theme.PORTAL_THEMES) == list(theme.THEMES)
+    for name, portal in theme.PORTAL_THEMES.items():
+        assert "QMenu" not in theme.stylesheet(portal)
+        app = theme.THEMES[name]
+        assert app.text == portal.text
+        assert replace(app, button=portal.button, button_low=portal.button_low, menu="") == portal
+    assert theme.THEMES["silver"] == theme.PORTAL_THEMES["silver"]
+
+
+def test_every_portal_theme_holds_the_portals_own_colors():
+    """Every color of the portal is in PORTAL_THEMES (owner, 05-12-2026): its own ones the same in each theme."""
+    for portal in theme.PORTAL_THEMES.values():
+        assert portal.portal is theme.PORTAL_COLORS
+    assert theme.PORTAL_COLORS.tour_text == theme.SILVER_TEXT
+    assert theme.PORTAL_COLORS.box == "white" and theme.PORTAL_COLORS.box_text == "#1b1b1b"

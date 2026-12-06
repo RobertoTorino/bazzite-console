@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Every text file of the repository opens with its license line (owner, 22-11-2026), in the comment of its format:
 "# SPDX-License-Identifier: GPL-3.0-or-later", "<!-- ... -->" in Markdown, SVG and XML, "// ..." in JavaScript.
-An app under another license names that one (Persistent ACPI's MIT, PS Remote Play's AGPL): the check asks for the
+An app under another license names that one (PS Remote Play's AGPL): the check asks for the
 line, not for one license. It may follow a #! line, an <?xml ...?> line, <!doctype html>, a .desktop file's
 [Desktop Entry] or a front matter block. A file that would break with it, or that is another project's, is left out
 below, with the reason."""

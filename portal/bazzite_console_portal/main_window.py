@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The portal window: one fullscreen view (bigpicture.py; owner, 01-11-2026: Suite Desktop Mode, the window of
-tabs, is gone), opened by a short animated intro with its own sound. The header, as an app's header: the suite's
-icon (a click plays the Portal Tour), spanning the name with the version and the stage, a line that says what the open
-category is for, ☰, minimize (to the system tray; owner, 25-11-2026) and the close symbol at the top right, and
-under them a row of big symbols (owner, 05-11-2026: in
+tabs, is gone), opened by a short animated intro with its own sound. The header, as an app's header, from the left
+edge (owner, 04-12-2026: no icon): the name with the version and the stage, a line that says what the open category is
+for, ☰, minimize (to the system tray; owner, 25-11-2026) and the close symbol at the top right, and under them a row
+of big symbols (owner, 05-11-2026: in
 place of the pills): Refresh, Sys info (a small window with what the system reports about the board, sysinfo.py),
-Install all apps and Install all updates (the counts in their tooltips, the updates waiting on a red badge), then the
-shortcuts (owner, 12-11-2026; shortcuts.py): Files (the file manager), Steam, Discord (in Brave Browser;
+Install all apps and Install all updates (the counts in their tooltips, the updates waiting on an orange badge), then
+the shortcuts (owner, 12-11-2026; shortcuts.py): Files (the file manager), Steam, Discord (in Brave Browser;
 owner, 25-11-2026), YouTube (in Brave Browser), Twitch (in Brave Browser;
 owner, 25-11-2026), GitHub
 (in the desktop's browser; owner, 18-11-2026), and the
@@ -34,12 +34,12 @@ do); the portal watches for the exit file the terminal writes and then refreshes
 well closes by itself (owner, 26-10-2026); one that failed stays open with what happened until Enter is pressed. An
 app that changes the board gets a warning before it is installed or opened.
 
-Updates: a red dot marks every tile whose installed app differs from the version this portal pins, a red circular
-arrow every installed app the portal has no record of (installed by hand, or under an earlier name of the app: its
+Updates: an orange dot marks every tile whose installed app differs from the version this portal pins, an orange
+circular arrow every installed app the portal has no record of (installed by hand, or under an earlier name of the app: its
 version is unknown, so it needs a reinstall). An app installed from a checkout is recorded with the checkout's
 version of it: a portal from a release compares that with the version it pins, as it does a tag (an older record
 without the version needs a reinstall); a portal from a checkout shows it as installed, whatever the pin, since the
-checkout is what it installs. The red notice beside the installed count counts them; a click lists each one, and
+checkout is what it installs. The orange notice beside the installed count counts them; a click lists each one, and
 choosing one goes to its tile. A category's name counts those on it, so none goes unseen on a category that is not
 open. At start the portal looks for a newer portal release on GitHub (which is how newer app versions arrive): an
 orange banner on the intro and beside the category strip says so, and Y (or a click on the banner) downloads it,
@@ -99,9 +99,10 @@ from PyQt6.QtWidgets import (
 )
 
 from bazzite_console_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, upstream
-from bazzite_console_core.platform import bin_home, expand, launch_in_terminal
+from bazzite_console_core.platform import bin_home, expand, launch_in_terminal, private
 from bazzite_console_core.settings import open_settings
-from bazzite_console_core.theme import BLUE, ORANGE, RED, THEMES, muted, save_theme_name, theme_name
+from bazzite_console_core.theme import BLUE, ORANGE, RED, muted, save_theme_name, theme_name
+from bazzite_console_core.theme import PORTAL_THEMES as THEMES   # the portal's own design (owner, 05-12-2026)
 from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text, version_tuple
 from bazzite_console_core.app import switch_theme
 from bazzite_console_core.widgets import Pill, current_theme
@@ -109,9 +110,10 @@ from bazzite_console_core.widgets import Pill, current_theme
 from . import audio, batteries, desktop_icons, glyphs, keyboard, kwin, music, pointer, shortcuts, status, sysinfo, tour
 from . import changelog, wallpaper, weather
 from .bigpicture import INTRO_BANNER, UPDATE_BANNER, BigPicture, HeaderPill, Intro, SymbolButton
+from .design import RESTART_FONT, SECTION_GAP, VALUE_PX
 from .gamepad import TOUCH_SPEED, Gamepad
 from .looks import VEIL
-from . import APP_ICONS, APP_ID, APP_NAME, INFO, ROOT, STAGE, STAGE_NOTE, __version__
+from . import APP_ICONS, APP_ID, APP_NAME, INFO, ROOT, STAGE, STAGE_BADGE, STAGE_NOTE, __version__
 from .manifest import CATEGORIES, AppEntry
 from .portal_update import PortalUpdate
 
@@ -165,18 +167,6 @@ PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
 WEBSITE_URL = "https://robertotorino.github.io/console-suite/"     # the suite's website (owner, 29-11-2026)
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
-# The Settings page: a short line beside each pill (Icons on Desktop, Sound, the music and its track, the theme, the
-# wallpaper, the clock, the weather)
-SETTING_LINES = ("An icon on the Desktop for every installed app, or only the portal's.",
-                 "The intro's sound, and a short one for each action.",
-                 "Music that plays quietly while the portal is in front.",
-                 "The music's track: the portal's own, or one of yours.",
-                 "The look of every app in the suite. The portal shows it at once.",
-                 "A picture behind the portal, and how much of it shows through.",
-                 "12 or 24 hours, the seconds, and the time zone of the clock.",
-                 "The weather where you are, under the date and time, from Open-Meteo.",
-                 "How fast a controller's touchpad moves the mouse pointer.")
-VALUE_PX = 300                  # a value in the Sys info window wraps beyond this width
 SYSINFO_OPACITY = 85            # % of the window color behind the Sys info text: what lies behind shows through
 LAUNCH_ICON_FILES: dict[tuple[str, str], str] = {}  # (key, label): an icon of one way to open an app; else the app's
 # What each category holds (docs/apps/categories.md says the same): the tooltip of its tab.
@@ -184,9 +174,16 @@ CATEGORY_HINTS = {
     "sustainable": "Test and maintain the PlayStation 5 system.",
     "graphics": "Graphics features and tools for games.",
     "system": "System information and other board utilities.",
-    "management": "Manage the TV, controllers, Bluetooth, files, the webcam, a USB screen and passwords.",
+    "management": "Manage the TV, controllers, Bluetooth, files, the webcam, the Turing Smart Screen and passwords.",
     "gaming": "Games, emulators, streaming and controller tools.",
+    "development": "Nexus Dashboard for PS5, the tools for working on the suite. It runs from a checkout of the "
+                   "repository.",
 }
+# The Development tab's tile starts Nexus Dashboard by the launcher its dev/dash/install.sh writes (owner, 05-12-2026)
+DASHBOARD_LAUNCHER = "nexus-dashboard-ps5"
+DASHBOARD_FOUND = "Open Nexus Dashboard for PS5."
+DASHBOARD_MISSING = ("Nexus Dashboard for PS5 is not installed. Run dev/dash/install.sh in a checkout of the "
+                     "suite.")
 
 BOARD_WARNING = (
     "<p><b>{name} changes the board.</b></p>"
@@ -229,8 +226,8 @@ def short_name(name: str) -> str:
 
 class AppState:
     """What the portal knows of one app, as its tile shows it: its short name, whether it is installed, its state
-    (Not installed, Installed, Update, Reinstall needed, App not available, or what runs on it), the red dot (an
-    update) or the red circular arrow (a reinstall is needed), what its menu offers, and the text on hover."""
+    (Not installed, Installed, Update, Reinstall needed, App not available, or what runs on it), the orange dot (an
+    update) or the orange circular arrow (a reinstall is needed), what its menu offers, and the text on hover."""
 
     def __init__(self, entry: AppEntry):
         self.entry = entry
@@ -379,7 +376,7 @@ class SysInfoDialog(QDialog):
             if grid is self.grids[0] and row and row + (len(rows) + 1) / 2 > half:     # the rest on the right
                 grid, row = self.grids[1], 0
             heading = QLabel(title)
-            heading.setStyleSheet("font-weight:700;" + (" margin-top:8px;" if row else ""))
+            heading.setStyleSheet("font-weight:700;" + (f" margin-top:{SECTION_GAP}px;" if row else ""))
             grid.addWidget(heading, row, 0, 1, 2)
             row += 1
             for key, value in rows:
@@ -603,7 +600,7 @@ class MainWindow(QMainWindow):
         self.tile_entries = [tile for entry in entries for tile in entry.tiles()]
         self.by_key = {entry.key: entry for entry in entries}
         self.states: dict[str, AppState] = {tile.tile: AppState(tile) for tile in self.tile_entries}
-        self.big = BigPicture(self.tile_entries, CATEGORIES, CATEGORY_HINTS, STAGE, STAGE_NOTE)
+        self.big = BigPicture(self.tile_entries, CATEGORIES, CATEGORY_HINTS, STAGE_BADGE, STAGE_NOTE)
         self.big.set_veil(self.transparency())
         self.big.open_requested.connect(self._open_tile)
         self.big.menu_requested.connect(self._tile_menu)
@@ -614,6 +611,7 @@ class MainWindow(QMainWindow):
         self.changelog_window: ChangelogDialog | None = None
         self.big.tour_requested.connect(self.open_tour)
         self.big.weather_requested.connect(self.open_weather)
+        self.big.dashboard_requested.connect(self.open_dashboard)
         self.big.bar.currentChanged.connect(self._category_changed)
         self.big.notice.clicked.connect(self._notice_menu)
         self.big.installEventFilter(self)               # the intro follows its size
@@ -634,10 +632,10 @@ class MainWindow(QMainWindow):
                            + f" · core {CORE_VERSION}"
                            + (f"<br>{escape(STAGE_NOTE)}" if STAGE else "") + f"</p><p>{escape(source)}</p>")
 
-        # The title row's red button: a restart into a portal installed while this one runs (a newer portal release
+        # The title row's orange button: a restart into a portal installed while this one runs (a newer portal release
         # on GitHub is the orange banner beside the category strip).
         self.restart_button = QPushButton()
-        self.restart_button.setStyleSheet(f"color:{RED}; font-weight:700; font-size:16px;")
+        self.restart_button.setStyleSheet(f"color:{RED}; font-weight:700; font-size:{RESTART_FONT}px;")
         self.restart_button.clicked.connect(self.restart_portal)
         self.restart_button.hide()
         self.big.add_title_widget(self.restart_button)
@@ -748,7 +746,7 @@ class MainWindow(QMainWindow):
         self.weather_job.failed.connect(self._weather_failed)
         self.setting_pills = [self.icons_box, self.sound_box, self.music_box, self.track_pill, self.theme_pill,
                               self.wallpaper_pill, self.clock_pill, self.weather_pill, self.touch_pill]
-        self.big.place_settings(list(zip(self.setting_pills, SETTING_LINES)))
+        self.big.place_settings(self.setting_pills)
 
         self._show_sound()
         self._show_music()
@@ -870,6 +868,7 @@ class MainWindow(QMainWindow):
                 marked.append((entry, state))
         self.marked = marked
         self.show_notice(marked)
+        self.show_dashboard()
         self.show_counts()
         self.check_installed()
         self.show_update_banner()
@@ -967,7 +966,7 @@ class MainWindow(QMainWindow):
                 for outside in recorded[entry.key]]
 
     def show_notice(self, marked: list[tuple[AppEntry, str]]) -> None:
-        """The red notice beside the installed count: how many apps have an update or need a reinstall; its menu
+        """The orange notice beside the installed count: how many apps have an update or need a reinstall; its menu
         names each one, and choosing one goes to its tile. On each category's name the number of them on it. An
         update outside the suite that an installed app can install now is on the app's tile (owner, 02-12-2026: its
         orange notice is gone)."""
@@ -982,10 +981,11 @@ class MainWindow(QMainWindow):
         count = ", ".join([f"{updates} update{'s' if updates != 1 else ''}"] * bool(updates)
                           + [f"{reinstalls} reinstall{'s' if reinstalls != 1 else ''}"] * bool(reinstalls))
         self.big.notice.set_notice(f"● {count}" if marked else "", (
-            "Updates: apps whose installed version differs from the one this portal pins; each has a red dot in "
-            "its icon, and Update in its menu installs the pinned version. Reinstalls: apps the portal did not "
-            "install (by hand, or under an earlier name of the app), so their version is unknown; each has a red "
-            "circular arrow in its icon, and Reinstall in its menu. Click to list them; choose one to go to its tile.")
+            "Updates are apps whose installed version differs from the one this portal pins. Each has an orange dot in "
+            "its icon, and Update in its menu installs the pinned version. Reinstalls are apps the portal did not "
+            "install, so their version is unknown. They were installed by hand, or under an earlier name of the app. "
+            "Each has an orange circular arrow in its icon, and Reinstall in its menu. Click to list them, then choose "
+            "one to go to its tile.")
             if marked else "")
         for state in self.states.values():
             state.outside = ""
@@ -1178,8 +1178,8 @@ class MainWindow(QMainWindow):
         busy = self.busy()
         self.restart_button.setEnabled(not busy)
         self.restart_button.setToolTip(
-            f"Portal {version} was installed while this window runs portal {__version__}. Restart to use it: its "
-            "app versions, and the red dot on the apps it updates."
+            f"Portal {version} was installed while this window runs portal {__version__}. Restart to use it. "
+            "Then you get its app versions, and the orange dot on the apps it updates."
             + ("\n\nAfter the install or uninstall that is running now." if busy else ""))
         self.restart_button.show()
 
@@ -1321,7 +1321,7 @@ class MainWindow(QMainWindow):
         self.changelog_window.activateWindow()
 
     def open_tour(self) -> None:
-        """The Portal Tour, played over the portal (tour.py), from a click on the suite's icon; its sound follows
+        """The Portal Tour, played over the portal (tour.py), from a click on the play symbol; its sound follows
         the Sound setting, and the portal's music waits until it closes. When it cannot be played here, the wiki's
         Portal Tour page opens in the browser."""
         self.tour = tour.TourPlayer(PORTAL_TOUR_VIDEO_URL, self.sounds.enabled and self.sounds.available(), self)
@@ -1621,7 +1621,7 @@ class MainWindow(QMainWindow):
         place, now = self.place, self.weather
         name = place.name if place else ""
         self.weather_pill.set_value(name or "None",
-            (f"The weather at {place.label}, under the date and time at the top. " if place else
+            (f"The weather at {place.label} from Open-Meteo, under the date and time at the top. " if place else
              "No weather: nothing is sent to Open-Meteo. ")
             + "Click to choose a place, to update the weather now, or for no weather.")
         if place is None:
@@ -1894,6 +1894,9 @@ class MainWindow(QMainWindow):
         state = self.state_of(entry)
         ink = self.palette().color(QPalette.ColorRole.WindowText).name()
         menu = QMenu(self)
+        colors = menu.palette()                         # the window's black, not the lists' gray (owner, 05-12-2026)
+        colors.setColor(QPalette.ColorRole.Base, QColor(current_theme().window))
+        menu.setPalette(colors)
         if entry.launch:
             for label, command in entry.launch:
                 action = menu.addAction(state.launch_icon(label), label if len(entry.launch) > 1 else "Open")
@@ -2267,6 +2270,31 @@ class MainWindow(QMainWindow):
             self.started[command] = process             # the app's own process: its launcher execs it
         own = self.started[command]
         self.raiser.bring_to_front([PurePath(argv[0]).name], [own.pid] if own.poll() is None else [])
+
+    def dashboard_launcher(self) -> Path | None:
+        """Nexus Dashboard's launcher in ~/.local/bin; None when it is not installed."""
+        launcher = bin_home() / DASHBOARD_LAUNCHER
+        return launcher if launcher.is_file() and os.access(launcher, os.X_OK) else None
+
+    def show_dashboard(self) -> None:
+        """The Development tab's tile: gray, and its tooltip says how to install it, while the launcher is missing."""
+        found = self.dashboard_launcher() is not None
+        self.big.set_dashboard(found, DASHBOARD_FOUND if found else DASHBOARD_MISSING)
+
+    def open_dashboard(self) -> None:
+        """The Development tab's tile pressed: start Nexus Dashboard, its window to the front (kwin.py). An open
+        dashboard closes and the new one takes its place, as every start of it does. Without its launcher, say how to
+        install it."""
+        launcher = self.dashboard_launcher()
+        if launcher is None:
+            self.show_dashboard()
+            QMessageBox.information(self, APP_NAME, DASHBOARD_MISSING)
+            return
+        if not self.launch([str(launcher)]):
+            QMessageBox.critical(self, APP_NAME,
+                                 f"Nexus Dashboard for PS5 could not be started ({private(launcher)}).")
+            return
+        self.raiser.bring_to_front([DASHBOARD_LAUNCHER])
 
     def _shortcut_clicked(self) -> None:
         self.open_shortcut(self.shortcuts[self.sender()])

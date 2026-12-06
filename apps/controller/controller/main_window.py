@@ -16,7 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import QSocketNotifier, Qt, QTimer
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QColorDialog, QComboBox, QDialog, QFileDialog, QGridLayout,
                              QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QSizePolicy,
                              QStackedWidget, QTabBar, QVBoxLayout, QWidget)
@@ -25,10 +25,10 @@ from bazzite_console_core import window_title
 from bazzite_console_core.settings import restore_geometry, save_geometry
 from bazzite_console_core.theme import GREY, STATE_COLORS
 from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, StatusText, hint_label, same_width
+from bazzite_console_core.widgets import AppHeader, RoundSymbol, StatusText, hint_label, same_width
 
-from . import (APP_NAME, INFO, LOGO_PATH, __version__, controller, feedback, firmware, hidraw, idle, inputs, profiles,
-               style, updater)
+from . import (APP_NAME, INFO, __version__, controller, feedback, firmware, hidraw, idle, inputs, profiles,
+               updater)
 from .battery import BatteryIcon
 from .controller import Controller, FirmwareInfo
 from .drawing import ControllerView
@@ -146,7 +146,7 @@ class MainWindow(QWidget):
         self.active_slot = ""               # the Edge's profile in use, from its input reports
 
         layout = QVBoxLayout(self)
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.badge = StatusText("Looking for a controller")
         header.add_state(self.badge)
         self.controller_box = Box("Controller")
@@ -310,12 +310,14 @@ class MainWindow(QWidget):
         self.view.setMaximumWidth(400)
         layout.addWidget(self.view, 0, 0)
         # The spec sheet, top left by the drawing (owner, 23-10-2026).
-        self.info_button = QPushButton("i")
-        self.info_button.setFixedSize(26, 26)
-        self.info_button.setToolTip("The controller's specifications: what it reports now, the model's facts with "
-                                    "their sources, and the parts the drawing leaves out.")
-        self.info_button.setStyleSheet(f"QPushButton {{ border:1px solid {style.EDGE}; border-radius:13px; "
-                                       "font-weight:800; font-style:italic; font-family:serif; padding:0; }")
+        # A round "i" in CU Unlock's look, as every app's symbols (owner, 05-12-2026); it opens a window.
+        self.info_button = RoundSymbol("The controller's specifications: what it reports now, the model's facts "
+                                       "with their sources, and the parts the drawing leaves out.")
+        self.info_button.setText("i")
+        font = QFont("Georgia")                     # the italic serif "i"
+        font.setStyleHint(QFont.StyleHint.Serif)
+        font.setItalic(True)
+        self.info_button.setFont(font)
         self.info_button.clicked.connect(self.show_info)
         layout.addWidget(self.info_button, 0, 0, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         # The colors from the drawn controller's left edge to its right, spread out (owner, 23-10-2026): the

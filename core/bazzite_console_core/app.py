@@ -34,8 +34,9 @@ def create_app(info: AppInfo, qt_args: Sequence[str] = (), stylesheet: str = "",
     the wheel guard and window icon. Also makes
     *info* the current AppInfo. The org/app names match open_settings(), so bare QSettings() find the same file.
     The organization is only set when the app declares one (the bisect/unlock GUIs), as before the move to core.
-    *theme*: an app that is not part of this suite passes its own; the widgets draw with it from then on.
-    Without one the suite's chosen theme applies, as always."""
+    *theme*: an app with a design of its own passes it: an app that is not part of this suite, or the emulator
+    managers' black design (gaming.THEME). The widgets draw with it from then on. Without one the suite's chosen
+    theme applies, as always."""
     appinfo.set_current(info)
     if theme is not None:
         set_theme(theme)

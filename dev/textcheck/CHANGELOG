@@ -1,3 +1,8 @@
+Changelog: 06-12-2026 08:49:48
+
+Fixed. The header has no icon anymore, and a failure stays red, from core's nexus.py. The owner asked for this on
+06-12-2026, ported from bc250-bazzite.
+
 Changelog: 28-11-2026 13:16:25
 
 Fixed. The app registers tools/text_check.py in sys.modules before it runs it, as Nexus Marketing does with its tools.

@@ -94,16 +94,20 @@ def blocks(rows):
 
 THEMES = [
     ("Gunmetal (dark, the default)",
-     [("#d9dde2", "Text on every surface."),
-      ("#82868b", "Muted text: versions, hints, placeholders, disabled buttons (text and window mixed)."),
+     [("#c0c0c0", "Text on every surface, silver as in CU Unlock, in the apps and the portal."),
+      ("#606060", "Muted text: hints, placeholders and disabled buttons. It mixes the text and window colors."),
       ("#ffffff", "Text on the accent (selected rows and items)."),
       ("#7e97ad", "Links.")],
-     [("#2b2f34", "Window and dialog background; the selected tab."),
+     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
       ("#22262a", "Text fields, lists, tables, tooltips, progress bars and scroll bars."),
       ("#292d32", "Every other row of a list or table."),
-      ("#4a5058", "Button face, top of its sheen; scroll bar handles."),
-      ("#3b4048", "Button face, bottom of its sheen."),
-      ("#606872", "Palette light (the button face 30 % lighter)."),
+      ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
+      ("#0a0a0a", "The apps' pills and buttons, bottom of their sheen."),
+      ("#4a5058", "The portal's pills and buttons, top of their sheen."),
+      ("#3b4048", "The portal's pills and buttons, bottom of their sheen."),
+      ("#222222", "Palette light, the apps' button face 30 % lighter."),
+      ("#000000", "The apps' menus, a right-click menu too."),
+      ("#333333", "A menu's edge and a round symbol's ring."),
       ("#14171a", "Borders and shadows."),
       ("#7e97ad", "Accent: selection, progress."),
       ("#c0c4c9", "Silver outline: the border under the mouse, with the focus and of the chosen tab or item "
@@ -124,16 +128,20 @@ THEMES = [
       ("#7d8389", "Silver outline, darker on the light theme: the border under the mouse, with the focus and of "
                   "the chosen tab or item.")]),
     ("Warm (dark)",
-     [("#e3dfd8", "Text on every surface."),
-      ("#8c8984", "Muted text: versions, hints, placeholders, disabled buttons."),
+     [("#c0c0c0", "Text on every surface, silver as in CU Unlock, in the apps and the portal."),
+      ("#606060", "Muted text: hints, placeholders and disabled buttons."),
       ("#1b1a18", "Text on the accent."),
       ("#b59a6e", "Links.")],
-     [("#35332f", "Window and dialog background; the selected tab."),
+     [("#000000", "Window and dialog background, and the selected tab. It is black, as in CU Unlock."),
       ("#292826", "Text fields, lists, tables, tooltips, progress bars and scroll bars."),
       ("#302e2b", "Every other row of a list or table."),
-      ("#57534d", "Button face, top of its sheen; scroll bar handles."),
-      ("#45423d", "Button face, bottom of its sheen."),
-      ("#716c64", "Palette light (the button face 30 % lighter)."),
+      ("#1a1a1a", "The apps' pills and buttons, top of their sheen, as in CU Unlock. Scroll bar handles use it too."),
+      ("#0a0a0a", "The apps' pills and buttons, bottom of their sheen."),
+      ("#57534d", "The portal's pills and buttons, top of their sheen."),
+      ("#45423d", "The portal's pills and buttons, bottom of their sheen."),
+      ("#222222", "Palette light, the apps' button face 30 % lighter."),
+      ("#000000", "The apps' menus, a right-click menu too."),
+      ("#333333", "A menu's edge and a round symbol's ring."),
       ("#181716", "Borders and shadows."),
       ("#b59a6e", "Accent: selection, progress."),
       ("#c0c4c9", "Silver outline: the border under the mouse, with the focus and of the chosen tab or item "
@@ -142,21 +150,23 @@ THEMES = [
 
 STATE_TEXT = [
     ("#2e7d32", "Green: Passed, a valid entry."),
-    ("#c62828", "Red: Failed, errors and problems in every app (the emulator managers' status lines, the Nexus Release Tool's "
-                "bad tags, the upscaler's problems, a folder that is missing)."),
-    ("#ffffff", "Bright text (palette BrightText); text on the state colors."),
+    ("#ef6c00", "Orange: Failed, errors and problems in every app and the portal. There is no red (owner, "
+                "05-12-2026). Examples are the upscaler's problems and a folder that is missing."),
+    ("#ffffff", "Bright text, the palette's BrightText. It is the text on the state colors."),
 ]
 STATE_BLOCKS = [
     ("#2e7d32", "Green, ok: a state's edge or dot; an unlocked CU; a pressed controller button."),
     ("#ef6c00", "Orange, warn."),
-    ("#c62828", "Red, bad; the red button of Clean up logs."),
-    ("#b71c1c", "The red button under the pointer or pressed (Clean up logs)."),
+    ("#ef6c00", "Orange, bad too: `RED` in `theme.py` is this orange. It also colors the bisect apps' Start over and "
+                "**Clean up logs**."),
+    ("#f57c00", "Those buttons under the pointer or pressed."),
     ("#1565c0", "Blue, info."),
     ("#3a3f4b", "Gray, neutral."),
     ("#6a1b9a", "Purple, the logo's purple."),
-    ("#fdd835", "Yellow, running: never confused with a failed (red) state."),
-    ("#8b0000", "Active red: a toggle button while its state is on (core's `set_button_active`)."),
-    ("#a00000", "Active red on hover."),
+    ("#fdd835", "Yellow, running: never confused with a failed (orange) state."),
+    ("#ef6c00", "Active: a toggle button while its state is on (core's `set_button_active`)."),
+    ("#f57c00", "Active on hover."),
+    ("#424242", "Off: a locked CU, a core without a state."),
     ("#1d4f91", "Steam artwork: the accent when an icon gives no bright color."),
 ]
 
@@ -201,64 +211,88 @@ NEXUS_APP_BLOCKS = [
 ]
 RULES = """## The rules
 
-A design is recognizable by a few colors used the same way everywhere, not by a palette of every color there is.
-Each design (the suite's, the development apps') has its own; none is carried over to another.
+A design is recognizable by a few colors used the same way everywhere. A palette that holds every color does not
+make it recognizable. The suite and the development apps each have their own design. Neither is carried over to the
+other.
 
 ### Bazzite Console Suite
 
-- **The identity:** the purple of the board icon and the wiki (`#5835ce` with `#8a2be2`, the logo's `#6a1b9a`),
-  and the apps' Gunmetal theme, steel gray with the steel-blue accent `#7e97ad`. Inter, with heavy titles. Every
-  app has the icon of its category.
-- **One theme for every app** (Gunmetal, Silver or Warm, the user's choice), from `core/bazzite_console_core/theme.py`:
-  the surfaces, text and accent below. Every border that shows under the mouse, with the focus or on what is chosen
-  is silver (owner, 05-11-2026), never the accent, and so is the thin border of every tooltip (owner, 07-11-2026). An
-  app adds no surface or text color of its own.
-- **One state family,** the same in every theme: green `#2e7d32` ok, orange `#ef6c00` warn, red `#c62828` bad,
-  blue `#1565c0` info, yellow `#fdd835` running, gray `#3a3f4b` neutral. A state is an edge or a dot on the theme's
-  surface; a header box or pill in the neutral state shows the blue as its edge (owner, 26-10-2026), never the
-  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026): rounded rectangles in a row
-  that ends level with the suite's icon, the theme's window color at 59 % so the wallpaper shows through, solid
-  and framed in the silver outline when active. A
-  red button is the red with `#b71c1c` pressed. Active red `#8b0000` (`#a00000` under the pointer) is a toggled-on
-  state, never an error.
-- **Text in a state color sits on a dark surface** in the next lighter tint of the same hue (Material's 300:
-  red `#e57373`, orange `#ffb74d`, green `#81c784`, blue `#64b5f6`, purple `#ce93d8`), because the state fills read
-  poorly as text on the dark views. The log in PS5 Board Test uses them; a second tint of a hue is a deviation.
-- **Brand and hardware colors stay what they are:** PlayStation blue and the face-button colors in the PlayStation
-  apps, the light bar's and the color wheel's pure colors in PS5 Controller Manager, a game's own artwork, the gaming blue
-  `#0a55b0` of the gaming apps in the emulator managers (blue; their icon is a brushed steel controller with a
-  blue light since 03-12-2026).
-- **Anything else is a deviation**, listed under Color families below with the app it is in. A new color is
-  added to the family it belongs to, or it needs a reason here.
+- **The identity** is the purple of the board icon and the wiki, `#5835ce` with `#8a2be2`. The logo's purple is
+  `#6a1b9a`. The apps' Gunmetal theme is part of it too, steel gray with the steel-blue accent `#7e97ad`. The font
+  is Inter, with heavy titles. Every app has the icon of its category.
+- **One theme for every app** comes from `core/bazzite_console_core/theme.py`. The user chooses Gunmetal, Silver or Warm. The
+  theme gives the surfaces, text and accent below. A border that shows under the mouse, with the focus or on what is
+  chosen is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is silver too (owner,
+  07-11-2026). An app adds no surface or text color of its own.
+- **One state family** is the same in every theme. A state is an edge or a dot on the theme's surface. The family
+  has these colors:
+  - green `#2e7d32` for ok
+  - orange `#ef6c00` for warn
+  - orange `#ef6c00` for bad too, since there is no red (owner, 05-12-2026)
+  - red `#c62828`, `ALARM_RED` in `theme.py`, as the one exception (owner, 06-12-2026): the second step of a state
+    that has two. These are a temperature from 90 °C in System Overlay and a battery at 10 % or less in PS5
+    Controller Manager.
+  - blue `#1565c0` for info
+  - yellow `#fdd835` for running
+  - gray `#3a3f4b` for neutral
+
+  A header box or pill in the neutral state shows the blue as its edge (owner, 26-10-2026). It never shows the
+  theme's dark edge color. The portal's pills are the exception (owner, 01-11-2026). They are rounded rectangles in a
+  row. They take the theme's window color at 59 %, so the wallpaper shows through. An active pill is solid and framed
+  in the silver outline. A button that deletes is the orange, and `#f57c00` when pressed. A toggled-on state is the
+  orange too, `#f57c00` under the pointer.
+- **Text in a state color sits on a dark surface** in the next lighter tint of the same hue. These are Material's 300
+  tints:
+  - orange `#ffb74d`, for errors too
+  - green `#81c784`
+  - blue `#64b5f6`
+  - purple `#ce93d8`
+
+  They are there because the state fills read poorly as text on the dark views. The log in the check app uses them.
+  A second tint of a hue is a deviation.
+- **Brand and hardware colors stay what they are.** These are:
+  - PlayStation blue and the face-button colors in the PlayStation apps
+  - the pure colors of the light bar and the color wheel in PS5 Controller Manager
+  - a game's own artwork
+  - the gaming blue `#0a55b0` of the gaming apps, in the emulator managers
+
+  The emulator managers' icon has been a brushed steel controller with a blue light since 03-12-2026.
+- **Anything else is a deviation.** Color families below lists each one with the app it is in. A new color goes
+  into the family it belongs to, or it needs a reason here.
 
 ### The development apps
 
-- **Nexus's design** (owner, 26-10-2026: a Nexus app takes Nexus's design): near-black ink `#010101`, silver text
-  `#c0c0c0` and one teal `#17b6a7` (the icon's) for every link, title and icon; nothing else. Inter, with heavy
-  titles. The apps in `dev/` (Nexus Release Tool and the others) have it in their windows (core's `nexus.py`, a
-  theme for core's widgets set with `create_app(theme=NEXUS)`: ink surfaces, silver text, the teal accent) and the
-  Nexus icon; their states (the working tree, a build) are the apps' state family, since a build passes or fails
-  there too.
+- **Nexus's design** is near-black ink `#010101`, silver text `#c0c0c0` and one teal `#17b6a7`. The teal is the
+  icon's, and it colors every link, title and icon. Nothing else is used. A Nexus app takes Nexus's design (owner,
+  26-10-2026). The font is Inter, with heavy titles.
+- **The apps in `dev/`** have this design in their windows, and the Nexus icon. Nexus Release Tool is one of them.
+  Their design comes from core's `nexus.py`, a theme for core's widgets. An app sets it with
+  `create_app(theme=NEXUS)`. The theme has ink surfaces, silver text and the teal accent.
+- **Their states**, such as the working tree and a build, use the apps' state family, since a build passes or fails
+  there too. A failure stays red, `#c62828`, Nexus's own `RED` in `nexus.py`. Their info and refresh symbols stay
+  filled in the teal.
 """
 
 # The hues of the Bazzite Console Suite: every tint in use, what it is and why. kind: family, tint, brand, hardware,
 # deviation. A deviation is a second color for a job the family already has a color for.
 FAMILIES = [
     ("Red", [
-        ("#c62828", "family", "Bad: failed, an error, a problem; the red buttons."),
-        ("#b71c1c", "family", "A red button pressed or under the pointer (Clean up logs)."),
-        ("#8b0000", "family", "Active red: a toggle button while its state is on (a toggled-on state, not an error)."),
-        ("#a00000", "family", "Active red under the pointer."),
-        ("#e57373", "tint", "Red text on a dark surface: PS5 Board Test's findings, log, in-game checks, history "
-                            "and error labels; SFTP Manager's password advice not followed."),
-        ("#e8505b", "brand", "PlayStation's circle: PS5 Controller Manager's circle button, DatStation's circle symbol."),
-        ("#ff2020", "hardware", "The light bar's red; `#ff0000` the color wheel's."),
+        ("#c62828", "hardware", "Nexus's failure color and a line of Board Test's graphs. The apps and the portal "
+                                "have no red, but for "
+                                "`ALARM_RED`: a temperature from 90 °C in System Overlay and a battery at 10 % or "
+                                "less in PS5 Controller Manager."),
+        ("#e8505b", "brand", "PlayStation's circle, for PS5 Controller Manager's circle button and DatStation's circle "
+                             "symbol."),
+        ("#ff2020", "hardware", "The light bar's red. The color wheel's red is `#ff0000`."),
     ]),
     ("Orange and yellow", [
-        ("#ef6c00", "family", "Warn."),
+        ("#ef6c00", "family", "Warn and bad: failed, an error or a problem. The buttons that delete use it too, and a "
+                              "toggle button while its state is on."),
+        ("#f57c00", "family", "Those buttons pressed or under the pointer."),
         ("#fdd835", "family", "Running."),
-        ("#ffb74d", "tint", "Orange text on a dark surface: PS5 Board Test's warnings, log and in-game checks; SFTP "
-                            "Tools' password warning."),
+        ("#ffb74d", "tint", "Orange text on a dark surface. The check app uses it for warnings and errors, the log, "
+                            "in-game checks, history and scores. CU Unlock and Core Unlock use it for error "
+                            "labels. SFTP Tools uses it for password advice not followed."),
         ("#ffd166", "brand", "DatStation's PS News symbol."),
         ("#ffd700", "brand", "PS5 PlayStation Quiz's gold: trophies and stars; `#c0c0c0` silver, `#cd7f32` bronze."),
         ("#ffff00", "hardware", "The color wheel's yellow."),
@@ -322,13 +356,24 @@ STYLESHEETS = {
 }
 
 GAMING_TEXT = [
-    ("#5b93da", "Links on a dark window (Remote Play, XBOX Remote Play, PCSX2, "
-                "PPSSPP, RPCS3, shadPS4, Vita3K, Xenia; PS5 Controller Manager's lit parts)."),
-    ("#ffffff", "Text on the blue primary button and on the shortcut artwork."),
+    ("#5b93da", "Links on a dark window in PS Remote Play, XB Remote Play, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K "
+                "and Xenia. PS5 Controller Manager uses it for its lit parts."),
+    ("#ffffff", "Text on the blue primary button in PS Remote Play and XB Remote Play, and on the shortcut artwork."),
+    ("#c0c0c0", "Silver, every text in the emulator managers. It is also on the blue primary button, the table header "
+                "and the chosen tab, and the info symbol's sign and text."),
 ]
 GAMING_BLOCKS = [
-    ("#0a55b0", "Gaming blue: the primary button, hover borders; the gaming apps' color (their icon is a brushed steel controller "
-                "since 03-12-2026)."),
+    ("#0a55b0", "Gaming blue: the primary button and hover borders. It is the gaming apps' color. Their icon has "
+                "been a brushed steel controller since 03-12-2026. In the emulator managers it is a state symbol's "
+                "sign while all is well."),
+    ("#ef6c00", "Orange in the emulator managers: a state symbol's sign when not all is well, and error text. It "
+                "takes the place of red."),
+    ("#000000", "The emulator managers' window, whatever the theme, and the round symbols' circle."),
+    ("#050505", "The emulator managers' fields and tables."),
+    ("#0c0c0c", "The emulator managers' every other table row."),
+    ("#1a1a1a", "The top of a pill's sheen in the emulator managers."),
+    ("#0a0a0a", "The bottom of a pill's sheen in the emulator managers."),
+    ("#333333", "The emulator managers' lines and the round symbols' ring."),
     ("#2a6cc4", "Gaming blue on hover."),
     ("#08448d", "Gaming blue while pressed."),
     ("#0a55b01a", "Blue tint (10 %): hover, every other table row."),
@@ -371,12 +416,13 @@ QUIZ_TEXT = [
     ("#c0c0c0", "Silver stars."),
     ("#cd7f32", "Bronze stars."),
     ("#2e7d32", "Right answers: the count and the feedback."),
-    ("#c62828", "Wrong answers: the count; little time left."),
+    ("#ef6c00", "Wrong answers: the count. It also shows that little time is left."),
 ]
 QUIZ_BLOCKS = [
-    ("#000000", "The window's background."),
-    ("#111418", "Tiles, cards and the menu."),
-    ("#1a1e25", "The top of a button's gradient, which ends in the tile color."),
+    ("#000000", "The window's background and the menu."),
+    ("#111418", "Tiles and cards."),
+    ("#1a1a1a", "The top of a button's gradient, as CU Unlock's pills."),
+    ("#0a0a0a", "The bottom of a button's gradient."),
     ("#262b33", "The edge of tiles and cards."),
     ("#0b0d10", "Lists, tables and a pressed button."),
     ("#0a55b0", "Gaming blue: a tile's left edge, the primary button, the time bar and the selection."),
@@ -460,22 +506,10 @@ OTHER_BLOCKS = [
     ("#00ffff", "Color wheel: cyan."),
     ("#0000ff", "Color wheel: blue."),
     ("#ff00ff", "Color wheel: magenta."),
-    ("#04060c", "Portal: the intro's backdrop."),
-    ("#1b1b1b", "Portal: the outline of the update badge on a tile."),
-    ("#808080", "Portal: a category tab on hover (16 %)."),
+    ("#04060c", "Portal: the intro's backdrop, `PORTAL_COLORS.intro_backdrop`."),
+    ("#1b1b1b", "Portal: the outline of the update badge on a tile, `PORTAL_COLORS.mark_edge`."),
+    ("#808080", "Portal: a category tab on hover (16 %), `PORTAL_COLORS.tab_hover`."),
 ]
-
-SCREENSHOT_TEXT = [
-    ("#fcfcfc", "Window, field, button and tooltip text."),
-    ("#a1a9b1", "Placeholders."),
-    ("#1d99f3", "Links."),
-]
-SCREENSHOT_BLOCKS = [
-    ("#202326", "Window."), ("#141618", "Fields and lists."), ("#1d1f22", "Every other row."),
-    ("#292c30", "Buttons and tooltips."), ("#3daee9", "Selection."), ("#43474d", "Mid."),
-    ("#33373b", "Midlight."), ("#101113", "Dark."), ("#3d4146", "Light."),
-]
-
 
 def section(title, intro, text_rows, block_rows):
     parts = [f"### {title}\n", intro + "\n" if intro else ""]
@@ -484,6 +518,51 @@ def section(title, intro, text_rows, block_rows):
     if block_rows:
         parts += ["Background colors:\n", blocks(block_rows)]
     return "\n".join(p for p in parts if p)
+
+
+PORTAL_DESIGN = "portal/bazzite_console_portal/design.py"     # the portal's sizes and fonts (owner, 05-12-2026)
+THEME_FILE = "core/bazzite_console_core/theme.py"             # PortalColors: the portal's own colors in PORTAL_THEMES
+_COLOR = re.compile(r'^    ([a-z_]+): str = "([^"]+)"\s+# (.*)$')
+_VALUE = re.compile(r"^([A-Z][A-Z_0-9]*(?:, [A-Z][A-Z_0-9]*)*) = (.+?)(?:\s+# (.*))?$")
+
+
+def portal_colors(root: Path = ROOT) -> list[str]:
+    """The table of the portal's own colors, read from PortalColors in core's theme.py: a row for each with its
+    comment."""
+    lines = (root / THEME_FILE).read_text(encoding="utf-8").split("class PortalColors:", 1)[1].split("\n\n\n")[0]
+    rows = [m.groups() for m in map(_COLOR.match, lines.splitlines()) if m]
+    return ["### The portal's own colors", "",
+            "Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, a `PortalColors` in "
+            f"`{THEME_FILE}`, the same in each of its themes. The rest come from the theme.", "",
+            "| Name | Color | What it is |", "|---|---|---|", *(f"| `{n}` | `{v}` | {c} |" for n, v, c in rows), ""]
+
+
+def portal_sizes(root: Path = ROOT) -> str:
+    """DESIGN.md's section on the portal's colors, sizes and fonts: its own colors (portal_colors), then its sizes
+    and fonts read from its design.py, a table for each of its groups (a comment line of its own), a row for each value
+    with its comment."""
+    out = ["## The portal's colors, sizes and fonts", "",
+           f"The portal's default design is `{PORTAL_DESIGN}`, beside its colors in `PORTAL_THEMES`. A size is in "
+           "pixels on a window 1000 pixels high or higher. A lower window draws the view smaller. `Size(full, least)` "
+           "is a size at full scale and the least it shrinks to. A share is a part of the screen.", "",
+           *portal_colors(root)]
+    rows: list[list[str]] = []
+    started = False
+    for line in (root / PORTAL_DESIGN).read_text(encoding="utf-8").splitlines():
+        if line.startswith("# ") and not line.startswith("# SPDX"):
+            started = True
+            if rows:
+                out += ["| Name | Value | What it is |", "|---|---|---|",
+                        *(f"| `{n}` | `{v}` | {c} |" for n, v, c in rows), ""]
+                rows = []
+            out += [f"### {line[2:]}", ""]
+        elif started and (match := _VALUE.match(line)):
+            rows.append([match[1], match[2], match[3] or ""])
+        elif started and rows and line.strip().startswith("# "):
+            rows[-1][2] += " " + line.strip()[2:]
+    if rows:
+        out += ["| Name | Value | What it is |", "|---|---|---|", *(f"| `{n}` | `{v}` | {c} |" for n, v, c in rows), ""]
+    return "\n".join(out)
 
 
 def build() -> dict[str, str]:
@@ -498,12 +577,17 @@ color; background colors (surfaces, fills, borders and lines) show a block. The 
 an opacity (written `#rrggbbaa` here, `#aarrggbb` in the Qt code) shows over a checkerboard. Written by
 `tools/make_design.py`: change the listing there and run it.
 
-The rules say what makes each design recognizable; the color families say, for every tint of a hue, why it is
-there; the listings after them say where every color is used.
+The page has three parts:
+
+- The rules say what makes each design recognizable.
+- The color families say why each tint of a hue is there.
+- The listings after them say where each color is used.
+- The portal's colors, sizes and fonts come last but one, before the icons.
 """, RULES, families(), """## The apps
 
-The theme, the state colors and the style sheets are in `core/bazzite_console_core/theme.py` (bundled per app; the
-apps that are not on core yet carry a copy). The theme is one choice for every app: Gunmetal, Silver or Warm.
+The theme, the state colors and the style sheets are in `core/bazzite_console_core/theme.py`. Core is bundled per app, and
+every app takes them from there. The user picks one theme, and it holds for every app. The themes are
+Gunmetal, Silver and Warm.
 """]
     for title, t, b in THEMES:
         out.append(section(title, "", t, b))
@@ -512,22 +596,23 @@ apps that are not on core yet carry a copy). The theme is one choice for every a
     out.append("## The wiki\n\n`docs/stylesheets/suite.css`, Material's slate scheme with the suite's purple.\n")
     out.append(section("Wiki", "", WIKI_TEXT, WIKI_BLOCKS))
     out.append("## The development apps\n\nNexus's design, in the windows of the apps in `dev/`.\n")
-    out.append(section("Nexus Release Tool", "The window of the release tool (`dev/nrt/nexus_release_tool/style.py`): "
-                       "Nexus's colors as a theme for core's widgets, set with `create_app(theme=NEXUS)`; its "
-                       "states are the apps' state family.", NEXUS_APP_TEXT, NEXUS_APP_BLOCKS))
-    out.append("## The apps' own colors\n\nOn top of the theme, in the apps' `style.py` or where they are used.\n")
-    out.append(section("Gaming apps", "Remote Play, XBOX Remote Play, PS5 Controller Manager, "
-                       "PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia.", GAMING_TEXT, GAMING_BLOCKS))
+    out.append(section("Nexus Release Tool", "The release tool's window takes Nexus's colors as a theme for core's "
+                       "widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in "
+                       "`dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family.",
+                       NEXUS_APP_TEXT, NEXUS_APP_BLOCKS))
+    out.append("## The apps' own colors\n\nThese colors come on top of the theme. They are in each app's "
+               "`style.py` or in the code that uses them.\n")
+    out.append(section("Gaming apps", "PS Remote Play, XB Remote Play, PS5 Controller Manager, "
+                       "PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia. The emulator managers take their look from "
+                       "`core/bazzite_console_core/gaming.py`. It is a black design of their own, whatever the theme, in five "
+                       "colors: black, the blue, green, orange and silver.", GAMING_TEXT, GAMING_BLOCKS))
     out.append(section("DatStation", "", DAT_TEXT, DAT_BLOCKS))
     out.append(section("PS5 PlayStation Quiz", "A black window with the gaming blue of the emulator managers.",
                        QUIZ_TEXT, QUIZ_BLOCKS))
     out.append(section("Upscaler", "", UPSCALER_TEXT, UPSCALER_BLOCKS))
     out.append(section("PS5 Board Test (board)", "", CHECK_TEXT, CHECK_BLOCKS))
     out.append(section("Other apps", "", OTHER_TEXT, OTHER_BLOCKS))
-    out.append("## Tools\n")
-    out.append(section("Portal screenshots", "`tools/portal_screenshot.py` paints the portal in a fixed dark palette "
-                       "(Breeze Dark, as Bazzite's desktop shows the portal), so screenshots look the same on every "
-                       "machine.", SCREENSHOT_TEXT, SCREENSHOT_BLOCKS))
+    out.append(portal_sizes())
     out.append(design_icons.section(ROOT))
     FILES["DESIGN.md"] = "\n".join(out).rstrip("\n") + "\n"
     return dict(FILES)

@@ -256,7 +256,8 @@ def test_github_status_is_a_pill_that_opens_the_status_page(window, monkeypatch)
     """Green while GitHub is up, red while githubstatus.com reports a problem, gray while not known; a click opens
     https://www.githubstatus.com/ (owner, 19-10-2026). A pill, as the apps' status boxes (owner, 20-10-2026)."""
     from PyQt6.QtGui import QDesktopServices
-    from bazzite_console_core.theme import GREEN, GREY, RED
+    from bazzite_console_core.nexus import RED                                 # Nexus keeps its red
+    from bazzite_console_core.theme import GREEN, GREY
     from nexus_release_tool import main_window
     from nexus_release_tool import plan as rp
     w, _app = window

@@ -1,3 +1,16 @@
+Changelog: 06-12-2026 08:49:48
+
+Added. The changes of 04-12-2026 to 06-12-2026 in bc250-bazzite, ported (owner, 06-12-2026). The apps and the portal
+take the new design: no header icon, a black window, silver text, round symbols and orange for red. Nexus Dependencies
+checks the pinned releases, so tools/check_upstream.py, its test and .github/workflows/upstream.yml are removed.
+tools/move_pin.py and tools/move_requirement.py hold the code they took from it. tools/tests/test_no_core_copies.py
+takes the place of test_instance_copies.py. tools/tests/test_color_words.py and tools/tests/test_tour_sync.py are new.
+The Portal Tour's voice says the A button, ☰ and CEC as their names, and its script points at the play symbol. Nexus
+Marketing is Nexus Website, and Nexus Improvements is new, with IMPROVEMENTS.md in the root. The disclaimer names
+KytyPS5-Native. The wiki's Portal, Install, Privacy, Categories, Architecture, Development and Dashboard chapters and
+the app chapters are in step. DESIGN.md and ALL-TESTS.md are written again. The wiki's Portal Tour video is out of
+date until it is recorded again.
+
 Changelog: 04-12-2026 06:40:34
 
 Fixed. PS5-ANALYSIS.md is out of the repository again. It was committed by mistake and failed tools/tests/test_spdx.py.

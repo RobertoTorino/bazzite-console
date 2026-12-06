@@ -10,7 +10,7 @@ import hashlib
 import pytest
 from conftest import FakeRpcn, write_rpcs3_files
 
-from rpcs3_manager import rpcn
+from rpcs3_manager import rpcn, style
 from rpcs3_manager.rpcn import RpcnError, Server
 from rpcs3_manager.rpcn_dialog import RpcnDialog
 
@@ -200,5 +200,5 @@ def test_the_account_window_freed_after_an_unexpected_error(qapp, tmp_path, monk
         time.sleep(0.01)
     qapp.processEvents()
     assert dialog.result_label.text() == "It stopped on an error: no socket. The View logs tab has the details."
-    assert "c62828" in dialog.result_label.styleSheet() and dialog.try_button.isEnabled()
+    assert style.BAD in dialog.result_label.styleSheet() and dialog.try_button.isEnabled()
     dialog.close()

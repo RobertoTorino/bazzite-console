@@ -1,3 +1,11 @@
+Changelog: 06-12-2026 08:49:48
+
+Added. Nexus Dependencies checks the other releases the apps pin, in nexus_deps/pins.py: HelixSR, FFmpeg and libva,
+the speedtest CLI, the webcam firmware and the emulator downloads. A card that moved shows By hand, with a row per
+thing that moved. A package's card has a Move cap button when PyPI's latest version is above an app's cap. It runs
+tools/move_requirement.py. The catalog accepts cryptography 51. A failure stays red, from core's nexus.py. The header
+has no icon. The owner asked for this on 06-12-2026, ported from bc250-bazzite.
+
 Changelog: 03-12-2026 18:17:28
 
 Added. An emulator's card always shows both kinds of release where the emulator publishes both. KytyPS5 shows its

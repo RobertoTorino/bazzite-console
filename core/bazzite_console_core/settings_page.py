@@ -145,14 +145,14 @@ class SettingsPage(QWidget):
 
     def change(self, setting, value: str) -> None:
         if self.running():
-            self.status.setStyleSheet("font-weight:600;color:#c62828;")
+            self.status.setStyleSheet("font-weight:600;color:#ef6c00;")
             self.status.setText(running_text(self.emulator))
             self.load()
             return
         try:
             self.write(setting, value)
         except OSError as error:
-            self.status.setStyleSheet("font-weight:600;color:#c62828;")
+            self.status.setStyleSheet("font-weight:600;color:#ef6c00;")
             self.status.setText(f"{setting.label} was not changed: {error}")
             self.log.error("Settings: %s was not changed: %s", setting.label, error)
             self.load()

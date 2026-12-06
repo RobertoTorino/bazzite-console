@@ -21,7 +21,7 @@ from .history import DESKTOP_DIR, History, RunSummary
 from .runner import ERROR, INFO, SUCCESS, WARNING
 
 MUTED = "#9aa0a6"
-BETTER, WORSE = "#81c784", "#e57373"
+BETTER, WORSE = "#81c784", "#ffb74d"
 STATUS_COLOR = {SUCCESS: BETTER, WARNING: LEVEL_COLOR[WARNING], ERROR: LEVEL_COLOR[ERROR], INFO: LEVEL_COLOR[INFO]}
 STATUS_TEXT = {SUCCESS: "passed", WARNING: "warning", ERROR: "failure", INFO: "info"}
 SEVERITY = {SUCCESS: 0, INFO: 0, WARNING: 1, ERROR: 2}
@@ -177,7 +177,7 @@ def render_compare(a: RunSummary, ra: dict[str, tuple[str, int]], ma: dict[str, 
             f"{TH}{_e(b.started[:16])}<br><span style='font-weight:normal;'>{_e(scope_text(b))}</span></th>{TH}Change</th></tr>")
     parts = ["<h2 style='margin-bottom:0;'>Comparison</h2>",
              f"<p style='color:{MUTED}; margin-top:2px;'>Older run on the left, newer on the right. Green is better, "
-             f"red is worse; differences under {SAME_WITHIN:.0%} count as the same.</p>", "<h3>Summary</h3>", TABLE, head]
+             f"orange is worse; differences under {SAME_WITHIN:.0%} count as the same.</p>", "<h3>Summary</h3>", TABLE, head]
     sa, sb = health(a), health(b)
     rows = [("Health score", f"{_e(sa)}%", f"{_e(sb)}%", sa, sb, True),
             ("Passed", a.passed, b.passed, a.passed, b.passed, True),
@@ -390,7 +390,7 @@ class HistoryPage(QWidget):
                 if col >= 2:
                     item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self.table.setItem(i, col, item)
-            for col, value, color in ((4, run.warnings, "#ef6c00"), (5, run.failures, "#c62828")):
+            for col, value, color in ((4, run.warnings, "#ef6c00"), (5, run.failures, "#ef6c00")):
                 if value:
                     self.table.item(i, col).setForeground(QColor(color))
             badge = self.table.item(i, 7)

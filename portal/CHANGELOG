@@ -1,3 +1,13 @@
+Changelog: 06-12-2026 08:49:48
+
+Added. The header has no icon, so the suite's name starts at the left edge. A play symbol beside the wiki's book plays
+the Portal Tour. The orange box beside the name reads In active development. The portal has a Development tab, the
+last one in the strip. Its one tile, Development Board, starts Nexus Dashboard for PS5 through
+~/.local/bin/nexus-dashboard-ps5. Without that launcher the icon is gray. The portal starts without a wallpaper. The
+Settings page shows its pills in rows of five, and the Weather pill's tooltip names Open-Meteo. The portal's sizes and
+fonts sit in design.py, and its colors come from core's PORTAL_THEMES. Red is orange, and a tile's menu is black. The
+Management tab's tip names the Turing Smart Screen. The owner asked for this on 06-12-2026, ported from bc250-bazzite.
+
 Changelog: 04-12-2026 06:56:01
 
 Release 10.4.1.

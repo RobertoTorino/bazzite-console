@@ -199,6 +199,6 @@ class RenameDialog(QDialog):
         text = f"{done} file(s) renamed."
         if failed:
             text += f" {failed} not renamed: another file already has that name."
-        self.status.setStyleSheet("font-weight:600;color:#c62828;" if failed else "font-weight:600;")
+        self.status.setStyleSheet(f"font-weight:600;color:{style.BAD};" if failed else "font-weight:600;")
         self.status.setText(text)
         self._show_new_names()

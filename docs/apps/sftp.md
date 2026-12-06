@@ -57,7 +57,7 @@ The app starts from the app menu, the Desktop or `~/.local/bin/ps5-sftp-tools`.
 The window's header shows three states: **Local**, your own system; **SFTP**, the client's connection; and
 **Bazzite SSH**, the state of `sshd` on the host the Server Manager is connected to. Beside them, **Connect**
 connects the SFTP Client (and disconnects it again). The password advice stands at the right of the password field
-and shows, as you type, what is still missing. A red dot at the right of the title appears after an error was
+and shows, as you type, what is still missing. An orange dot at the right of the title appears after an error was
 logged; click it to open the log.
 
 **Profiles.** *Save profile* keeps the host, port, user name and key path under a name. Passwords and key

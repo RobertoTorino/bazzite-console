@@ -10,6 +10,10 @@ below them, Test local apps starts the suite's own apps and its wiki from the ch
 it runs from the checkout it lives in, takes Nexus's design and icon, and has no releases of its own: nothing of it
 is in the portal.
 
+Like every development app, the dashboard runs from the checkout it lives in. The portal never installs it. The
+portal's Development tab has one tile, **Development Board**, that opens the dashboard. That tile needs the launcher
+that `dev/dash/install.sh` writes.
+
 The suite's own scripts stay in `tools/`: the dashboard runs them there. A tile is grayed out where it does not run
 on this system, and says why in its tooltip.
 
@@ -36,10 +40,10 @@ ended.
 
 ## The window
 
-The header holds the icon, the name and the checkout's last commit with its time (a development app has no
-version). A click on the icon opens the suite's wiki. Below it are the tiles, then
-[Test local apps](#test-local-apps), and under them a line for each click: which app started and where its log is,
-or why a tile is off.
+The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no
+version. Below the header are the tiles, then
+[Test local apps](#test-local-apps). Under them, a line answers each click. It says which app started and where its
+log is, or why a tile is off.
 
 The first tiles are the development apps of the checkout. A click starts the app with its run script, in a window
 of its own that keeps running when the dashboard closes.
@@ -50,12 +54,13 @@ of its own that keeps running when the dashboard closes.
 | **Nexus Dependencies for PS5** | The suite's Python packages and tools on this machine, what is missing or outdated, and Fix for it ([below](#deps)). |
 | **Nexus Flight Recorder** | What the board does, one line per second, kept for after a fault ([below](#flight-recorder)). |
 | **Nexus Garbage Remover** | The garbage on this machine, with its size, and Delete for it ([below](#garbage-remover)). |
+| **Nexus Improvements for PS5** | The improvements table, filled in one app at a time ([below](#improvements)). |
 | **Nexus Installer Tests** | The suite's installer tests, one at a time ([below](#installer-tests)). |
-| **Nexus Marketing for PS5** | Writes an article that presents the portal and its apps, as a web page to share ([below](#marketing)). |
 | **Nexus Remix Studio** | Mixes a voice with a synthesized background and saves the result ([below](#remix-studio)). |
 | **Nexus Sound Lab** | Short sound effects for the suite's windows, made from sliders ([below](#sound-lab)). |
 | **Nexus TTS** | Speaks an English text in a natural voice and saves it as a sound file ([below](#nexus-tts)). |
 | **Nexus Text Check for PS5** | The suite's text check, with the files worst first and each file's problems ([below](#text-check)). |
+| **Nexus Website for PS5** | Writes an article that presents the portal and its apps, as a web page to share ([below](#website)). |
 
 The other tiles work on the suite:
 
@@ -91,7 +96,7 @@ computer's firewall has to let them in.
 
 ## Close issues
 
-**Close issues** lists the open issues on GitHub, such as the weekly Upstream review, each with a checkbox. **Run**
+**Close issues** lists the open issues on GitHub, each with a checkbox. **Run**
 closes the checked ones with `gh issue close`, one after the other, with a comment when you write one; their output
 shows below, and when one fails the ones after it stay open. It needs the GitHub CLI with a login
 (`gh auth login`). A double click opens an issue on GitHub.
@@ -338,7 +343,7 @@ says why. The venv card lists the packages `requirements-dev.txt` holds back (Mk
 Update installs, and the packages missing from the venv: its `python` links to Bazzite's `/usr/bin/python3`, so a
 Bazzite image with a newer Python leaves the venv without its packages, and the card says so. Bazzite's updater
 still installs the image, the Flatpaks and Homebrew's packages every night by itself; Update only does it sooner.
-**Updates** in the header counts them, with the firmware's and the emulators' below.
+**Updates** in the header counts them, with the firmware's, the emulators' and the pinned releases' below.
 
 The **i** beside each card's name says what its Update does and how to handle what goes wrong (going back to the
 version before, keeping one package where it is). What needs care is said on the card itself, in orange: a new
@@ -357,6 +362,7 @@ and an i that says how to handle it. None of it is installed from here.
 | PS4 system software | Sony's PS4 update list | A new version since the last look: update on the console. |
 | PS5 system software | Sony's PS5 system software page | A new version since the last look. Update it on the console. |
 | PlayStation Portal | Sony's PlayStation Portal system software page | A new version since the last look. The Portal updates itself when it is online. |
+| Webcam firmware | each firmware file at its pinned commit on GitHub, and on the repository's default branch | A file that is gone, replaced, or changed on the default branch. A new pin comes with a release of PS5 Webcam Manager. |
 
 Sony's versions are news once. The first look learns them, and a later one shows what changed.
 
@@ -390,15 +396,40 @@ describes the tool.
 GitHub answers 60 requests an hour without a sign-in. Signed in with `gh auth login`, it answers 5,000. Nexus
 Dependencies sends the token of that sign-in to GitHub's API only and stores none of it.
 
+The **Emulator downloads** card checks the files the managers download. For KytyPS5, Vita3K and Xenia, the pinned
+release must still have its file, with the pinned SHA-256. For shadPS4, the newest nightly must have the Linux SDL
+zip with a SHA-256, or **Install** fails.
+
 The list is `dev/deps/nexus_deps/catalogs/upstreams.json`. It is written by hand. The names and launchers of the apps
 in it are read from the portal's `apps.toml`. An emulator's repository and tested build are read from its
 manager's `emulator.py`. After an app is renamed or a pin changes, `dev/deps/run.sh --sync-upstreams` brings
 the list in line. CI fails until it is.
 
+**Pinned releases** follow: the other releases the apps pin, each read from the app's own file in the checkout and
+asked at its upstream (`dev/deps/nexus_deps/pins.py`).
+
+| Card | Asked | What moved means |
+|---|---|---|
+| HelixSR | the latest stable release on GitHub, its notes and the fallback release | A newer release or major version, another fallback in the notes, or a fallback without its zip |
+| FFmpeg and libva | FFmpeg's release tags and libva's latest release on GitHub | A newer FFmpeg on the pinned branch, a newer branch, or a newer libva |
+| speedtest CLI | Ookla's Homebrew formula | A newer release than Board Test's development tool installs |
+
+A card that moved shows **By hand**, with a row per thing that moved, as pinned → new. Its i says what to do for
+each and where the pin is written. Nothing is installed or changed from here: a new pin comes with a release of the
+app, after a try on a console. The hourly reminder names what moved once. An app that is not in the checkout has no
+card. [Upstream releases an app pins or follows](index.md#upstream-releases-an-app-pins-or-follows) describes each pin.
+
 **Python packages** are checked where each app runs: Nexus Dependencies finds every installed app by its launcher and
 reads the package versions in that app's Python environment (the suite's shared one, or the app's own). A card
 shows the version in each environment, whether it meets the app's requirement, and the latest version on PyPI.
-A package that no installed app uses is shown as **Not needed**. Each installed version is also looked up in
+A package that no installed app uses is shown as **Not needed**.
+A card whose latest version on PyPI is above an app's cap (the upper bound in its requirement, the end of
+`cryptography>=42,<52`) has a **Move cap** button. It runs `tools/move_requirement.py` for that package, after the
+same question as **Fix**. The tool raises the caps in the apps' requirements and in the catalog of Nexus
+Dependencies, in this checkout, adds the entry to each app's CHANGELOG, then runs the tests of what changed. A
+failing test shows in the window. **Fix** and the hourly reminder never move a cap. Afterward, try the apps with the
+new version on a console.
+ Each installed version is also looked up in
 [OSV.dev](https://osv.dev), which collects the GitHub, PyPA and NVD advisories: a green **✓ CVE** means no known
 vulnerability, a red **✗ CVE** lists each one by its CVE ID, linked to
 [Snyk's vulnerability database](https://security.snyk.io/), with the release that fixes it, and **CVE ?** means the
@@ -437,7 +468,7 @@ The catalog says how each tool is installed: `brew` (the Homebrew formula) and `
 Every hour (or at the next login, when the machine was off then) Nexus Dependencies runs its check
 without a window and, when something needs you, says so in a desktop notification: a Bazzite update waiting for a
 reboot, Bazzite's updater failing or not running, the machine's updates (per source, with how many), a venv left
-on an older Python, the firmware with news (each piece of news once), a newer emulator build (once), Python packages missing or to
+on an older Python, the firmware with news (each piece of news once), a newer emulator build (once), a pinned release that moved (once), Python packages missing or to
 update, tools an installed app needs. **Fix…** opens the window and asks to fix it, the same question as the
 button; **Open Nexus Dependencies** opens the window. When all is well it says nothing. It is a systemd user timer,
 `nexus-deps-reminder.timer`, that `install.sh` adds and `--uninstall` removes;
@@ -450,7 +481,7 @@ Each card has one status, the most urgent that applies. The boxes at the top cou
 | Status | For | Meaning |
 |---|---|---|
 | **Up to date** | package | Installed where the apps need it, at PyPI's latest version, no known vulnerability. |
-| **Update available** | package | PyPI has a newer version. Nothing is wrong: newer versions come with an app release, after they are tested; Fix leaves it. |
+| **Update available** | package | PyPI has a newer version. Nothing is wrong. Newer versions come with an app release, after a test. **Move cap** shows when an app's cap leaves the newer version out. Fix leaves it. |
 | **Needs update** | package | An installed app needs a newer version, or a newer release fixes a known vulnerability. Fix updates it. |
 | **Vulnerable** | package | An installed version has a known vulnerability that no release fixes yet. |
 | **Wrong version** | package | An installed version does not meet an app's requirement. Fix installs one that does. |
@@ -538,9 +569,9 @@ when the garbage grew by another GB. **Open** opens the window. The notification
 user timer, `nexus-garbage-remover-reminder.timer`, that `install.sh` adds and `--uninstall` removes.
 `systemctl --user disable --now nexus-garbage-remover-reminder.timer` switches it off.
 
-## Marketing
+## Website
 
-**Nexus Marketing for PS5** (`dev/marketing/`) writes an article that presents the portal and every app in it.
+**Nexus Website for PS5** (`dev/website/`) writes an article that presents the portal and every app in it.
 The article is a web page to share, in the suite's own design. It covers the portal and its apps only, never the
 development apps. It has these parts:
 
@@ -562,12 +593,12 @@ and the video's picture play the video itself. Only the footer's link opens the 
 opens its chapter of the wiki. An app that changes the board carries **Changes the board** on its card, in the portal's orange.
 
 The article keeps up with the suite by itself. The apps, their order, their categories and their marks come from
-`portal/apps.toml`. The words come from `dev/marketing/nexus_marketing/copy.md`, with a line for each category and
+`portal/apps.toml`. The words come from `dev/website/nexus_website/copy.md`, with a line for each category and
 each app. The window lists every app of the portal with its line. **Apps with a line** turns red when an app has
 none. The app's tests fail then too. The pencil after the line under the table opens `copy.md` in your
 text editor. Write the new line there, then click the round symbol to read it again.
 
-The pictures of the portal are stills of the real portal from this checkout, in `dev/marketing/images/shots/`.
+The pictures of the portal are stills of the real portal from this checkout, in `dev/website/images/shots/`.
 `tools/portal_shots.py` takes them offscreen, the way `tools/portal_tour.py` records the Portal Tour. **Screenshots** shows whether they
 are **Current**. It says **Out of date** when the portal changed since. Then the **Screenshots** pill takes them
 again. For the hero's background, put a picture named `hero.webp` in the app's `images` folder. Without one, the
@@ -647,3 +678,35 @@ its output in red. Without Vale, for example, it says `This tool needs Vale: bre
 
 A long check never holds up the window. When you close the window during a check, the app ends the tool. The tool
 then stops the LanguageTool it started for that check.
+
+## Improvements
+
+**Nexus Improvements for PS5** (`dev/improvements/`) fills in the improvements table. The table is
+`IMPROVEMENTS.md` in the root of the checkout. Each suite has a table of its own. It has a row for each app.
+Each fix of PS5 Quickfix has a row of its own, named after the app. So has each tool of the dashboard.
+A row has these columns:
+
+- **Number**
+- **App name**
+- **Description**
+- **Improvements needed**
+- **Status**
+
+The apps of the table are listed on the left. A dot marks an app that has improvements or a status already. Choose
+an app to see its name and description on the right. Type its improvements in the box, one per line. Choose its
+status, **Open** or **Done**.
+
+**Save** writes the improvements and the status into the app's row. Ctrl+S does the same. The rest of the file stays
+as it is. The app's number doesn't change. Each line of the box becomes `<br>` in the row, and a `|` becomes `\|`. **Save** is off while nothing has
+changed.
+
+The app reads the file again before it saves. A change made elsewhere in the meantime stays. The round symbol at the
+right of the title reads the table again.
+
+When you choose another app or close the window with changes not saved, the app asks first:
+
+- **Save** saves the changes and goes on.
+- **Discard** drops the changes and goes on.
+- **Cancel** stays on the app with your changes.
+
+**Open…** opens another table with the same columns. Without a table, the window says so. The box is then off.

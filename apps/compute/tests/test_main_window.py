@@ -96,9 +96,9 @@ def pills(w):
 def test_the_suite_header(qapp, results):
     w = window()
     labels = w.findChildren(QLabel)
-    logo = next(label for label in labels if label.pixmap() is not None and not label.pixmap().isNull())
-    assert logo.pixmap().width() == 96
-    assert any("PS5 CU Unlock" in label.text() and "v" + BISECT_VERSION in label.text() for label in labels)
+    assert not [label for label in labels if label.pixmap() is not None and not label.pixmap().isNull()]   # no icon
+    assert any(label.text() == "PS5 CU Unlock" for label in labels)        # no version in the title
+    assert f"Version {BISECT_VERSION}" in w.info.text_                      # it is in the info symbol
     assert [b.caption.text() for b in w.boxes] == ["Active now", "Boot unlock", "Attempts done", "Test"]
     assert "background" in w.info.styleSheet()                  # the filled info symbol
     assert w.refresh_button.text() == "\u21bb" and w.refresh_button.width() == w.info.width()

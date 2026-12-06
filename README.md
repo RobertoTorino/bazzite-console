@@ -9,7 +9,7 @@
 
 Control your PlayStation 5 running Bazzite. The portal installs and opens the suite's apps. Board Test is always installed and listed first; it is the only required app.
 
-**Beta:** The suite is in active development: features and layout may still change between releases.
+**Beta:** The suite is in active development. Features and layout may still change between releases.
 
 **Sustainable**: system and device information, and what keeps the board cool.
 
@@ -54,15 +54,16 @@ Control your PlayStation 5 running Bazzite. The portal installs and opens the su
 - <img src="portal/images/apps/xenia.webp" width="20" height="20" alt=""/> **[PS5 Xenia Manager](apps/xenia)**: Install Xenia Canary for XBOX 360 games and add games to Game Mode.
 - <img src="portal/images/apps/kytyps5.webp" width="20" height="20" alt=""/> **[PS5 KytyPS5 Manager](apps/kytyps5)**: PS5 games with the KytyPS5-Native emulator. It sets up a tested KytyPS5-Native release, checks what the emulator needs from the board, finds your games and adds them to Steam.
 
-The tools for working on the suite run from a checkout of the repository. They are not in the portal.
-**[Nexus Dashboard for PS5](dev/dash)** opens them all.
+The tools for working on the suite run from a checkout of the repository. They are not portal tiles.
+The portal's Development tab opens **[Nexus Dashboard for PS5](dev/dash)**, which opens them all.
 
 - Nexus Release Tool
+- Nexus Improvements for PS5
 - Nexus Installer Tests
-- Nexus Marketing for PS5
 - Nexus Sound Lab
 - Nexus TTS
 - Nexus Text Check for PS5
+- Nexus Website for PS5
 - Nexus Remix Studio
 - The video tours and the icons
 
@@ -81,4 +82,4 @@ GPL-3.0-or-later, see [LICENSE](LICENSE).
 
 ## Disclaimer
 
-Bazzite Console is an independent community project, not affiliated with or endorsed by AMD, ASRock, the Bazzite / Universal Blue project, Sony, Microsoft, Valve, or the makers of the emulators and the other programs the apps work with. Bazzite is developed by the Universal Blue project. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass and Windows are Microsoft's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. The project uses their names only to say what its apps work with.
+Bazzite Console is an independent community project, not affiliated with or endorsed by AMD, ASRock, the Bazzite / Universal Blue project, Sony, Microsoft, Valve, or the makers of the emulators and the other programs the apps work with. Bazzite is developed by the Universal Blue project. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass and Windows are Microsoft's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. The project uses their names only to say what its apps work with.

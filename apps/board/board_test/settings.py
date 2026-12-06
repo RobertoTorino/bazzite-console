@@ -288,11 +288,11 @@ class LogsPage(QWidget):
         self.button = QPushButton("Clean up logs…")
         self.button.setToolTip("Remove logs older than a month, or all logs and the test history.")
         self.button.clicked.connect(self.cleanup_requested)
-        self.button.setStyleSheet(       # red: it deletes data
+        self.button.setStyleSheet(       # orange, our red: it deletes data
             f"QPushButton {{ background:{RED}; color:white; font-weight:600; border:none; border-radius:6px; "
             "padding:6px 14px; }"
-            "QPushButton:hover { background:#b71c1c; }"
-            "QPushButton:pressed { background:#b71c1c; }"
+            "QPushButton:hover { background:#f57c00; }"
+            "QPushButton:pressed { background:#f57c00; }"
             "QPushButton:disabled { background:#3a3f4b; color:#d0d0d0; }")
         row.addWidget(self.button)
         row.addStretch(1)

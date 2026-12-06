@@ -83,7 +83,8 @@ class Source:
     step: Step | None = None            # what installs the updates; None when there are none
     note: str = ""                      # what needs care, on the card (a new major version, a restart, ...)
     about: str = ""                     # what Update does and how to handle it: rich text behind the card's "i"
-    group: str = "system"               # "system": this machine's; "apps": what the suites' apps use (upstreams.py)
+    group: str = "system"               # "system": this machine's; "apps": the firmware and "emulators"
+    #                                     (upstreams.py); "pins": the other pinned releases (pins.py)
     detail: str = ""                    # a line beside the updates (the latest versions known)
     checked: bool = True                # False: nothing a program can ask; the card says how (about)
     known: tuple[tuple[str, str], ...] = ()  # the versions just read, remembered for the next look (Sony's)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window of the app menu entry: the suite's header (the icon at 96 px, the name with the version, the state, the
+"""The window of the app menu entry: the suite's header (no icon, the name with the version, the state, the
 info symbol), then every quickfix, a button with its summary beside it; a click opens the quickfix's own window. In the
 portal each quickfix is a tile of its own, which opens it straight away (ps5-quickfix <key>)."""
 
@@ -8,9 +8,9 @@ from __future__ import annotations
 from PyQt6.QtWidgets import QGridLayout, QMainWindow, QVBoxLayout, QWidget
 
 from bazzite_console_core.theme import ORANGE
-from bazzite_console_core.widgets import ActionPill, AppHeader, InfoButton, StatusText, hint_label, same_width
+from bazzite_console_core.widgets import ActionPill, AppHeader, StatusText, hint_label, same_width
 
-from . import APP_NAME, LOGO_PATH, __version__
+from . import APP_NAME, __version__
 from .catalog import QUICKFIXES
 from .windows import WINDOWS, QuickfixWindow
 
@@ -25,10 +25,10 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(APP_NAME)
         self.resize(820, 480)
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.state = StatusText()
         header.add_state(self.state)
-        header.add_state(InfoButton(ABOUT))
+        header.set_info(ABOUT)                          # the version, then what it does
         self.state.set_status(f"{len(QUICKFIXES)} quickfixes", "ok")
         contents = QWidget()
         layout = QVBoxLayout(contents)

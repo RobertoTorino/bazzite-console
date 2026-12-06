@@ -22,8 +22,7 @@ from pathlib import Path
 MDI = "https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg"      # Material Design Icons, as MkDocs Material bundles them
 # file (with {suite}, the suite's id in its image names), what it is used for
 SUITE_ICONS = [
-    ("portal/images/{suite}-suite.webp", "The portal's header (a click opens the wiki), its window icon and its tray "
-                                         "icon."),
+    ("portal/images/{suite}-suite.webp", "The portal's window icon and its tray icon."),
     ("portal/images/{suite}-suite-1024.webp", "The portal's intro."),
     ("portal/images/{suite}-suite-128.png", "The portal's menu entry and Desktop icon."),
     ("portal/images/apps/portal.webp", "The portal's own tile."),

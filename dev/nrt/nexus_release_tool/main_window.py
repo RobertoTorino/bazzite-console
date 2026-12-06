@@ -37,9 +37,9 @@ from PyQt6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabe
                              QPushButton, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
 
 from bazzite_console_core.platform import launch_in_terminal
-from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE, RED
+from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE
 from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.nexus import header as nexus_header
+from bazzite_console_core.nexus import RED, header as nexus_header
 from bazzite_console_core.widgets import MetricBox, Pill, accent_button, same_width
 
 from . import APP_NAME, CHECKOUT, HEADER_NAME, LOGO_PATH
@@ -709,7 +709,7 @@ class ReleaseWindow(QMainWindow):
         self.setStyleSheet(SELECTION_STYLESHEET + CHECK_STYLESHEET)
         # Never released: the commit says which code runs. The name says which suite (owner, 17-11-2026: the two
         # suites' windows looked the same).
-        header = nexus_header(LOGO_PATH, HEADER_NAME, root)
+        header = nexus_header(HEADER_NAME, root)
         # The header's pills, all as wide as the widest (owner, 20-10-2026).
         self.refresh_pill = Pill("Refresh", "Click to refresh", "Read the checkout and its tags again, for changes "
                                  "made in a terminal; what you entered stays")

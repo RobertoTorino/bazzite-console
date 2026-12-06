@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -59,6 +60,7 @@ class Suite:
     categories: tuple[str, ...]
     core: str                           # "bazzite_console_core"
     tag_prefix: str = ""                # the suite's TAG_PREFIX: "ps5-"
+    pyqt: str = ""                      # core's PyQt6 specifier: ">=6.11,<7", which tools/move_requirement.py moves
 
     @property
     def prefix(self) -> str:
@@ -89,7 +91,19 @@ def read_suite(root: Path) -> Suite:
         raise SystemExit(f"{root}/core has no core package (one folder with __init__.py)")
     tag_prefix = (folder / "TAG_PREFIX").read_text(encoding="utf-8").strip() if (folder / "TAG_PREFIX").is_file() else ""
     return Suite(folder, consts["APP_NAME"], consts["APP_ID"], site[1].rstrip("/") + "/" if site else "",
-                 categories, cores[0], tag_prefix)
+                 categories, cores[0], tag_prefix, pyqt_specifier(root))
+
+
+def pyqt_specifier(root: Path) -> str:
+    """The PyQt6 specifier core requires (core/pyproject.toml): a new app asks the same, never a copy of it."""
+    project = root / "core" / "pyproject.toml"
+    if not project.is_file():
+        raise SystemExit(f"{root}/core has no pyproject.toml")
+    for requirement in tomllib.loads(project.read_text(encoding="utf-8"))["project"].get("dependencies", []):
+        found = re.fullmatch(r"PyQt6([<>=!~,.\d\s]+)", requirement)
+        if found:
+            return found[1]
+    raise SystemExit("core/pyproject.toml requires no PyQt6")
 
 
 @dataclass
@@ -569,7 +583,7 @@ GPL-3.0-or-later, see [LICENSE](LICENSE).
 '''
 
 GITIGNORE = "/.idea/\n.DS_Store\n__pycache__/\n*.pyc\n\n.pytest_cache/\n"
-REQUIREMENTS = "# SPDX-License-Identifier: GPL-3.0-or-later\nPyQt6>=6.11,<7\n"
+REQUIREMENTS = "# SPDX-License-Identifier: GPL-3.0-or-later\nPyQt6@PYQT@\n"
 REQUIREMENTS_DEV = "# SPDX-License-Identifier: GPL-3.0-or-later\n-r requirements.txt\npytest>=8\n"
 
 MANIFEST_ENTRY = '''[apps.@NAME@]
@@ -600,7 +614,7 @@ launchers = ["~/.local/bin/@APP_ID@"]
 '''
 CATALOG_SOURCE = '''[[dependency.source]]
 owner = "@NAME@"
-specifier = ">=6.11,<7"
+specifier = "@PYQT@"
 '''
 
 INDEX_ROW = "| ![](../assets/apps/@NAME@.webp){ .app-icon } [@APP_NAME@](@NAME@.md) | @SUMMARY@ |\n"
@@ -617,7 +631,7 @@ def fill(template: str, app: NewApp, suite: Suite) -> str:
              "SUMMARY_QUOTED": app.summary.replace("\\", "\\\\").replace('"', '\\"'),
              "SUITE": suite.folder.name, "SUITE_NAME": suite.name, "VENV_ID": suite.app_id, "WIKI": suite.wiki,
              "CORE": suite.core, "DESKTOP_CATEGORIES": DESKTOP_CATEGORIES.get(app.category, "Utility;"),
-             "TAG": f"{suite.tag_prefix}{app.name}"}
+             "TAG": f"{suite.tag_prefix}{app.name}", "PYQT": suite.pyqt}
     out = template
     for word, value in words.items():
         out = out.replace(f"@{word}@", value)
@@ -751,7 +765,7 @@ def write_app(root: Path, suite: Suite, app: NewApp) -> list[Path]:
     put(folder / "tests" / "conftest.py", fill(CONFTEST_PY, app, suite))
     put(folder / "tests" / "test_main_window.py", fill(TEST_WINDOW_PY, app, suite))
     put(folder / "install.sh", fill(INSTALL_SH, app, suite), executable=True)
-    put(folder / "requirements.txt", REQUIREMENTS)
+    put(folder / "requirements.txt", fill(REQUIREMENTS, app, suite))
     put(folder / "requirements-dev.txt", REQUIREMENTS_DEV)
     put(folder / "VERSION", "0.1.0\n")
     put(folder / "CHANGELOG", f"Changelog: {amsterdam_now()}\n\nAdded. {app.app_name}: the first version, written "

@@ -26,7 +26,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PyQt6.QtCore import QProcess, Qt, QTimer
-from PyQt6.QtGui import QCloseEvent, QResizeEvent
+from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
                              QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTableWidget,
                              QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
@@ -35,6 +35,7 @@ from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, steam, window
 from bazzite_console_core import __version__ as CORE_VERSION
 from bazzite_console_core import keep, processes, renamed
 from bazzite_console_core import builds, recorder
+from bazzite_console_core import symbols
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
 from bazzite_console_core.keep_dialog import KeepDialog
@@ -42,12 +43,13 @@ from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
 from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
+from bazzite_console_core.widgets import AppHeader, MetricBox, WrappedLabel
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, renamer,
                shortcuts, style, userdata)
 from .games import Game, installed, memstick_game, ppsspp_home, scan
 from .saves_page import SavesPage
+from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/ppsspp/"
 STEAM_TIP = "Add the checked games to Steam and take out the others; Steam closes for it and starts again"
@@ -162,15 +164,15 @@ class MainWindow(QMainWindow):
         self.version = ""
         self.folders: list[Path] = []
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
-        # The state on the right of the title row, ending at the middle of the last pill below it, as in RPCS3
-        # Manager: a spacer of half that pill's width after it, set whenever the window's size changes.
-        self.pill = StatusText(name="Installed")
+        header = AppHeader(APP_NAME)                # the version is behind the info symbol
+        # The states at the right end of the title row as round symbols (owner, 04-12-2026), blue while all is
+        # well and orange otherwise; each gives its state in its tooltip. The info symbol comes after them.
+        self.pill = style.state_symbol("PPSSPP", symbols.install)          # installed and ready
         header.add_action(self.pill)
-        self.controller = StatusText(name="Controller")   # beside it: whether a controller is connected (owner,
-        header.add_action(self.controller)                # 18-11-2026: as the other managers show it)
-        self.steam_state = StatusText(name="Steam")       # and whether Steam runs and is signed in (owner,
-        header.add_action(self.steam_state)               # 22-11-2026): a game in Steam starts only then
+        self.controller = style.state_symbol("Controller", symbols.gamepad)    # whether a controller is connected
+        header.add_action(self.controller)
+        self.steam_state = style.state_symbol("Steam", symbols.steam)    # whether Steam runs and is signed in
+        header.add_action(self.steam_state)                 # (owner, 22-11-2026): a game in Steam starts only then
         self._steam_on: bool | None = None
         self.controller_timer = QTimer(self)
         self.controller_timer.setInterval(self.CONTROLLER_POLL)
@@ -179,9 +181,6 @@ class MainWindow(QMainWindow):
         self.controller_timer.timeout.connect(self.show_exit)
         self.show_steam()
         self.controller_timer.start()
-        self.states_spacer = QWidget()
-        self.states_spacer.setFixedSize(0, 1)
-        header.add_action(self.states_spacer)
         self.refresh_pill = style.action_pill("Refresh", "Click to refresh", "Read the state again and look for games")
         self.refresh_pill.clicked.connect(self.refresh)
         # The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu puts another installed
@@ -190,11 +189,12 @@ class MainWindow(QMainWindow):
         self.versions_menu = QMenu(self)
         self.emulator_box.clicked.connect(self.on_versions_menu)
         self.steam_box = MetricBox("Available in Steam", style.BLUE)
-        # The two links alone (owner, 18-11-2026), in the type of a pill's caption (Click to refresh): what the
-        # app is for is in the wiki.
-        self.intro = hint_label(style.caption_link(self, emulator.RELEASE_PAGE, "PPSSPP's release notes") + " · "
-                                + style.caption_link(self, MANUAL_URL, "Wiki"), follow_height=True)
-        self.intro.setStyleSheet(style.CAPTION)
+        # The info symbol (owner, 04-12-2026): the app's version, the release notes and the wiki, which were a
+        # line under the pills (owner, 18-11-2026: the two links alone; what the app is for is in the wiki).
+        self.about = style.about_symbol(APP_NAME, __version__,
+                                        style.popup_link(emulator.RELEASE_PAGE, "PPSSPP's release notes") + " · "
+                                        + style.popup_link(MANUAL_URL, "Wiki"))
+        header.add_action(self.about)
 
         # What there is to do, as pills the size of the header's, spread over the window's width: what it is for in
         # large type (PPSSPP, Games), what the pill does under it (Install, Uninstall, Rename).
@@ -344,7 +344,6 @@ class MainWindow(QMainWindow):
         central = QWidget()
         lay = QVBoxLayout(central)
         lay.addLayout(header)
-        lay.addWidget(self.intro)
         lay.addSpacing(4)
         lay.addLayout(actions)
         lay.addSpacing(4)
@@ -433,7 +432,7 @@ class MainWindow(QMainWindow):
             self.note("PPSSPP set up: " + ", ".join(done) + ".")
 
     def show_steam(self) -> None:
-        """Steam's state beside the title, green while it runs and is signed in, red otherwise."""
+        """Steam's state beside the title, green while it runs and is signed in, orange otherwise."""
         on = steam.signed_in(self.steam_dir)
         if on == self._steam_on:
             return
@@ -464,7 +463,7 @@ class MainWindow(QMainWindow):
 
     def say(self, text: str, ok: bool = True) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
-        self.running.setStyleSheet("font-weight:600;" + ("" if ok else "color:#c62828;"))
+        self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
         self.running.setText(text)
         self.note(text, ok)
 
@@ -934,14 +933,6 @@ class MainWindow(QMainWindow):
             self.refresh()
             self.say("The SteamGridDB key was changed." if covers.read_key(self.covers_key) else
                      "The SteamGridDB key was taken out; the pictures kept stay in use.")
-
-    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 (Qt override)
-        super().resizeEvent(event)
-        QTimer.singleShot(0, self.place_states)         # once the pills below have their new width
-
-    def place_states(self) -> None:
-        """The state ends at the middle of the last header pill: the spacer after it is half its width."""
-        self.states_spacer.setFixedWidth(max(0, self.header_pills[-1].width() // 2))
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         if self.worker.running and not self._ask("Close", "A download or a change to Steam is still running. "

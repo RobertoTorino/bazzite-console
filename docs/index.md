@@ -14,7 +14,7 @@ hide:
 <div class="home-hero__text" markdown>
 # Bazzite Console Suite { .home-hero__lead }
 <p class="home-hero__claim">Control your PlayStation 5 running Bazzite.</p>
-<p class="home-hero__stage"><strong>Beta</strong> The suite is in active development: features and layout may still change between releases.</p>
+<p class="home-hero__stage"><strong>Beta</strong> The suite is in active development. Features and layout may still change between releases.</p>
 </div>
 </section>
 
@@ -94,7 +94,7 @@ PlayStation's console history, and [PS5 PlayStation Quiz](apps/quiz.md) a PlaySt
 ## One dashboard for all the apps
 
 The portal installs, opens, updates and removes the apps, fullscreen, with the keyboard, the mouse or a
-controller. Each app is a tile: press it to open it, and its menu installs or uninstalls. A red dot shows an update.
+controller. Each app is a tile: press it to open it, and its menu installs or uninstalls. An orange dot shows an update.
 Apps that **change the board** are marked, and the portal asks before it installs or opens them.
 
 [About the portal](portal.md){ .md-button }

@@ -13,9 +13,10 @@ from pathlib import Path
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from .. import exit_keys
-from ..theme import HOVER_STYLESHEET, apply_theme
-from . import APP_ID, APP_NAME, ROOT, SCRIPT, WINDOW_ICON_PATH, __version__, instance
+from bazzite_console_core import exit_keys, instance
+from bazzite_console_core.theme import HOVER_STYLESHEET, apply_theme
+
+from . import APP_ID, APP_NAME, ROOT, SCRIPT, WINDOW_ICON_PATH, __version__
 from .main_window import MainWindow
 from .widgets import RoundedToolTip, WheelGuard
 

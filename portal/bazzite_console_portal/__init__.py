@@ -7,7 +7,8 @@ __version__ = "10.4.1"
 # The suite's stage, shown beside the version in the header and in a portal release's notes; "" when it leaves
 # active development. The README's badge and the wiki's home page say the same (tools/tests/test_stage.py).
 STAGE = "Beta"
-STAGE_NOTE = "The suite is in active development: features and layout may still change between releases."
+STAGE_NOTE = "The suite is in active development. Features and layout may still change between releases."
+STAGE_BADGE = "In active development" if STAGE else ""    # the header's orange box (owner, 05-12-2026)
 
 from pathlib import Path
 
@@ -21,6 +22,7 @@ LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 INTRO_LOGO = ROOT / "images" / f"{APP_ID}-1024.webp"      # the same picture at 1024 px, for the intro
 APP_ICONS = ROOT / "images" / "apps"                    # <key>.webp: the small icon on each app's card
 CATEGORY_ICONS = ROOT / "images" / "categories"         # <category>.webp: the 512 px icon, drawn on the tiles
+NEXUS_ICON = ROOT / "images" / "nexus.webp"             # the Development tab's tile: the Nexus icon, 512 px
 INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH, tag_prefix="ps5-portal-v",
                settings_app=f"{APP_ID}-portal", settings_ini=True)
 

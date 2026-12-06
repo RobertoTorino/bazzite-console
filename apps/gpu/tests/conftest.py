@@ -5,11 +5,15 @@ touches pkexec, systemd or D-Bus; the main-window tests mock the bus."""
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+CORE = Path(__file__).resolve().parents[3] / "core"
+if str(CORE) not in sys.path:
+    sys.path.insert(0, str(CORE))           # bazzite_console_core from the checkout, as the installer bundles it
 
 SHIPPED = """\
 [gpu-usage]

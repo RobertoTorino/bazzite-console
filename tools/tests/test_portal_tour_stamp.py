@@ -54,3 +54,22 @@ def test_the_fingerprint_follows_the_tiles_but_not_the_pins(tmp_path, monkeypatc
     manifest.write_text(app.replace('name = "A"', 'name = "B"') + '\n[[apps.a.quickfixes]]\nkey = "one"\nname = "One"\n',
                         encoding="utf-8")
     assert portal_tour.stale()                              # a tile's name
+
+
+def test_the_fingerprint_follows_cores_colors(tmp_path, monkeypatch):
+    """The portal draws core's colors (owner, 06-12-2026: red became orange in core's theme.py, and the video that
+    said "a red dot" stayed current)."""
+    assert portal_tour.SUITE / "core" / "bazzite_console_core" / "theme.py" in portal_tour.SHOWN
+    theme, script = tmp_path / "core" / "theme.py", tmp_path / "tour.py"
+    theme.parent.mkdir()
+    theme.write_text('RED = "#c62828"\n', encoding="utf-8")
+    script.write_text("", encoding="utf-8")
+    monkeypatch.setattr(portal_tour, "SUITE", tmp_path)
+    monkeypatch.setattr(portal_tour, "SHOWN", (theme,))
+    monkeypatch.setattr(portal_tour, "MANIFEST", tmp_path / "apps.toml")
+    monkeypatch.setattr(portal_tour, "STAMP", tmp_path / "portal-tour.stamp")
+    monkeypatch.setattr(portal_tour, "__file__", str(script))
+    portal_tour.write_stamp()
+    assert not portal_tour.stale()
+    theme.write_text('RED = "#ef6c00"\n', encoding="utf-8")
+    assert portal_tour.stale()

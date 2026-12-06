@@ -357,7 +357,7 @@ columns:
 
 - **When:** the day and time the program ended
 - **Program:** the game's name in Steam, or the app's name
-- **How it ended:** as in the list above, in red when something went wrong
+- **How it ended:** as in the list above, in orange when something went wrong
 - **Memory then:** the board's peak RAM in use, swap in use and wait for memory while it ran
 - **What the crash report says:** for a crash, the process that crashed and its signal
 
@@ -375,7 +375,7 @@ shows only what the service recorded while recording was on.
 - **GPU borrows,** the GTT in use
 - **Swap in use**
 
-Each point is the peak of one minute. A red line marks where a lack of memory ended a program, with its name. Pick
+Each point is the peak of one minute. An orange line marks where a lack of memory ended a program, with its name. Pick
 the last hour, the last 4 hours or the last 24 hours. The service keeps 24 hours.
 
 The table lists the programs, the largest first:

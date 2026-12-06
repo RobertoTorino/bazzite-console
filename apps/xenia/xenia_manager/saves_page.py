@@ -133,7 +133,7 @@ class SavesPage(QWidget):
 
     def _say(self, text: str, ok: bool = True) -> None:
         text = private(text)                            # a path in it: the user's folders as ~
-        self.status.setStyleSheet("" if ok else "font-weight:600;color:#c62828;")
+        self.status.setStyleSheet("" if ok else f"font-weight:600;color:{style.BAD};")
         self.status.setText(text)
         self.status.show()
         (self.log.info if ok else self.log.error)("Memory cards: %s", text)

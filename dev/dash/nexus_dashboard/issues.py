@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Close issues: the repository's open issues on GitHub (the weekly Upstream review and Backlog review, or one
-someone opened), each with a tick box; Run closes the ticked ones with gh issue close, its output in the dashboard.
+"""Close issues: the repository's open issues on GitHub, each with a tick box; Run closes the ticked ones with
+gh issue close, its output in the dashboard.
 It moved here from Nexus Release Tool's Test on this board (owner, 04-11-2026: the release tool is the release)."""
 
 from __future__ import annotations
@@ -117,9 +117,8 @@ class IssuesDialog(QDialog):
         buttons.addWidget(self.run_button)
         lay = QVBoxLayout(self)
         lay.addWidget(hint_label(
-            "Check the issues that are handled and press <b>Run</b>: it closes them with <code>gh issue close</code>, "
-            "with the comment when you write one. A double click opens an issue on GitHub. The weekly Upstream "
-            "review and Backlog review open a new issue when they have something again."))
+            "Check the issues you have handled and press <b>Run</b>. It closes them with <code>gh issue close</code>, "
+            "with the comment when you write one. A double click opens an issue on GitHub."))
         lay.addWidget(self.state)
         lay.addWidget(self.list, 1)
         lay.addWidget(self.comment)

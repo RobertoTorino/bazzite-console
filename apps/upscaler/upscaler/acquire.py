@@ -40,15 +40,15 @@ from .backend import (FSRFG, HELIXSR_DLL, HLX_DIR, HLX_DLL, HelixError, file_dig
                       payload_status, version_key)
 
 HELIXSR_API = "https://api.github.com/repos/lonewolf0622/HelixSR/releases?per_page=30"
-# The newest HelixSR major version this app sets up (1.x too). tools/check_upstream.py reports a newer major.
+# The newest HelixSR major version this app sets up (1.x too). Nexus Dependencies reports a newer major.
 SUPPORTED_MAJOR = 3
-# The newest HelixSR release this app was checked against. tools/check_upstream.py reports a newer one every week.
+# The newest HelixSR release this app was checked against. Nexus Dependencies reports a newer one.
 KNOWN_VERSION = "3.4.1"
 # From HelixSR 3.0.0 on the FSR drop-in is HLX FSR 4, which comes built (HLX-FSR4/ in the release): no setup runs.
 BUILT_FROM = (3, 0, 0)
 NGX_DIR, NGX_NAME = "HelixSR", "helixsr.dll"        # HelixSR 3's HLX DLSS in the release, which the builder builds
 # The release HelixSR's developer points to when the latest one does not work ("If 1.9.0 does not work for you, use
-# HelixSR 1.8.1"): the Setup page offers it next to the latest. tools/check_upstream.py reports when the latest
+# HelixSR 1.8.1"): the Setup page offers it next to the latest. Nexus Dependencies reports when the latest
 # release's notes name another one.
 FALLBACK_VERSION = "1.8.1"
 FALLBACK_TAG = f"v{FALLBACK_VERSION}"

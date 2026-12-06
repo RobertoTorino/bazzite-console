@@ -132,7 +132,7 @@ class RpcnDialog(QDialog):
 
     def _say(self, text: str, ok: bool = True) -> None:
         self.result_label.setText(text)
-        self.result_label.setStyleSheet("" if ok else "color:#c62828;")
+        self.result_label.setStyleSheet("" if ok else f"color:{style.BAD};")
 
     def _start(self, text: str, job) -> None:
         if self.worker.start(job):

@@ -528,6 +528,7 @@ gpu_governor/
     gpu_metrics.py  gpu_metrics v2.1/v2.2 struct parser
     dbus.py         busctl client for com.cyanskillfish.Governor
     process.py      subprocess helper
+bazzite_console_core/         the suite's shared code, bundled by install.sh and the release
   fonts/            Inter (SIL OFL), used for the header on Linux
 ps5-gpu-sweep.sh  the GPU sweep's script
 install.sh          per-user installer (venv, launcher, desktop entry, icon); --uninstall [--purge] removes it
@@ -563,7 +564,7 @@ The backend is separate from the Qt UI. So you can add other governors behind th
 ## License
 
 GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/gpu/LICENSE). The
-bundled Inter font is under the SIL Open Font License (`gpu_governor/fonts/Inter-LICENSE.txt`).
+bundled Inter font is under the SIL Open Font License (`bazzite_console_core/fonts/Inter-LICENSE.txt`).
 
 ## Hardware verification checklist
 

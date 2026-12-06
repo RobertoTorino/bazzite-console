@@ -77,7 +77,8 @@ def window(qapp, home, settings_dir, tmp_path):
 
 def test_the_title_row_has_the_info_the_installed_count_and_the_notice(window):
     """After the title and the stage (owner, 02-12-2026): the "i" and the installed count, each in a white box as
-    high as the stage's, then the updates' notice. The wiki, the website and the changelog are in the symbols' row."""
+    high as the stage's, then the updates' notice. The wiki, the Portal Tour, the website and the changelog are in
+    the symbols' row."""
     big = window.big
     window.show()
     QApplication.processEvents()

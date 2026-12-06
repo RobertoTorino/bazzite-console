@@ -49,7 +49,7 @@ installs every app of the open category at once. [Portal](portal.md) describes t
 
 The portal looks for a newer portal at every start and says so in an orange banner: click it, or press **Y** on the
 controller. It downloads the new portal, checks it, installs it and starts it. A newer portal brings the newer apps:
-a red dot marks each tile with an update, and **Install all updates** installs them all.
+an orange dot marks each tile with an update, and **Install all updates** installs them all.
 
 ## Uninstall
 

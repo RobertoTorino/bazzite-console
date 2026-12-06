@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 from conftest import install_firmware, make_game, write_vita3k_files
 
 from bazzite_console_core import processes, steam
-from vita3k_manager import library, LOGO_PATH, emulator, shortcuts, style
+from vita3k_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, shortcuts, style
 from vita3k_manager.games import Game
 from vita3k_manager.main_window import MainWindow
 
@@ -213,7 +213,7 @@ def test_an_unexpected_error_frees_the_window(qapp, folders, monkeypatch):
     window.on_install()
     _wait(window, qapp)
     assert window.running.text() == "It stopped on an error: no network. The View logs tab has the details."
-    assert "c62828" in window.running.styleSheet()
+    assert style.BAD in window.running.styleSheet()
     assert window.install_pill.isEnabled() and not window.worker.running
     window.close()
 
@@ -287,7 +287,7 @@ def test_the_firmware_installed_through_vita3k(qapp, folders, tmp_path):
     window.install_firmware(pup)
     _wait(window, qapp)
     assert window.running.text() == "Vita3K did not install PSP2UPDAT.PUP: Firmware file not found"
-    assert "color:#c62828" in window.running.styleSheet()
+    assert f"color:{style.BAD}" in window.running.styleSheet()
     window.close()
 
 
@@ -423,11 +423,11 @@ def test_no_steam_game_mode_or_no_wrapper(qapp, folders, monkeypatch):
 
 def test_the_blue_look(qapp, folders, monkeypatch):
     """PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills
-    under the introduction, the tabs; Games Install opens the menu of what to install from."""
+    under the header's, the tabs; Games Install opens the menu of what to install from."""
     from PyQt6.QtWidgets import QMenu
     _install(folders["home"])
     window = _window(folders)
-    from bazzite_console_core.theme import OUTLINE
+    OUTLINE = style.OUTLINE                             # silver, the managers' black design
     assert style.BLUE in window.styleSheet()
     assert window.covers_button.property("primary") is None and window.steam_button.property("primary")
     assert window.vita3k_button.property("primary") is None
@@ -478,7 +478,7 @@ def test_the_log_tab(qapp, folders):
     window.say("Steam was not changed: no Steam", ok=False)
     lines = window.output.toPlainText().splitlines()
     assert lines[-1][:19].count("-") == 2 and lines[-1][10] == " "               # DD-MM-YYYY HH:MM:SS
-    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and "c62828" in window.running.styleSheet()
+    assert lines[-1].endswith(" ERROR Steam was not changed: no Steam") and style.BAD in window.running.styleSheet()
     assert str(folders["log_path"]) in window.tabs.widget(4).findChildren(QLabel)[0].text()
     window.close()
 
@@ -524,10 +524,11 @@ def test_the_blueprint_layout(qapp, folders):
     assert bar.count() == 6 and len({bar.tabRect(i).width() for i in range(6)}) <= 2    # equal but for a pixel
     assert not bar.drawBase()
     assert bar.tabRect(0).left() <= 1 and abs(bar.tabRect(5).right() - (window.tabs.width() - 1)) <= 1
-    assert re.sub(r"<[^>]+>", "", window.intro.text()) == "Vita3K's release notes · Wiki"
-    assert window.intro.styleSheet() == window.refresh_pill.caption.styleSheet() == style.CAPTION
-    assert f"href='{emulator.RELEASE_PAGE}'" in window.intro.text() and "text-decoration:none" in window.intro.text()
-    assert style.BLUE not in window.intro.text() and window.intro.openExternalLinks()
+    # The version and the two links behind the info symbol, in silver (owner, 04-12-2026)
+    lines = re.sub(r"<(?!br>)[^>]+>", "", window.about.text_).split("<br>")
+    assert lines == [APP_NAME, f"Version {__version__}", "Vita3K's release notes · Wiki"]
+    assert f"href='{emulator.RELEASE_PAGE}'" in window.about.text_ and style.SILVER in window.about.text_
+    assert window.about.width() == 28 and window.about.border() == style.SILVER
     assert [label.text() for label in window.record_keys] == [
         "Recording:", "F8 = 30 fps. F9 = 60 fps. F10 = Stop.", "Screenshot:", "F11."]       # under Installed version
     assert all(label.isVisible() for label in window.record_keys)                   # a KDE desktop (conftest)
@@ -867,15 +868,15 @@ def test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one(qapp
 
 
 def test_the_steam_state_follows_the_sign_in(qapp, folders, monkeypatch):
-    """Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one
-    otherwise, looked at again with the controller."""
+    """Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is
+    signed in, orange otherwise, looked at again with the controller."""
     import vita3k_manager.main_window as module
     signed = [False]
     monkeypatch.setattr(module.steam, "signed_in", lambda folder: signed[0])
     window = _window(folders)
-    assert window.steam_state.shown() == "Steam" and window.steam_state.kind == "bad"
+    assert window.steam_state.colour() == style.BAD and window.steam_state.kind == "bad"
     assert window.steam_state.toolTip() == "Steam not signed in\n" + module.STEAM_OFF
-    assert window.pill.shown() == "Installed" and window.controller.shown() == "Controller"
+    assert window.pill.name == "Vita3K" and window.controller.name == "Controller"
     signed[0] = True
     window.show_steam()
     assert window.steam_state.kind == "ok" and window.steam_state.toolTip() == "Steam signed in\n" + module.STEAM_ON

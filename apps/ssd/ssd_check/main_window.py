@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the suite's header (the icon at 96 px, the name with the version, the drive's state beside it, the
+"""The window: the suite's header (no icon, the name with the version, the drive's state beside it, the
 refresh symbol and the i at the right) with the health, the free space, the serial (a popup shows it) and the speed
 test on the second row (owner, 05-11-2026 and 28-11-2026), the window as wide as that row; below
 it the drive chosen by its number, its model and where its values come from, and its specs as pills: the power
@@ -24,10 +24,10 @@ from PyQt6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLabel, QMainW
 
 from bazzite_console_core.platform import private
 from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
-from bazzite_console_core.widgets import (AppHeader, InfoButton, MetricBox, Pill, RefreshButton, RoundedToolTip, StatusText,
+from bazzite_console_core.widgets import (AppHeader, MetricBox, Pill, RefreshButton, RoundedToolTip, StatusText,
                                 accent, hint_label, same_width)
 
-from . import APP_NAME, LOGO_PATH, __version__, smart, speedtest
+from . import APP_NAME, __version__, smart, speedtest
 
 ABOUT = ("<b>Health</b>: how much of its rated life the drive has left, by the drive's own count. An NVMe drive "
          "reports how much it has used (health is 100 minus that); a SATA SSD reports it in an attribute of its "
@@ -123,15 +123,15 @@ class MainWindow(QMainWindow):
         self.speed_test: _Speed | None = None                   # kept alive until its thread reports
         self.drives: list[smart.Drive] = []
         self.readers: list[_Reader] = []        # kept alive until their thread reports
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.state = StatusText()
         header.add_state(self.state)
         # Refresh as a symbol, then the i, at the right end of the top row (owner, 28-11-2026: no Refresh pill)
         self.refresh_button = RefreshButton("Read the drives again")
         self.refresh_button.clicked.connect(lambda: self.refresh())
         header.add_action(self.refresh_button)
-        self.about = InfoButton(ABOUT, "About these values")
-        header.add_action(self.about)
+        header.set_info(ABOUT, "The version and about these values")
+        self.about = header.info
         # The top row (owner, 05-11-2026): the health, the free space, the serial and the speed test, as Wi-Fi
         # Driver's and the portal's. The serial shows in a popup, so the pill keeps its width.
         self.health_box = MetricBox("Health")
@@ -204,7 +204,8 @@ class MainWindow(QMainWindow):
         layout.addLayout(grid)
         layout.addStretch(1)
         self.setCentralWidget(contents)
-        # As wide as the four pills and the margin after them (owner, 28-11-2026)
+        # As wide as the four pills and the margin after them (owner, 28-11-2026), or as the boxes under them once
+        # they have their values (show_drive): without the icon (owner, 04-12-2026) those can be wider
         self.resize(self.sizeHint().width(), self.height())
         self.refresh()
 
@@ -319,6 +320,9 @@ class MainWindow(QMainWindow):
         kind = "NVMe drive on USB" if drive.interface == "NVMe over USB" else f"{drive.bus} drive"
         self.detail.setText(f"{kind}{read}." if drive.bus else "")
         self.show_specs(drive)
+        self.centralWidget().layout().activate()        # the boxes' new values in the size hint
+        if self.width() < self.sizeHint().width():
+            self.resize(self.sizeHint().width(), self.height())
 
     def show_specs(self, drive: smart.Drive) -> None:
         self.firmware_box.set_value(drive.firmware or NONE)

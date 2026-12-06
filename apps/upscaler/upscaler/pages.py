@@ -723,7 +723,7 @@ class IniPage(QWidget):
 
         self.problems = QLabel()
         self.problems.setWordWrap(True)
-        self.problems.setStyleSheet("color:#c62828; font-weight:600;")
+        self.problems.setStyleSheet("color:#ef6c00; font-weight:600;")
         layout.addWidget(self.problems)
 
         preview_box = QGroupBox("Resulting file")

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtWidgets import QMessageBox
 
-from pcsx2_manager import memcards, pcsx2_settings
+from pcsx2_manager import memcards, pcsx2_settings, style
 from pcsx2_manager.memcard_page import MemcardPage, NewCardDialog, shown
 
 REZ = "BESCES-50501REZ"
@@ -143,7 +143,7 @@ def test_new_card_format_and_check(page, qapp):
     page.new_card("Spare", 8)
     _wait(page, qapp)
     assert page.status.text() == "Spare.ps2 already exists."
-    assert "color:#c62828" in page.status.styleSheet()
+    assert f"color:{style.BAD}" in page.status.styleSheet()
 
 
 def test_an_unexpected_error_frees_the_page(page, qapp, monkeypatch):
@@ -157,7 +157,7 @@ def test_an_unexpected_error_frees_the_page(page, qapp, monkeypatch):
     assert not page.new_button.isEnabled()                                      # busy
     _wait(page, qapp)
     assert page.status.text() == "It stopped on an error: no card. The View logs tab has the details."
-    assert "c62828" in page.status.styleSheet() and page.new_button.isEnabled()
+    assert style.BAD in page.status.styleSheet() and page.new_button.isEnabled()
 
 
 def test_a_failed_icon_is_the_running_saves(page, qapp):

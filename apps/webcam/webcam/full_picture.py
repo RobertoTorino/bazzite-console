@@ -43,7 +43,7 @@ class FullPicture(QWidget):
         line.setContentsMargins(16, 0, 16, 0)
         line.setSpacing(16)
         self.recording = QLabel()
-        self.recording.setStyleSheet("font-weight:700;color:#c62828;")
+        self.recording.setStyleSheet("font-weight:700;color:#ef6c00;")
         self.recording.hide()
         line.addWidget(self.recording)
         self.summary = QLabel()
@@ -98,7 +98,7 @@ class FullPicture(QWidget):
         self.gray_button.setText(COLOR if gray else GRAY)
 
     def say(self, text: str, ok: bool = True) -> None:
-        self.status.setStyleSheet("font-weight:600;" + ("" if ok else "color:#c62828;"))
+        self.status.setStyleSheet("font-weight:600;" + ("" if ok else "color:#ef6c00;"))
         self.status.setText(text)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt override)

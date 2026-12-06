@@ -180,7 +180,7 @@ class FullScreenImageViewer(QWidget):
 
         if image.isNull():
             self._label.setText("Preview image missing or not available")
-            self._label.setStyleSheet("color: white; font-size: 16px; background-color: black;")
+            self._label.setStyleSheet(f"color: {style.SILVER}; font-size: 16px; background-color: black;")
         else:
             self._pixmap = QPixmap.fromImage(image)
             self._update_scaled_image()

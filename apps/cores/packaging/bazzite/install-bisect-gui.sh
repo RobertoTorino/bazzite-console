@@ -13,6 +13,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# bazzite_console_core: bundled next to cores_bisect in a release; in the suite checkout it lives in core/.
+if [ -d "$REPO_ROOT/bazzite_console_core" ]; then CORE_SRC="$REPO_ROOT/bazzite_console_core"; else CORE_SRC="$REPO_ROOT/../../core/bazzite_console_core"; fi
 
 for f in cores_bisect/__main__.py ps5-cores-bisect.sh ps5-cores-unlock.sh \
          images/ps5-cores-bisect.webp images/ps5-cores-bisect-128.png requirements.txt VERSION; do
@@ -21,6 +23,10 @@ for f in cores_bisect/__main__.py ps5-cores-bisect.sh ps5-cores-unlock.sh \
     exit 1
   fi
 done
+if [ ! -f "$CORE_SRC/__init__.py" ]; then
+  echo "error: bazzite_console_core is missing - run this from a clone or the extracted release folder" >&2
+  exit 1
+fi
 
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN_HOME="${XDG_BIN_HOME:-$HOME/.local/bin}"
@@ -37,6 +43,8 @@ rm -rf "$APP_SRC"
 mkdir -p "$APP_SRC/images"
 cp -R "$REPO_ROOT/cores_bisect" "$APP_SRC/"
 rm -rf "$APP_SRC/cores_bisect/__pycache__"
+cp -R "$CORE_SRC" "$APP_SRC/bazzite_console_core"
+find "$APP_SRC/bazzite_console_core" -name __pycache__ -type d -prune -exec rm -rf {} +
 cp "$REPO_ROOT/ps5-cores-bisect.sh" "$REPO_ROOT/ps5-cores-unlock.sh" "$APP_SRC/"
 chmod +x "$APP_SRC/ps5-cores-bisect.sh" "$APP_SRC/ps5-cores-unlock.sh"
 cp "$REPO_ROOT/requirements.txt" "$REPO_ROOT/VERSION" "$APP_SRC/"

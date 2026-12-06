@@ -45,22 +45,6 @@ def older(version: str) -> str:
             else f"{major - 1}.0.0")
 
 
-def dark_palette():
-    """Breeze Dark's colors, as Bazzite's desktop shows the portal; offscreen Qt has no desktop theme."""
-    from PyQt6.QtGui import QColor, QPalette
-    roles = QPalette.ColorRole
-    palette = QPalette()
-    for role, colour in ((roles.Window, "#202326"), (roles.WindowText, "#fcfcfc"), (roles.Base, "#141618"),
-                         (roles.AlternateBase, "#1d1f22"), (roles.Text, "#fcfcfc"), (roles.Button, "#292c30"),
-                         (roles.ButtonText, "#fcfcfc"), (roles.Highlight, "#3daee9"),
-                         (roles.HighlightedText, "#fcfcfc"), (roles.Link, "#1d99f3"), (roles.Mid, "#43474d"),
-                         (roles.Midlight, "#33373b"), (roles.Dark, "#101113"), (roles.Light, "#3d4146"),
-                         (roles.PlaceholderText, "#a1a9b1"), (roles.ToolTipBase, "#292c30"),
-                         (roles.ToolTipText, "#fcfcfc")):
-        palette.setColor(role, QColor(colour))
-    return palette
-
-
 def render(home: Path):
     """The portal's window in the demo state, as a QImage SCALE times SIZE. Needs a QApplication; *home* is the home
     folder the portal sees (HOME and XDG_* must point into it already)."""
@@ -118,9 +102,9 @@ def main(argv: list[str]) -> int:
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PyQt6 import sip
         from bazzite_console_core.app import create_app
+        from bazzite_console_core.theme import PORTAL_THEMES, theme_name
         from bazzite_console_portal import INFO
-        app = create_app(INFO)
-        app.setPalette(dark_palette())
+        app = create_app(INFO, theme=PORTAL_THEMES[theme_name()])     # the portal's own theme, as on a board
         image = render(home)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     saved = image.save(str(args.out), "WEBP", WEBP_QUALITY)

@@ -28,19 +28,20 @@ from PyQt6.QtWidgets import (QAbstractItemView, QDialog, QGridLayout, QHBoxLayou
 from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, keep, steam, window_title
 from bazzite_console_core import __version__ as CORE_VERSION
 from bazzite_console_core import builds, recorder
+from bazzite_console_core import symbols
 from bazzite_console_core.action_tab import ActionTab
 from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
 from bazzite_console_core.keep_dialog import KeepDialog
 from bazzite_console_core.log_page import LogPage
 from bazzite_console_core.platform import bin_home, notify, private, xdg_open
-from bazzite_console_core.theme import GREEN, RED
 from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, InfoButton, MetricBox, StatusText, WrappedLabel, hint_label
+from bazzite_console_core.widgets import AppHeader, MetricBox, WrappedLabel
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, board, controllers, emulator, library,
                shortcuts, style)
 from .games import MAX_DEPTH, Game, scan
+from .style import InfoButton
 
 MANUAL_URL = f"{SUITE_MANUAL_URL}apps/kytyps5/"
 STEAM_TIP = "Add the checked games to Steam and take out the others. Steam closes for it and starts again"
@@ -171,17 +172,16 @@ class MainWindow(QMainWindow):
         self.folders: list[Path] = []
         self.board = board.read(self.sys_root)
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
-        self.pill = StatusText(name="Installed")
+        header = AppHeader(APP_NAME)                # the version is behind the info symbol
+        # The states at the right end of the title row as round symbols (owner, 04-12-2026), blue while all is
+        # well and orange otherwise; each gives its state in its tooltip. The info symbol comes after them.
+        self.pill = style.state_symbol("KytyPS5", symbols.install)          # installed and ready
         header.add_action(self.pill)
-        self.controller = StatusText(name="Controller")   # beside it: whether a controller is connected
+        self.controller = style.state_symbol("Controller", symbols.gamepad)    # whether a controller is connected
         header.add_action(self.controller)
-        self.steam_state = StatusText(name="Steam")       # and whether Steam runs and is signed in
-        header.add_action(self.steam_state)
+        self.steam_state = style.state_symbol("Steam", symbols.steam)    # whether Steam runs and is signed in
+        header.add_action(self.steam_state)                 # (owner, 22-11-2026): a game in Steam starts only then
         self._steam_on: bool | None = None
-        self.states_spacer = QWidget()
-        self.states_spacer.setFixedSize(0, 1)
-        header.add_action(self.states_spacer)
         self.controller_timer = QTimer(self)
         self.controller_timer.setInterval(self.CONTROLLER_POLL)
         self.controller_timer.timeout.connect(self.show_controller)
@@ -197,9 +197,12 @@ class MainWindow(QMainWindow):
         self.versions_menu = QMenu(self)
         self.emulator_box.clicked.connect(self.on_versions_menu)
         self.steam_box = MetricBox("Available in Steam", style.BLUE)
-        self.intro = hint_label(style.caption_link(self, emulator.RELEASE_PAGE, "KytyPS5-Native's release notes")
-                                + " · " + style.caption_link(self, MANUAL_URL, "Wiki"), follow_height=True)
-        self.intro.setStyleSheet(style.CAPTION)
+        # The info symbol (owner, 04-12-2026): the app's version, the release notes and the wiki, which were a
+        # line under the pills (owner, 18-11-2026: the two links alone; what the app is for is in the wiki).
+        self.about = style.about_symbol(APP_NAME, __version__,
+                                        style.popup_link(emulator.RELEASE_PAGE, "KytyPS5-Native's release notes")
+                                        + " · " + style.popup_link(MANUAL_URL, "Wiki"))
+        header.add_action(self.about)
 
         self.install_pill = style.action_pill("KytyPS5", "Install", f"Download KytyPS5-Native {emulator.VERSION} "
                                                                     f"from GitHub (about {emulator.SIZE_MB} MB) and "
@@ -336,7 +339,6 @@ class MainWindow(QMainWindow):
         central = QWidget()
         lay = QVBoxLayout(central)
         lay.addLayout(header)
-        lay.addWidget(self.intro)
         lay.addSpacing(4)
         lay.addLayout(actions)
         lay.addSpacing(4)
@@ -392,7 +394,7 @@ class MainWindow(QMainWindow):
         self.show_controller()
 
     def show_steam(self) -> None:
-        """Steam's state beside the title, green while it runs and is signed in, red otherwise."""
+        """Steam's state beside the title, green while it runs and is signed in, orange otherwise."""
         on = steam.signed_in(self.steam_dir)
         if on == self._steam_on:
             return
@@ -440,10 +442,10 @@ class MainWindow(QMainWindow):
         wrong = [name for name, ok in (("VRAM split", b.vram_ok), ("GTT limit", b.gtt_ok),
                                        ("GPU driver options", b.options_ok)) if not ok]
         if wrong:
-            self.board_state.setText(f"<b style='color:{RED};'>Not as KytyPS5-Native asks</b>")
+            self.board_state.setText(f"<b style='color:{style.BAD};'>Not as KytyPS5-Native asks</b>")
             self.board_box.set_value(f"{len(wrong)} to set", "Not as KytyPS5-Native asks: " + ", ".join(wrong))
         else:
-            self.board_state.setText(f"<b style='color:{GREEN};'>Ok</b>")
+            self.board_state.setText(f"<b style='color:{style.GREEN};'>Ok</b>")
             self.board_box.set_value("Ok", "The board has the settings KytyPS5-Native asks.")
         options = " ".join(f"{name}={'?' if value is None else value}" for name, value in b.options.items())
         asked = " ".join(f"{name}={value}" for name, value in board.OPTIONS.items())
@@ -553,7 +555,7 @@ class MainWindow(QMainWindow):
 
     def say(self, text: str, ok: bool = True) -> None:
         """What the window has to say: the line under the tabs, the View logs tab and the log file."""
-        self.running.setStyleSheet("font-weight:600;" + ("" if ok else "color:#c62828;"))
+        self.running.setStyleSheet("font-weight:600;" + ("" if ok else f"color:{style.BAD};"))
         self.running.setText(text)
         self.note(text, ok)
 
@@ -905,14 +907,6 @@ class MainWindow(QMainWindow):
             self.refresh()
             self.say("The SteamGridDB key was changed." if covers.read_key(self.covers_key) else
                      "The SteamGridDB key was taken out. The app still uses the covers it kept.")
-
-    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 (Qt override)
-        super().resizeEvent(event)
-        QTimer.singleShot(0, self.place_states)         # once the pills below have their new width
-
-    def place_states(self) -> None:
-        """The states end at the middle of the last header pill: the spacer after them is half its width."""
-        self.states_spacer.setFixedWidth(max(0, self.header_pills[-1].width() // 2))
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (Qt override)
         if self.worker.running and not self._ask("Close", "A download or a change to Steam is still running. "

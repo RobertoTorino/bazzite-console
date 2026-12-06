@@ -22,8 +22,10 @@ SILVER = "#c0c0c0"                      # the text
 TEAL = "#17b6a7"                        # the accent: selection, focus, hover, the main action
 EDGE = "#66808080"                      # the page's dimmed silver at 40 %: borders and the neutral edge
 
+RED = "#c62828"                         # a failure: Nexus keeps its red, the suite's apps have orange
+# Nexus keeps its own look (owner, 26-10-2026): its red, and the info and refresh symbols filled in the teal
 NEXUS = Theme("Nexus", True, window=INK, base=MAIN, alt=INK, text=SILVER, button=MAIN, button_low=INK, edge=EDGE,
-              accent=TEAL, accent_text=INK)
+              accent=TEAL, accent_text=INK, red=RED, round_symbols=False)
 
 
 def amsterdam_now(now: datetime.datetime | None = None) -> datetime.datetime:
@@ -60,11 +62,11 @@ def checkout_stamp(root: Path) -> str:
     return f"{commit} · {when}" if commit else ""
 
 
-def header(logo: str | Path, name: str, root: Path):
-    """A development app's AppHeader (core's widgets): its icon and name, with the checkout's stamp where a released
+def header(name: str, root: Path):
+    """A development app's AppHeader (core's widgets): its name, with the checkout's stamp where a released
     app shows its version."""
     from .widgets import AppHeader, current_theme
-    found = AppHeader(logo, name)
+    found = AppHeader(name)
     stamp = checkout_stamp(root)
     if stamp:
         found.title.setText(f"{name}  <span style='color:{muted(current_theme())}; font-size:14px;'>{stamp}</span>")

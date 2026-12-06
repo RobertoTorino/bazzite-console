@@ -399,7 +399,7 @@ The map shows the 8 physical cores. Each cell shows its state in words and in co
 - gray, **Not tested**: a new core without a result yet
 - yellow, **Testing**: the core under test now
 - blue, **Healthy**: it passed every round and is not kept on at every boot yet
-- red, **Fails**: it failed every round
+- orange, **Fails**: it failed every round
 - orange, **Random**: it failed in some rounds only
 
 **Step 1, Scan.** **Scan** reads the core presence mask and the cores with `--scan`. It writes nothing to the SMU.

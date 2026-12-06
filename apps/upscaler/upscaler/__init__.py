@@ -11,7 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 WINDOW_ICON_PATH = LOGO_PATH
-FONT_DIR = Path(__file__).resolve().parent / "fonts"
 DISPLAY_NAME = f"{APP_NAME} {__version__}"
 # The app lives in the Bazzite Console Suite repository; its releases are tagged ps5-upscaler-v<x.y.z> there.
 SUITE_URL = "https://github.com/RobertoTorino/bazzite-console"

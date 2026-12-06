@@ -16,24 +16,24 @@ from PyQt6.QtWidgets import (
 
 # The logo and the rounded tooltip (Wayland-safe) are shared with the other suite apps.
 from bazzite_console_core.theme import OUTLINE
-from bazzite_console_core.widgets import ClickableLogo, RoundedToolTip, hide_tooltip, show_tooltip  # noqa: F401
+from bazzite_console_core.widgets import RoundedToolTip, hide_tooltip, show_tooltip  # noqa: F401
 
 from . import plain_tooltip, window_title
 from .catalog import TestDef
 from .logstore import list_logs, log_dir, read_for_view, referenced_files
 from .runner import ERROR, IDLE, INFO, RUNNING, SUCCESS, WARNING, line_level
 
-# Button background per state. Running is yellow so it is never confused with a failed (red) test.
+# Button background per state. Running is yellow so it is never confused with a failed (orange) test.
 STATE_COLORS = {
     IDLE: ("#3a3f4b", "#e6e6e6"),
     RUNNING: ("#fdd835", "#1a1a1a"),
     SUCCESS: ("#2e7d32", "#ffffff"),
     WARNING: ("#ef6c00", "#ffffff"),
-    ERROR: ("#c62828", "#ffffff"),
+    ERROR: ("#ef6c00", "#ffffff"),
     INFO: ("#1565c0", "#ffffff"),
 }
 LINE_COLORS = {
-    SUCCESS: "#81c784", INFO: "#64b5f6", WARNING: "#ffb74d", ERROR: "#e57373",
+    SUCCESS: "#81c784", INFO: "#64b5f6", WARNING: "#ffb74d", ERROR: "#ffb74d",      # no red: our orange (owner, 05-12-2026)
     "hint": "#ce93d8", "note": "#90a4ae", "header": "#ffffff",
 }
 STATE_LABEL = {IDLE: "", RUNNING: "running…", SUCCESS: "OK", WARNING: "warning", ERROR: "error", INFO: "info"}
@@ -151,7 +151,7 @@ class SudoDialog(QDialog):
         layout.addWidget(text)
         if message:
             err = QLabel(message)
-            err.setStyleSheet("color:#e57373; font-weight:600;")
+            err.setStyleSheet("color:#ffb74d; font-weight:600;")
             layout.addWidget(err)
         self.edit = QLineEdit()
         self.edit.setEchoMode(QLineEdit.EchoMode.Password)

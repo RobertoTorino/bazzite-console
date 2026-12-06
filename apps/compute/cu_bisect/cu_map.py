@@ -19,13 +19,13 @@ CELLS = {
     "wait": ("#424242", "Not tested"),
     "now": ("#f9a825", "Testing"),
     "ok": ("#1565c0", "Healthy"),
-    "bad": ("#c62828", "Fails"),
+    "bad": ("#ef6c00", "Fails"),
     "random": ("#ef6c00", "Random"),
     "unknown": ("#303030", "Not read"),
 }
 LEGEND = ("<span style='color:#2e7d32'>■</span> on now &nbsp; <span style='color:#757575'>■</span> locked, not "
           "tested &nbsp; <span style='color:#f9a825'>■</span> testing &nbsp; <span style='color:#1565c0'>■</span> "
-          "healthy &nbsp; <span style='color:#c62828'>■</span> fails every time &nbsp; "
+          "healthy &nbsp; <span style='color:#ef6c00'>■</span> fails every time &nbsp; "
           "<span style='color:#ef6c00'>■</span> fails at random")
 
 

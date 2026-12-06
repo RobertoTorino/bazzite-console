@@ -23,11 +23,11 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.theme import GREEN, RED
-from bazzite_console_core.nexus import header as nexus_header
+from bazzite_console_core.nexus import RED, header as nexus_header
+from bazzite_console_core.theme import GREEN
 from bazzite_console_core.widgets import InfoButton, hint_label
 
-from . import APP_NAME, CHECKOUT, LOGO_PATH
+from . import APP_NAME, CHECKOUT
 from .runner import InstallerTestRunner, discover_tests, tests_dir
 
 ABOUT = ("Each installer test installs an app of the suite from the checkout, as its installer does on a device, "
@@ -48,7 +48,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         header.add_action(InfoButton(ABOUT, "What this app does"))
         header.add_second(hint_label("Check the tests to run, or Run all; the output and each result show here."), 1)
         layout.addLayout(header)

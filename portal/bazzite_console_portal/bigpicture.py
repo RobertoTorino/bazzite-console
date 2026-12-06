@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The portal's view (owner, 01-11-2026: the one view; Suite Desktop Mode, the window of tabs, is gone), as Steam's
 Big Picture is for Steam: fullscreen, for a TV and a controller as much as for a desk. Large icons and type, the
-header with the suite's icon, its name, ☰ at the top right and a row of big symbols (owner, 05-11-2026: in place of
-the pills) with the status on its right, a line each (owner, 12-11-2026): the board's load and temperatures, the date
-and time, and the weather when a place is chosen; a category strip, and a focus that moves
+header with the suite's name (no icon, owner, 04-12-2026), ☰ at the top right and a row of big symbols (owner,
+05-11-2026: in place of the pills) with the status on its right, a line each (owner, 12-11-2026): the board's load
+and temperatures, the date and time, and the weather when a place is chosen; a category strip, and a focus that moves
 with the arrow keys, a controller's d-pad or its stick (gamepad.py), with the mouse working as always. The Settings
 page (the ☰ symbol or the controller's ☰ button, owner 04-11-2026, as the earlier implementation's portal) takes the
 place of the category strip and the tiles: the pills of the settings, each with a short line, under the same
@@ -26,28 +26,21 @@ from PyQt6.QtWidgets import (
 from bazzite_console_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
 from bazzite_console_core.widgets import InfoButton, Pill, accent, current_theme
 
-from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, glyphs
+from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NEXUS_ICON, glyphs
 from .batteries import LOW, Device
-from .looks import Backdrop, greyed
+# The portal's sizes and fonts: its default design (design.py)
+from .design import (BADGE_FONT, BADGE_PAD, BANNER_FONT, BANNER_PAD, BATTERY_FONT, BATTERY_H, BATTERY_W, BOX_FONT,
+                     BOX_PAD, BOX_RADIUS, FULL_HEIGHT, GAP, GLYPH_PX, HEADER_GAP, HINT_FONT, ICON_PX, ICON_TOP,
+                     INFO_FONT, INFO_RADIUS, INFO_SIDE, INFO_SIZE, INTRO_BANNER_FONT, INTRO_NAME, KEYS_FONT, LOGO_SHARE,
+                     MARGIN, MARGIN_BOTTOM, MARGIN_TOP, NAME_FONT, NAME_GAP, NAME_H, NOTICE_FONT, NOTICE_PAD,
+                     NOTICE_RADIUS, PILL_ALPHA, PILL_CAPTION_FONT, PILL_MIN_H, PILL_PAD, PILL_RADIUS, PILL_VALUE_FONT,
+                     PILL_W, PLACE_W, REINSTALL_BADGE, ROW_GAP, SETTINGS_GAP, SETTING_COLUMNS, SETTING_GAPS, SETTING_H,
+                     SMALLEST, STATE_BOTTOM, STATE_FONT, STATE_H, STATUS_FONT, STATUS_GAP, SYMBOL_GAP, SYMBOL_PX,
+                     SYMBOL_RADIUS, SYMBOL_SMALLEST, TAB_EDGE, TAB_FONT, TAB_GAP, TAB_PAD, TAB_RADIUS, TILE_H,
+                     TILE_RADIUS, TILE_W, TITLE_FONT, UPDATE_DOT, UPDATE_FONT, UPDATE_PAD)
+from .looks import Backdrop, colors, greyed
 
-TILE_W, TILE_H = 244, 294       # the state under the name about half as far from it as before (owner, 02-12-2026)
-ICON_PX = 184
-PILL_W = 128                    # a pill on the Settings page: a rounded rectangle (owner, 01-11-2026) this wide
-PILL_MIN_H = 64
-PILL_RADIUS = 16
-PILL_ALPHA = 150                # a pill that is not active (no focus, no mouse) shows the wallpaper through it
-SYMBOL_PX = 78                  # a header symbol (owner, 05-11-2026): a square this large, its glyph GLYPH_PX
-SYMBOL_GAP = 6                  # between the row's symbols (owner, 25-11-2026: a compacter row, for Discord)
-GLYPH_PX = 56
-BATTERY_W, BATTERY_H = 58, 84    # a device's battery in the header (owner, 22-11-2026): upright, its level under it
-SYMBOL_SMALLEST = 0.5           # the row's symbols on a narrow screen: never smaller than this part of their size
-PLACE_W = 220                   # the weather's place name in the status: at most this wide, else it ends in …
-GAP = 20
-MARGIN = 48
-FULL_HEIGHT = 1000             # a window this high or higher is drawn at full size, a lower one smaller
-SMALLEST = 0.68                 # 1280 x 720, the screen of a handheld, is about this
 INTRO_MS = 3000                 # about three seconds (owner, 26-10-2026: two ended too abruptly)
-LOGO_SHARE = 0.26               # the intro's icon: this part of the screen's shorter side
 # What each category is for, short enough for the line under the title on a handheld's screen.
 SHORT_HINTS = {
     "sustainable": "Test and maintain the board.",
@@ -55,7 +48,12 @@ SHORT_HINTS = {
     "system": "System information and board utilities.",
     "management": "Devices, connections, files and passwords.",
     "gaming": "Games, streaming and controller tools.",
+    "development": "Dashboard for development only.",
 }
+# The Development tab, after the categories (owner, 05-12-2026): one tile that starts Nexus Dashboard for PS5, not
+# an app, so it has no menu, no update and no state
+DEVELOPMENT, DEVELOPMENT_LABEL = "development", "Development"
+DASHBOARD_NAME = "Development Board"
 KEYS = {Qt.Key.Key_Up: "up", Qt.Key.Key_Down: "down", Qt.Key.Key_Left: "left", Qt.Key.Key_Right: "right"}
 CATEGORY_KEYS = {Qt.Key.Key_PageUp: "previous", Qt.Key.Key_Q: "previous", Qt.Key.Key_PageDown: "next",
                  Qt.Key.Key_E: "next"}
@@ -68,7 +66,6 @@ LEGEND = ("A / Enter  Open    Y  Update    LB / RB  Category"
           "    ☰  Settings    R3  Keyboard    B / Esc  Close")
 SETTINGS_LEGEND = "A / Enter  Change    ☰ / B / Esc  Back"
 SETTINGS_HINT = "The portal's settings."         # the line under the title on the Settings page
-SETTING_H = 96                  # a pill on the Settings page: as wide as a header pill, this high
 UPDATE_BANNER = "UPDATE AVAILABLE, PRESS Y TO UPDATE"       # beside the category strip while a newer portal is out
 INTRO_BANNER = "PORTAL UPDATE AVAILABLE"                    # on the intro, when the update check answers in time
 BANNER_IN = 0.08                # the intro's banner fades in over this part of the intro
@@ -207,53 +204,32 @@ class StatusLine(QWidget):
 
     def set_scale(self, scale: float) -> None:
         self.scale = scale
-        self.setStyleSheet(f"QLabel {{ font-size:{max(14, round(22 * scale))}px; font-weight:500; }}")
-        self.weather_row.setSpacing(round(8 * scale))
-        self.row.setSpacing(round(8 * scale))
+        self.setStyleSheet(f"QLabel {{ font-size:{STATUS_FONT.at(scale)}px; font-weight:500; }}")
+        self.weather_row.setSpacing(round(STATUS_GAP * scale))
+        self.row.setSpacing(round(STATUS_GAP * scale))
         self._show_weather()
-
-
-class ClickLabel(QLabel):
-    """A label that says when it is clicked: the header's icon."""
-
-    clicked = pyqtSignal()
-
-    def __init__(self, text: str = ""):
-        super().__init__(text)
-        self.setCursor(Qt.CursorShape.PointingHandCursor)
-
-    def mouseReleaseEvent(self, event) -> None:  # noqa: N802 (Qt override)
-        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
-            self.clicked.emit()
-        super().mouseReleaseEvent(event)
-
-
-class Logo(ClickLabel):
-    """The suite's icon in the header, drawn at the view's scale; a click plays the Portal Tour."""
-
-    def __init__(self, path):
-        super().__init__()
-        self.picture = QPixmap(str(path))
-
-    def set_side(self, side: int) -> None:
-        self.setFixedSize(side, side)
-        if not self.picture.isNull():
-            self.setPixmap(self.picture.scaled(side, side, Qt.AspectRatioMode.KeepAspectRatio,
-                                               Qt.TransformationMode.SmoothTransformation))
 
 
 def title_frame(side: int) -> str:
     """The style of the "i" beside the title: a white box, framed in the theme's outline under the mouse or with the
     focus, as the notice beside it is."""
-    return (f"QToolButton {{ border:2px solid white; border-radius:{round(side * 0.26)}px; background:white;"
+    box = colors().box
+    return (f"QToolButton {{ border:2px solid {box}; border-radius:{round(side * INFO_RADIUS)}px; background:{box};"
             f" padding:0; }} QToolButton:hover, QToolButton:focus {{ border-color:{outline(current_theme())}; }}")
 
 
 class TitleInfo(InfoButton):
     """The "i" beside the title, a dark letter in a white box as high as the stage's box beside it (owner,
-    02-12-2026)."""
+    02-12-2026). The portal's own: it keeps its style sheet, not core's round symbol (owner, 05-12-2026: the apps'
+    design changes are not the portal's)."""
 
-    side = 24
+    SIZE = INFO_SIZE
+    side = INFO_SIDE
+
+    def __init__(self, text: str, tooltip: str = "What this does", parent: QWidget | None = None):
+        super().__init__(text, tooltip, parent)
+        self.setFixedSize(self.SIZE, self.SIZE)
+        self.restyle()
 
     def set_side(self, side: int) -> None:
         self.side = side
@@ -262,8 +238,13 @@ class TitleInfo(InfoButton):
 
     def restyle(self) -> None:
         self.setStyleSheet(
-            title_frame(self.side) + f" QToolButton {{ color:#1b1b1b; font-weight:800; font-family:Georgia, serif;"
-            f" font-style:italic; font-size:{round(self.side * 0.72)}px; }}")
+            title_frame(self.side) + f" QToolButton {{ color:{colors().box_text}; font-weight:800;"
+            " font-family:Georgia, serif;"
+            f" font-style:italic; font-size:{round(self.side * INFO_FONT)}px; }}")
+
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt override)
+        """Drawn by its style sheet, as a plain tool button, not as core's round symbol."""
+        QToolButton.paintEvent(self, event)
 
 
 class HeaderPill(Pill):
@@ -288,7 +269,7 @@ class HeaderPill(Pill):
     def set_value(self, text: str, tooltip: str = "") -> None:
         self.full_value = text
         self.value.ensurePolished()                     # the style sheet's size of the type
-        room = round(PILL_W * self.scale) - 2 * round(6 * self.scale) - 4
+        room = round(PILL_W * self.scale) - 2 * round(PILL_PAD * self.scale) - 4
         super().set_value(self.value.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, room), tooltip)
 
     def set_colour(self, colour: str) -> None:
@@ -311,10 +292,10 @@ class HeaderPill(Pill):
         self.setFixedWidth(round(PILL_W * s))
         self.setMinimumHeight(round(PILL_MIN_H * s))
         self.setMaximumHeight(16777215)
-        pad = round(6 * s)
+        pad = round(PILL_PAD * s)
         self.layout().setContentsMargins(pad, pad, pad, pad)
-        self.value.setStyleSheet(header_font() + f"font-size:{max(14, round(22 * s))}px; font-weight:800;")
-        self.caption.setStyleSheet(f"font-size:{max(11, round(13 * s))}px; font-weight:600;")
+        self.value.setStyleSheet(header_font() + f"font-size:{PILL_VALUE_FONT.at(s)}px; font-weight:800;")
+        self.caption.setStyleSheet(f"font-size:{PILL_CAPTION_FONT.at(s)}px; font-weight:600;")
         self.set_colour("")
         self.set_value(self.full_value, self.toolTip())     # elided again at the new size
 
@@ -337,7 +318,7 @@ class BigTile(QAbstractButton):
         self._shown: tuple[int, float, int] | None = None   # what the scaled copy was made for: side, ratio, picture
         self._scaled = QPixmap()
         self.scale = 1.0
-        self.marker = ""                    # "update": a red dot on the icon; "reinstall": the red circular arrow
+        self.marker = ""                    # "update": an orange dot on the icon; "reinstall": the circular arrow
         self.setFixedSize(self.sizeHint())
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -413,43 +394,43 @@ class BigTile(QAbstractButton):
             fill.setAlpha(60 if focused else 28)
             painter.setBrush(fill)
             painter.setPen(QPen(QColor(outline(current_theme())), 4) if focused else Qt.PenStyle.NoPen)
-            painter.drawRoundedRect(frame, 22 * s, 22 * s)
+            painter.drawRoundedRect(frame, TILE_RADIUS * s, TILE_RADIUS * s)
         side = round(ICON_PX * s)
-        icon = QRect((width - side) // 2, round(18 * s), side, side)
+        icon = QRect((width - side) // 2, round(ICON_TOP * s), side, side)
         if not self.pixmap.isNull():
             painter.drawPixmap(icon.topLeft(), self._picture(side))
-        dot = round(28 * s)
-        painter.setPen(QPen(QColor("#1b1b1b"), 3))
+        dot = round(UPDATE_DOT * s)
+        painter.setPen(QPen(QColor(colors().mark_edge), 3))
         painter.setBrush(QColor(RED))
         if self.marker == "update":
             painter.drawEllipse(QRectF(icon.right() - dot - 2, icon.bottom() - dot - 2, dot, dot))
         elif self.marker == "reinstall":
-            badge = round(36 * s)
+            badge = round(REINSTALL_BADGE * s)
             painter.drawEllipse(QRectF(icon.right() - badge - 2, icon.bottom() - badge - 2, badge, badge))
             glyph = badge - 12
             painter.drawPixmap(QRect(icon.right() - badge + 4, icon.bottom() - badge + 4, glyph, glyph),
-                               glyphs.reinstall("white").pixmap(glyph, glyph))
+                               glyphs.reinstall(colors().mark_text).pixmap(glyph, glyph))
         font = QFont(self.font())
-        font.setPixelSize(max(15, round(22 * s)))
+        font.setPixelSize(NAME_FONT.at(s))
         font.setBold(True)
         painter.setFont(font)
         painter.setPen(self.palette().buttonText().color())
-        painter.drawText(QRect(10, icon.bottom() + round(12 * s), width - 20, round(56 * s)),
+        painter.drawText(QRect(10, icon.bottom() + round(NAME_GAP * s), width - 20, round(NAME_H * s)),
                          int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap),
                          self.name)
         if self.status:
             small = QFont(font)
-            small.setPixelSize(max(12, round(15 * s)))
+            small.setPixelSize(STATE_FONT.at(s))
             painter.setFont(small)
             painter.setPen(QColor(self.status_colour))
             elided = QFontMetrics(small).elidedText(self.status, Qt.TextElideMode.ElideRight, width - 20)
-            painter.drawText(QRect(10, height - round(38 * s), width - 20, round(24 * s)),
+            painter.drawText(QRect(10, height - round(STATE_BOTTOM * s), width - 20, round(STATE_H * s)),
                              int(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter), elided)
         painter.end()
 
 
 class BatteryMark(QWidget):
-    """A connected device's battery (owner, 22-11-2026): upright, filled to its level, green, or red from LOW %
+    """A connected device's battery (owner, 22-11-2026): upright, filled to its level, green, or orange from LOW %
     down, a bolt while it charges, the level under it, the device in the tooltip. No action, so no focus."""
 
     def __init__(self, device: Device):
@@ -485,11 +466,11 @@ class BatteryMark(QWidget):
             cx, cy = x + w / 2, y + h / 2
             bolt = [QPointF(cx + 3 * s, cy - 12 * s), QPointF(cx - 7 * s, cy + 2 * s), QPointF(cx - 1 * s, cy + 2 * s),
                     QPointF(cx - 4 * s, cy + 12 * s), QPointF(cx + 7 * s, cy - 2 * s), QPointF(cx + 1 * s, cy - 2 * s)]
-            painter.setPen(QPen(QColor("black"), 1.2 * s))
+            painter.setPen(QPen(QColor(colors().bolt_edge), 1.2 * s))
             painter.setBrush(QColor(YELLOW))
             painter.drawPolygon(QPolygonF(bolt))
         font = painter.font()
-        font.setPixelSize(max(10, round(17 * s)))
+        font.setPixelSize(BATTERY_FONT.at(s))
         font.setBold(True)
         painter.setFont(font)
         painter.setPen(text)
@@ -562,24 +543,24 @@ class SymbolButton(QAbstractButton):
             fill.setAlpha(60 if focused else 28)
             painter.setBrush(fill)
             painter.setPen(QPen(QColor(outline(current_theme())), 3) if focused else Qt.PenStyle.NoPen)
-            painter.drawRoundedRect(frame, 16 * s, 16 * s)
+            painter.drawRoundedRect(frame, SYMBOL_RADIUS * s, SYMBOL_RADIUS * s)
         theme = current_theme()
         side = round(GLYPH_PX * s)
         glyph = QRect((self.width() - side) // 2, (self.height() - side) // 2, side, side)
         self._icon((self.colour or theme.text) if self.isEnabled() else muted(theme)).paint(painter, glyph)
         if self.badge:
             font = QFont(self.font())
-            font.setPixelSize(max(11, round(15 * s)))
+            font.setPixelSize(BADGE_FONT.at(s))
             font.setBold(True)
             painter.setFont(font)
             metrics = QFontMetrics(font)
-            height = metrics.height() + round(2 * s)
-            width = max(height, metrics.horizontalAdvance(self.badge) + round(10 * s))
+            height = metrics.height() + round(BADGE_PAD[0] * s)
+            width = max(height, metrics.horizontalAdvance(self.badge) + round(BADGE_PAD[1] * s))
             plate = QRectF(self.width() - width - 1, self.height() - height - 1, width, height)
-            painter.setPen(QPen(QColor("#1b1b1b"), 2))
+            painter.setPen(QPen(QColor(colors().mark_edge), 2))
             painter.setBrush(QColor(self.badge_colour))
             painter.drawRoundedRect(plate, height / 2, height / 2)
-            painter.setPen(QColor("white"))
+            painter.setPen(QColor(colors().mark_text))
             painter.drawText(plate, int(Qt.AlignmentFlag.AlignCenter), self.badge)
         painter.end()
 
@@ -599,9 +580,9 @@ class NoticeButton(QToolButton):
 
     def set_scale(self, scale: float) -> None:
         self.setStyleSheet(
-            f"QToolButton {{ color:{self.colour}; font-weight:700; font-size:{max(13, round(18 * scale))}px;"
-            f" background:transparent; border:2px solid transparent; border-radius:{round(8 * scale)}px;"
-            f" padding:{round(4 * scale)}px {round(10 * scale)}px; }}"
+            f"QToolButton {{ color:{self.colour}; font-weight:700; font-size:{NOTICE_FONT.at(scale)}px;"
+            f" background:transparent; border:2px solid transparent; border-radius:{round(NOTICE_RADIUS * scale)}px;"
+            f" padding:{round(NOTICE_PAD[0] * scale)}px {round(NOTICE_PAD[1] * scale)}px; }}"
             f"QToolButton:hover, QToolButton:focus {{ border-color:{outline(current_theme())}; }}")
 
     def set_notice(self, text: str, tooltip: str = "") -> None:
@@ -624,9 +605,10 @@ class UpdateBanner(QToolButton):
 
     def set_scale(self, scale: float) -> None:
         self.setStyleSheet(
-            f"QToolButton {{ color:white; background:{ORANGE}; font-weight:800; font-size:{max(13, round(18 * scale))}px;"
-            f" border:2px solid {ORANGE}; border-radius:{round(8 * scale)}px;"
-            f" padding:{round(4 * scale)}px {round(14 * scale)}px; }}"
+            f"QToolButton {{ color:{colors().on_orange}; background:{ORANGE}; font-weight:800;"
+            f" font-size:{UPDATE_FONT.at(scale)}px;"
+            f" border:2px solid {ORANGE}; border-radius:{round(NOTICE_RADIUS * scale)}px;"
+            f" padding:{round(UPDATE_PAD[0] * scale)}px {round(UPDATE_PAD[1] * scale)}px; }}"
             f"QToolButton:hover, QToolButton:focus {{ border-color:{outline(current_theme())}; }}")
 
     def set_banner(self, text: str, tooltip: str = "") -> None:
@@ -641,15 +623,17 @@ class BigPicture(Backdrop):
     and the row of symbols), the category strip with the banner beside it, the tiles of the open category, and
     under them
     what the buttons do. It shows what the window knows of each app (sync); a tile opens its app by
-    open_requested(entry) and asks for its menu by menu_requested(entry)."""
+    open_requested(entry) and asks for its menu by menu_requested(entry). The Development tab comes last, with the
+    one tile of Nexus Dashboard (dashboard_requested)."""
 
     open_requested = pyqtSignal(object)         # an AppEntry
     menu_requested = pyqtSignal(object)         # an AppEntry
     wiki_requested = pyqtSignal()               # the row's first two symbols and its last (owner, 02-12-2026)
     website_requested = pyqtSignal()
     changelog_requested = pyqtSignal()
-    tour_requested = pyqtSignal()               # a click on the suite's icon
+    tour_requested = pyqtSignal()               # a click on the play symbol
     weather_requested = pyqtSignal()            # a click on the weather
+    dashboard_requested = pyqtSignal()          # the Development tab's tile
 
     def __init__(self, entries, categories: dict[str, str], hints: dict[str, str], stage: str = "",
                  stage_note: str = ""):
@@ -666,11 +650,8 @@ class BigPicture(Backdrop):
         self.banner.hide()
         outer.addWidget(self.banner)
 
-        top = self.top = self.upper = QHBoxLayout()   # the icon, the title and the line under it, ☰ on their right
-        self.logo = Logo(LOGO_PATH)                 # as high as the title and the line under it (owner, 02-12-2026)
-        self.logo.setToolTip("Watch the Portal Tour")
-        self.logo.clicked.connect(self.tour_requested)
-        top.addWidget(self.logo, 0, Qt.AlignmentFlag.AlignTop)
+        # The title and the line under it from the left edge, ☰ on their right: no icon (owner, 04-12-2026)
+        top = self.top = self.upper = QHBoxLayout()
         heading = self.heading = QVBoxLayout()
         heading.setSpacing(2)
         title_row = self.title_row = QHBoxLayout()
@@ -698,16 +679,18 @@ class BigPicture(Backdrop):
         self.battery_row.setSpacing(0)
         top.addLayout(self.battery_row)
         self.batteries: list[BatteryMark] = []
-        # The row under the icon (owner, 02-12-2026): the wiki, the website, the window's symbols and the changelog
-        # last; over the row the status, one line
+        # The row under the title (owner, 02-12-2026): the wiki, the Portal Tour, the website, the window's symbols
+        # and the changelog last; over the row the status, one line
         self.symbol_row = QHBoxLayout()
         self.wiki_button = SymbolButton(glyphs.book, "Open the wiki in the browser")
         self.wiki_button.clicked.connect(self.wiki_requested)
+        self.tour_button = SymbolButton(glyphs.play, "Watch the Portal Tour")   # beside the wiki (owner, 04-12-2026)
+        self.tour_button.clicked.connect(self.tour_requested)
         self.website_button = SymbolButton(glyphs.globe, "Open the website in the browser")
         self.website_button.clicked.connect(self.website_requested)
         self.changelog_button = SymbolButton(glyphs.changelog, "Changelog", ORANGE)
         self.changelog_button.clicked.connect(self.changelog_requested)
-        self.links = [self.wiki_button, self.website_button, self.changelog_button]
+        self.links = [self.wiki_button, self.tour_button, self.website_button, self.changelog_button]
         for button in self.links:
             self.symbol_row.addWidget(button)
         self.symbol_row.addStretch(1)
@@ -723,7 +706,7 @@ class BigPicture(Backdrop):
         outer.addWidget(self.status)
         outer.addLayout(self.symbol_row)
         self.rule = QFrame()                        # a white line of 1 px between the symbols and the tabs (owner,
-        self.rule.setStyleSheet("background:white; border:none;")     # 02-12-2026)
+        self.rule.setStyleSheet(f"background:{colors().line}; border:none;")      # 02-12-2026)
         outer.addWidget(self.rule)
         self.add_control(self.notice)
 
@@ -743,7 +726,7 @@ class BigPicture(Backdrop):
         outer.addWidget(self.strip)
         self.stack = QStackedWidget()
         outer.addWidget(self.stack, 1)
-        self.settings_page = QWidget()              # the Settings page: a row per setting (place_settings)
+        self.settings_page = QWidget()              # the Settings page: its pills in rows (place_settings)
         page = QVBoxLayout(self.settings_page)
         page.setContentsMargins(0, 0, 0, 0)
         self.settings_heading = QTabBar()           # one tab, drawn as the open category's
@@ -769,7 +752,6 @@ class BigPicture(Backdrop):
         self.settings_page.hide()
         outer.addWidget(self.settings_page, 1)
         self.setting_pills: list[HeaderPill] = []
-        self.setting_lines: list[QLabel] = []
         self.categories: list[str] = []
         self.labels: dict[str, str] = {}
         self.counted: set[str] = set()              # the categories whose tab shows a count (set_counts)
@@ -780,35 +762,17 @@ class BigPicture(Backdrop):
             keys = [entry.tile for entry in entries if entry.category == category]
             if not keys:
                 continue
-            self.categories.append(category)
-            self.labels[category] = label
-            content = QWidget()
-            column = QVBoxLayout(content)
-            column.setContentsMargins(4, 8, 4, 8)
-            grid = QGridLayout()
-            grid.setSpacing(GAP)
-            grid.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
-            column.addLayout(grid)
-            column.addStretch(1)
-            page = QScrollArea()
-            page.setWidgetResizable(True)
-            page.setFrameShape(QFrame.Shape.NoFrame)
-            page.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            page.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background:transparent; }")
-            page.setWidget(content)
-            # a touch screen swipes the page
-            QScroller.grabGesture(page.viewport(), QScroller.ScrollerGestureType.TouchGesture)
-            page.installEventFilter(self)               # reflow when the page itself gets its new width
-            self.pages[category], self.grids[category] = page, grid
-            self.stack.addWidget(page)
-            self.bar.addTab(label)
-            self.bar.setTabToolTip(self.bar.count() - 1, hints.get(category, ""))
+            self._add_page(category, label, hints.get(category, ""))
             for key in keys:
                 tile = BigTile(key)
                 tile.navigate.connect(self.navigate)
                 tile.clicked.connect(lambda _=False, k=key: self.open_requested.emit(self.entries[k]))
                 tile.menu_requested.connect(lambda k=key: self.menu_requested.emit(self.entries[k]))
                 self.tiles[key] = tile
+        self._add_page(DEVELOPMENT, DEVELOPMENT_LABEL, hints.get(DEVELOPMENT, ""))
+        self.dashboard = BigTile(DEVELOPMENT)       # its look comes from set_dashboard
+        self.dashboard.navigate.connect(self.navigate)
+        self.dashboard.clicked.connect(self.dashboard_requested)
         self.hints = {category: SHORT_HINTS.get(category, text) for category, text in hints.items()}
         self.full_hints = hints
         self.bar.currentChanged.connect(self._category_changed)
@@ -817,6 +781,32 @@ class BigPicture(Backdrop):
         outer.addWidget(self.keys)
         self._category_changed(0)
         self.set_scale(1.0)
+
+    def _add_page(self, category: str, label: str, hint: str) -> None:
+        """A tab in the strip and its page, where reflow lays out the tiles."""
+        self.categories.append(category)
+        self.labels[category] = label
+        content = QWidget()
+        column = QVBoxLayout(content)
+        column.setContentsMargins(4, 8, 4, 8)
+        grid = QGridLayout()
+        grid.setSpacing(GAP)
+        grid.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        column.addLayout(grid)
+        column.addStretch(1)
+        page = QScrollArea()
+        page.setWidgetResizable(True)
+        page.setFrameShape(QFrame.Shape.NoFrame)
+        page.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        page.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background:transparent; }")
+        page.setWidget(content)
+        # a touch screen swipes the page
+        QScroller.grabGesture(page.viewport(), QScroller.ScrollerGestureType.TouchGesture)
+        page.installEventFilter(self)               # reflow when the page itself gets its new width
+        self.pages[category], self.grids[category] = page, grid
+        self.stack.addWidget(page)
+        self.bar.addTab(label)
+        self.bar.setTabToolTip(self.bar.count() - 1, hint)
 
     # ------------------------------------------------------------------------------------------------ state
     def set_banner(self, text: str) -> None:
@@ -838,7 +828,7 @@ class BigPicture(Backdrop):
         self.add_control(widget)
 
     def place_symbols(self, symbols: list[SymbolButton], corner: list[SymbolButton]) -> None:
-        """The window's symbols, in the row under the icon between the website and the changelog, and those of
+        """The window's symbols, in the row under the status between the website and the changelog, and those of
         *corner* (☰, then the close symbol in the corner itself) at the top right; the focus reaches them."""
         for symbol in symbols:
             self.symbol_row.insertWidget(self.symbol_row.indexOf(self.changelog_button), symbol)
@@ -875,16 +865,14 @@ class BigPicture(Backdrop):
         """The status' start: the weather of *place*; none without a place."""
         self.status.set_weather(place, detail, glyph, known, tooltip)
 
-    def place_settings(self, rows: list[tuple[HeaderPill, str]]) -> None:
-        """The Settings page's rows: a pill and its short line; the focus reaches the pills there."""
-        for row, (pill, line) in enumerate(rows, 1):
-            label = QLabel(line)
-            self.settings_grid.addWidget(pill, row, 0)
-            self.settings_grid.setColumnStretch(1, 1)
-            self.settings_grid.addWidget(label, row, 1, Qt.AlignmentFlag.AlignVCenter)
+    def place_settings(self, pills: list[HeaderPill]) -> None:
+        """The Settings page's pills, SETTING_COLUMNS to a row from the left (owner, 04-12-2026: no line beside
+        them, what a pill does is in its tooltip); the focus reaches them there."""
+        for index, pill in enumerate(pills):
+            self.settings_grid.addWidget(pill, index // SETTING_COLUMNS, index % SETTING_COLUMNS)
             self.add_control(pill)
             self.setting_pills.append(pill)
-            self.setting_lines.append(label)
+        self.settings_grid.setColumnStretch(SETTING_COLUMNS, 1)    # the room to the right of the rows stays empty
         self.set_scale(self.scale)
 
     def in_settings(self) -> bool:
@@ -920,6 +908,13 @@ class BigPicture(Backdrop):
             tile.set_look(state.title, pixmap, status, colour, marker)
             tile.setToolTip(state.tooltip)
 
+    def set_dashboard(self, found: bool, tooltip: str) -> None:
+        """The Development tab's tile: the Nexus icon, gray while Nexus Dashboard's launcher is missing."""
+        pixmap = QPixmap(str(NEXUS_ICON))
+        self.dashboard.set_look(DASHBOARD_NAME, pixmap if found or pixmap.isNull() else greyed(pixmap), "",
+                                muted(current_theme()), "")
+        self.dashboard.setToolTip(tooltip)
+
     def art(self, category: str, key: str, installed: bool) -> QPixmap:
         """The app's picture, from its category's 512 px icon (else the app's own 256 px tile), gray when not
         installed; kept, as it is the same for every app of a category."""
@@ -933,7 +928,7 @@ class BigPicture(Backdrop):
         return self._art[name]
 
     def set_counts(self, counts: dict[str, int]) -> None:
-        """On each category's tab, in red, how many of its apps the notice names, so none goes unseen on a
+        """On each category's tab, in orange, how many of its apps the notice names, so none goes unseen on a
         category that is not open."""
         for index, category in enumerate(self.categories):
             n = counts.get(category, 0)
@@ -942,23 +937,27 @@ class BigPicture(Backdrop):
         self.counted = {category for category in self.categories if counts.get(category, 0)}
         self._style_tabs()
 
-    def tab_style(self, text: str = "white") -> str:
+    def tab_style(self, text: str = "") -> str:
         """The tabs' style: the open category's tab a box with a white border, its 4 corners rounded (owner,
         02-12-2026), its text *text*, dimmed on hover (owner, 02-12-2026: in place of the line under it)."""
         s = self.scale
-        radius, edge = round(10 * s), max(1, round(2 * s))
-        return (f"QTabBar::tab {{ font-size:{max(15, round(24 * s))}px; font-weight:700;"
-                f" padding:{round(10 * s)}px {round(26 * s)}px; margin-right:6px; background:transparent; border:none;"
+        look = colors()
+        text = text or look.tab_text
+        radius, edge = round(TAB_RADIUS * s), TAB_EDGE.at(s)
+        return (f"QTabBar::tab {{ font-size:{TAB_FONT.at(s)}px; font-weight:700;"
+                f" padding:{round(TAB_PAD[0] * s)}px {round(TAB_PAD[1] * s)}px; margin-right:{TAB_GAP}px;"
+                " background:transparent; border:none;"
                 f" border-radius:{radius}px; }}"
-                "QTabBar::tab:hover { background:rgba(128,128,128,40); }"
-                f"QTabBar::tab:selected {{ background:transparent; color:{text}; border:{edge}px solid white; }}"
-                "QTabBar::tab:selected:hover { border-color:#a0a0a0; }"
-                + ("" if text == RED else "QTabBar::tab:selected:hover { color:#a0a0a0; }"))
+                f"QTabBar::tab:hover {{ background:{look.tab_hover}; }}"
+                f"QTabBar::tab:selected {{ background:transparent; color:{text};"
+                f" border:{edge}px solid {look.tab_frame}; }}"
+                f"QTabBar::tab:selected:hover {{ border-color:{look.tab_hover_frame}; }}"
+                + ("" if text == RED else f"QTabBar::tab:selected:hover {{ color:{look.tab_hover_frame}; }}"))
 
     def _style_tabs(self) -> None:
-        """The style sheet sets the open tab's text, over its tab text color: red while its category has a count
+        """The style sheet sets the open tab's text, over its tab text color: orange while its category has a count
         (owner, 02-12-2026), as the other tabs show theirs."""
-        style = self.tab_style(RED if self.current_category() in self.counted else "white")
+        style = self.tab_style(RED if self.current_category() in self.counted else colors().tab_text)
         if self.bar.styleSheet() != style:
             self.bar.setStyleSheet(style)
 
@@ -979,6 +978,8 @@ class BigPicture(Backdrop):
         if not self.categories:
             return []
         category = self.categories[self.bar.currentIndex()]
+        if category == DEVELOPMENT:
+            return [self.dashboard]
         return [self.tiles[key] for key, e in self.entries.items() if e.category == category]
 
     def show_app(self, key: str) -> None:
@@ -1007,31 +1008,28 @@ class BigPicture(Backdrop):
         same view smaller, so a row of icons and a second row both fit."""
         self.scale = scale
         s = scale
-        self.outer.setContentsMargins(round(MARGIN * s), round(28 * s), round(MARGIN * s), round(20 * s))
-        self.outer.setSpacing(round(16 * s))
-        self.top.setSpacing(round(12 * s))
-        self.title_row.setSpacing(round(12 * s))
+        self.outer.setContentsMargins(round(MARGIN * s), round(MARGIN_TOP * s), round(MARGIN * s),
+                                      round(MARGIN_BOTTOM * s))
+        self.outer.setSpacing(round(ROW_GAP * s))
+        self.top.setSpacing(round(HEADER_GAP * s))
+        self.title_row.setSpacing(round(HEADER_GAP * s))
         self.symbol_row.setSpacing(round(SYMBOL_GAP * s))
-        self.banner.setStyleSheet(f"background:{ORANGE}; color:white; font-weight:700; padding:6px 10px;"
-                                  f" font-size:{max(12, round(16 * s))}px;")
-        self.title.setStyleSheet(header_font() + f"font-size:{round(44 * s)}px; font-weight:800;")
+        self.banner.setStyleSheet(f"background:{ORANGE}; color:{colors().on_orange}; font-weight:700;"
+                                  f" padding:{BANNER_PAD[0]}px {BANNER_PAD[1]}px; font-size:{BANNER_FONT.at(s)}px;")
+        self.title.setStyleSheet(header_font() + f"font-size:{TITLE_FONT.at(s)}px; font-weight:800;")
         theme = current_theme()
         # The category's line bold in the theme's text, the stage orange (owner, 24-11-2026: muted gray was hardly
         # readable)
-        self.stage.setStyleSheet(f"background:{ORANGE}; color:white; font-weight:700;"
-                                 f" font-size:{max(11, round(14 * s))}px; border-radius:{round(6 * s)}px;"
-                                 f" padding:{round(2 * s)}px {round(8 * s)}px;")
-        self.hint.setStyleSheet(f"color:{theme.text}; font-weight:700; font-size:{max(13, round(18 * s))}px;")
+        box = (f" font-size:{BOX_FONT.at(s)}px; border-radius:{round(BOX_RADIUS * s)}px;"
+               f" padding:{round(BOX_PAD[0] * s)}px {round(BOX_PAD[1] * s)}px;")
+        self.stage.setStyleSheet(f"background:{ORANGE}; color:{colors().on_orange}; font-weight:700;" + box)
+        self.hint.setStyleSheet(f"color:{theme.text}; font-weight:700; font-size:{HINT_FONT.at(s)}px;")
         for label in (self.title, self.stage, self.hint):
             label.ensurePolished()                  # the style sheet's font size
-        self.info.set_side(self.stage.fontMetrics().height() + 2 * round(2 * s))     # as high as the stage's box
-        self.logo.set_side(self.title.fontMetrics().height() + self.heading.spacing()
-                           + self.hint.fontMetrics().height())
-        self.installed.setStyleSheet(f"background:white; color:#1b1b1b; font-weight:700;"
-                                     f" font-size:{max(11, round(14 * s))}px; border-radius:{round(6 * s)}px;"
-                                     f" padding:{round(2 * s)}px {round(8 * s)}px;")
+        self.info.set_side(self.stage.fontMetrics().height() + 2 * round(BOX_PAD[0] * s))  # as high as the stage's box
+        self.installed.setStyleSheet(f"background:{colors().box}; color:{colors().box_text}; font-weight:700;" + box)
         self.status.set_scale(s)
-        self.keys.setStyleSheet(f"color:{muted(theme)}; font-size:{max(16, round(24 * s))}px; font-weight:700;")
+        self.keys.setStyleSheet(f"color:{muted(theme)}; font-size:{KEYS_FONT.at(s)}px; font-weight:700;")
         self.rule.setFixedHeight(1)
         self._style_tabs()
         self.settings_heading.setStyleSheet(self.tab_style())
@@ -1045,14 +1043,12 @@ class BigPicture(Backdrop):
         for pill in self.setting_pills:
             pill.set_scale(s)
             pill.setFixedHeight(round(SETTING_H * s))
-        self.settings_grid.setHorizontalSpacing(round(24 * s))
-        self.settings_grid.setVerticalSpacing(round(14 * s))
-        self.settings_page.layout().setSpacing(round(16 * s))
-        for label in self.setting_lines:
-            label.setStyleSheet(f"font-size:{max(13, round(20 * s))}px; font-weight:600;")
+        self.settings_grid.setHorizontalSpacing(round(SETTING_GAPS[0] * s))
+        self.settings_grid.setVerticalSpacing(round(SETTING_GAPS[1] * s))
+        self.settings_page.layout().setSpacing(round(SETTINGS_GAP * s))
         for grid in self.grids.values():
             grid.setSpacing(round(GAP * s))
-        for tile in self.tiles.values():
+        for tile in [*self.tiles.values(), self.dashboard]:
             tile.set_scale(s)
         self.columns.clear()
         self.reflow()
@@ -1060,7 +1056,7 @@ class BigPicture(Backdrop):
     def fit_symbols(self) -> None:
         """The row's symbols at the view's scale, or smaller where they would not fit the window's width: the
         shortcuts on a handheld's 1280 px."""
-        symbols = [*self.links[:2], *self.symbols, self.links[2]]
+        symbols = [*self.links[:-1], *self.symbols, self.links[-1]]
         shown = [symbol for symbol in symbols if not symbol.isHidden()]
         margins = self.outer.contentsMargins()
         room = (self.width() - margins.left() - margins.right()
@@ -1122,8 +1118,10 @@ class BigPicture(Backdrop):
 
     # ------------------------------------------------------------------------------------------ navigation
     def focused_tile(self) -> BigTile | None:
+        """The app's tile with the focus; None on the Development tab's tile, which has no menu and no update."""
         focus = self.window().focusWidget()
-        return focus if isinstance(focus, BigTile) and focus in self.current_tiles() else None
+        return focus if isinstance(focus, BigTile) and focus in self.current_tiles() and focus is not self.dashboard \
+            else None
 
     def focus_items(self) -> list[QWidget]:
         """What the focus can be on: the tiles of the open category and the header's controls (the symbols, the
@@ -1273,7 +1271,7 @@ class Intro(QWidget):
         painter = QPainter(self)
         painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         # Dark from the first frame (the portal is not shown before the intro), clearing at the end.
-        backdrop = QColor("#04060c")
+        backdrop = QColor(colors().intro_backdrop)
         backdrop.setAlphaF(1 - self._phase(p, 0.86, 1.0))
         painter.fillRect(self.rect(), backdrop)
         centre = QPointF(w / 2, h / 2 - h * 0.06)
@@ -1299,7 +1297,7 @@ class Intro(QWidget):
         if 0 < sweep < 1:
             x = -w * 0.2 + ease.valueForProgress(sweep) * w * 1.4
             beam = QLinearGradient(x - w * 0.18, 0, x + w * 0.18, 0)
-            clear, bright = QColor(accent), QColor("#ffffff")
+            clear, bright = QColor(accent), QColor(colors().intro_text)
             clear.setAlpha(0)
             bright.setAlpha(230)
             beam.setColorAt(0.0, clear)
@@ -1354,12 +1352,12 @@ class Intro(QWidget):
         text = self._phase(p, 0.38, 0.75)
         if text > 0:
             font = QFont(self.font())
-            font.setPixelSize(max(18, int(h * 0.055)))
+            font.setPixelSize(max(INTRO_NAME[1], int(h * INTRO_NAME[0])))
             font.setBold(True)
             spacing = 0.9 - 0.7 * ease.valueForProgress(text)
             font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, font.pixelSize() * spacing)
             painter.setFont(font)
-            colour = QColor("#ffffff")
+            colour = QColor(colors().intro_text)
             colour.setAlphaF(ease.valueForProgress(text) * fade)
             painter.setPen(colour)
             box = QRect(0, int(centre.y() + min(w, h) * 0.17), w, font.pixelSize() * 2)
@@ -1368,20 +1366,20 @@ class Intro(QWidget):
         # The banner under the name: white capitals on the suite's orange, fading in when the update check answers.
         if self.banner:
             font = QFont(self.font())
-            font.setPixelSize(max(14, int(h * 0.03)))
+            font.setPixelSize(max(INTRO_BANNER_FONT[1], int(h * INTRO_BANNER_FONT[0])))
             font.setWeight(QFont.Weight.ExtraBold)
             font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, font.pixelSize() * 0.12)
             painter.setFont(font)
             metrics = painter.fontMetrics()
             pad = font.pixelSize()
             width, height = metrics.horizontalAdvance(self.banner) + 2 * pad, metrics.height() + pad
-            top = centre.y() + min(w, h) * 0.17 + max(18, int(h * 0.055)) * 2 + h * 0.03
+            top = centre.y() + min(w, h) * 0.17 + max(INTRO_NAME[1], int(h * INTRO_NAME[0])) * 2 + h * 0.03
             plate = QRectF((w - width) / 2, top, width, height)
             painter.setOpacity(min(1.0, (p - self.banner_at) / BANNER_IN) * fade)
             painter.setPen(Qt.PenStyle.NoPen)
             painter.setBrush(QColor(ORANGE))
             painter.drawRoundedRect(plate, height / 4, height / 4)
-            painter.setPen(QColor("#ffffff"))
+            painter.setPen(QColor(colors().on_orange))
             painter.drawText(plate, int(Qt.AlignmentFlag.AlignCenter), self.banner)
             painter.setOpacity(1.0)
         painter.end()

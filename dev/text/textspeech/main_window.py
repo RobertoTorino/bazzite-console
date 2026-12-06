@@ -29,7 +29,7 @@ from bazzite_console_core import SUITE_MANUAL_URL
 from bazzite_console_core.nexus import header as nexus_header
 from bazzite_console_core.widgets import InfoButton, StatusText, Terminal, accent_button, hint_label
 
-from . import APP_NAME, CHECKOUT, LOGO_PATH, engine_setup
+from . import APP_NAME, CHECKOUT, engine_setup
 from .engine import (DEFAULT_SPEED, DEFAULT_VOICE, FORMATS, NOT_ENGLISH, SPEED_RANGE, offered_voices, is_english,
                      voice_label)
 from .player import Player
@@ -91,7 +91,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         self.state = StatusText()
         header.add_state(self.state)
         header.add_action(InfoButton(ABOUT, "What this app does"))

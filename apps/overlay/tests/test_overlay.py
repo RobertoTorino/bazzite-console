@@ -6,7 +6,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 
 from bazzite_console_core.sensors import Fan, Reading, Sensors
-from bazzite_console_core.theme import ORANGE, RED
+from bazzite_console_core.theme import ALARM_RED, ORANGE
 from system_overlay import overlay
 from conftest import Clock, proc_stat, write
 
@@ -29,7 +29,7 @@ def test_format_reading():
         "fan": ("22 % · auto", ""),
         "cpu_temp": ("72 °C", ""),
         "soc_temp": ("81 °C", ORANGE),
-        "gpu_temp": ("91 °C", RED),
+        "gpu_temp": ("91 °C", ALARM_RED),
         "gpu_limit": ("85 °C", ""),
         "board_temp": ("45 °C", ""),
         "nvme_temp": ("40 °C", ""),

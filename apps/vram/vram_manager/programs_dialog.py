@@ -4,7 +4,7 @@ largest first, with the mark that closes it when a game starts, and for a game t
 28-11-2026: a game's own choice comes before its manager's, profiles.py).
 
 The graph draws the watcher's history (one point a minute, the minute's peaks) for the range picked: RAM in use, the
-RAM the GPU borrows and the swap in use, against the RAM, with a red line where a lack of memory ended a program
+RAM the GPU borrows and the swap in use, against the RAM, with an orange line where a lack of memory ended a program
 (the sessions). The table reads the watcher's statistics; a mark is written to the watcher's list at once, and the
 watcher reads it when a game starts. Steam and the games cannot be marked."""
 
@@ -31,7 +31,7 @@ CLOSE, KEEP = "Close", "Keep"
 
 
 class Graph(QWidget):
-    """The history as lines, against the RAM; the sessions ended by a lack of memory as red lines."""
+    """The history as lines, against the RAM; the sessions ended by a lack of memory as orange lines."""
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)

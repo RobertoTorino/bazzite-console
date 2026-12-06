@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Stills of the portal for Nexus Marketing's article (dev/marketing): the real portal view from this checkout, one
+"""Stills of the portal for Nexus Website's article (dev/website): the real portal view from this checkout, one
 still per category tab and one of the Settings page, as WebP.
 
     python3 tools/portal_shots.py OUT_DIR [--size 1080p|1440p|2160p]
 
 It writes <category>.webp for each tab (sustainable.webp, graphics.webp, ...), settings.webp, and portal.stamp: the
 fingerprint of what the stills show (tools/portal_tour.py's fingerprint(), the portal's code, pictures and tiles).
-Nexus Marketing compares that stamp with the portal as it is now and says when the stills are out of date.
+Nexus Website compares that stamp with the portal as it is now and says when the stills are out of date.
 
 It sets the portal up as the Portal Tour does (tools/portal_tour.py's Tour): offscreen, in a temporary home folder,
 with a few apps "installed", the example wallpaper, no network, no sound and nothing from the machine it runs on. It

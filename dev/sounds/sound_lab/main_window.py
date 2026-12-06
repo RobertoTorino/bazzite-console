@@ -31,7 +31,7 @@ from bazzite_console_core.gamepad import Gamepad
 from bazzite_console_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
 from bazzite_console_core.widgets import InfoButton, accent_button, hint_label
 
-from . import APP_NAME, CHECKOUT, LOGO_PATH
+from . import APP_NAME, CHECKOUT
 from .player import Player
 from .synth import PRESETS, RANGES, WAVES, Sound, from_values, render, to_values, write_wav
 
@@ -110,7 +110,7 @@ class MainWindow(QMainWindow):
 
         central = QWidget()
         layout = QVBoxLayout(central)
-        header = nexus_header(LOGO_PATH, APP_NAME, CHECKOUT)  # the checkout's commit, never a version
+        header = nexus_header(APP_NAME, CHECKOUT)  # the checkout's commit, never a version
         header.add_action(InfoButton(ABOUT, "What this app does"))
         self.preset_box = QComboBox()
         self.preset_box.addItems([*PRESETS, CUSTOM])

@@ -13,7 +13,7 @@ from bazzite_console_core import __version__ as CORE_VERSION, applog, instance
 from bazzite_console_core.app import create_app, exec_app
 from bazzite_console_core import exit_keys
 
-from . import APP_ID, APP_NAME, INFO, __version__
+from . import APP_ID, APP_NAME, INFO, __version__, style
 
 
 def main() -> int:
@@ -30,7 +30,7 @@ def main() -> int:
     # Absolute, as the folder they were given in: the open window of a second launch runs elsewhere.
     args.pkg_file = [os.path.abspath(f) for f in args.pkg_file]
 
-    app = create_app(INFO, qt_args)
+    app = create_app(INFO, qt_args, theme=style.THEME)     # the black design of core's gaming.py, whatever the theme
     exit_keys.install(app)                  # Escape and a controller's B close the window
     # A second launch (opening a package with the app from the file manager) hands its package to the open window.
     if instance.already_running(INFO.app_id, args.pkg_file):

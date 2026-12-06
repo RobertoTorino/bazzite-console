@@ -36,10 +36,15 @@ def window(qapp, tmp_path, opened, monkeypatch):
     launcher.write_text("#!/bin/sh\n")
     win = MainWindow(steam_dir=tmp_path / "Steam",
                      opener=lambda url: opened.append(url) or True, launcher=launcher)
+    # No test reaches the network: a fetch still running when the window is collected aborts Python (a QThread
+    # destroyed while it runs).
+    win.pages["news"].feed_url = (FIXTURES / "feed.xml").resolve().as_uri()
     win.show()
     qapp.processEvents()
     yield win
     win.close()
+    if win.pages["news"].worker is not None:
+        win.pages["news"].worker.wait(10000)
 
 
 def test_the_tiles_open_their_pages_and_back_returns(window, opened):

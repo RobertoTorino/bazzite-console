@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The window: the suite's header (the icon at 96 px, the name with the version, the state beside it, Refresh at the
+"""The window: the suite's header (no icon, the name with the version, the state beside it, Refresh at the
 right end) with Bluetooth, the search after boot, the controller batteries and Bluetooth at login on the second row;
 below it the devices to pair, the system part (boot.py, installed through pkexec: the search after every boot and the
 batteries in the Bluetooth icon), Bluetooth at login (plasma.py, your own setting, no password) and what the search
@@ -23,10 +23,10 @@ from bazzite_console_core import window_title
 from bazzite_console_core.settings import SettingsStore
 from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
 from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import (AppHeader, InfoButton, MetricBox, RefreshButton,
+from bazzite_console_core.widgets import (AppHeader, MetricBox, RefreshButton,
                                           StatusText, Terminal, hint_label, same_width)
 
-from . import APP_NAME, INFO, LOGO_PATH, __version__, bluez, boot, plasma, runner
+from . import APP_NAME, INFO, __version__, bluez, boot, plasma, runner
 
 NAMES_KEY = "names"                     # the list while the system part is not installed
 
@@ -136,7 +136,7 @@ class MainWindow(QMainWindow):
         self.searcher.failed.connect(self._searcher_failed)
         self.add_dialog: AddDialog | None = None
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.state = StatusText()
         header.add_state(self.state)
         self.refresh_button = RefreshButton("Read Bluetooth, the system part and the last search again")
@@ -149,8 +149,8 @@ class MainWindow(QMainWindow):
         same_width([self.bluetooth_box, self.boot_box, self.battery_box, self.login_box])
         for box in (self.bluetooth_box, self.boot_box, self.battery_box, self.login_box):
             header.add_second(box)
-        self.about = InfoButton(ABOUT, "What this app does")
-        header.add_state(self.about)                 # beside the state, as on a card (owner, 21-11-2026)
+        header.set_info(ABOUT, "The version and what this app does")   # the version, then what it does
+        self.about = header.info
         header.second_row.addStretch(1)
 
         listed = QGroupBox("Devices to pair after boot")

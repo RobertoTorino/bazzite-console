@@ -652,7 +652,7 @@ words and in color:
 - gray, **Not tested**: a locked WGP without a result yet
 - yellow, **Testing**: the WGP under test now
 - blue, **Healthy**: it passed every round
-- red, **Fails**: it failed every round
+- orange, **Fails**: it failed every round
 - orange, **Random**: it failed in some rounds only
 
 At the right end of each row, the **Mask** column shows that row's mask. A mask is the hex value of the green WGPs,

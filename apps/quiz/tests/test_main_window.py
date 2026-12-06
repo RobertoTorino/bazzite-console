@@ -178,7 +178,7 @@ def test_the_quiz_page_plays_a_round(qapp, tmp_path, questions):
     question = page.quiz.current
     shown = [b for b in page.option_buttons if b.isVisible()]
     assert len(shown) == len(question.options) and shown[0].text().startswith("A: ")
-    # A wrong answer: the right one turns green, the chosen one red, the feedback names the right letter.
+    # A wrong answer: the right one turns green, the chosen one orange, the feedback names the right letter.
     wrong_index = next(i for i, o in enumerate(question.options) if o != question.correct)
     page._answer(wrong_index)
     assert page.quiz.wrong == 1 and page.feedback_timer.isActive()

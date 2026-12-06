@@ -22,6 +22,7 @@ from .bazzite import read_state
 from .dependencies import DependencyCatalogError, DependencyCheckError, check_all, load_apps, load_catalog, load_tools
 from .fixes import notify, reminder_text
 from .system import read_sources
+from .pins import read as read_pins
 from .upstreams import read as read_upstreams
 
 
@@ -33,7 +34,7 @@ def remind() -> int:
     except (DependencyCatalogError, DependencyCheckError, OSError) as exc:
         print(f"{APP_NAME}: the dependency check failed: {exc}", file=sys.stderr)
         result = None
-    sources = read_sources() + read_upstreams("notified")
+    sources = read_sources() + read_upstreams("notified") + read_pins("notified")
     note = reminder_text(read_state(), result, sources=sources)
     if not note.text:
         return 0

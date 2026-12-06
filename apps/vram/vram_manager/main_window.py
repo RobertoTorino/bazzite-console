@@ -41,7 +41,7 @@ from bazzite_console_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, PURPLE
 from bazzite_console_core.widgets import (ActionPill, AppHeader, InfoButton, MetricBox, RefreshButton, StatusText, TextDialog,
                                 accent_button, hint_label, same_width)
 
-from . import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__
+from . import APP_ID, APP_NAME, INFO, ROOT, __version__
 from . import guard, kargs, learn, loader, privileged, profiles, resume, service, swap, system, watch
 from .memory_map import MemoryMap, gtt_ceiling
 from .profiles import (FIRMWARE_MB, PROFILES, RECOMMENDED_MB, SMOOTH, SMOOTH_PAGES, SMOOTH_SWAP,  # noqa: F401
@@ -129,10 +129,10 @@ class MainWindow(QMainWindow):
         self.next_boot = kargs.read_next_boot(boot_root)
         self.block_problem = ""                 # why vram.txt cannot be written (loader.split_problem)
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.badge = StatusText()
         header.add_state(self.badge)
-        header.add_action(InfoButton(ABOUT, "About the learning steps"))
+        header.set_info(ABOUT, "The version and about the learning steps")
         refresh = RefreshButton()
         refresh.clicked.connect(self.refresh)
         header.add_action(refresh)

@@ -41,12 +41,15 @@ The header has four pills:
 - **KytyPS5 Uninstall**
 - **Refresh**, which reads everything again
 
-Beside the title is a row of states. Each shows its name and a dot. The dot is green when all is well, and red when
-not. Hold the pointer over a state to read it in full.
+At the right end of the title row are round symbols. Each one shows a state. A symbol is blue when all is
+well, and orange when not. Hold the pointer over a symbol to read its state in full.
 
-- **Installed**: the app's own state, such as **Not installed** or **Check the board**
-- **Controller**: **Controller connected**, or **No controller** when none is, checked again every few seconds
-- **Steam**: green while Steam runs and is signed in, red when it is not
+- **Installed**, an arrow into a tray, shows the app's own state, such as **Not installed** or **Check the board**
+- **Controller**, a gamepad, shows **Controller connected**, or **No controller** when none is, checked again every few seconds
+- **Steam**, Steam's logo, is blue while Steam runs and is signed in, and orange when it is not
+- **Info**, an *i*, shows the app's version and the links to KytyPS5-Native's release notes and to this wiki on a click
+
+The window is black with silver text, whatever theme you choose in the portal.
 
 When the window opens without a controller, a desktop notification says so too. It asks you to switch the
 controller on or wake it.
@@ -54,8 +57,7 @@ controller on or wake it.
 A game started from Steam reads the controller that is connected when it starts. So switch yours on before you
 start a game, or wake it. A game in Steam starts only while Steam is signed in.
 
-Under the header are links to **KytyPS5-Native's release notes** and to this wiki. Below them is a second row of
-five pills:
+Under the header is a second row of five pills:
 
 - **Games Install**, which is off
 - **Games Uninstall**
@@ -85,7 +87,7 @@ KytyPS5-Native's README asks three things of an AMD BC-250:
 | GTT limit | 14 GiB (`ttm.pages_limit=3670016`) |
 | GPU driver options | `sched_policy=2 vm_update_mode=0 cwsr_enable=0` |
 
-The app reads what the board has and shows **Ok** in green, or **Not as KytyPS5-Native asks** in red. Click the info
+The app reads what the board has and shows **Ok** in green, or **Not as KytyPS5-Native asks** in orange. Click the info
 symbol beside it for each figure next to what is asked. The app sets none of them.
 
 This suite has no app that sets the VRAM split or the GTT limit. The GPU driver options are kernel arguments on

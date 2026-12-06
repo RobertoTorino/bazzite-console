@@ -21,14 +21,16 @@ core/bazzite_console_core/    the shared Python package the apps bundle at relea
                               below)
 tools/                        release and CI (build_release, stage_app, check_versions, check_manifest, pin_app,
                               tag-release.sh, ci_state, ci_matrix, check-release.sh, ci-local.sh), all_tests, new_app,
-                              sync_icons (the category icons), check_upstream, move_pin, the screenshot and tour
-                              scripts, mkdocs/ (the wiki's hooks and design panel), tests/ and installer-tests/
+                              sync_icons (the category icons), move_pin, move_requirement, the
+                              screenshot and tour scripts, mkdocs/ (the wiki's hooks and design panel), tests/ and
+                              installer-tests/
 dev/<name>/                   the development apps, run from the checkout and never released: dev/dash/ is Nexus
                               Dashboard (the door to the others), dev/nrt/ Nexus Release Tool,
                               dev/itests/ Nexus Installer Tests, dev/sounds/ Nexus Sound Lab,
                               dev/deps/ Nexus Dependencies for PS5, dev/text/ Nexus TTS, dev/studio/ Nexus Remix Studio,
                               dev/garbage/ Nexus Garbage Remover, dev/flight/ Nexus Flight Recorder,
-                              dev/textcheck/ Nexus Text Check for PS5
+                              dev/textcheck/ Nexus Text Check for PS5,
+                              dev/improvements/ Nexus Improvements for PS5
 docs/ mkdocs.yml              this wiki (MkDocs Material)
 icons/                        the category icons
 DESIGN.md design/colors/      every color of the suite and its samples (tools/make_design.py writes them)
@@ -36,8 +38,7 @@ install.sh                    the portal's installer for a checkout
 test.sh                       runs every test folder (core, tools, dev/, the portal and the apps)
 SYSTEM                        the system the suite is made for: bazzite
 TAG_PREFIX                    the prefix of every release tag: ps5-
-.github/workflows/            ci.yml (every check), release.yml (a release), docs.yml (the wiki on GitHub Pages),
-                              upstream.yml (the weekly upstream check)
+.github/workflows/            ci.yml (every check), release.yml (a release), docs.yml (the wiki on GitHub Pages)
 ```
 
 ## Set up and test
@@ -333,7 +334,8 @@ rules that make its design recognizable, every tint of each hue and why it is th
 (the apps' themes and state colors, the wiki, the development apps, the apps' own colors). Each color shows a sample
 from `design/colors/`. Both are written by `tools/make_design.py` from the listing in it: change the listing and run
 it, never DESIGN.md itself. DESIGN.md also lists every icon of the suite and where it is used. `tools/design_icons.py`
-reads that part from the repository.
+reads that part from the repository. The portal's sizes and fonts come from
+`portal/bazzite_console_portal/design.py`, read with their comments: change a size in that file and run the script.
 
 ```bash
 python3 tools/make_design.py            # write DESIGN.md and its samples
@@ -383,12 +385,33 @@ The music is `tools/sounds/the_quiet_engine_remix.ogg`, made with generative AI 
 A voice reads every caption out. Nexus TTS's speech engine makes it, in its default voice. Set the engine up once in
 [Nexus TTS](dashboard.md#nexus-tts) with **Set up the speech engine**. The music plays quietly under the voice. A
 caption stays on screen until the voice has spoken it. The tour spells a few words another way for the voice, so it
-says them right. The list is `SPOKEN` in `tools/tour_frames.py`. With `--no-voice` the tour has no voice. The music
-then plays at full volume. Without the voice, a caption stays until there was time to read it.
+says them right. It says the A button as the letter's name, and "Settings" for ☰. It says CEC letter by
+letter. The list is `SPOKEN` in
+`tools/tour_frames.py`. With `--no-voice` the tour has no voice. The music then plays at full volume. Without the voice, a caption stays until there was time to read it.
+
+The picture, the caption and the voice keep together. What the tour does after a caption is that caption's picture.
+It shows while the voice speaks the caption. The next caption waits until the voice has finished. A tip or a menu stays
+open until then too.
+
+`python3 tools/portal_tour.py --timeline` records nothing. It prints what the tour does at which second. It also names
+each place where the picture, the caption and the voice part, and then ends with exit code 1. It uses the speech
+engine's voice. With `--pace 0.4`, it uses a voice of 0.4 seconds a word instead. The tests run it that way, at a fast
+and a slow pace. A recording prints the same faults when its voice brings them out.
+
+`tools/tests/test_color_words.py` reads the color words in these texts:
+
+- the tours' scripts
+- the portal's code and tiles
+- the texts the apps and core show
+- the website's copy
+- the wiki's pages for the people using the suite
+
+It fails on a color that core's `theme.py` no longer draws. A red that is a fact stays, such as an LED's. The test's
+`FACTS` names each file that has one.
 
 `tools/record-tour.sh --wiki` also writes the copy on the [Portal Tour](../portal-tour.md) page,
 `docs/videos/portal-tour.mp4` (1280 × 720) and its poster, and a fingerprint of the portal it was recorded from
-(`tools/portal-tour.stamp`: the portal's code and pictures, its tiles in `portal/apps.toml` (their names,
+(`tools/portal-tour.stamp`: the portal's code and pictures, core's colors in `theme.py`, its tiles in `portal/apps.toml` (their names,
 categories and marks, not the tags or checksums), and the tour's script). The video shows no version number, so a
 release does not make it out of date. While it is out of date, [Nexus Release Tool](releases.md) shows an orange
 banner with **Record new video now**, and its Start new release waits for it. The checks fail when
@@ -445,22 +468,12 @@ How the releases are titled on GitHub, and why its **Latest** release is always 
 
 ### Upstream releases an app pins or follows
 
-`tools/check_upstream.py` compares what the apps pin or follow with their upstreams, each described
-below. It exits with 0 when every one is in step, 1 when one moved and 2 when one could not be checked. The Upstream
-workflow (`.github/workflows/upstream.yml`) runs it every Monday and can be started by hand. What moved goes into the
-open **Upstream review** issue (a new one when none is open, else its list is updated with a comment), which
-notifies everyone who watches the repository. The workflow never closes it: close it once every item on it is
-handled on `main`, else next Monday's run opens it again. **Close issues** in [Nexus
-Dashboard](dashboard.md#close-issues) does it, or a command with a gh login:
+[Nexus Dependencies](dashboard.md#deps) compares what the apps pin or follow with their upstreams. Each one is
+described below. It has a card for each, and its hourly reminder names what moved once. It only reads from the
+upstreams, and it changes nothing in the checkout by itself.
 
-```bash
-gh issue list                                                  # the open issues, with their numbers
-gh issue close <number> --comment "PPSSPP pinned at 1.20."     # close one, saying how it was handled
-```
-
-The run fails only when an upstream could not be checked. A moved pin means a new version of the app is due, with
-the new pin tried on the board first. Until then, users can choose the newer build themselves in the manager's
-version manager.
+A moved pin means a new version of the app is due, with the new pin tried on the board first. Until then, users can
+choose a newer emulator build themselves in the manager's version manager.
 
 `tools/move_pin.py` moves an emulator manager's pin to the upstream's newest build:
 
@@ -488,16 +501,17 @@ The PS5 shadPS4 Manager pins no build: it installs shadPS4's newest nightly. sha
 (a pre-release named after its date and commit) and deletes it when the next one comes, so **Install** asks GitHub
 for it and checks it against the SHA-256 GitHub publishes. `VERSION`, `TAG`, `ASSET`, `SHA256` and `PUBLISHED` in
 `apps/shadps4/shadps4_manager/emulator.py` are the nightly that version of the app was made with, for the window's
-texts and the version manager's **Tested** mark; the tool compares the newest nightly's date with `PUBLISHED`. A new
+texts and the version manager's **Tested** mark; Nexus Dependencies compares the newest nightly's date with
+`PUBLISHED`, and checks that the newest nightly has the Linux SDL zip with a SHA-256. A new
 shadPS4 can change what the app relies on (its `config.json`, the shadNet protocol), so a newer nightly also needs a
 look at what changed.
 
 PS5 KytyPS5 Manager was tried with one KytyPS5-Native release. It is pinned in
 `apps/kytyps5/kytyps5_manager/emulator.py` as `VERSION`, `PUBLISHED`, `SIZE_MB` and `SHA256`. KytyPS5-Native names
-a release after its date and commit, so the tool compares the dates. It checks these:
+a release after its date and commit, so Nexus Dependencies compares the dates. It checks these:
 
-- a release published later than the pinned one, with its Linux archive and the SHA-256 GitHub publishes for it
-- the SHA-256 of the pinned archive
+- a release published later than the pinned one
+- the SHA-256 GitHub publishes for the pinned archive
 
 A new KytyPS5-Native can change its options, the files in its archive or its GPU helper. So a new pin also needs a
 look at what changed, and a try on the board.
@@ -507,12 +521,12 @@ nightly builds, each checked against the SHA-256 GitHub publishes. None of those
 
 The PPSSPP, PCSX2 (a nightly; PCSX2 keeps them on GitHub) and RPCS3 Managers each pin one release: `VERSION` or
 `LANDMARK` in the app's `emulator.py`. RPCS3's `emulator.py` also holds the size of the pinned AppImage (`SIZE`), by
-which the app sees that RPCS3 replaced itself with another build, so a new pin moves it too. The same tool reports a
+which the app sees that RPCS3 replaced itself with another build, so a new pin moves it too. Nexus Dependencies reports a
 newer release than the pin (for PCSX2, a newer nightly); the apps check the checksum of what they download themselves.
 
 The PS5 Upscaler Manager pins no HelixSR release: it gets the latest of one major version (`SUPPORTED_MAJOR`), or
 the fallback HelixSR's developer names. Its `apps/upscaler/upscaler/acquire.py` holds `SUPPORTED_MAJOR`,
-`KNOWN_VERSION`, the newest release the app was checked against, and `FALLBACK_VERSION`. The same tool reports a
+`KNOWN_VERSION`, the newest release the app was checked against, and `FALLBACK_VERSION`. Nexus Dependencies reports a
 newer stable release (users get it at once, so what changed in its setup, its zip and `helixsr.ini` needs a look and
 a try on the board; then `KNOWN_VERSION` moves), a newer major version (users do not get it until the app is moved
 to it), a fallback named in the latest release's notes that is not `FALLBACK_VERSION`, and a fallback release
@@ -521,7 +535,7 @@ without its zip.
 The PS5 Vita3K Manager was tried with one Vita3K build, pinned in `apps/vita3k/vita3k_manager/emulator.py`
 (`BUILD`, `SEMVER`, `COMMIT`, `SHA256`, `SIZE`). Vita3K has no stable releases: every change is a build, kept as a
 release of `Vita3K/Vita3K-builds` tagged with its number, with `Vita3K-x86_64.AppImage` and the SHA-256 GitHub
-publishes for it. Builds come almost daily; the tool reports the newest build when it is past the pin (with how many
+publishes for it. Builds come almost daily; Nexus Dependencies reports the newest build when it is past the pin (with how many
 builds later), and a pinned AppImage that is gone from GitHub or was replaced. The app itself already tells its users
 when a newer build is out, so a report is a reminder, not a fault: move the pin when a build is worth trying. A new
 pin takes the asset's digest and size from that release, and a look at what the app relies on in Vita3K's source at
@@ -545,8 +559,8 @@ pin replaces it with the new build's, renamed for it.
 The PS5 Xenia Manager was tried with one Xenia Canary build, pinned in `apps/xenia/xenia_manager/emulator.py` (`BUILD`,
 `COMMIT`, `PUBLISHED`, `SHA256`, `SIZE`). Xenia has no stable releases either: every change is a release of
 `xenia-canary/xenia-canary`, tagged with its commit, with `xenia_canary_linux.AppImage` and the SHA-256 GitHub
-publishes for it. A tag is no number, so the app and the tool take a release published after `PUBLISHED` as a newer
-build; the tool also reports a pinned AppImage that is gone or replaced, as for Vita3K. A new pin takes the asset's
+publishes for it. A tag is no number, so the app and Nexus Dependencies take a release published after `PUBLISHED` as a newer
+build; Nexus Dependencies also reports a pinned AppImage that is gone or replaced, as for Vita3K. A new pin takes the asset's
 digest and size and the release's date, and a look at what the app relies on in Xenia's source at the new commit:
 the `--fullscreen` option and the positional path (`src/xenia/app/xenia_main.cc`), the storage root in
 `$XDG_DATA_HOME/Xenia` (the same file, and `GetUserFolder` in `src/xenia/base/filesystem_posix.cc`), the places of
@@ -555,25 +569,50 @@ app's `games.py` copies), and GTK on X11 (`GDK_BACKEND` in `src/xenia/ui/windowe
 
 Remote Play builds FFmpeg from one release (`FFMPEG_VERSION`, `FFMPEG_SHA256` in
 `apps/remoteplay/native/ffmpeg/build.sh`) and takes libva's headers from one release where the system has
-none (`LIBVA_VERSION`, `LIBVA_SHA256`). The tool reads FFmpeg's release tags (`n<version>` on its GitHub mirror) and
+none (`LIBVA_VERSION`, `LIBVA_SHA256`). Nexus Dependencies reads FFmpeg's release tags (`n<version>` on its GitHub mirror) and
 libva's latest release, and reports a newer FFmpeg on the pinned branch (its fixes), a newer FFmpeg branch (a bigger
 move: the decoder calls of the native core) and a newer libva (its headers only; the libraries stay the system's).
 
 PS5 Webcam Manager downloads each camera's firmware from one commit of a GitHub repository (`PINNED` in
-`apps/webcam/webcam/firmware.py`). The tool downloads the file at that commit, which must still have
+`apps/webcam/webcam/firmware.py`). Nexus Dependencies downloads the file at that commit, which must still have
 the pinned SHA-256, and the same file on the repository's default branch: changed or gone there is reported.
 
 PS5 Board Test runs whichever speedtest CLI is installed; its development tool installs one release of Ookla's
 (`SPEEDTEST_VERSION` in `apps/board/development/tools/install-requirements.sh`). Ookla publishes no API;
-the tool reads the version from Ookla's Homebrew formula. The same script installs Prime95's mprime: the release
+Nexus Dependencies reads the version from Ookla's Homebrew formula. The same script installs Prime95's mprime: the release
 mersenne.org's download page lists, with the SHA-256 listed there. `MPRIME_URL` and `MPRIME_SHA256` in it are one
 known release, used only when the page cannot be read. Nexus Dependencies compares `~/mprime/.release` with the page.
 
+The portal, core and every app cap each Python package they require below a version, such as
+`cryptography>=42,<52`. The requirements are in `portal/requirements.txt`, `core/pyproject.toml` and each
+`apps/<key>/requirements.txt`. Nexus Dependencies asks PyPI for the latest release of each package. A pre-release does
+not count. It shows a release that an app's cap leaves out as **Update available**, with the apps it leaves out.
+
+`tools/move_requirement.py` raises the caps to take PyPI's latest release:
+
 ```bash
-python3 tools/check_upstream.py            # all of them
-python3 tools/check_upstream.py helixsr    # one: shadps4, kytyps5, helixsr, ppsspp, pcsx2, rpcs3, vita3k, xenia,
-                                           # ffmpeg, webcam or speedtest
+python3 tools/move_requirement.py --dry-run cryptography    # say what would change, write nothing
+python3 tools/move_requirement.py cryptography paramiko     # one or more packages the apps require
 ```
+
+The new cap is just above the release, with as many parts as the old one. For 51.0.1, `<51` becomes `<52`.
+The lower bound stays as it is.
+It writes the new specifier into the requirement's file and into the catalog of Nexus Dependencies.
+The same requirement written out whole moves with it, in a `requirements-dev.txt` or on a wiki page.
+It adds the entry to the CHANGELOG of each folder that changed.
+It refuses a cap written with `<=`. Change that one by hand.
+
+Then it runs the tests of what changed, as `./test.sh` does:
+
+- the tests of Nexus Dependencies, which read its catalog
+- the tests of each changed app, of core and of the portal
+- the tests in `tools/`, after a change to core or the wiki
+
+A failing test fails the tool. Such a test often still names the old specifier. Let it read the specifier from the
+catalog or the requirements instead.
+The tool ends with the lines that still name the old specifier, such as sample data in a test. Look at those by hand.
+The tool changes the working tree only. Try the app on a board before the release.
+In Nexus Dependencies, **Move cap** on a package's card runs it for that package.
 
 ## bazzite_console_core
 
@@ -583,12 +622,14 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | Module | What it holds |
 |---|---|
 | `appinfo` | `AppInfo` (id, name, version, logo, tag prefix, settings names) |
-| `theme` | The suite's theme (`THEMES`, `theme_name()`, `save_theme_name()`, `apply_theme()`, `surface_style()`, `muted()`), `STATE_COLORS`, bundled Inter font, `header_font()`, `HOVER_STYLESHEET`; self-contained, so an app not on core carries a copy |
+| `theme` | The suite's theme: the apps' `THEMES` and the portal's `PORTAL_THEMES`, with the portal's own colors in `PORTAL_COLORS` (a `PortalColors`, the same in each of its themes), `theme_name()`, `save_theme_name()`, `apply_theme()`, `surface_style()`, `muted()`, `ring()`, `STATE_COLORS`, bundled Inter font, `header_font()`, `HOVER_STYLESHEET`. Its `RED` is our orange; `ALARM_RED` is the one red, the second step of a state that has two; `LED_RED` is a real LED's red; `GRAY_WINDOW` holds the dark themes' gray window for the apps that keep it |
 | `text` | `fmt()` (`%1` placeholders), `fill()` (`{name}` placeholders), `plain_tooltip()`, `window_title()` |
-| `widgets` | `AppHeader` (the window header), `StatusPill`, `StatusText` (a state beside a title; with a name, the name alone, a green or red dot and the state in its tooltip), `MetricBox`, `Pill` (a `MetricBox` that is a button), `same_width()`, `RefreshButton`, `ClickableLogo`, `Terminal`, `TextDialog`, `RoundedToolTip`, `WheelGuard`, `show_tooltip()`, `page_header()`, `hint_label()`, `accent_button()`, `set_button_active()` |
+| `widgets` | The round symbols, CU Unlock's at 28 px: `RoundSymbol`, `InfoButton`, `RefreshButton` and `ShareButton`. `AppHeader` (the window header, its info symbol holds the version), `about()`, `StatusPill`, `StatusText` (a state beside a title; with a name, the name alone, a green or orange dot and the state in its tooltip), `MetricBox`, `Pill` (a `MetricBox` that is a button), `same_width()`, `Terminal`, `TextDialog`, `RoundedToolTip`, `WheelGuard`, `show_tooltip()`, `page_header()`, `hint_label()`, `accent_button()`, `set_button_active()` |
 | `app` | `create_app()` / `run_app()` / `exec_app()`: names, Fusion with the theme, tooltip, wheel guard, icon, SIGTERM |
 | `exit_keys` | `install(app)`: Escape and a controller's B close the app's window, after a key the window takes for itself and through its `closeEvent`; the controller, read with pygame-ce, works the app (the d-pad and the stick move the focus, A presses, LB and RB change the tab, B is Escape for what has the focus, the touchpad moves a uinput mouse at the portal's **Touchpad** speed), and only for the app that has had the focus for a moment; `install(app, controller=False)` for Escape alone, the class attribute `exit_keys = False` for a window that keeps every key. SDL's dummy drivers are in the environment only while SDL starts, so a program the app starts never gets them. Self-contained, so an app not on core carries a copy |
-| `card` | `CardWindow`: the template of a small window, with the header's two symbols and rows of five even places |
+| `card` | `CardWindow`: the template of a small window, with the header's two symbols and rows of five even places; the info symbol holds the version |
+| `gaming` | The emulator managers' look: the gaming blue, the style sheet with `apply()`, `action_pill()`, `primary_button()`, `link()`, `caption_link()` and the choice box's arrow, `arrow-down.svg`. Its `THEME` is a black design with silver text, which the managers pass to `create_app()`. `BAD` is orange, in place of red. `state_symbol()` and `about_symbol()` make the round symbols |
+| `symbols` | The drawn signs of the title row's round symbols. Its `RoundSymbol` is core's with a drawing in place of a letter; the ring comes from `theme.ring()`, `#333333` in a dark theme and the theme's edge in a light one. `StateSymbol` has the `set_status()` of `StatusText`, its sign's color shows the state. `InfoSymbol` is core's `InfoButton` with its text framed in silver. The drawings are `install`, `gamepad`, `globe` and `steam` |
 | `action_tab` | `ActionTab`: the last tab of a `QTabWidget` as a button (Start game in the game managers): a click acts and the open page stays open |
 | `log_page` | `LogPage`, the View logs tab of a game manager. Two radio buttons choose the app's log or `emulator.log` beside it, which the run wrapper writes. Clear logs empties the log shown |
 | `gamelog.sh` | The emulator log of a game manager's run wrapper. The wrapper sources it and ends with `gamelog_run`. It writes the game's build, board, game, controllers, displays and memory before the start. After the end it writes the exit code, the time the game ran and the system log's crashes. Every line has its time and a level. KytyPS5-Native's error report, from `--- Error ---` to its source line, is ERROR as a whole |
@@ -601,9 +642,9 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | `processes` | `find()` gives a program's running processes in `/proc` by name, without zombies. `end()` ends them and everything they started, as the managers' **Exit** button does (standard library only) |
 | `steam` | Steam's folders and users, `installed()`, `with_steam_closed()`, `shortcuts.vdf` and the shortcuts' artwork in `grid/`, `shortcut_number()` and `play_url()` (a shortcut's number in Steam's file, and the address that starts it), `signed_in()` (whether Steam runs and is signed in, from its connection log), and `steam_environment()` (Steam started without the SDL values of our controller readers) (standard library only) |
 | `steam_art` | `draw_icon_art()`: a shortcut's four pictures drawn from an app's icon, in the icon's color |
-| `upstream` | `publish()` / `read_all()`: the updates outside the suite an app can install now, for the portal's tiles (standard library only; HelixSR carries a copy) |
+| `upstream` | `publish()` / `read_all()`: the updates outside the suite an app can install now, for the portal's tiles (standard library only) |
 | `sensors` | `Sensors.read()`: the board's live values from `/proc` and `/sys` without root (CPU, GPU, the GPU governor's temperature limit, VRAM, RAM, temperatures, network, disk, the fan), `Reading`, `Fan` |
-| `nexus` | The development apps' design (the theme `NEXUS`) and their header (`header()`: the checkout's last commit and its time in place of a version) |
+| `nexus` | The development apps' design (the theme `NEXUS`, with its own `RED` and filled info and refresh symbols) and their header (`header()`: the checkout's last commit and its time in place of a version) |
 
 Core is **bundled per app**: `tools/stage_app.py` copies `bazzite_console_core/` next to the package of every app
 that imports it, so each release runs on the core it was tested with. The development apps import it from the

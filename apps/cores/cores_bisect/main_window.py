@@ -16,7 +16,7 @@ Where the test stands is read from the script's own files every time (progress.p
 so the window picks up where it was after a restart. While a test restarts the board, and after the unlock's restart,
 the window opens again after each login (resume.py).
 
-The layout is CU Unlock's (owner, 24-11-2026): the suite's header, the icon spanning the title with the version and a
+The layout is CU Unlock's (owner, 24-11-2026): the suite's header, the title with the version and under it a
 row of status boxes, the filled info symbol and the round refresh symbol at the right end of the title row. Then the
 five steps as rows, each with what came out of it or what to do now, and the button of the current step on its row;
 a green bar over them when everything is done. Then a few short lines; the core map; one row with the other actions as
@@ -31,13 +31,16 @@ from pathlib import Path
 from PyQt6.QtCore import (
     QByteArray, QProcess, QProcessEnvironment, QSettings, Qt, QTimer, QUrl, pyqtSignal,
 )
-from PyQt6.QtGui import QDesktopServices, QPixmap
+from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import (
     QApplication, QComboBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QScrollArea,
     QSpinBox, QVBoxLayout, QWidget,
 )
 
-from . import APP_NAME, LOGO_PATH, __version__, notify, progress, results, resume, share
+from bazzite_console_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
+from bazzite_console_core.widgets import about as about_text
+
+from . import APP_NAME, __version__, notify, progress, results, resume, share
 from .core_map import LEGEND, CoreMap
 from .gate import check as gate_check
 from .options import (
@@ -46,7 +49,6 @@ from .options import (
 )
 from .runner import UnlockRunner
 from .session import ScriptSession
-from .theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
 from .widgets import (
     HelpDialog, InfoButton, MetricBox, Pill, RefreshButton, ShareButton, SudoDialog, TogglePill, same_width,
 )
@@ -275,24 +277,14 @@ class MainWindow(QWidget):
     # ------------------------------------------------------------------ UI
     def _build_header(self) -> QHBoxLayout:
         header = QHBoxLayout()
-        header.setSpacing(14)
-        if LOGO_PATH.is_file():
-            logo = QLabel()
-            logo.setPixmap(QPixmap(str(LOGO_PATH)).scaled(
-                96, 96, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
-            logo.setAlignment(Qt.AlignmentFlag.AlignTop)
-            header.addWidget(logo)
         right = QVBoxLayout()
         right.setSpacing(6)
         title_row = QHBoxLayout()
-        title = QLabel(f"{APP_NAME}  <span style='color:{muted()}; font-size:14px;'>v{__version__}</span>")
+        title = QLabel(APP_NAME)                        # the version is in the info symbol (owner, 05-12-2026)
         title.setStyleSheet(header_font() + "font-size:24px; font-weight:800;")
         title_row.addWidget(title)
         title_row.addStretch(1)
-        self.info = InfoButton(ABOUT, "What Core Unlock does")
-        self.info.setStyleSheet(
-            f"QToolButton {{ border:none; border-radius:{InfoButton.SIZE // 2}px; background:{ACCENT}; color:white; "
-            "font-weight:800; font-family:Georgia, serif; font-style:italic; padding:0; }")
+        self.info = InfoButton(about_text(APP_NAME, __version__, ABOUT), "The version and what Core Unlock does")
         title_row.addWidget(self.info)
         self.refresh_button = RefreshButton("Reads the test's results, the cores and the boot unlock again")
         self.refresh_button.clicked.connect(self.refresh)

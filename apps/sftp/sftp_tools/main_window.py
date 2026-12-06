@@ -11,7 +11,7 @@ from bazzite_console_core.widgets import AppHeader, MetricBox, Pill
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QLabel, QMainWindow, QMessageBox, QTabWidget, QVBoxLayout, QWidget
 
-from . import APP_NAME, LOGO_PATH, __version__
+from . import APP_NAME, __version__
 from .client_tab import SftpClientTab
 from .common import ErrorIndicator, PlainMessageBox
 from .formatting import local_platform_name
@@ -36,7 +36,7 @@ class MainWindow(QMainWindow):
         self.sftp_tab = SftpClientTab()
         self.server_tab = ServerManagerTab()
 
-        header = AppHeader(LOGO_PATH, APP_NAME, __version__)
+        header = AppHeader(APP_NAME, __version__)
         self.error_indicator = ErrorIndicator(log_path or log_file())
         header.add_action(self.error_indicator)
         self.local_box = MetricBox("Local", PURPLE)

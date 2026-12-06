@@ -76,10 +76,9 @@ and the release workflow builds only a commit that CI passed.
 - **Require actions to be pinned to a full-length commit SHA:** off. The workflows refer to actions by version
   (`actions/checkout@v7`); this setting would fail every run until each `uses:` line names a commit hash.
 - **Workflow permissions:** **Read repository contents**. A workflow that needs more asks for it in its own
-  `permissions:` block (`release.yml` writes releases, `docs.yml` publishes the wiki, `upstream.yml` writes the
-  Upstream review issue). `release.yml` also pushes its *Pin ...* commit to main and makes the app tags with that
-  token; the rulesets allow it as they are (no rule on new tags, main only guarded against deletion and force
-  pushes).
+  `permissions:` block (`release.yml` writes releases, `docs.yml` publishes the wiki). `release.yml` also pushes
+  its *Pin ...* commit to main and makes the app tags with that token; the rulesets allow it as they are (no rule
+  on new tags, main only guarded against deletion and force pushes).
 
 ## Security
 

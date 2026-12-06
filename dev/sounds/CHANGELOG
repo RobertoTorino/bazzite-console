@@ -1,3 +1,8 @@
+Changelog: 06-12-2026 08:49:48
+
+Fixed. The header has no icon anymore, so the title starts at the left edge. The owner asked for this on 06-12-2026,
+ported from bc250-bazzite.
+
 Changelog: 28-11-2026 18:12:51
 
 Fixed. The launcher's message for a missing checkout says anymore, where it said any more.

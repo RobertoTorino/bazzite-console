@@ -14,6 +14,10 @@ is an option that you install yourself. A log keeps what the app did.
 
 How to install and use it: [PS5 KytyPS5 Manager in the wiki](https://robertotorino.github.io/bazzite-console/apps/kytyps5/).
 
+## Disclaimer
+
+Bazzite Console is an independent community project, not affiliated with or endorsed by AMD, ASRock, the Bazzite / Universal Blue project, Sony, Microsoft, Valve, or the makers of the emulators and the other programs the apps work with. Bazzite is developed by the Universal Blue project. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass and Windows are Microsoft's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. The project uses their names only to say what its apps work with.
+
 ## License
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). KytyPS5-Native is a separate program under its own license (GPL-2.0-only),

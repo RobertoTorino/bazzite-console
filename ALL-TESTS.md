@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3720 test functions (4099 cases counting the parametrized ones) in 42 test folders, and 43 installer tests.
+3765 test functions (4135 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -23,7 +23,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/kytyps5](#appskytyps5) | 8 | 80 |  |
 | [apps/overlay](#appsoverlay) | 2 | 19 | 0.2 s |
 | [apps/password](#appspassword) | 2 | 22 | 0.4 s |
-| [apps/pcsx2](#appspcsx2) | 14 | 155 | 19.0 s |
+| [apps/pcsx2](#appspcsx2) | 14 | 154 | 19.0 s |
 | [apps/ppsspp](#appsppsspp) | 11 | 105 | 4.5 s |
 | [apps/quickfix](#appsquickfix) | 6 | 50 |  |
 | [apps/quiz](#appsquiz) | 4 | 28 |  |
@@ -38,21 +38,22 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/vram](#appsvram) | 12 | 102 |  |
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
-| [core](#core) | 32 | 252 | 3.5 s |
-| [dev/dash](#devdash) | 6 | 50 | 2.3 s |
-| [dev/deps](#devdeps) | 6 | 112 | 2.1 s |
+| [core](#core) | 33 | 263 | 3.5 s |
+| [dev/dash](#devdash) | 6 | 49 | 2.3 s |
+| [dev/deps](#devdeps) | 7 | 132 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
+| [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
-| [dev/marketing](#devmarketing) | 2 | 31 |  |
 | [dev/nrt](#devnrt) | 5 | 138 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
-| [portal](#portal) | 19 | 252 | 30.2 s |
-| [tools](#tools) | 44 | 266 | 10.2 s |
-| **All** | | **3720** | **153 s** |
+| [dev/website](#devwebsite) | 2 | 31 |  |
+| [portal](#portal) | 20 | 257 | 30.2 s |
+| [tools](#tools) | 46 | 265 | 10.2 s |
+| **All** | | **3765** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -76,9 +77,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `flight.sh` | Exercise dev/flight/install.sh, Nexus Flight Recorder's installer. |
 | `garbage.sh` | Exercise dev/garbage/install.sh, Nexus Garbage Remover's installer. |
 | `gpu.sh` | Exercise apps/gpu/install.sh. |
+| `improvements.sh` | Exercise dev/improvements/install.sh, Nexus Improvements for PS5's installer. |
 | `itests.sh` | Exercise dev/itests/install.sh, Nexus Installer Tests's installer. |
 | `kytyps5.sh` | Exercise apps/kytyps5/install.sh. |
-| `marketing.sh` | Exercise dev/marketing/install.sh, Nexus Marketing for PS5's installer. |
 | `not-installed.sh` | Every app's installer and the portal's, with --uninstall and with --uninstall --purge, on a computer where nothing of them is installed. |
 | `nrt.sh` | Exercise dev/nrt/install.sh (and tools/nrt.sh, which forwards to it). |
 | `overlay.sh` | Exercise apps/overlay/install.sh. |
@@ -104,6 +105,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `vita3k.sh` | Exercise apps/vita3k/install.sh. |
 | `vram.sh` | Exercise apps/vram/install.sh. |
 | `webcam.sh` | Exercise apps/webcam/install.sh. |
+| `website.sh` | Exercise dev/website/install.sh, Nexus Website for PS5's installer. |
 | `xenia.sh` | Exercise apps/xenia/install.sh. |
 
 ## apps/bluetooth
@@ -1018,7 +1020,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## apps/pcsx2
 
-155 tests in 14 files, 19.0 s in a local run.
+154 tests in 14 files, 19.0 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -1054,7 +1056,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_library.py` | `test_removal_items_are_the_image_and_the_shortcut` |  |  | Removal items are the image and the shortcut. |
 | `test_main_window.py` | `test_before_installing` |  | 0.1 s | Before installing. |
 | `test_main_window.py` | `test_installed_with_bios_and_games` |  | 0.1 s | Installed with bios and games. |
-| `test_main_window.py` | `test_the_controller_state` |  |  | Beside the title: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
+| `test_main_window.py` | `test_the_controller_state` |  |  | In the title row: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
 | `test_main_window.py` | `test_the_play_time_in_the_header` |  | 0.1 s | The time spent in all games together, as PCSX2 counts it in playtime.dat, with each game in the tip; a dash while there is none. |
 | `test_main_window.py` | `test_pcsx2_updated_itself` |  | 0.1 s | Pcsx2 updated itself. |
 | `test_main_window.py` | `test_the_bios_is_taken_from_the_apps_folder` |  | 0.2 s | The dump put in Games/PS2/BIOS is copied into PCSX2's bios folder with the files beside it, once PCSX2 is installed and while it does not run (owner, 03-11-2026), and PCSX2 uses it; an unchanged folder copies nothing again. |
@@ -1081,16 +1083,15 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_tabs_follow_pcsx2s_folder` |  | 0.2 s | The Memory cards tab reads PCSX2's folder when the window refreshes, and nothing of its is written while PCSX2 runs. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 1.0 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts all four pictures in place of the drawn ones, and a game in Steam not looked up yet makes the button do something again. |
 | `test_main_window.py` | `test_bazzites_volume_for_pcsx2` |  | 0.1 s | The volume Bazzite remembers for PCSX2 (WirePlumber's stream-properties, core's sound): said once while PCSX2 is muted there (owner, 24-10-2026, as PS5 RPCS3 Manager's), with Unmute under the games only then (owner, 29-11-2026: the Settings tab went). |
-| `test_main_window.py` | `test_the_tabs_are_not_squeezed_under_the_introduction` |  | 0.1 s | The introduction's lines count in the window's minimum height (core's WrappedLabel; owner, 24-10-2026, from PS5 RPCS3 Manager), so the tabs below get their minimum. |
 | `test_main_window.py` | `test_the_state_lines_links_take_a_click` |  |  | The PCSX2 and BIOS lines hold links (the release notes, PCSX2's BIOS page): a state line takes a click on a link, not only a selection of its text (owner, 24-10-2026: found in PS5 shadPS4 Manager's window, built the same way, where a click on a link did nothing). |
-| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.2 s | Unmute beside PCSX2 settings (owner, 24-10-2026; under the games since 29-11-2026): shown while PCSX2 is muted there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in red. |
+| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.2 s | Unmute beside PCSX2 settings (owner, 24-10-2026; under the games since 29-11-2026): shown while PCSX2 is muted there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in orange. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.2 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
 | `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with the arguments of the game's shortcut, not through Steam, and waits until PCSX2 runs; a game need not be in Steam. |
 | `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game until 29-11-2026; owner, 12-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
 | `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_pcsx2_is_on_while_pcsx2_runs_and_ends_it_at_once` |  |  | Exit PCSX2 (owner, 22-11-2026): the first button of the row under Your games, on only while PCSX2 runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_pcsx2_running_and_end_read_proc` |  |  | PCSX2's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what PCSX2 printed (emulator.log beside it, which the run wrapper writes). |
@@ -1225,7 +1226,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_shortcut_named_before_the_system_prefix_is_renamed` |  | 0.3 s | A shortcut named by the title alone, as before "[PSP] ": Update Steam is on for it and renames it, with its play time; the artwork under its old number goes. |
 | `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
 | `test_main_window.py` | `test_no_steam_game_mode_or_no_wrapper` |  | 0.1 s | No steam game mode or no wrapper. |
-| `test_main_window.py` | `test_the_blue_look` |  |  | PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the introduction, the tabs. |
+| `test_main_window.py` | `test_the_blue_look` |  |  | PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, the tabs. |
 | `test_main_window.py` | `test_a_newer_ppsspp_is_mentioned` |  | 0.1 s | A newer ppsspp is mentioned. |
 | `test_main_window.py` | `test_another_ppsspp_is_installed` |  |  | Another release than the app brings: the line stays the state, the tip says Install puts the app's in, and the log says it once. |
 | `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
@@ -1241,7 +1242,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
 | `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_ppsspp_is_on_while_ppsspp_runs_and_ends_it_at_once` |  |  | Exit PPSSPP (owner, 22-11-2026): the first button of the row under Your games, on only while PPSSPP runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_ppsspp_running_and_end_read_proc` |  |  | PPSSPP's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what PPSSPP printed (emulator.log beside it, which the run wrapper writes). |
@@ -1671,7 +1672,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_bazzites_volume_for_rpcs3` |  |  | The volume Bazzite remembers for RPCS3 (WirePlumber's stream-properties): said once while RPCS3 is muted there (found on the board, 24-10-2026), with Unmute in the row under the games (owner, 29-11-2026). |
 | `test_main_window.py` | `test_each_games_screen` |  |  | The Screen setting column: 16:9 (RPCS3's default), 4:3 or Fill screen, kept in the game's own settings in RPCS3 (custom_configs); a file RPCS3 wrote keeps its other lines; nothing is written while RPCS3 runs. |
 | `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes, Screen setting and Start game do, and Steam in it is a link the app opens itself (Steam starts when it does not run). |
-| `test_main_window.py` | `test_the_controller_state` |  |  | Beside the title: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
+| `test_main_window.py` | `test_the_controller_state` |  |  | In the title row: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
 | `test_main_window.py` | `test_the_play_time_in_the_header` |  |  | The time spent in all games together, as RPCS3 counts it in persistent_settings.dat (milliseconds per serial), with each game in the tip; a dash while there is none. |
 | `test_main_window.py` | `test_rpcs3_updated_itself` |  |  | Rpcs3 updated itself. |
 | `test_main_window.py` | `test_the_apps_own_game_folders` |  |  | The disc games are put in Games/PS3 in the home folder, made with its Firmware folder when the app opens, and in Games/PS3 on a removable drive that has one (owner, 03-11-2026: fixed folders, no folder choosing); no folder is chosen or remembered any more. |
@@ -1694,14 +1695,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_rpcn_set_up_from_the_window` |  |  | Rpcn set up from the window. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.5 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
 | `test_main_window.py` | `test_another_build_installed_than_the_app_brings` |  |  | The RPCS3 line shows the state alone (owner, 07-11-2026), the box the installed version's landmark (owner, 24-10-2026: the box is not wide enough for the build), the advice in the tooltip and the log. |
-| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute in the row under the games (owner, 24-10-2026 beside Bazzite's volume, 29-11-2026 in the row): shown while RPCS3 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber stored; a failure is said in red. |
+| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute in the row under the games (owner, 24-10-2026 beside Bazzite's volume, 29-11-2026 in the row): shown while RPCS3 is muted there only; a click runs core's unmute off the window and the row follows what WirePlumber stored; a failure is said in orange. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.1 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
 | `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (owner, 12-11-2026 as Start game, 29-11-2026 its own), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
 | `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_start_game_starts_the_chosen_game_directly` |  |  | Start game (owner, 29-11-2026, as PS5 KytyPS5 Manager's) runs the run wrapper with what the game's Steam shortcut passes, not through Steam, and waits until RPCS3 runs; a game need not be in Steam. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_rpcs3_is_on_while_rpcs3_runs_and_ends_it_at_once` |  |  | Exit RPCS3 (owner, 22-11-2026): the first button of the row under Your games, on only while RPCS3 runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_rpcs3_running_and_end_read_proc` |  |  | RPCS3's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what RPCS3 printed (emulator.log beside it, which the run wrapper writes). |
@@ -1824,7 +1825,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_files_dropped_on_the_remote_list_are_copied_while_connected` |  |  | Files dropped on the remote list are copied while connected. (Not run here: it needs the built native module, which CI's native job tests.) |
 | `test_main_window.py` | `test_existing_targets_ask_once_when_the_answer_holds_for_the_rest` |  |  | Existing targets ask once when the answer holds for the rest. (Not run here: it needs the built native module, which CI's native job tests.) |
 | `test_main_window.py` | `test_connect_is_a_pill_in_the_header` |  |  | Connect sits beside the states as a pill (owner, 26-10-2026): a click connects the SFTP Client, and the pill reads what the tab says (Connecting…, Disconnect) and cannot be clicked while it connects. (Not run here: it needs the built native module, which CI's native job tests.) |
-| `test_main_window.py` | `test_the_password_rules_always_show_at_the_right` |  |  | In the SFTP Client the rules sit at the right of the form from the start, in muted text, and turn into what is missing (red) or a check (green) as a password is typed; the warning shows and hides as before. (Not run here: it needs the built native module, which CI's native job tests.) |
+| `test_main_window.py` | `test_the_password_rules_always_show_at_the_right` |  |  | In the SFTP Client the rules sit at the right of the form from the start, in muted text, and turn into what is missing (orange) or a check (green) as a password is typed; the warning shows and hides as before. (Not run here: it needs the built native module, which CI's native job tests.) |
 | `test_main_window.py` | `test_an_unsafe_password_is_advice_and_the_app_connects` |  |  | The password rules are advice: an unsafe password without a key gets one warning, and both tabs connect. (Not run here: it needs the built native module, which CI's native job tests.) |
 | `test_profiles.py` | `test_profile_store_persists_connection_details_without_credentials` |  |  | Profile store persists connection details without credentials. (Not run here: it needs the built native module, which CI's native job tests.) |
 | `test_profiles.py` | `test_saving_a_profile_replaces_the_existing_profile` |  |  | Saving a profile replaces the existing profile. (Not run here: it needs the built native module, which CI's native job tests.) |
@@ -1943,7 +1944,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_bazzites_volume_for_shadps4` |  |  | The volume Bazzite remembers for shadPS4 (WirePlumber's stream-properties): said once while shadPS4 is muted there (as on the board, 24-10-2026), with Unmute under the games while it is (owner, 29-11-2026). |
 | `test_main_window.py` | `test_the_screen_setting_of_each_game` |  |  | The Screen setting column (owner, 29-11-2026: full-screen mode): what the game's own settings in shadPS4 hold, else config.json's mode; a choice is written into the game's own settings, never while shadPS4 runs. |
 | `test_main_window.py` | `test_the_play_time_in_the_header` |  |  | The time spent in all games together, as shadPS4 counts it in play_time.txt (H:MM:SS and the last start per Id), with each game in the tip; a dash while there is none. |
-| `test_main_window.py` | `test_the_controller_state` |  |  | Beside the title: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
+| `test_main_window.py` | `test_the_controller_state` |  |  | In the title row: whether a controller is connected, from the kernel's list, looked at again every few seconds (owner, 24-10-2026: a controller switched off by its idle timer left a game without one). |
 | `test_main_window.py` | `test_the_quit_hotkeys_are_set_up_and_logged` |  |  | The quit hotkeys are set up and logged. |
 | `test_main_window.py` | `test_the_steam_link` |  |  | The info symbol under the games (owner, 18-11-2026, in place of the line of text): a click shows what the boxes and Start game do, and Steam in it is a link the app opens itself. |
 | `test_main_window.py` | `test_shadps4s_window` |  |  | shadPS4 settings opens shadPS4's own window (Big Picture) through the run wrapper. |
@@ -1958,7 +1959,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_shadnet_pill_off_online_offline` |  | 0.1 s | Shadnet pill off online offline. |
 | `test_main_window.py` | `test_shadnet_pill_from_shadps4_while_it_runs` |  |  | Shadnet pill from shadps4 while it runs. |
 | `test_main_window.py` | `test_covers_with_the_suites_key` |  | 0.5 s | Steam artwork… keeps the suite's key; Update Steam then looks up the games and puts the cover on the portrait, and a game in Steam not looked up yet makes the button do something again. |
-| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute (owner, 24-10-2026; under the games since 29-11-2026): shown while shadPS4 is muted there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in red. |
+| `test_main_window.py` | `test_unmute_bazzites_volume` |  | 0.1 s | Unmute (owner, 24-10-2026; under the games since 29-11-2026): shown while shadPS4 is muted there only; a click runs core's unmute off the window and the button follows what WirePlumber stored; a failure is said in orange. |
 | `test_main_window.py` | `test_remove_game_asks_what_to_keep` |  | 0.1 s | Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked deletes the rows still ticked off the window's thread and says what went and what stayed. |
 | `test_main_window.py` | `test_remove_game_on_a_package_row_offers_the_package` |  | 0.1 s | Remove game… on a PKG row (owner, 11-11-2026: a package that cannot be unpacked stayed a row with no way out): the keep window offers the .pkg file; Cancel keeps it, Delete marked deletes it and the row goes. |
 | `test_main_window.py` | `test_packages_in_a_game_folder_wait_as_rows_and_unpack_all_takes_the_game_first` |  | 0.2 s | A .pkg put in a game folder (owner, 05-11-2026): a row of its own, PKG or PKG update, after the games; an update whose game still waits says so; Unpack all unpacks the game first and its update beside it, then the keep window offers the packages: kept ones are no longer rows, deleted ones are gone. |
@@ -1967,7 +1968,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_start_in_steam_starts_the_chosen_game_through_steam` |  |  | The Start in Steam tab (Start game from 12-11-2026 to 29-11-2026), a tab that is a button: a click starts the game chosen under Your games through Steam, by its shortcut's number, and the open tab stays open. |
 | `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner's board, 20-11-2026: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_shadps4_is_on_while_shadps4_runs_and_ends_it_at_once` |  |  | Exit shadPS4 (owner, 22-11-2026): the first button of the row under Your games, on only while shadPS4 runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_shadps4_running_and_end_read_proc` |  |  | shadPS4's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what shadPS4 printed (emulator.log beside it, which the run wrapper writes). |
@@ -2041,7 +2042,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_icons_are_beside_the_package` |  |  | Icons are beside the package. |
 | `test_main_window.py` | `test_the_boards_drive_in_the_header` |  | 0.1 s | The boards drive in the header. |
 | `test_main_window.py` | `test_several_drives_are_chosen_from_the_list_and_kept_on_refresh` |  |  | Several drives are chosen from the list and kept on refresh. |
-| `test_main_window.py` | `test_a_warning_turns_the_state_and_the_health_red` |  |  | A warning turns the state and the health red. |
+| `test_main_window.py` | `test_a_warning_turns_the_state_and_the_health_orange` |  |  | A warning turns the state and the health orange. |
 | `test_main_window.py` | `test_partly_read_and_no_drive_and_no_udisks` |  |  | Partly read and no drive and no udisks. |
 | `test_main_window.py` | `test_the_threaded_read_reports_back` |  |  | The threaded read reports back. |
 | `test_main_window.py` | `test_the_specs_are_pills` |  |  | The specs are pills. |
@@ -2056,7 +2057,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_screenshot_that_cannot_be_written_says_so` |  |  | A screenshot that cannot be written says so. |
 | `test_main_window.py` | `test_screenshot_names_never_overwrite` |  |  | Screenshot names never overwrite. |
 | `test_main_window.py` | `test_the_free_space_beside_the_health` |  |  | Owner, 28-11-2026: the drive's free space in the top row. |
-| `test_main_window.py` | `test_refresh_and_the_i_at_the_right_of_the_top_row` |  |  | Owner, 28-11-2026: no Refresh pill; the refresh symbol and then the i at the right end of the title row, and the window as wide as the four pills and the margin after them. |
+| `test_main_window.py` | `test_refresh_and_the_i_at_the_right_of_the_top_row` |  |  | Owner, 28-11-2026: no Refresh pill; the refresh symbol and then the i at the right end of the title row, and the window as wide as its widest row and the margin after it: the four pills, or the boxes under them once they have a drive's values (no icon, owner, 04-12-2026). |
 | `test_rated.py` | `test_rated_speeds` | 33 |  | Rated speeds. |
 | `test_rated.py` | `test_every_entry_is_a_pattern_with_sane_speeds` |  |  | Every entry is a pattern with sane speeds. |
 | `test_smart.py` | `test_the_boards_nvme_drive_gives_all_three_values` |  |  | The boards nvme drive gives all three values. |
@@ -2343,7 +2344,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_steam_added_and_taken_out` |  | 0.3 s | Steam added and taken out. |
 | `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_installed_is_taken_out` |  |  | A shortcut of a game no longer installed is taken out. |
 | `test_main_window.py` | `test_no_steam_game_mode_or_no_wrapper` |  | 0.1 s | No steam game mode or no wrapper. |
-| `test_main_window.py` | `test_the_blue_look` |  |  | PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the introduction, the tabs; Games Install opens the menu of what to install from. |
+| `test_main_window.py` | `test_the_blue_look` |  |  | PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, the tabs; Games Install opens the menu of what to install from. |
 | `test_main_window.py` | `test_a_newer_vita3k_is_mentioned` |  | 0.1 s | A newer vita3k is mentioned. |
 | `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
@@ -2359,7 +2360,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
 | `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_vita3k_is_on_while_vita3k_runs_and_ends_it_at_once` |  |  | Exit Vita3K (owner, 22-11-2026): the first button of the row under Your games, on only while Vita3K runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_vita3k_running_and_end_read_proc` |  |  | Vita3K's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what Vita3K printed (emulator.log beside it, which the run wrapper writes). |
@@ -2671,7 +2672,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_shortcut_of_a_game_no_longer_found_is_taken_out` |  |  | A shortcut of a game no longer found is taken out. |
 | `test_main_window.py` | `test_games_need_xenia_for_game_mode` |  |  | Games need xenia for game mode. |
 | `test_main_window.py` | `test_no_steam_game_mode_or_no_wrapper` |  | 0.1 s | No steam game mode or no wrapper. |
-| `test_main_window.py` | `test_the_blue_look` |  | 0.1 s | PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the introduction, a third of the width each, the tabs. |
+| `test_main_window.py` | `test_the_blue_look` |  | 0.1 s | PS5 RPCS3 Manager's design (owner, 07-11-2026): the Refresh pill and the boxes in the header, the action pills under the header's, a third of the width each, the tabs. |
 | `test_main_window.py` | `test_a_newer_build_is_mentioned` |  |  | A newer build is mentioned. |
 | `test_main_window.py` | `test_the_log_tab` |  |  | What the window says goes to the Log tab with the time, after what the log file held already. |
 | `test_main_window.py` | `test_clear_logs_empties_the_log` |  |  | Clear logs, the tab beside Log that is a button (owner, 18-11-2026): the log file emptied, the older ones beside it removed and the Log tab emptied with them, the open page kept. |
@@ -2686,7 +2687,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_the_version_pill` |  |  | The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder. |
 | `test_main_window.py` | `test_start_in_steam_waits_for_a_steam_that_does_not_run` |  |  | Start in Steam with Steam closed (owner, 20-11-2026, first in PS5 shadPS4 Manager: Steam came up and the game never started, while the line said it did): Steam is started and waited for before the game's address is given, and what went wrong is said. |
 | `test_main_window.py` | `test_a_game_in_steam_more_than_once_is_said_and_update_steam_leaves_one` |  |  | Owner, 20-11-2026 (first in PS5 shadPS4 Manager: "multiple entries for the same game in Steam ... |
-| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam beside the title (owner, 22-11-2026): a green dot while Steam runs and is signed in, a red one otherwise, looked at again with the controller. |
+| `test_main_window.py` | `test_the_steam_state_follows_the_sign_in` |  |  | Steam in the title row (owner, 22-11-2026), a round symbol since 04-12-2026: blue while Steam runs and is signed in, orange otherwise, looked at again with the controller. |
 | `test_main_window.py` | `test_exit_xenia_is_on_while_xenia_runs_and_ends_it_at_once` |  |  | Exit Xenia (owner, 22-11-2026): the first button of the row under Your games, on only while Xenia runs; a click ends it with no question and the line under the tabs says so. |
 | `test_main_window.py` | `test_xenia_running_and_end_read_proc` |  |  | Xenia's process is found by its name, and ending it ends what it started first. |
 | `test_main_window.py` | `test_view_logs_shows_the_emulators_log_too` |  |  | View logs (owner, 26-11-2026): two radio buttons above the log choose the app's log or what Xenia printed (emulator.log beside it, which the run wrapper writes). |
@@ -2727,7 +2728,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## core
 
-252 tests in 32 files, 3.5 s in a local run.
+263 tests in 33 files, 3.5 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -2926,6 +2927,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_steam_art.py` | `test_the_background_takes_the_icons_colour` |  | 0.6 s | The background takes the icons colour. |
 | `test_steam_art.py` | `test_a_long_title_fits` |  | 0.3 s | A long title fits. |
 | `test_steam_art.py` | `test_without_the_icon` |  | 0.3 s | Without the icon. |
+| `test_symbols.py` | `test_the_black_design` |  |  | CU Unlock's colors (owner, 04-12-2026): black, silver text, #333333 lines; the blue the accent, orange for red. |
+| `test_symbols.py` | `test_a_state_symbol_is_blue_when_well_and_orange_otherwise` |  |  | A state symbol is blue when well and orange otherwise. |
+| `test_symbols.py` | `test_a_state_symbol_names_what_the_state_leaves_out` |  |  | A state symbol names what the state leaves out. |
+| `test_symbols.py` | `test_each_drawing_lies_inside_the_ring` |  |  | The sign is in the middle square, half the symbol, and the circle around it stays black. |
+| `test_symbols.py` | `test_the_info_symbol_is_cu_unlocks` |  |  | An italic i in silver in the ring, 28 px, its text in a silver frame, no style sheet of its own. |
+| `test_symbols.py` | `test_cores_symbols_are_cu_unlocks` |  |  | Every app's symbols take CU Unlock's look (owner, 05-12-2026): core's info, refresh and share symbols are round symbols of 28 px, drawn without a style sheet. |
+| `test_symbols.py` | `test_cores_symbols_draw_a_ring_on_the_window` |  |  | The circle is the window's color and its edge the ring, as CU Unlock's. |
+| `test_symbols.py` | `test_the_ring_shows_in_every_suite_theme` |  |  | A dark theme's edge is as dark as its black window: the ring takes #333333 there, so it can be seen. |
 | `test_text.py` | `test_fmt_numbered_and_reordered` |  |  | Fmt numbered and reordered. |
 | `test_text.py` | `test_fmt_single_pass_and_out_of_range` |  |  | Fmt single pass and out of range. |
 | `test_text.py` | `test_fill_only_known_names` |  |  | Fill only known names. |
@@ -2941,6 +2950,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_theme.py` | `test_surface_style` |  |  | Surface style. |
 | `test_theme.py` | `test_muted_lies_between_text_and_window` | 3 |  | Muted lies between text and window. |
 | `test_theme.py` | `test_hover_focus_and_chosen_borders_are_silver` |  |  | Every border under the mouse, with the focus or on the chosen tab is silver (owner, 05-11-2026), a darker silver on the light theme, never the accent; a theme without an outline of its own (Nexus's) keeps its accent. |
+| `test_theme.py` | `test_dark_themes_take_cu_unlocks_text_pills_and_menus` |  |  | The apps' dark themes have CU Unlock's silver text, its pills' sheen and a black menu (owner, 05-12-2026). |
+| `test_theme.py` | `test_the_portal_keeps_its_own_design` |  |  | The apps' design changes leave the portal alone (owner, 05-12-2026): its pills as before, with Qt's own menus. |
+| `test_theme.py` | `test_every_portal_theme_holds_the_portals_own_colors` |  |  | Every color of the portal is in PORTAL_THEMES (owner, 05-12-2026): its own ones the same in each theme. |
 | `test_updates.py` | `test_repo_slug` |  |  | Repo slug. |
 | `test_updates.py` | `test_version_tuple` |  |  | Version tuple. |
 | `test_updates.py` | `test_latest_without_prefix_uses_latest_endpoint` |  |  | Latest without prefix uses latest endpoint. |
@@ -2976,7 +2988,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_widgets.py` | `test_tooltip_filter_is_removed_when_the_app_quits` |  |  | Tooltip filter is removed when the app quits. |
 | `test_widgets.py` | `test_tooltip_filter_is_removed_by_uninstall` |  |  | The test sessions' teardown (conftest.py): the app's filter off, so it sees no more events. |
 | `test_widgets.py` | `test_manual_tooltip_uses_installed_instance` |  |  | Manual tooltip uses installed instance. |
-| `test_widgets.py` | `test_app_header_layout` |  |  | Icon at 96 px spanning the title row (name, version, states, actions) and the second row. |
+| `test_widgets.py` | `test_app_header_layout` |  |  | From the left edge, no icon (owner, 04-12-2026): the title row (name, states, actions and the info symbol with the version, owner 05-12-2026) and the second row under it. |
 | `test_widgets.py` | `test_app_header_title_lines_up_with_the_second_row` |  |  | The title's text starts where the second row's does: no padding pushes it to the right. |
 | `test_widgets.py` | `test_a_wrapped_labels_minimum_height_follows_its_width` |  |  | A plain wrapped QLabel reports one line as its minimum, whatever it wraps to; a WrappedLabel reports the lines it needs at its width (owner, 24-10-2026: the Settings tab squeezed under a three-line introduction). |
 | `test_widgets.py` | `test_an_apps_own_theme` |  |  | An app that is not a suite's (Nexus Releases) draws the widgets with its own theme: the surfaces, the muted text and the accent follow set_theme(), and create_app(theme=) sets it (owner, 26-10-2026: a Nexus app takes Nexus's design). |
@@ -2986,7 +2998,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-50 tests in 6 files, 2.3 s in a local run.
+49 tests in 6 files, 2.3 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3027,7 +3039,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_checkout_without_tools_or_apps` |  |  | A checkout without tools or apps. |
 | `test_main_window.py` | `test_start_runs_the_apps_script_in_its_folder_with_a_log` |  |  | Start runs the apps script in its folder with a log. |
 | `test_main_window.py` | `test_a_second_launch_opens_no_window` |  |  | A double-click on the Desktop icon starts the app twice: the second launch hands over to the first. |
-| `test_main_window.py` | `test_a_click_on_the_header_icon_opens_the_suites_wiki` |  |  | A click on the header icon opens the suites wiki. |
 | `test_replace.py` | `test_nobody_open` |  |  | Nobody open. |
 | `test_replace.py` | `test_the_open_window_closes_when_asked_and_only_then` |  |  | The open window closes when asked and only then. |
 | `test_replace.py` | `test_a_dashboard_that_does_not_answer_is_ended` |  | 0.9 s | A dashboard that does not answer is ended. |
@@ -3043,7 +3054,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/deps
 
-112 tests in 6 files, 2.1 s in a local run.
+132 tests in 7 files, 2.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3089,6 +3100,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_dependencies.py` | `test_remote_play_lists_the_ffmpeg_in_its_native_core` |  |  | Its python is where the installer puts the app's venv, and the probe asks the core the app imports. |
 | `test_dependencies.py` | `test_too_old_only_when_a_newer_version_would_do` | 8 |  | Too old only when a newer version would do. |
 | `test_dependencies.py` | `test_environment_needs_update` |  |  | Environment needs update. |
+| `test_dependencies.py` | `test_above_cap_only_when_the_upper_bound_leaves_it_out` |  |  | Above cap only when the upper bound leaves it out. |
+| `test_dependencies.py` | `test_capped_names_the_apps_whose_cap_leaves_the_latest_out` |  |  | Capped names the apps whose cap leaves the latest out. |
 | `test_fixes.py` | `test_nothing_broken_needs_no_fix` |  |  | Nothing broken needs no fix. |
 | `test_fixes.py` | `test_missing_and_outdated_packages_go_into_their_own_venv` |  |  | Missing and outdated packages go into their own venv. |
 | `test_fixes.py` | `test_a_fix_the_app_does_not_accept_is_not_for_fix` |  |  | A vulnerability fixed only in a release above the app's specifier: pip cannot meet both (owner, 20-11-2026: "paramiko>=3.4,<5,>=5.0.0", no version found), so Fix leaves it and the card says the app comes first. |
@@ -3102,6 +3115,23 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_fixes.py` | `test_the_machines_updates_alone_make_a_notification_with_fix` |  |  | The hourly timer's sources are Nexus Dependencies' since 09-11-2026: Homebrew's updates alone are worth a word. |
 | `test_fixes.py` | `test_a_flattened_image_installs_with_dnf_and_a_checkbox_per_package` |  |  | No ostree (a PS5 image): the Fedora package with dnf through pkexec, there at once, no rpm-ostree. |
 | `test_fixes.py` | `test_chosen_keeps_the_checked_packages_and_a_kernel_restarts` |  |  | Chosen keeps the checked packages and a kernel restarts. |
+| `test_fixes.py` | `test_move_cap_runs_the_checkouts_tool_for_a_package_above_a_cap` |  |  | Move cap (owner, 04-12-2026): the checkout's tools/move_requirement.py, when a cap leaves the release out. |
+| `test_pins.py` | `test_the_helixsr_constants_are_read_from_acquire_py` |  |  | The helixsr constants are read from acquire py. |
+| `test_pins.py` | `test_helixsr_in_step` |  |  | Helixsr in step. |
+| `test_pins.py` | `test_a_newer_helixsr` |  |  | A newer helixsr. |
+| `test_pins.py` | `test_a_new_helixsr_major_is_not_offered` |  |  | A new helixsr major is not offered. |
+| `test_pins.py` | `test_the_fallback_the_notes_name` |  |  | The fallback the notes name. |
+| `test_pins.py` | `test_a_fallback_without_its_zip` |  |  | A fallback without its zip. |
+| `test_pins.py` | `test_the_pins_are_read_from_the_apps` |  |  | The pins are read from the apps. |
+| `test_pins.py` | `test_ffmpeg_and_libva` |  |  | A point release on the pinned branch, a newer branch and a newer libva are each a row; a development tag (n8.1-dev) is no release. |
+| `test_pins.py` | `test_webcam_firmware` |  |  | The file at the pinned commit, and the same file on the default branch: changed or gone there is a row. |
+| `test_pins.py` | `test_speedtest` |  |  | Speedtest. |
+| `test_pins.py` | `test_the_pinned_files_of_the_emulator_managers` |  |  | The pinned files of the emulator managers. |
+| `test_pins.py` | `test_a_nightly_install_cannot_take` |  |  | A nightly install cannot take. |
+| `test_pins.py` | `test_a_card_for_a_pin_in_step_and_for_one_that_moved` |  |  | A card for a pin in step and for one that moved. |
+| `test_pins.py` | `test_a_card_that_could_not_be_asked_and_an_app_the_checkout_lacks` |  |  | A card that could not be asked and an app the checkout lacks. |
+| `test_pins.py` | `test_the_cards_groups_and_the_apps_they_name` |  |  | The cards groups and the apps they name. |
+| `test_pins.py` | `test_the_reminder_names_what_moved_once` |  |  | The reminder names what moved once. |
 | `test_system.py` | `test_every_source_with_its_updates_and_its_step` |  |  | Every source with its updates and its step. |
 | `test_system.py` | `test_everything_current` |  |  | Everything current. |
 | `test_system.py` | `test_a_venv_left_on_an_older_python_says_so` |  |  | Bazzite's image moved python3 to 3.15: the venv's python follows it, without the packages it had for 3.14. |
@@ -3159,6 +3189,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_the_question_has_a_checkbox_per_package` |  |  | Only what stays checked is updated (owner, 19-11-2026: "no checkmark, no update/install"). |
 | `test_window.py` | `test_the_question_for_dnf_names_pkexec_and_the_kernels_restart` |  |  | The question for dnf names pkexec and the kernels restart. |
 | `test_window.py` | `test_a_dnf_card_updates_the_checked_packages_alone` |  |  | A dnf card updates the checked packages alone. |
+| `test_window.py` | `test_a_package_above_a_cap_offers_move_cap_and_fix_never_moves_it` |  |  | Move cap (owner, 04-12-2026): as an emulator card's Move pin, on the card of a package whose latest release an app's cap leaves out. |
 
 ## dev/flight
 
@@ -3205,6 +3236,25 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_garbage.py` | `test_the_users_places_go_alone_and_the_systems_with_one_password` |  |  | The users places go alone and the systems with one password. |
 | `test_garbage.py` | `test_the_window_lists_the_places_checked` |  |  | The window lists the places checked. |
 
+## dev/improvements
+
+12 tests in 2 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_main_window.py` | `test_the_app_reads_the_table_in_the_checkout` |  |  | The app reads the table in the checkout. |
+| `test_main_window.py` | `test_the_window_lists_the_apps_and_shows_the_first` |  |  | The window lists the apps and shows the first. |
+| `test_main_window.py` | `test_save_writes_the_row_and_marks_the_app` |  |  | Save writes the row and marks the app. |
+| `test_main_window.py` | `test_moving_on_with_changes_asks_first` |  |  | Moving on with changes asks first. |
+| `test_main_window.py` | `test_closing_with_changes_can_be_canceled` |  |  | Closing with changes can be canceled. |
+| `test_main_window.py` | `test_without_a_table_the_window_says_so` |  |  | Without a table the window says so. |
+| `test_table.py` | `test_the_rows_are_the_apps_without_the_heading` |  |  | The rows are the apps without the heading. |
+| `test_table.py` | `test_text_becomes_a_cell_on_one_line_and_back` |  |  | Text becomes a cell on one line and back. |
+| `test_table.py` | `test_an_empty_row_is_written_as_the_table_has_it` |  |  | An empty row is written as the table has it. |
+| `test_table.py` | `test_save_changes_only_the_apps_row` |  |  | Save changes only the apps row. |
+| `test_table.py` | `test_save_reads_the_file_again_so_other_changes_stay` |  |  | Save reads the file again so other changes stay. |
+| `test_table.py` | `test_save_of_an_app_without_a_row_changes_nothing` |  |  | Save of an app without a row changes nothing. |
+
 ## dev/itests
 
 15 tests in 1 files, 0.3 s in a local run.
@@ -3226,44 +3276,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_runner.py` | `test_cancel_stops_the_current_test_and_skips_queued_tests` |  | 0.1 s | Cancel stops the current test and skips queued tests. |
 | `test_runner.py` | `test_installer_creates_desktop_entries_and_uninstalls_only_them` |  | 0.1 s | Installer creates desktop entries and uninstalls only them. |
 | `test_runner.py` | `test_a_second_launch_opens_no_window` |  |  | A double-click on the Desktop icon starts the app twice: the second launch hands over to the first. |
-
-## dev/marketing
-
-31 tests in 2 files.
-
-| File | Test | Cases | Time | What it checks |
-|---|---|---|---|---|
-| `test_article.py` | `test_copy_has_a_line_for_every_app_and_category` |  |  | A new app in the portal fails here until copy.md has its line (owner, 25-11-2026: kept in sync). |
-| `test_article.py` | `test_missing_names_an_app_without_a_line_and_a_line_for_nothing` |  |  | Missing names an app without a line and a line for nothing. |
-| `test_article.py` | `test_every_part_of_the_copy_is_there` |  |  | Every part of the copy is there. |
-| `test_article.py` | `test_the_page_shows_every_portal_app_and_no_development_app` |  |  | The page shows every portal app and no development app. |
-| `test_article.py` | `test_the_count_comes_from_the_portal` |  |  | The count comes from the portal. |
-| `test_article.py` | `test_the_page_links_the_release_the_wiki_the_video_and_github` |  |  | The page links the release the wiki the video and github. |
-| `test_article.py` | `test_the_license_and_the_disclaimer_are_the_readmes` |  |  | The license and the disclaimer are the readmes. |
-| `test_article.py` | `test_a_readme_link_points_at_the_repository` |  |  | A readme link points at the repository. |
-| `test_article.py` | `test_the_changes_board_mark_follows_apps_toml` |  |  | The changes board mark follows apps toml. |
-| `test_article.py` | `test_stills_and_hero_go_along_when_there_are_some` |  |  | Stills and hero go along when there are some. |
-| `test_article.py` | `test_write_puts_every_file_beside_the_page` |  |  | Write puts every file beside the page. |
-| `test_article.py` | `test_every_file_of_the_page_exists` |  |  | Every file of the page exists. |
-| `test_article.py` | `test_the_preview_is_one_file_with_nothing_beside_it` |  |  | A browser in a sandbox (a Flatpak) gets only the file it opens: the preview refers to no file beside it. |
-| `test_article.py` | `test_the_quickfix_card_has_only_its_line_from_the_copy` |  |  | The quickfix card is like every other card: its one line from copy.md, no list of names under it (owner, 26-11-2026). |
-| `test_article.py` | `test_and_more_sits_above_the_safety_band` |  |  | And more sits above the safety band. |
-| `test_article.py` | `test_changes_and_publish_touch_only_the_articles_files` |  |  | Changes and publish touch only the articles files. |
-| `test_article.py` | `test_publish_commands_commit_the_articles_files_and_push` |  |  | Run against a local bare repository: the commit has the article's files, its message, and reaches the remote. |
-| `test_article.py` | `test_unsent_lists_what_github_lacks_until_the_push` |  |  | An Export into the website's folder writes the article without a commit (owner, 30-11-2026: the app said Up to date). |
-| `test_article.py` | `test_unsent_is_empty_without_git` |  |  | Unsent is empty without git. |
-| `test_article.py` | `test_each_headline_line_in_the_copy_is_a_line_on_the_page` |  |  | copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026). |
-| `test_article.py` | `test_the_specs_row_has_its_numbers_and_their_notes` |  |  | The board's numbers sit under the hero, a label with asterisks has its note at the bottom (owner, 26-11-2026), and a copy.md without the "Specs" part has no row. |
-| `test_main_window.py` | `test_a_row_for_every_app` |  |  | A row for every app. |
-| `test_main_window.py` | `test_current_stills_cannot_be_taken_again` |  |  | Current stills cannot be taken again. |
-| `test_main_window.py` | `test_export_never_takes_a_folder_that_is_there` |  |  | Export never takes a folder that is there. |
-| `test_main_window.py` | `test_export_writes_into_a_git_checkout_itself` |  |  | A git checkout, as the website's (owner, 26-11-2026): the article goes straight in, no dated folder. |
-| `test_main_window.py` | `test_publish_says_when_the_website_is_behind` |  |  | Publish says when the website is behind. |
-| `test_main_window.py` | `test_website_url_from_the_remote_or_the_cname` |  |  | Website url from the remote or the cname. |
-| `test_main_window.py` | `test_the_globe_is_on_with_a_website` |  |  | The globe is on with a website. |
-| `test_main_window.py` | `test_only_this_suites_website_and_its_own_settings` |  |  | The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website). |
-| `test_main_window.py` | `test_each_suite_has_its_own_preview_file` |  |  | Both suites' twins have the same app ID, so the preview is named after the suite (owner, 25-11-2026). |
-| `test_main_window.py` | `test_the_pencil_opens_copy_md` |  |  | The pencil beside the line that names copy.md opens the file in the default editor (owner, 26-11-2026). |
 
 ## dev/nrt
 
@@ -3588,9 +3600,47 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_results.py` | `test_without_podman_nothing_else_is_asked` |  |  | Without podman nothing else is asked. |
 | `test_results.py` | `test_the_server_as_the_tool_sees_it` |  |  | The tool's own podman call and shared_server(), with podman replaced: no test runs podman. |
 
+## dev/website
+
+31 tests in 2 files.
+
+| File | Test | Cases | Time | What it checks |
+|---|---|---|---|---|
+| `test_article.py` | `test_copy_has_a_line_for_every_app_and_category` |  |  | A new app in the portal fails here until copy.md has its line (owner, 25-11-2026: kept in sync). |
+| `test_article.py` | `test_missing_names_an_app_without_a_line_and_a_line_for_nothing` |  |  | Missing names an app without a line and a line for nothing. |
+| `test_article.py` | `test_every_part_of_the_copy_is_there` |  |  | Every part of the copy is there. |
+| `test_article.py` | `test_the_page_shows_every_portal_app_and_no_development_app` |  |  | The page shows every portal app and no development app. |
+| `test_article.py` | `test_the_count_comes_from_the_portal` |  |  | The count comes from the portal. |
+| `test_article.py` | `test_the_page_links_the_release_the_wiki_the_video_and_github` |  |  | The page links the release the wiki the video and github. |
+| `test_article.py` | `test_the_license_and_the_disclaimer_are_the_readmes` |  |  | The license and the disclaimer are the readmes. |
+| `test_article.py` | `test_a_readme_link_points_at_the_repository` |  |  | A readme link points at the repository. |
+| `test_article.py` | `test_the_changes_board_mark_follows_apps_toml` |  |  | The changes board mark follows apps toml. |
+| `test_article.py` | `test_stills_and_hero_go_along_when_there_are_some` |  |  | Stills and hero go along when there are some. |
+| `test_article.py` | `test_write_puts_every_file_beside_the_page` |  |  | Write puts every file beside the page. |
+| `test_article.py` | `test_every_file_of_the_page_exists` |  |  | Every file of the page exists. |
+| `test_article.py` | `test_the_preview_is_one_file_with_nothing_beside_it` |  |  | A browser in a sandbox (a Flatpak) gets only the file it opens: the preview refers to no file beside it. |
+| `test_article.py` | `test_the_quickfix_card_has_only_its_line_from_the_copy` |  |  | The quickfix card is like every other card: its one line from copy.md, no list of names under it (owner, 26-11-2026). |
+| `test_article.py` | `test_and_more_sits_above_the_safety_band` |  |  | And more sits above the safety band. |
+| `test_article.py` | `test_changes_and_publish_touch_only_the_articles_files` |  |  | Changes and publish touch only the articles files. |
+| `test_article.py` | `test_publish_commands_commit_the_articles_files_and_push` |  |  | Run against a local bare repository: the commit has the article's files, its message, and reaches the remote. |
+| `test_article.py` | `test_unsent_lists_what_github_lacks_until_the_push` |  |  | An Export into the website's folder writes the article without a commit (owner, 30-11-2026: the app said Up to date). |
+| `test_article.py` | `test_unsent_is_empty_without_git` |  |  | Unsent is empty without git. |
+| `test_article.py` | `test_each_headline_line_in_the_copy_is_a_line_on_the_page` |  |  | copy.md sets where the headline breaks: a line there is a line on the page (owner, 25-11-2026). |
+| `test_article.py` | `test_the_specs_row_has_its_numbers_and_their_notes` |  |  | The board's numbers sit under the hero, a label with asterisks has its note at the bottom (owner, 26-11-2026), and a copy.md without the "Specs" part has no row. |
+| `test_main_window.py` | `test_a_row_for_every_app` |  |  | A row for every app. |
+| `test_main_window.py` | `test_current_stills_cannot_be_taken_again` |  |  | Current stills cannot be taken again. |
+| `test_main_window.py` | `test_export_never_takes_a_folder_that_is_there` |  |  | Export never takes a folder that is there. |
+| `test_main_window.py` | `test_export_writes_into_a_git_checkout_itself` |  |  | A git checkout, as the website's (owner, 26-11-2026): the article goes straight in, no dated folder. |
+| `test_main_window.py` | `test_publish_says_when_the_website_is_behind` |  |  | Publish says when the website is behind. |
+| `test_main_window.py` | `test_website_url_from_the_remote_or_the_cname` |  |  | Website url from the remote or the cname. |
+| `test_main_window.py` | `test_the_globe_is_on_with_a_website` |  |  | The globe is on with a website. |
+| `test_main_window.py` | `test_only_this_suites_website_and_its_own_settings` |  |  | The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website). |
+| `test_main_window.py` | `test_each_suite_has_its_own_preview_file` |  |  | Both suites' twins have the same app ID, so the preview is named after the suite (owner, 25-11-2026). |
+| `test_main_window.py` | `test_the_pencil_opens_copy_md` |  |  | The pencil beside the line that names copy.md opens the file in the default editor (owner, 26-11-2026). |
+
 ## portal
 
-252 tests in 19 files, 30.2 s in a local run.
+257 tests in 20 files, 30.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3610,8 +3660,8 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_no_pygame_means_no_controller_and_no_error` |  |  | No pygame means no controller and no error. |
 | `test_bigpicture.py` | `test_nearest_tile_in_a_direction` |  |  | Nearest tile in a direction. |
 | `test_bigpicture.py` | `test_view_has_a_tile_per_app_and_shows_each_state` |  | 0.2 s | View has a tile per app and shows each state. |
-| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name_and_its_icon` |  |  | One view (owner, 01-11-2026): the window's central widget, the header with the suite's icon as high as the title and the line under it (owner, 02-12-2026), the suite's name as the title with the stage. |
-| `test_bigpicture.py` | `test_the_logo_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
+| `test_bigpicture.py` | `test_the_view_is_the_window_with_the_suites_name` |  |  | One view (owner, 01-11-2026): the window's central widget, the header without an icon (owner, 04-12-2026), the suite's name as the title with the stage. |
+| `test_bigpicture.py` | `test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_bigpicture.py` | `test_the_portal_opens_with_the_intro_and_its_sound` |  | 0.2 s | The intro plays before the portal shows itself (owner, 01-11-2026): dark from its first frame, the suite's name in capitals; its sound plays; when it ends the focus is on the first tile and the controller listens. |
 | `test_bigpicture.py` | `test_a_skipped_intro_gets_no_welcome_and_sound_off_none_either` |  |  | The welcome follows only an intro that played to its end (owner, 20-11-2026): a skip stops the intro's sound and goes straight to the portal. |
 | `test_bigpicture.py` | `test_the_intro_draws_the_suites_name_in_capitals_and_the_1024_px_icon` |  | 0.2 s | The intro draws the suites name in capitals and the 1024 px icon. |
@@ -3622,11 +3672,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_escape_and_b_close_the_portal_but_skip_the_intro_first` |  | 0.3 s | Escape closes the portal (owner, 01-11-2026: "ESC does not close the board"), B too with nothing open, without a question (owner, 12-11-2026); while the intro plays, either skips it instead. |
 | `test_bigpicture.py` | `test_sound_off_is_kept_and_silences_the_intro` |  | 0.3 s | Sound off is kept and silences the intro. |
 | `test_bigpicture.py` | `test_without_an_audio_output_the_pill_is_disabled_with_a_reason` |  | 0.2 s | Without an audio output the pill is disabled with a reason. |
-| `test_bigpicture.py` | `test_the_header_has_big_symbols_under_the_icon_and_the_status` |  |  | Big symbols in place of the pills (owner, 05-11-2026): all the same square size, their row under the suite's icon from the left edge (owner, 02-12-2026), the wiki and the website first and the changelog last, the status' line between the icon and the row; ☰ at the top right, level with the title, then minimize (owner, 25-11-2026) and the close symbol in the corner (owner, 12-11-2026). |
+| `test_bigpicture.py` | `test_the_header_has_big_symbols_under_the_title_and_the_status` |  |  | Big symbols in place of the pills (owner, 05-11-2026): all the same square size, their row under the title from the left edge (owner, 02-12-2026; no icon, owner, 04-12-2026), the wiki, the Portal Tour and the website first and the changelog last, the status' line between the title and the row; ☰ at the top right, level with the title, then minimize (owner, 25-11-2026) and the close symbol in the corner (owner, 12-11-2026). |
 | `test_bigpicture.py` | `test_a_symbols_badge_and_its_disabled_look` |  | 0.2 s | The badge holds a short figure; a disabled symbol draws its glyph muted, an enabled one in the theme's text. |
 | `test_bigpicture.py` | `test_the_symbols_and_the_pills_work_as_before` |  | 0.2 s | The symbols and the pills work as before. |
 | `test_bigpicture.py` | `test_the_focus_reaches_the_symbols_and_back_with_the_controller` |  | 0.2 s | The focus reaches the symbols and back with the controller. |
-| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  | 0.2 s | The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026), each with a short line, work as before; B, Escape or ☰ again go back to the tiles. |
+| `test_bigpicture.py` | `test_the_settings_page_holds_the_settings` |  | 0.2 s | The Settings page behind ☰ (owner, 04-11-2026, as the earlier implementation's portal): the ☰ pill or the controller's ☰ button shows it in place of the category strip and the tiles, under the same header; its pills (Desktop icons, Sound, the music and its track, the theme, the wallpaper, the clock, the weather and the touchpad, owner 05-11-2026 and 14-11-2026), in rows of five, work as before; B, Escape or ☰ again go back to the tiles. |
 | `test_bigpicture.py` | `test_the_arrow_keys_move_from_a_symbol_and_enter_presses_a_button` |  | 0.2 s | The arrow keys move from a symbol and enter presses a button. |
 | `test_bigpicture.py` | `test_the_local_build_banner_is_in_the_view` |  | 0.3 s | The local build banner is in the view. |
 | `test_bigpicture.py` | `test_arrow_keys_move_between_tiles_and_enter_opens` |  | 0.2 s | Arrow keys move between tiles and enter opens. |
@@ -3647,7 +3697,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_bigpicture.py` | `test_every_controller_action_plays_the_short_sound` |  | 0.2 s | blob.wav on every controller action (owner, 05-11-2026), not on the button that skips the intro, and not with the Sound setting off. |
 | `test_bigpicture.py` | `test_keys_and_clicks_play_the_short_sound_too` |  | 0.2 s | The short sound on every action whatever it comes from (owner, 05-11-2026): a key that acts, a click on a tile or a symbol, the shortcuts, and a controller Steam turns into keys; not on a key that does nothing, a held key's repeats, a click on the room around the tiles or on text that only shows, and once for a click. |
 | `test_bigpicture.py` | `test_the_key_that_skips_the_intro_is_silent` |  | 0.2 s | The key that skips the intro is silent. |
-| `test_bigpicture.py` | `test_the_settings_page_scrolls_to_the_pill_with_the_focus` |  | 0.2 s | Seven settings do not fit a handheld's screen (1280 x 720): the page scrolls, and the focus takes it along. |
+| `test_bigpicture.py` | `test_the_settings_page_scrolls_to_the_pill_with_the_focus` |  | 0.2 s | On a handheld's screen (1280 x 720) the page scrolls when its rows do not fit, and the focus takes it along, to the last pill too. |
 | `test_changelog.py` | `test_entries_join_wrapped_lines_and_keep_paragraphs` |  |  | Entries join wrapped lines and keep paragraphs. |
 | `test_changelog.py` | `test_only_added_fixed_and_breaking_are_shown` |  |  | Owner, 29-11-2026: the release lines with the pins stay out. |
 | `test_changelog.py` | `test_the_release_stamp_is_the_versions_release_entry` |  |  | The release stamp is the versions release entry. |
@@ -3657,6 +3707,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_changelog.py` | `test_the_globe_opens_the_website` |  |  | The globe opens the website. |
 | `test_changelog.py` | `test_the_changelog_is_always_orange` |  |  | Orange whether opened or not (owner, 02-12-2026), the wiki and the website in the theme's text. |
 | `test_changelog.py` | `test_the_changelog_shows_the_portal_then_the_apps_newest_first` |  |  | The changelog shows the portal then the apps newest first. |
+| `test_design.py` | `test_a_size_scales_and_keeps_its_least` |  |  | A size scales and keeps its least. |
+| `test_design.py` | `test_the_view_takes_its_sizes_from_the_design` |  |  | The view's names are the design's, not copies: a change in design.py changes the view. |
+| `test_design.py` | `test_no_font_size_is_written_into_the_view` |  |  | Every font size of the view is a name of the design (owner, 05-12-2026): none is a number in the code. |
+| `test_design.py` | `test_no_color_is_written_into_the_view` |  |  | Every color of the view comes from the theme, its own ones from PORTAL_THEMES (owner, 05-12-2026). |
 | `test_desktop_icons.py` | `test_add_and_remove_only_the_apps_icons` |  |  | Add and remove only the apps icons. |
 | `test_desktop_icons.py` | `test_an_icon_without_a_menu_entry_is_not_the_suites` |  |  | An icon without a menu entry is not the suites. |
 | `test_desktop_icons.py` | `test_no_menu_or_desktop_folder` |  |  | No menu or desktop folder. |
@@ -3668,7 +3722,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_keyboard.py` | `test_a_desktop_set_to_any_input_is_left_alone` |  |  | A desktop set to any input is left alone. |
 | `test_keyboard.py` | `test_no_keyboard_chosen_or_no_kwin_says_what_to_do` |  |  | No keyboard chosen or no kwin says what to do. |
 | `test_main_window.py` | `test_portal_shows_required_app` |  | 0.2 s | Portal shows required app. |
-| `test_main_window.py` | `test_the_icon_plays_the_portal_tour_and_the_book_opens_the_wiki` |  |  | Owner, 14-11-2026: the icon plays the Portal Tour in the portal (the wiki's video), the book beside the name opens the wiki (owner, 29-11-2026: the name itself no longer does); a tour that cannot be played opens the wiki's Portal Tour page in the browser. |
 | `test_main_window.py` | `test_settings_page_and_clock_menu` |  | 0.2 s | Settings page and clock menu. |
 | `test_main_window.py` | `test_clock_header_shows_date_and_time` |  | 0.2 s | Clock header shows date and time. |
 | `test_main_window.py` | `test_console_release_tags_are_pruned_by_app_key` |  |  | Console release tags are pruned by app key. |
@@ -3756,7 +3809,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tour.py` | `test_a_tour_that_cannot_be_played_says_so_once_and_closes` |  |  | A tour that cannot be played says so once and closes. |
 | `test_tour.py` | `test_space_pauses_and_plays_on_and_does_not_close` |  |  | Space pauses and plays on and does not close. |
 | `test_wallpaper.py` | `test_the_example_is_shipped_and_meets_the_rules` |  |  | The example is shipped and meets the rules. |
-| `test_wallpaper.py` | `test_the_portal_starts_with_the_example` |  |  | The portal starts with the example. |
+| `test_wallpaper.py` | `test_the_portal_starts_without_a_wallpaper` |  |  | On the theme's window color (owner, 04-12-2026); the example stays in the Wallpaper menu. |
 | `test_wallpaper.py` | `test_no_wallpaper_is_remembered_until_the_example_is_chosen_again` |  |  | No wallpaper is remembered until the example is chosen again. |
 | `test_wallpaper.py` | `test_a_picture_of_the_users_own_goes_before_the_example_and_ends_no_wallpaper` |  |  | A picture of the users own goes before the example and ends no wallpaper. |
 | `test_weather.py` | `test_a_search_lists_the_places_and_skips_a_broken_one` |  |  | A search lists the places and skips a broken one. |
@@ -3783,7 +3836,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_uninstall_forgets_release` |  | 0.2 s | Uninstall forgets release. |
 | `test_window.py` | `test_closed_terminal_can_be_abandoned` |  | 0.2 s | Closed terminal can be abandoned. |
 | `test_window.py` | `test_shell_line_quotes_folder` |  |  | Shell line quotes folder. |
-| `test_window.py` | `test_red_dot_and_count_for_updates` |  | 0.2 s | Red dot and count for updates. |
+| `test_window.py` | `test_orange_dot_and_count_for_updates` |  |  | Orange dot and count for updates. |
 | `test_window.py` | `test_the_installed_line_counts_installed_of_listed` |  | 0.2 s | Installed apps: installed / listed, a withdrawn app not counted (owner, 21-10-2026). |
 | `test_window.py` | `test_install_all_updates_one_after_the_other` |  | 0.3 s | Install all updates: one question for every app the notice names (owner, 21-10-2026), with the board warning when one changes the board; then each in its own terminal, the next only when the one before ended (an installer waiting for the sudo password holds the batch); one message at the end names those that failed. |
 | `test_window.py` | `test_stop_waiting_ends_the_batch` |  | 0.2 s | Stop waiting ends the batch. |
@@ -3808,7 +3861,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_bazzite_test_is_the_first_tile_on_sustainable` |  | 0.2 s | Board Test is pinned as the first tile on Sustainable (owner, 20-10-2026). |
 | `test_window.py` | `test_the_portal_always_opens_on_the_first_category` |  | 0.3 s | Whatever category was open last (owner, 20-10-2026). |
 | `test_window.py` | `test_a_line_of_the_notice_goes_to_the_tile_of_its_app` |  | 0.2 s | A line of the notice goes to the tile of its app. |
-| `test_window.py` | `test_the_tools_of_the_development_tab_are_in_system` |  |  | No Development tab (owner, 27-10-2026). |
+| `test_window.py` | `test_the_development_tab_holds_only_the_dashboards_tile` |  |  | The Development tab (owner, 05-12-2026): one tile, Development Board, that starts Nexus Dashboard. |
+| `test_window.py` | `test_the_dashboards_tile_without_its_launcher` |  |  | Without Nexus Dashboard's launcher the tile is gray, and a press says how to install it. |
+| `test_window.py` | `test_the_dashboards_tile_starts_its_launcher` |  |  | With the launcher dev/dash/install.sh writes, a press starts it and brings its window to the front. |
 | `test_window.py` | `test_no_category_without_its_apps` |  | 0.2 s | No category without its apps. |
 | `test_window.py` | `test_portal_offer_names_the_app_updates` |  | 0.4 s | Portal offer names the app updates. |
 | `test_window.py` | `test_y_downloads_checks_and_installs_the_portal_then_restarts` |  | 0.2 s | Y (or a right click, or the banner) while a newer portal is out (owner, 04-11-2026, as the earlier implementation's portal): its tarball downloaded and checked, unpacked with the tarball beside it (install.sh records the build), its install.sh run in a terminal, and the new portal started when that ended well. |
@@ -3826,10 +3881,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_window.py` | `test_restart_that_cannot_start` |  | 0.2 s | Restart that cannot start. |
 | `test_window.py` | `test_no_restart_from_a_checkout` |  | 0.2 s | No restart from a checkout. |
 | `test_window.py` | `test_one_theme_for_every_app` |  | 0.7 s | The theme pill shows the chosen theme; a click takes the next one, for every app; its tooltip says when it shows. |
-| `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  | 0.2 s | The suite's icon, spanning the name, ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume, Screen and Screenshot (owner, 02-12-2026), what each does in its tooltip, between the wiki and the website and the changelog (owner, 02-12-2026). |
+| `test_window.py` | `test_the_header_is_an_apps_header_with_symbols` |  | 0.2 s | The name from the left edge (owner, 04-12-2026: no icon), ☰ and the close symbol at the top right and the row of big symbols (owner, 05-11-2026, in place of the pills): Refresh, Sys info, Install all apps and Install all updates, then the shortcuts (owner, 12-11-2026): Files, Steam, Discord, YouTube, Twitch, GitHub, Bluetooth, Network, Volume, Screen and Screenshot (owner, 02-12-2026), what each does in its tooltip, between the wiki, the Portal Tour and the website and the changelog (owner, 02-12-2026). |
 | `test_window.py` | `test_the_sys_info_symbol_opens_one_window_read_each_time` |  | 0.2 s | Sys info (owner, 20-10-2026): a small window with what the system reports, read again each time it opens; Copy puts it on the clipboard as text. |
 | `test_window.py` | `test_the_wallpaper` |  | 0.4 s | A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a copy in the portal's state folder); another is refused, with the rules (owner, 20-10-2026). |
-| `test_window.py` | `test_the_example_wallpaper` |  | 0.5 s | The portal ships an example wallpaper (owner, 20-10-2026) and starts with it (owner, 15-11-2026): it is the wallpaper until the user chooses a picture of their own or none, and No wallpaper is remembered. |
+| `test_window.py` | `test_the_example_wallpaper` |  | 0.5 s | The portal ships an example wallpaper (owner, 20-10-2026) and starts without a wallpaper (owner, 04-12-2026). |
 | `test_window.py` | `test_the_wallpapers_used_before` |  | 0.8 s | The portal remembers where the last 10 wallpapers came from, newest first and each once, and offers them again in the Wallpaper pill's menu (owner, 20-10-2026): the current one ticked, one moved or deleted grayed out. |
 | `test_window.py` | `test_the_wallpapers_transparency` |  | 0.4 s | A slider in the Wallpaper pill's menu sets how much of the theme's color lies over the picture, while it moves and for the next start (owner, 20-10-2026): 60 % at first, as before, up to 90 %; off without a wallpaper. |
 | `test_window.py` | `test_a_checkout_install_is_compared_by_its_version` |  | 0.2 s | A portal from a release, an app installed from a checkout (owner, 26-10-2026): the recorded version against the pin, as a tag's; a record without one (portal 9.2.0 and earlier) needs a reinstall. |
@@ -3849,7 +3904,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-266 tests in 44 files, 10.2 s in a local run.
+265 tests in 46 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3895,32 +3950,6 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_check_manifest.py` | `test_no_checkout_tables` |  |  | The portal lists only released apps (owner, 27-10-2026): the tools that run from the checkout are started there, not from a Development tab. |
 | `test_check_manifest.py` | `test_checkout_table_change_needs_a_patch_bump` |  |  | Checkout table change needs a patch bump. |
 | `test_check_release.py` | `test_draft_uses_homebrews_gh` |  |  | Draft uses homebrews gh. |
-| `test_check_upstream.py` | `test_the_shadps4_constants_are_read_from_emulator_py` |  |  | The shadps4 constants are read from emulator py. |
-| `test_check_upstream.py` | `test_shadps4_in_step` |  |  | The newest nightly has its Linux zip with a SHA-256: Install can take it (owner, 28-11-2026: nightlies). |
-| `test_check_upstream.py` | `test_a_newer_nightly_is_no_drift` |  |  | A newer nightly is no drift. |
-| `test_check_upstream.py` | `test_a_nightly_install_cannot_take_is_drift` |  |  | A nightly install cannot take is drift. |
-| `test_check_upstream.py` | `test_the_kytyps5_pin_is_read_from_emulator_py_and_matches_it` |  |  | The kytyps5 pin is read from emulator py and matches it. |
-| `test_check_upstream.py` | `test_kytyps5_in_step` |  |  | Kytyps5 in step. |
-| `test_check_upstream.py` | `test_a_newer_kytyps5_gives_what_the_pin_needs` |  |  | A newer kytyps5 gives what the pin needs. |
-| `test_check_upstream.py` | `test_the_pinned_kytyps5_archive_replaced` |  |  | The pinned kytyps5 archive replaced. |
-| `test_check_upstream.py` | `test_exit_codes` |  |  | Exit codes. |
-| `test_check_upstream.py` | `test_the_helixsr_constants_are_read_from_acquire_py` |  |  | The helixsr constants are read from acquire py. |
-| `test_check_upstream.py` | `test_helixsr_in_step` |  |  | Helixsr in step. |
-| `test_check_upstream.py` | `test_a_newer_helixsr` |  |  | A newer helixsr. |
-| `test_check_upstream.py` | `test_a_new_helixsr_major_is_not_offered` |  |  | A new helixsr major is not offered. |
-| `test_check_upstream.py` | `test_the_fallback_the_notes_name` | 4 |  | The fallback the notes name. |
-| `test_check_upstream.py` | `test_a_fallback_without_its_zip` |  |  | A fallback without its zip. |
-| `test_check_upstream.py` | `test_the_pins_are_read_from_the_apps` | 3 |  | The pins are read from the apps. |
-| `test_check_upstream.py` | `test_a_newer_release_moves_a_pin` | 3 |  | A newer release moves a pin. |
-| `test_check_upstream.py` | `test_the_report_for_the_issue` |  |  | The report for the issue. |
-| `test_check_upstream.py` | `test_the_builds_are_read_from_the_apps` | 2 |  | The builds are read from the apps. |
-| `test_check_upstream.py` | `test_vita3k_a_higher_build_number_is_newer` |  |  | Vita3k a higher build number is newer. |
-| `test_check_upstream.py` | `test_xenia_a_build_published_later_is_newer` |  |  | Xenia a build published later is newer. |
-| `test_check_upstream.py` | `test_the_pinned_appimage` | 2 |  | The pinned appimage. |
-| `test_check_upstream.py` | `test_the_new_pins_are_read_from_the_apps` |  |  | The new pins are read from the apps. |
-| `test_check_upstream.py` | `test_ffmpeg_and_libva` |  |  | A point release on the pinned branch, a newer branch and a newer libva are each a line; a development tag (n8.1-dev) is no release. |
-| `test_check_upstream.py` | `test_webcam_firmware` |  |  | The file at the pinned commit, and the same file on the default branch: changed or gone there is a line. |
-| `test_check_upstream.py` | `test_speedtest` |  |  | Speedtest. |
 | `test_check_versions.py` | `test_cargo_lock_entry_of_the_crate_itself` |  |  | Cargo lock entry of the crate itself. |
 | `test_check_versions.py` | `test_copies_with_a_comment_are_read_and_odd_ones_reported` |  |  | Copies with a comment are read and odd ones reported. |
 | `test_check_versions.py` | `test_the_suite_passes` |  | 0.3 s | The suite passes. |
@@ -3964,6 +3993,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_clean_caches.py` | `test_a_scratch_folder_goes_when_nothing_in_it_changed_for_six_hours` |  |  | A session that still runs wrote to its folder lately: one new file keeps the whole folder. |
 | `test_clean_caches.py` | `test_a_link_is_never_followed_or_removed` |  |  | A link is never followed or removed. |
 | `test_clean_caches.py` | `test_the_run_removes_what_it_found_and_a_dry_run_nothing` |  |  | The run removes what it found and a dry run nothing. |
+| `test_color_words.py` | `test_a_word_is_stale_when_its_color_has_another_hue` |  |  | A word is stale when its color has another hue. |
+| `test_color_words.py` | `test_a_color_word_is_found_but_a_name_in_code_is_not` |  |  | A color word is found but a name in code is not. |
+| `test_color_words.py` | `test_only_the_texts_in_the_code_are_shown` |  |  | Only the texts in the code are shown. |
+| `test_color_words.py` | `test_a_file_with_a_red_that_is_a_fact_is_there` |  |  | A file with a red that is a fact is there. |
+| `test_color_words.py` | `test_the_theme_has_the_colors_the_words_stand_for` |  |  | The theme has the colors the words stand for. |
+| `test_color_words.py` | `test_no_text_names_a_color_the_design_no_longer_draws` |  |  | No text names a color the design no longer draws. |
 | `test_design_icons.py` | `test_every_file_the_listing_names_is_there` |  |  | Every file the listing names is there. |
 | `test_design_icons.py` | `test_the_parts_come_from_the_repository` |  |  | The parts come from the repository. |
 | `test_design_icons.py` | `test_a_symbol_and_a_style_icon_are_found_in_the_code` |  |  | A symbol and a style icon are found in the code. |
@@ -3986,16 +4021,11 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_icons.py` | `test_icon_copies_match_their_category` |  |  | Every copy in icons/categories.toml is its category's icon: run ../tools/sync_icons.py after changing icons/. |
 | `test_icons.py` | `test_category_has_every_size` | 4 |  | WebP for Qt and the wiki; the 128 px one PNG, for menu entries, Steam and notifications. |
 | `test_icons.py` | `test_every_app_icon_comes_from_a_category` |  |  | No app icon, portal tile or Big Picture category icon outside icons/categories.toml: one left there keeps an old icon. |
-| `test_icons.py` | `test_portal_tabs_follow_the_icon_categories` |  |  | An app's tab in the portal (category in portal/apps.toml) is the category of its icon, and the portal knows every category of icons/ (owner, 27-10-2026: no Development tab; its development icon went with PS5 Installer Tests to dev/itests on 02-11-2026, where it takes Nexus's). |
+| `test_icons.py` | `test_portal_tabs_follow_the_icon_categories` |  |  | An app's tab in the portal (category in portal/apps.toml) is the category of its icon, and the portal knows every category of icons/ (owner, 27-10-2026: no development category; its development icon went with PS5 Installer Tests to dev/itests on 02-11-2026, where it takes Nexus's). |
 | `test_installer_tests.py` | `test_every_app_has_an_installer_test` |  |  | Every app has an installer test. |
 | `test_installer_tests.py` | `test_every_portal_entry_and_checkout_tool_has_an_installer_test` |  |  | Every portal entry and checkout tool has an installer test. |
 | `test_installer_tests.py` | `test_every_installer_test_is_for_something_that_exists` |  |  | Every installer test is for something that exists. |
 | `test_installer_tests.py` | `test_ci_runs_every_installer_test` |  | 0.1 s | CI's installers job runs the tools/installer-tests/*.sh its plan job names (tools/ci_matrix.py plan): every one it finds on a full run (stage 2, 04-11-2026: a new app's test runs without an edit to the workflow), the helper left out and the release tarballs last; no script is named in the workflow. |
-| `test_instance_copies.py` | `test_copies_exist` |  |  | Copies exist. |
-| `test_instance_copies.py` | `test_copy_matches_core` |  |  | Copy matches core. |
-| `test_instance_copies.py` | `test_upstream_copy_matches_core` |  |  | Upstream copy matches core. |
-| `test_instance_copies.py` | `test_theme_copy_matches_core` |  |  | Theme copy matches core. |
-| `test_instance_copies.py` | `test_exit_keys_copy_matches_core` |  |  | Exit keys copy matches core. |
 | `test_issue_templates.py` | `test_the_bug_reports_apps_are_the_manifests` |  |  | The bug reports apps are the manifests. |
 | `test_layout.py` | `test_packages_sit_at_the_app_root` |  |  | apps/<name>/<package>/__main__.py, never apps/<name>/<folder>/<package>/__main__.py. |
 | `test_layout.py` | `test_every_app_has_a_package_and_images_at_its_root` |  |  | Every app has a package and images at its root. |
@@ -4028,6 +4058,18 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_move_pin.py` | `test_every_apps_constants_can_be_rewritten` |  |  | Each emulator.py still has the constants its newest build sets, as plain values, and rewriting them with the values they have changes nothing. |
 | `test_move_pin.py` | `test_move_writes_the_pin_and_the_changelog_and_names_what_is_left` |  |  | Move writes the pin and the changelog and names what is left. |
 | `test_move_pin.py` | `test_main_needs_known_names` |  |  | Main needs known names. |
+| `test_move_requirement.py` | `test_the_new_cap_is_just_above_the_release` |  |  | The new cap is just above the release. |
+| `test_move_requirement.py` | `test_a_less_or_equal_cap_is_refused` |  |  | A less or equal cap is refused. |
+| `test_move_requirement.py` | `test_a_copy_is_the_requirement_written_out_whole` |  |  | A copy is the requirement written out whole. |
+| `test_move_requirement.py` | `test_move_raises_the_caps_that_leave_the_release_out` |  |  | Move raises the caps that leave the release out. |
+| `test_move_requirement.py` | `test_the_tests_of_what_changed` |  |  | The tests of what changed. |
+| `test_move_requirement.py` | `test_a_failing_test_fails_the_move` |  |  | A failing test fails the move. |
+| `test_move_requirement.py` | `test_without_a_venv_the_tests_do_not_pass` |  |  | Without a venv the tests do not pass. |
+| `test_move_requirement.py` | `test_a_cap_that_cannot_be_rewritten_changes_no_file` |  |  | A cap that cannot be rewritten changes no file. |
+| `test_move_requirement.py` | `test_main_needs_a_package_the_apps_require` |  |  | Main needs a package the apps require. |
+| `test_move_requirement.py` | `test_the_requirements_are_read_from_the_portal_core_and_the_apps` |  |  | The requirements are read from the portal core and the apps. |
+| `test_move_requirement.py` | `test_a_cap_leaves_out_what_is_above_it` |  |  | A cap leaves out what is above it. |
+| `test_move_requirement.py` | `test_pypi_latest_skips_pre_releases_and_yanked_files` |  |  | Pypi latest skips pre releases and yanked files. |
 | `test_new_app.py` | `test_defaults` |  |  | Defaults. |
 | `test_new_app.py` | `test_writes_the_app_and_lists_it_everywhere` |  | 0.1 s | Writes the app and lists it everywhere. |
 | `test_new_app.py` | `test_names_are_the_owners` |  | 0.1 s | Names are the owners. |
@@ -4036,6 +4078,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_new_app.py` | `test_the_help_names_the_steps` |  | 0.1 s | The help names the steps. |
 | `test_new_app.py` | `test_a_nav_by_category_gets_the_app_under_its_category_by_name` |  |  | The wiki lists the apps by category, by name in each: a new app's line goes where its name belongs. |
 | `test_new_app.py` | `test_a_quote_mark_in_the_summary_is_escaped_between_quotes` |  |  | A summary with a quote mark (3.5") left apps.toml unreadable; in the wiki's text it stays as written. |
+| `test_no_core_copies.py` | `test_no_copy_of_a_core_module` |  |  | No copy of a core module. |
+| `test_no_core_copies.py` | `test_no_module_named_as_one_that_was_copied` |  |  | No module named as one that was copied. |
+| `test_no_core_copies.py` | `test_own_modules_are_not_copies` |  |  | Own modules are not copies. |
 | `test_pin_app.py` | `test_pin_changes_only_that_app` |  |  | Pin changes only that app. |
 | `test_pin_app.py` | `test_pin_last_table_and_missing_app` |  |  | Pin last table and missing app. |
 | `test_pin_app.py` | `test_pin_adds_the_sha256_line_a_new_app_lacks` |  |  | A new app is listed with its first tag and no sha256 line until that release exists (apps.toml allows it): the pin adds the line after the tag, in its place, and leaves the rest alone. |
@@ -4046,6 +4091,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_portal_tour_stamp.py` | `test_the_wikis_portal_tour_was_recorded_from_this_portal` |  |  | The wikis portal tour was recorded from this portal. |
 | `test_portal_tour_stamp.py` | `test_the_fingerprint_follows_the_portal_but_not_its_version` |  |  | The fingerprint follows the portal but not its version. |
 | `test_portal_tour_stamp.py` | `test_the_fingerprint_follows_the_tiles_but_not_the_pins` |  |  | New tiles need a new video (owner, 15-11-2026); a release, which only moves tags and checksums, does not. |
+| `test_portal_tour_stamp.py` | `test_the_fingerprint_follows_cores_colors` |  |  | The portal draws core's colors (owner, 06-12-2026: red became orange in core's theme.py, and the video that said "a red dot" stayed current). |
 | `test_publish_release.py` | `test_a_new_release_is_published_with_its_tag_on_the_commit` |  |  | A new release is published with its tag on the commit. |
 | `test_publish_release.py` | `test_an_app_release_is_never_latest` |  |  | An app release is never latest. |
 | `test_publish_release.py` | `test_a_draft_run_makes_a_draft` |  |  | A draft run makes a draft. |
@@ -4106,6 +4152,14 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_tour_frames.py` | `test_the_voice_says_a_few_words_as_written_for_it` |  |  | The voice says a few words as written for it. |
 | `test_tour_frames.py` | `test_a_frame_goes_to_ffmpeg_without_the_rows_padding` |  |  | A frame goes to ffmpeg without the rows padding. |
 | `test_tour_frames.py` | `test_a_crashed_ffmpeg_ends_the_recording_with_a_message` |  |  | A crashed ffmpeg ends the recording with a message. |
+| `test_tour_sync.py` | `test_a_caption_with_its_picture_is_in_sync` |  |  | A caption with its picture is in sync. |
+| `test_tour_sync.py` | `test_the_pointer_may_not_go_on_while_the_caption_before_is_spoken` |  |  | What the tour does before a say() belongs to the caption before it: say() waits, and so must the pointer. |
+| `test_tour_sync.py` | `test_a_caption_is_not_cut_short` |  |  | A caption is not cut short. |
+| `test_tour_sync.py` | `test_what_shows_a_caption_comes_while_it_is_spoken` |  |  | What shows a caption comes while it is spoken. |
+| `test_tour_sync.py` | `test_a_tip_stays_until_its_caption_is_spoken` |  |  | A tip stays until its caption is spoken. |
+| `test_tour_sync.py` | `test_a_part_without_a_caption_takes_its_time` |  |  | A part without a caption takes its time. |
+| `test_tour_sync.py` | `test_the_pace_takes_its_time_by_the_word` |  |  | The pace takes its time by the word. |
+| `test_tour_sync.py` | `test_the_portal_tour_is_in_sync_at_a_fast_and_a_slow_voice` |  |  | The real tour, run without recording. |
 | `test_wiki_apps.py` | `test_every_app_has_a_chapter_and_no_chapter_is_left_over` |  |  | Every app has a chapter and no chapter is left over. |
 | `test_wiki_apps.py` | `test_the_overviews_list_exactly_the_apps` |  |  | The app overviews by each app's name; the home page links every app, by a name of its own. |
 | `test_wiki_apps.py` | `test_the_navigation_and_the_readme_name_every_app` |  |  | The navigation and the readme name every app. |
