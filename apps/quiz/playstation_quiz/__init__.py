@@ -5,7 +5,7 @@ its apps (bazzite_console_core, the same installer and launcher)."""
 
 APP_NAME = "PS5 PlayStation Quiz"
 APP_ID = "ps5-playstation-quiz"
-__version__ = "0.3.2"
+__version__ = "1.0.0"
 
 from pathlib import Path  # noqa: E402  (constants first, as the suite's apps do)
 

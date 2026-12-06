@@ -1,3 +1,7 @@
+Changelog: 06-12-2026 09:31:54
+
+Version 5.0.0.
+
 Changelog: 06-12-2026 08:49:48
 
 Breaking. AppHeader has no icon anymore. It takes the name, the version and the info text, and starts at the left

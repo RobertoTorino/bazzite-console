@@ -1,3 +1,7 @@
+Changelog: 06-12-2026 09:31:54
+
+Release 11.0.0. Pins ps5-board-v1.0.0, ps5-quickfix-v1.0.0, ps5-upscaler-v1.0.0, ps5-rpcs3-v3.0.0, ps5-remoteplay-v2.0.0, ps5-clb-v2.0.0, ps5-shadps4-v4.0.0, ps5-datstation-v3.0.0, ps5-quiz-v1.0.0, ps5-ppsspp-v4.0.0, ps5-pcsx2-v4.0.0, ps5-vita3k-v4.0.0, ps5-xenia-v4.0.0, ps5-sftp-v2.0.0, ps5-webcam-v2.0.0, ps5-controller-v2.0.0, ps5-ssd-v2.0.0, ps5-overlay-v2.0.0, ps5-fan-v4.0.0, ps5-compute-v2.0.0, ps5-cores-v2.0.0, ps5-gpu-v1.0.0, ps5-cec-v4.0.0, ps5-bluetooth-v1.0.0, ps5-password-v1.0.0, ps5-turing-v1.0.0, ps5-kytyps5-v1.0.0, ps5-vram-v1.0.0.
+
 Changelog: 06-12-2026 08:49:48
 
 Added. The header has no icon, so the suite's name starts at the left edge. A play symbol beside the wiki's book plays

@@ -4,7 +4,7 @@ the journal, the boot command line and Bluetooth's ERTM."""
 
 APP_NAME = "PS5 Quickfix"
 APP_ID = "ps5-quickfix"
-__version__ = "0.17.1"
+__version__ = "1.0.0"
 
 from pathlib import Path
 
