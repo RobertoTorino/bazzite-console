@@ -13,9 +13,11 @@ page's explanation sits behind a round "i" in its first row (parts.py), not in a
 The header is a row of pills, as the apps' status boxes (owner, 20-10-2026): Refresh, whether GitHub built the last
 push (CI, Release, Manual; it notifies when a build it saw running passes or fails), how many of GitHub's API
 requests are left (green, orange under a tenth, red at none), GitHub status: green while githubstatus.com reports
-GitHub up, red while it reports a problem; a click opens that page, and Claude tokens today: what Claude Code on
-this machine used, from its transcripts; a click opens Claude's usage page. Under the pills, the ticker says where
-the newest push's workflow runs stand: the job that runs and its step (owner, 28-10-2026). The launchers that are no
+GitHub up, red while it reports a problem; a click opens that page, Claude today: the tokens Claude Code on
+this machine used, from its transcripts; a click opens Claude's usage page, and the release tab's three time boxes
+(owner, 11-12-2026: one row). The release tab's info symbol is at the right end of the title row. Under the release
+tab's pills, the ticker says where the newest push's workflow runs stand: each run with its jobs and their steps
+(owner, 28-10-2026). The launchers that are no
 release steps (the local apps and the wikis, the installer tests, the portal tour) are Nexus
 Dashboard's since 04-11-2026 (owner: the release tool is the release, the dashboard the place for working on a
 suite).
@@ -428,18 +430,19 @@ class BuildIndicator(Pill):
 
 
 JOBS_BUSY_MS = 10_000                   # how often the ticker reads the jobs while a run runs
+TICKER_MARGINS = (11, 7, 11, 7)         # 12, 8, 12, 8 inside the border, as a pill's
 TICK_MS = 1000                          # and counts its time
 
 
 class WorkflowTicker(QFrame):
-    """Between the header's pills and the tabs: where GitHub's workflows on the newest push stand (owner,
-    28-10-2026: no switching to the browser for it). Each run that runs with its jobs done of all, the job that runs
-    and its step, and the time since it started, counted every second; a failed run names its job and step; a run
-    that passed says so. Signed in with gh it reads the jobs of every run that runs every 10 seconds, and of a run
+    """Under the release tab's pills, a box over the page's width (owner, 11-12-2026; between the header's pills and
+    the tabs before): where GitHub's workflows on the newest push stand (owner, 28-10-2026: no switching to the
+    browser for it). The commit, then each run with its state, the time since it started, counted every second, and
+    every job with the step it is at (plan.ticker_details). Signed in with gh it reads the jobs of every run that runs every 10 seconds, and of a run
     that failed once (unchanged answers do not count against GitHub's limit); without a token, the 60 requests an
     hour are the build pill's, so it shows the runs only. A click opens the job that runs (or failed), else the run.
     While a run shown has failed, Run again starts its failed jobs again (gh run rerun --failed; owner, 06-11-2026).
-    Hidden until GitHub shows a run. The line wraps to as many lines as it needs, never wider than the window
+    Hidden until GitHub shows a run. A line wraps to as many lines as it needs, never wider than the window
     (owner, 01-11-2026: cut off at one line, the end was not visible)."""
 
     def __init__(self, source):
@@ -461,10 +464,12 @@ class WorkflowTicker(QFrame):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.dot = QLabel("●")
         self.text = QLabel()
+        self.text.setTextFormat(Qt.TextFormat.PlainText)                        # the jobs keep their indent
         self.text.setWordWrap(True)                                             # wrapped, never wider
-        self.text.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.text.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
         lay = QHBoxLayout(self)
-        lay.setContentsMargins(10, 4, 10, 4)
+        lay.setContentsMargins(*TICKER_MARGINS)
         lay.addWidget(self.dot, 0, Qt.AlignmentFlag.AlignTop)
         lay.addWidget(self.text, 1)
         self.rerun_button = accent_button("Run again")
@@ -561,10 +566,14 @@ class WorkflowTicker(QFrame):
             return
         self.dot.setStyleSheet(f"color:{BUILD_LOOK[state][0]};")
         self.line = rp.ticker_line(self.runs, self.jobs, now)
-        self.text.setText(self.line)
+        # Every run with its jobs, which was the tooltip while the ticker was one line (owner, 11-12-2026). A run
+        # that passed shows without them: its jobs are not read again once it finished, so they are as it ran.
+        passed = {r.url for r in self.runs if r.passed}
+        self.text.setText(rp.ticker_details(self.runs, {url: jobs for url, jobs in self.jobs.items()
+                                                        if url not in passed}, now))
         sign_in = "" if self.signed_in or self.source is None else \
-            "\n\nSigned in with gh (gh auth login), the ticker shows each job and the step it is at too."
-        self.setToolTip(rp.ticker_details(self.runs, self.jobs, now) + sign_in + "\n\nClick to open it on GitHub.")
+            "Signed in with gh (gh auth login), the ticker shows each job and the step it is at too.\n\n"
+        self.setToolTip(sign_in + "Click to open it on GitHub.")
 
     def target(self) -> str:
         return "" if self.local else rp.ticker_target(self.runs, self.jobs)
@@ -634,13 +643,13 @@ class GitHubStatusIndicator(Pill):
 
 
 class ClaudeUsageIndicator(Pill):
-    """Claude tokens today: what Claude Code on this machine used since midnight, read from its own transcripts
+    """Claude today: the tokens Claude Code on this machine used since midnight, read from its own transcripts
     (plan.fetch_claude_usage), blue once known; the tooltip adds the last 5 hours (Claude's usage window), the kinds
     and the models. Hidden without Claude Code here. Looks every 5 minutes; a click opens Claude's usage page, which
     shows the plan's limits (they are not on this machine)."""
 
     def __init__(self, source):
-        super().__init__("\u2014", "Claude tokens today")
+        super().__init__("\u2014", "Claude today")
         self.source = source            # rp.fetch_claude_usage: (today, last 5 hours) | None
         self.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(rp.CLAUDE_USAGE_PAGE)))
         self.checker = UpdateChecker(self)
@@ -705,33 +714,36 @@ class ReleaseWindow(QMainWindow):
         self.launch = launch
         self.units: list[rp.Unit] = []
         self.setWindowTitle(APP_NAME)
-        self.resize(1100, 760)
+        self.resize(1224, 640)              # five of the steps' pills wide; the pills and some of GitHub's runs high
         self.setStyleSheet(SELECTION_STYLESHEET + CHECK_STYLESHEET)
         # Never released: the commit says which code runs. The name says which suite (owner, 17-11-2026: the two
         # suites' windows looked the same).
-        header = nexus_header(HEADER_NAME, root)
+        header = self.header = nexus_header(HEADER_NAME, root)
         # The header's pills, all as wide as the widest (owner, 20-10-2026).
         self.refresh_pill = Pill("Refresh", "Click to refresh", "Read the checkout and its tags again, for changes "
                                  "made in a terminal; what you entered stays")
         self.refresh_pill.clicked.connect(self.refresh)
         self.build = BuildIndicator(self, runs_source, notify)
         self.build.checker.finished.connect(self.refreshed)     # after the build's own slot: the steps are drawn
-        self.ticker = WorkflowTicker(jobs_source)       # between the pills and the tabs, fed by the build's looks
+        self.ticker = WorkflowTicker(jobs_source)       # under the release tab's pills, fed by the build's looks
         self.ticker.on_rerun = self.run_git
         self.rerun_asked = self.ticker.rerun_asked      # Run CI again and the ticker's Run again, one memory
         self.github_status = GitHubStatusIndicator(status_source)
         self.claude = ClaudeUsageIndicator(claude_source)
         self.tabs = QTabWidget()
-        pills = [self.refresh_pill, self.build, self.build.rate, self.github_status, self.claude]
-        for pill in pills:
-            header.add_second(pill)
-        same_width(pills)
-        header.second_row.addStretch(1)
         # The release is one action, Start new release (owner, 30-10-2026), and its steps; the release by hand, a tag
         # at a time (the tabs Release apps, Pin and release Portal and Test on this board), went on 15-11-2026
         # (owner: its Bump made a portal release while the release tab's draft waited for its device test).
         self.release_page = ReleasePage(self)
         self.tabs.addTab(self.release_page, "Nexus release")
+        # One row: the window's pills, then the release's three time boxes (owner, 11-12-2026)
+        pills = [self.refresh_pill, self.build, self.build.rate, self.github_status, self.claude,
+                 *self.release_page.time_boxes]
+        for pill in pills:
+            header.add_second(pill)
+        same_width(pills)
+        header.second_row.addStretch(1)
+        header.add_action(self.release_page.info)       # the steps' explanation, at the right end of the title row
         # What the release holds, a tab of its own (owner, 01-11-2026: with the steps it was squeezed)
         self.tabs.addTab(self.release_page.contents, "Contents")
         self.withdraw_page = WithdrawPage(self)
@@ -752,7 +764,6 @@ class ReleaseWindow(QMainWindow):
         central = QWidget()
         lay = QVBoxLayout(central)
         lay.addLayout(header)
-        lay.addWidget(self.ticker)
         self.bad_tags = QLabel()
         self.bad_tags.setWordWrap(True)
         self.bad_tags.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)

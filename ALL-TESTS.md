@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3768 test functions (4138 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3770 test functions (4140 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -45,7 +45,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
 | [dev/improvements](#devimprovements) | 2 | 12 |  |
 | [dev/itests](#devitests) | 1 | 15 | 0.3 s |
-| [dev/nrt](#devnrt) | 5 | 138 | 23.1 s |
+| [dev/nrt](#devnrt) | 5 | 140 | 23.1 s |
 | [dev/sounds](#devsounds) | 2 | 22 | 0.6 s |
 | [dev/studio](#devstudio) | 6 | 65 |  |
 | [dev/text](#devtext) | 5 | 44 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 47 | 269 | 10.2 s |
-| **All** | | **3768** | **153 s** |
+| **All** | | **3770** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3278,7 +3278,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/nrt
 
-138 tests in 5 files, 23.1 s in a local run.
+140 tests in 5 files, 23.1 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3333,7 +3333,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_not_ok_is_the_runs_and_a_fix_goes_on_from_commit` |  |  | Not ok is the runs and a fix goes on from commit. |
 | `test_flow.py` | `test_commit_offers_the_portal_bump_when_apps_toml_changed` |  | 1.2 s | apps.toml changed since the last portal release (an app added): the commit's manifest check would refuse the commit, so Commit offers the portal bump (owner, 02-11-2026) and writes it with its CHANGELOG entry on a yes; on a no nothing is committed and the output says why. |
 | `test_flow.py` | `test_a_commit_that_fails_says_so_and_nrt_keeps_running` |  |  | An error in Commit (30-11-2026: an apps.toml that did not read ended NRT on SIGABRT) commits nothing, and the Commands tab says the commit failed. |
-| `test_flow.py` | `test_the_step_being_done_says_a_command_runs` |  | 0.5 s | While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as "push again"), the step to do has a teal ⋯ and says what runs, and its pill rests. |
+| `test_flow.py` | `test_the_step_being_done_says_a_command_runs` |  | 0.5 s | While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as "push again"), the step to do has a teal edge and says what runs, and its pill rests. |
 | `test_flow.py` | `test_ci_here_is_read_from_its_output` |  |  | The Push step's tools/ci-local.sh (owner, 15-11-2026: the push seemed to hang, a failed job went unseen). |
 | `test_flow.py` | `test_a_run_asked_to_run_again_is_not_asked_twice` |  |  | A run asked to run again is not asked twice. |
 | `test_flow.py` | `test_why_a_push_ended_badly` |  |  | Why a push ended badly. |
@@ -3348,7 +3348,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_flow.py` | `test_the_page_shows_the_previous_release_the_current_one_and_the_deviation` |  |  | Owner, 20-11-2026: opened for a new release, what is out is the Previous release, with GitHub's own time (its CI and its release run) while this tool did not time it; the Current release is a dash until its first step is pressed, then counts; the deviation and its banner are the current one against the previous. |
 | `test_flow.py` | `test_a_clock_left_running_is_kept_and_one_that_ended_or_is_old_is_not` |  |  | A clock left running is kept and one that ended or is old is not. |
 | `test_flow.py` | `test_the_times_are_read_through_the_windows_source` |  |  | The build indicator asks with each look (check_times): the source runs off the GUI thread and its answer fills the boxes; a source that cannot reach GitHub leaves them as they were. |
-| `test_flow.py` | `test_the_time_boxes_are_wide` |  |  | Owner, 20-11-2026: wider; "9 min 39 s so far" filled its box. |
+| `test_flow.py` | `test_the_time_boxes_are_in_the_header_as_wide_as_its_pills` |  |  | Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills. |
+| `test_flow.py` | `test_the_steps_are_numbered_pills` |  |  | Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. |
+| `test_flow.py` | `test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs` |  |  | Owner, 11-12-2026: GitHub's runs at the bottom of the release tab, over its width, where they were one line under the header with the jobs in its tooltip. |
 | `test_flow.py` | `test_start_follows_by_itself_when_this_window_saw_ci_pass` |  |  | Owner, 20-11-2026: "If CI passes in NRT we autostart". |
 | `test_flow.py` | `test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_commit_waited` |  |  | Start does not follow by itself when the settings say so or another commit waited. |
 | `test_flow.py` | `test_the_last_step_waits_until_github_runs_nothing_more` |  |  | Owner, 20-11-2026: step 9 had its check while the wiki still ran on GitHub, git pull could be pressed while jobs still ran, and the tool said finished while git pull was still to press. |
@@ -3367,7 +3369,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_github_status_is_read_from_the_status_page` |  |  | Github status is read from the status page. |
 | `test_main_window.py` | `test_github_status_is_a_pill_that_opens_the_status_page` |  | 0.3 s | Green while GitHub is up, red while githubstatus.com reports a problem, gray while not known; a click opens https://www.githubstatus.com/ (owner, 19-10-2026). |
 | `test_main_window.py` | `test_claude_usage_counts_each_answer_once` |  |  | Today's tokens and the last 5 hours' from Claude Code's transcripts, subagents' included; an answer of several parts counts once, Claude Code's own notes (<synthetic>) and other lines not at all. |
-| `test_main_window.py` | `test_claude_usage_is_a_pill_that_opens_the_usage_page` |  | 0.4 s | Claude tokens today (the blue edge every neutral pill has, owner 26-10-2026), hidden without Claude Code; a click opens Claude's usage page. |
+| `test_main_window.py` | `test_claude_usage_is_a_pill_that_opens_the_usage_page` |  | 0.4 s | Claude today (the blue edge every neutral pill has, owner 26-10-2026), hidden without Claude Code; a click opens Claude's usage page. |
 | `test_main_window.py` | `test_the_window_has_nexus_design` |  | 0.4 s | A Nexus app, not a suite's (owner, 26-10-2026): create_app() puts Nexus's theme on the application (ink, silver, teal: nexus/docs/stylesheets/nexus.css), the widgets draw with it, and the icon is the Nexus drawing. |
 | `test_main_window.py` | `test_the_icons_are_the_nexus_drawing` |  |  | The app's icon and its menu icon are the Nexus drawing at 512 and 128 px, square. |
 | `test_main_window.py` | `test_remove_suite_runs_check_release_remove_on_the_board` |  | 0.4 s | Remove suite (owner, 15-11-2026): check-release.sh remove in a terminal, on the board. |

@@ -1,3 +1,19 @@
+Changelog: 11-12-2026 20:01:22
+
+Added. The release tab is numbered pills in rows of five, and nothing else, as in the BC-250 suite's tool: Git pull,
+Commit, Push, Run CI again, Start release, Stop run, Resume run, Device test, Publish, Not OK, Finished, Pull and
+Open run. No pill is number 13, so Open run is number 14. The titles, the signs and the lines beside the steps are
+gone. The left edge of a pill says where its step stands, and the line that stood beside a step is its pill's
+tooltip. Finished is the step All runs finished, a box with nothing to press. It is lit while GitHub still runs jobs
+after Publish, and its caption counts them. A pill keeps its name. Push and start and Start again on this commit
+are captions now. Commit has no message field anymore, and every commit says "see changelog". Open run was a link
+under the steps. Previous release, Current release and Deviation are in the header's row, after its pills. They
+write minutes as m, and "so far" is in the caption of Current release. The release tab's info symbol is at the
+right end of the header, and the line above the steps is in its text. The ticker is a box under the pills, over the
+tab's width. It shows the commit and every run with its jobs, which was its tooltip. A run that passed shows without
+its jobs. The place of the orange banners above the pills stays empty while none shows, so the pills never move.
+Claude tokens today reads Claude today. The window opens at 1224 by 640.
+
 Changelog: 11-12-2026 15:52:32
 
 Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports

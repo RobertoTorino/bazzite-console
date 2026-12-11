@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from ps5_core.theme import ORANGE
 from nexus_release_tool import flow
 from nexus_release_tool import plan as rp
 
@@ -365,18 +366,18 @@ def test_changes_not_committed_make_commit_the_step_to_do(release_window, monkey
     w.reload()
     states = flow.step_states(page.facts)
     assert states["pull"] == "done" and states["commit"] == "now" and states["start"] == "later"
-    assert page.marks["commit"].text() == "▶" and "1 file changed" in page.details["commit"].text()
+    assert page.states["commit"] == "now" and "1 file changed" in page.lines["commit"]
     assert not page.start_button.isEnabled() and not page.push_button.isEnabled()
-    assert page.commit_message.text() == "see changelog" and page.commit_button.isEnabled()
-    page.commit_message.clear()
-    assert not page.commit_button.isEnabled()                   # a message first
-    page.commit_message.setText("A greeting")
-    assert page.commit_button.isEnabled()
+    # No field for the message (owner, 11-12-2026): every commit says "see changelog"
+    assert not hasattr(page, "commit_message") and page.commit_button.isEnabled()
+    assert page.commit_button.caption.text() == "1 file changed"
+    assert page.commit_button.toolTip().startswith("Commit your changes: 1 file changed. Press Commit.")
     ran = []
     monkeypatch.setattr(w, "run_git", ran.append)
     page.commit()
+    assert "see changelog" in ran[0]
     assert ran[0].startswith("python3 tools/all_tests.py && git add -A && tools/fix-modes.sh")
-    assert "git commit" in ran[0] and "A greeting" in ran[0]
+    assert ran[0].endswith("git commit -m 'see changelog'")
     assert "check_manifest.py" in ran[0]
     warned = []
     monkeypatch.setattr("nexus_release_tool.release_page.QMessageBox.warning", lambda *a: warned.append(a[2]))
@@ -457,7 +458,7 @@ def test_failed_ci_runs_again(release_window, monkeypatch):
     monkeypatch.setattr(w.build, "source", object())
     page.show_state()
     assert page.facts.ci == "failed" and page.rerun_ci_button.isEnabled()
-    assert "Run CI again" in page.details["ci"].text()
+    assert "Run CI again" in page.lines["ci"]
     ran = []
     monkeypatch.setattr(w, "run_git", ran.append)
     page.rerun_ci()
@@ -465,7 +466,7 @@ def test_failed_ci_runs_again(release_window, monkeypatch):
     # Pressed: until GitHub shows the next attempt, the run still reads as failed, and the button stays off
     # (owner, 15-11-2026: a second press failed with "This workflow is already running")
     page.show_state()
-    assert not page.rerun_ci_button.isEnabled() and "asked GitHub to start" in page.details["ci"].text()
+    assert not page.rerun_ci_button.isEnabled() and "asked GitHub to start" in page.lines["ci"]
     page.rerun_ci()
     assert len(ran) == 1
     w.ticker.show_runs(w.build.runs, signed_in=False)
@@ -562,8 +563,8 @@ def test_the_device_test_and_publish(release_window, monkeypatch):
     assert "stays a draft" in page.output.toPlainText()
     # Not OK shows on the step (owner, 30-10-2026: it seemed to do nothing): red, with what comes next
     assert flow.step_states(page.facts)["test"] == "failed" and page.facts.rejected == ["ps5-portal-v1.0.0"]
-    assert page.details["test"].text().startswith("Not OK: ps5-portal-v1.0.0 stays a draft")
-    assert page.marks["test"].text() == "!" and page.test_button.isEnabled() and page.publish_button.isEnabled()
+    assert page.lines["test"].startswith("Not OK: ps5-portal-v1.0.0 stays a draft")
+    assert page.states["test"] == "failed" and page.test_button.isEnabled() and page.publish_button.isEnabled()
 
 
 def test_the_portal_choice_holds_only_the_drafts(release_window, monkeypatch):
@@ -579,7 +580,7 @@ def test_the_portal_choice_holds_only_the_drafts(release_window, monkeypatch):
     page.show_state()
     assert page.facts.drafts == ["ps5-portal-v1.0.0"]
     assert [page.portal_choice.itemText(i) for i in range(page.portal_choice.count())] == ["ps5-portal-v1.0.0"]
-    assert page.details["test"].text() == ("ps5-portal-v1.0.0 is a draft: Device test, then Publish when it works "
+    assert page.lines["test"] == ("ps5-portal-v1.0.0 is a draft: Device test, then Publish when it works "
                                            "or Not OK.")
     ran = []
     monkeypatch.setattr(w, "confirm_git", lambda *a: True)
@@ -610,7 +611,6 @@ def test_commit_offers_the_portal_bump_when_apps_toml_changed(release_window, mo
     w.reload()
     assert rp.portal_offer(w.root, "HEAD") == ("1.1.0", "the least the manifest check accepts",
                                                       "extra was added")
-    page.commit_message.setText("An app")
     ran, asked = [], []
     monkeypatch.setattr(w, "run_git", ran.append)
     from PyQt6.QtWidgets import QMessageBox
@@ -624,7 +624,7 @@ def test_commit_offers_the_portal_bump_when_apps_toml_changed(release_window, mo
     monkeypatch.setattr("nexus_release_tool.release_page.QMessageBox.question",
                         lambda *a, **k: QMessageBox.StandardButton.Yes)
     page.commit()
-    assert len(ran) == 1 and "git commit" in ran[0] and "An app" in ran[0]
+    assert len(ran) == 1 and "git commit" in ran[0] and "see changelog" in ran[0]
     assert (w.root / "portal/VERSION").read_text() == "1.1.0\n"
     assert "Release 1.1.0." in (w.root / "portal/CHANGELOG").read_text()
     assert "portal 1.1.0" in page.output.toPlainText()
@@ -645,7 +645,6 @@ def test_a_commit_that_fails_says_so_and_nrt_keeps_running(release_window, monke
     page = w.release_page
     (w.root / "portal/apps.toml").write_text(APPS_TOML.replace('category = "sustainable"', 'category = "games"'),
                                              encoding="utf-8")
-    page.commit_message.setText("A change")
     ran = []
     monkeypatch.setattr(w, "run_git", ran.append)
     page.commit()
@@ -655,21 +654,21 @@ def test_a_commit_that_fails_says_so_and_nrt_keeps_running(release_window, monke
 
 def test_the_step_being_done_says_a_command_runs(release_window, monkeypatch):
     """While its command runs (owner, 05-11-2026: Push stayed lit for its two minutes of CI's jobs, which read as
-    "push again"), the step to do has a teal ⋯ and says what runs, and its pill rests."""
+    "push again"), the step to do has a teal edge and says what runs, and its pill rests."""
     from nexus_release_tool import release_page
     w = release_window
     page = w.release_page
     page.show_state()
     now = flow.current_step(page.facts)
-    assert now and page.marks[now].text() == "▶"
+    assert now and page.states[now] == "now"
     monkeypatch.setattr(w.commands, "is_running", lambda: True)
     page.show_state()
-    assert page.marks[now].text() == "⋯"
-    assert page.details[now].text() == release_page.RUNNING.get(now, release_page.RUNNING_ELSE)
+    assert page.states[now] == "running"
+    assert page.lines[now] == release_page.RUNNING.get(now, release_page.RUNNING_ELSE)
     assert not any(b.isEnabled() for b in (page.pull_button, page.commit_button, page.push_button, page.start_button))
     monkeypatch.setattr(w.commands, "is_running", lambda: False)
     page.show_state()
-    assert page.marks[now].text() == "▶"
+    assert page.states[now] == "now"
     assert "Pushing: CI's jobs run here first" in release_page.RUNNING["push"]
 
 
@@ -733,17 +732,17 @@ def test_the_push_shows_ci_here_and_a_failure_stays_on_its_step(release_window):
     page.command_output("x")
     assert w.ticker.isVisibleTo(w) and w.ticker.local.startswith("CI's jobs here, before the push: 3 of 46 done")
     assert w.ticker.target() == ""                                  # nothing on GitHub to open yet
-    assert page.details["push"].text().startswith("CI's jobs here, before the push: 3 of 46 done; failed: ")
+    assert page.lines["push"].startswith("CI's jobs here, before the push: 3 of 46 done; failed: ")
     commands.is_running = monkey_running
     commands.last_command, commands.running, commands.last_code = rp.push_command(), "", 1
     w.command_finished()
     assert w.ticker.local == ""                                     # back to GitHub's runs
-    assert flow.step_states(page.facts)["push"] == "failed" and page.marks["push"].text() == "!"
-    assert page.details["push"].text().startswith("CI failed here on pytest/apps/pcsx2")
+    assert flow.step_states(page.facts)["push"] == "failed" and page.states["push"] == "failed"
+    assert page.lines["push"].startswith("CI failed here on pytest/apps/pcsx2")
     assert page.push_button.isEnabled()                             # Push again, or a fix first
     commands.last_command, commands.last_code = "git status", 0     # another command: the failure stays
     w.command_finished()
-    assert page.details["push"].text().startswith("CI failed here on pytest/apps/pcsx2")
+    assert page.lines["push"].startswith("CI failed here on pytest/apps/pcsx2")
     sh(w.root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "fix")
     w.reload()                                                      # a new commit: its push is still to do
     assert flow.step_states(page.facts)["push"] == "now"
@@ -887,37 +886,38 @@ def test_the_page_shows_the_previous_release_the_current_one_and_the_deviation(r
     step is pressed, then counts; the deviation and its banner are the current one against the previous."""
     from nexus_release_tool import release_page
     page = release_window.release_page
-    assert page.times_row.isHidden() and page.slow_banner.isHidden()            # nothing read yet
+    assert page.time_before.isHidden() and page.slow_banner.isHidden()            # nothing read yet
     assert page.time_before.caption.text() == "Previous release" and page.time_now.caption.text() == "Current release"
     out, older = flow.ReleaseTime("a" * 40, 100, 400, at=5000), flow.ReleaseTime("b" * 40, 100, 200, at=1000)
     page.times_checked([out, older])
-    assert not page.times_row.isHidden() and page.slow_banner.isHidden()        # two old releases: no banner
-    assert page.time_before.value.text() == "8 min 20 s" and "GitHub's own time" in page.time_before.toolTip()
+    assert not page.time_before.isHidden() and page.slow_banner.isHidden()        # two old releases: no banner
+    assert page.time_before.value.text() == "8 m 20 s" and "GitHub's own time" in page.time_before.toolTip()
     assert page.time_now.value.text() == page.time_deviation.value.text() == "—"
     monkeypatch.setattr(release_page.time, "time", lambda: 10_000.0)
     page.run_clock("commit", True, flow.Facts())                                # Commit pressed: the clock starts
     assert page.clock == (10_000.0, 0.0, 0.0, 10_000.0) and page.ticking.isActive()
     monkeypatch.setattr(release_page.time, "time", lambda: 10_090.0)
     page.show_times()
-    assert page.time_now.value.text() == "1 min 30 s so far" and page.time_deviation.value.text() == "—"
-    assert page.time_before.value.text() == "8 min 20 s"
+    assert page.time_now.value.text() == "1 m 30 s" and page.time_deviation.value.text() == "—"
+    assert page.time_now.caption.text() == "Current release so far"
+    assert page.time_before.value.text() == "8 m 20 s"
     new = flow.ReleaseTime("c" * 40, 60, 30, running=True, at=10_200)           # Start made its commit: not previous
     monkeypatch.setattr(release_page.time, "time", lambda: 10_700.0)
     page.times_checked([new, out])
-    assert page.time_before.value.text() == "8 min 20 s" and page.time_now.value.text() == "11 min 40 s so far"
+    assert page.time_before.value.text() == "8 m 20 s" and page.time_now.value.text() == "11 m 40 s"
     assert "is taking 3 min 20 s longer" in page.slow_note.text() and not page.slow_banner.isHidden()
     passed = flow.Facts(run=_timed("c" * 40, "release.yml", 10_210, 10_400), drafts=["x"])
     page.run_clock("test", False, passed)                                       # the release on GitHub passed
     assert page.clock == (10_000.0, 10_400.0, 400.0, 0.0) and not page.ticking.isActive()
     page.times_checked([flow.ReleaseTime("c" * 40, 60, 200, at=10_200), out])
-    assert page.time_now.value.text() == "6 min 40 s" and page.time_before.value.text() == "8 min 20 s"
-    assert page.time_deviation.value.text() == "−1 min 40 s" and page.slow_banner.isHidden()
+    assert page.time_now.value.text() == "6 m 40 s" and page.time_before.value.text() == "8 m 20 s"
+    assert page.time_deviation.value.text() == "−1 m 40 s" and page.slow_banner.isHidden()
     assert page.recorded() == {"c" * 40: 400.0}
     page.times_checked(OSError("offline"))                                      # GitHub not reached: as it was
-    assert len(page.times) == 2 and page.time_now.value.text() == "6 min 40 s"
+    assert len(page.times) == 2 and page.time_now.value.text() == "6 m 40 s"
     page.clock, page.clock_sha = flow.NO_CLOCK, ""                              # the tool opened for the next release
     page.show_times()
-    assert page.time_before.value.text() == "6 min 40 s" and "Measured here" in page.time_before.toolTip()
+    assert page.time_before.value.text() == "6 m 40 s" and "Measured here" in page.time_before.toolTip()
     assert page.time_now.value.text() == "—"
     assert page.deviation_limit() == flow.DEVIATION_LIMIT and release_window.times_source is None
 
@@ -961,7 +961,7 @@ def test_the_times_are_read_through_the_windows_source(release_window):
     page.check_times()
     answered()
     assert asked == [release_window.root] and [t.total for t in page.times] == [180]
-    assert not page.times_row.isHidden() and page.time_before.value.text() == "3 min 00 s"
+    assert not page.time_before.isHidden() and page.time_before.value.text() == "3 m 00 s"
 
     def offline(root):
         raise OSError("no network")
@@ -971,13 +971,91 @@ def test_the_times_are_read_through_the_windows_source(release_window):
     assert [t.total for t in page.times] == [180] and not page.time_checker.running
 
 
-def test_the_time_boxes_are_wide(release_window):
-    """Owner, 20-11-2026: wider; "9 min 39 s so far" filled its box."""
+def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
+    """Owner, 11-12-2026: Previous release, Current release and Deviation on the header's row, after its pills.
+    "so far" is in the caption while the release counts, so the box stays as wide as the others."""
+    w = release_window
+    page = w.release_page
+    row = [w.header.second_row.itemAt(i).widget() for i in range(w.header.second_row.count())]
+    assert row[:8] == [w.refresh_pill, w.build, w.build.rate, w.github_status, w.claude, page.time_before,
+                       page.time_now, page.time_deviation]
+    assert len({box.minimumWidth() for box in row[:8]}) == 1
+    page.clock = (time.time() - 75, 0.0, 75.0, 0.0)
+    page.show_times()
+    assert page.time_now.caption.text() == "Current release so far" and "so far" not in page.time_now.value.text()
+    page.clock = flow.NO_CLOCK
+    page.show_times()
+    assert page.time_now.caption.text() == "Current release"
+
+
+def test_the_steps_are_numbered_pills(release_window, monkeypatch):
+    """Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. Finished
+    is a box with nothing to press, and no pill is number 13, so the last one is 14. A pill
+    keeps its name whatever its step does now, its caption says that, and the text that stood beside a step is its
+    tooltip. Open the run opens the last release's run."""
+    from PyQt6.QtGui import QDesktopServices
+    from PyQt6.QtWidgets import QGridLayout
     from nexus_release_tool import release_page
-    page = release_window.release_page
-    assert release_page.TIME_BOX_PX >= 240
-    assert all(box.minimumWidth() == release_page.TIME_BOX_PX
-               for box in (page.time_now, page.time_before, page.time_deviation))
+    w = release_window
+    page = w.release_page
+    assert [pill.text() for pill in page.pills] == [
+        "1  Git pull", "2  Commit", "3  Push", "4  Run CI again", "5  Start release", "6  Stop run",
+        "7  Resume run", "8  Device test", "9  Publish", "10  Not OK", "11  Finished", "12  Pull",
+        "14  Open run"]
+    assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
+    assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill is not page.ready_box)
+    assert type(page.ready_box).__name__ == "StepBox" and not hasattr(page.ready_box, "clicked")
+    grid = page.findChild(QGridLayout)
+    assert grid.rowCount() == 3 and grid.columnCount() == release_page.PILLS_A_ROW == 5
+    assert len({pill.minimumWidth() for pill in page.pills}) == 1
+    assert not hasattr(page, "titles") and not hasattr(page, "details") and not hasattr(page, "marks")
+    page.show_state()
+    for pill, (_attribute, keys, _name, _caption, tip) in zip(page.pills[:-1], release_page.PILLS):
+        assert pill.toolTip().endswith(tip) and all(page.lines[key] in pill.toolTip() for key in keys)
+    assert not page.open_button.isEnabled() and page.open_button.caption.text() == "The last release"
+    head = sh(w.root, "rev-parse", "HEAD").strip()
+    monkeypatch.setattr(w.build, "runs", [_run(head)])
+    page.show_state()
+    assert page.open_button.isEnabled() and page.open_button.caption.text() == "Last Release: passed"
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
+    page.open_button.click()
+    assert opened == [w.build.runs[0].url]
+    assert page.start_button.text() == "5  Start release" and page.resume_button.text() == "7  Resume run"
+
+
+def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release_window):
+    """Owner, 11-12-2026: GitHub's runs at the bottom of the release tab, over its width, where they were one line
+    under the header with the jobs in its tooltip. The info symbol of the tab is in the header's title row."""
+    from nexus_release_tool import main_window
+    w = release_window
+    page = w.release_page
+    assert w.ticker.parent() is page and page.layout().indexOf(w.ticker) > page.layout().indexOf(page.banners)
+    # The banners' place is kept while none shows, so the pills stay where they are
+    assert page.video_banner.isHidden() and page.slow_banner.isHidden()
+    assert page.banners.minimumHeight() == page.video_banner.sizeHint().height() > 0
+    assert page.video_banner.parent() is page.slow_banner.parent() is page.why_not.parent() is page.banners
+    # The pills are at the same height before GitHub's runs are in (the ticker hidden) and after (owner,
+    # 11-12-2026: they jumped up when the window opened)
+    from PyQt6.QtWidgets import QApplication
+    w.ticker.show_runs([], False)
+    w.show()
+    QApplication.processEvents()
+    assert w.ticker.isHidden()
+    before = page.pills[0].mapTo(w, page.pills[0].rect().topLeft()).y()
+    w.ticker.show_runs([_run("a" * 40, "ci.yml", "CI")], False)
+    QApplication.processEvents()
+    assert not w.ticker.isHidden() and page.pills[0].mapTo(w, page.pills[0].rect().topLeft()).y() == before
+    assert page.banners.height() == page.banners.minimumHeight()
+    assert w.ticker.layout().contentsMargins().left() == w.ticker.layout().contentsMargins().right() == \
+        main_window.TICKER_MARGINS[0]
+    run = _run("a" * 40, "ci.yml", "CI")
+    w.ticker.show_runs([run], False)
+    assert w.ticker.text.text() == rp.ticker_details([run], {}, 0) and w.ticker.text.text().count("\n") >= 2
+    assert w.ticker.line == rp.ticker_line([run], {}, 0)
+    row = w.header.title_row
+    assert row.itemAt(row.count() - 1).widget() is page.info
+    assert page.info.text_.startswith("The release's steps in their order")
 
 
 def test_start_follows_by_itself_when_this_window_saw_ci_pass(release_window, monkeypatch):
@@ -998,7 +1076,7 @@ def test_start_follows_by_itself_when_this_window_saw_ci_pass(release_window, mo
     assert started == [] and page.start_button.isEnabled()
     monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", status="in_progress", conclusion="")])
     page.show_state()
-    assert page.ci_waited == head and "follows by itself" in page.details["ci"].text()
+    assert page.ci_waited == head and "follows by itself" in page.lines["ci"]
     QApplication.processEvents()
     assert started == []
     monkeypatch.setattr(w.build, "runs", passed)
@@ -1026,7 +1104,7 @@ def test_start_does_not_follow_by_itself_when_the_settings_say_so_or_another_com
     w.settings.setValue(flow.AUTOSTART_KEY, "false")
     monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", status="in_progress", conclusion="")])
     page.show_state()
-    assert "follows by itself" not in page.details["ci"].text()
+    assert "follows by itself" not in page.lines["ci"]
     monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI")])
     page.show_state()
     QApplication.processEvents()
@@ -1046,22 +1124,26 @@ def test_the_last_step_waits_until_github_runs_nothing_more(release_window, monk
     wiki = _run(head, "docs.yml", "Wiki", status="in_progress", conclusion="")
     monkeypatch.setattr(w.build, "runs", [wiki, release])
     page.show_state()
-    assert flow.current_step(page.facts) == "ready" and page.marks["ready"].text() == "▶"
-    assert page.titles["ready"].text() == "9. All runs finished"
-    assert page.titles["finish"].text() == "10. Bring in the pin commit" and page.marks["finish"].text() != "✓"
-    assert page.details["ready"].text() == "GitHub still runs Wiki on main: wait until it finished. Nothing to press."
-    assert not page.finish_button.isEnabled() and page.details["finish"].text() != flow.READY
+    assert flow.current_step(page.facts) == "ready" and page.states["ready"] == "now"
+    # All runs finished is the box Finished, with nothing to press: lit, with an orange edge, while it is the step
+    assert page.ready_box.toolTip().startswith("All runs finished: GitHub still runs Wiki on main: wait")
+    assert page.ready_box.isEnabled() and ORANGE in page.ready_box.styleSheet()
+    assert page.ready_box.caption.text() == "Waiting for 1 run"
+    assert page.finish_button.toolTip().startswith("Bring in the pin commit: ")
+    assert page.states["finish"] != "done"
+    assert page.lines["ready"] == "GitHub still runs Wiki on main: wait until it finished. Nothing to press."
+    assert not page.finish_button.isEnabled() and page.lines["finish"] != flow.READY
     pin = _run("f" * 40, "ci.yml", "CI", status="in_progress", conclusion="")    # the pin commit, not pulled yet
     monkeypatch.setattr(w.build, "runs", [pin, wiki, release])
     page.show_state()
     assert page.facts.behind == 1 and flow.current_step(page.facts) == "ready"  # jobs run: no git pull yet
-    assert not page.finish_button.isEnabled() and "git pull comes after it" in page.details["ready"].text()
+    assert not page.finish_button.isEnabled() and "git pull comes after it" in page.lines["ready"]
     monkeypatch.setattr(w.build, "runs", [_run("f" * 40, "ci.yml", "CI"), _run(head, "docs.yml", "Wiki"), release])
     page.show_state()
     assert flow.current_step(page.facts) == "finish" and page.finish_button.isEnabled()     # all finished: pull
-    assert page.marks["ready"].text() == "✓" and page.details["finish"].text() != flow.READY
+    assert page.states["ready"] == "done" and page.lines["finish"] != flow.READY
     monkeypatch.setattr(w.build, "runs", [_run(head, "docs.yml", "Wiki"), release])         # pulled
     page.show_state()
-    assert page.marks["finish"].text() == "✓" and page.details["finish"].text() == flow.READY == \
+    assert page.states["finish"] == "done" and page.lines["finish"] == flow.READY == \
         "The release is out and pulled in: ready."
     assert flow.still_running([wiki, wiki, release]) == ("Wiki on main",)

@@ -314,7 +314,8 @@ def test_window_get_up_to_date_counts_what_the_remote_has(window, repo, monkeypa
     sh(repo, "checkout", "-q", "main")
     assert rp.behind(repo, "pushed") == 2
     window.reload()
-    assert page.pull_button.isEnabled() and "2 commits on GitHub that this checkout lacks" in page.details["pull"].text()
+    assert page.pull_button.isEnabled() and "2 commits on GitHub that this checkout lacks" in page.lines["pull"]
+    assert "2 commits on GitHub that this checkout lacks" in page.pull_button.toolTip()
     page.pull_button.click()
     assert ran[-1] == rp.pull_command() and window.tabs.currentIndex() == window.commands_tab
     sh(repo, "branch", "-f", "pushed", "main")
@@ -323,7 +324,7 @@ def test_window_get_up_to_date_counts_what_the_remote_has(window, repo, monkeypa
     elsewhere = run(sha="f" * 40)                                         # GitHub saw a push this checkout lacks
     window.build.checked((rp.parse_runs({"workflow_runs": [elsewhere]}), "e1"))
     page.show_state()
-    assert page.pull_button.isEnabled() and "1 commit on GitHub" in page.details["pull"].text()
+    assert page.pull_button.isEnabled() and "1 commit on GitHub" in page.lines["pull"]
 
 
 def test_the_minimum_needs_no_second_bump_for_the_pins(repo):
@@ -584,8 +585,10 @@ def test_window_ticker_shows_the_jobs_of_the_runs(repo, tmp_path):
     ticker.checker.stop(5000)
     assert ticker.wanted() == [] and not ticker.clock.isActive()               # all passed: nothing more to read
     assert ticker.line == "CI on main: passed   |   CI on main: passed" and main_window.GREEN in ticker.dot.styleSheet()
-    # The whole line stays visible: it wraps instead of being cut off (owner, 01-11-2026).
-    assert ticker.text.text() == ticker.line and ticker.text.wordWrap()
+    # Every run on a line of its own, and a line wraps instead of being cut off (owner, 01-11-2026). A run that
+    # passed shows without its jobs, which were read while it ran.
+    assert ticker.text.text() == "abc1234 Fix it\n\nCI on main: passed\n\nCI on main: passed" and ticker.text.wordWrap()
+    ticker.text.setText("One line")
     short = ticker.text.heightForWidth(560)
     ticker.text.setText("A line far too long for one line " * 12)
     assert ticker.hasHeightForWidth() and ticker.text.heightForWidth(560) > short * 2

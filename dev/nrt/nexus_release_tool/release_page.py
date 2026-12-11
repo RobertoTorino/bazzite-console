@@ -2,12 +2,15 @@
 """The release tab (owner, 30-10-2026): the whole release as numbered steps in their order, from your own
 changes to the portal published (owner: "if I open NRT I want to see exactly what has to be done in their logical
 sequence"): Get up to date, Commit your changes, Push them, CI passes, Start new release (with what the release holds
-above it), the release on GitHub (Stop or Resume), Device test, Publish (or Not OK), Bring in the pin commit and All
-runs finished. Each step says where it stands; only the step to do now has its pill lit (owner: "if that means I have to do 3 actions we
-make pills for them that can be clicked"). The logic is flow.py's (current_step, step_states); the window
-(main_window.py) holds the command line the commands run in and the GitHub runs the header reads. Above the steps,
-an orange banner says when the wiki's Portal Tour is older than the portal (flow.video_reason), with Record new video
-now; Start new release waits for it (owner, 15-11-2026: the owner records the video)."""
+on the Contents tab), the release on GitHub (Stop or Resume), Device test, Publish (or Not OK), All runs finished and
+Bring in the pin commit. The steps show as numbered pills in rows of five and nothing else (owner,
+11-12-2026: "Just pills for the steps"), with one box that has nothing to press, Finished, for All runs finished: the edge of a pill says where its step stands, only the step to do now has
+its pill lit, and the line that stood beside a step is its pill's tooltip. The logic is flow.py's (current_step,
+step_states); the window (main_window.py) holds the command line the commands run in and the GitHub runs the header
+reads. It also places this page's three time boxes and its info symbol in the header, and its ticker under the
+pills. Above the pills, an orange banner says when the wiki's Portal Tour is older than the portal
+(flow.video_reason), with Record new video now; Start new release waits for it (owner, 15-11-2026: the owner records
+the video)."""
 
 from __future__ import annotations
 
@@ -16,15 +19,15 @@ import sys
 import time
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QColor
+from PyQt6.QtCore import Qt, QTimer, QUrl
+from PyQt6.QtGui import QColor, QDesktopServices
 from PyQt6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox,
-                             QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+                             QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from ps5_core.nexus import RED   # Nexus keeps its red
-from ps5_core.theme import GREEN, GREY, ORANGE
+from ps5_core.theme import GREEN, GREY, ORANGE, muted
 from ps5_core.updates import UpdateChecker
-from ps5_core.widgets import MetricBox, accent_button
+from ps5_core.widgets import ActionPill, InfoButton, MetricBox, current_theme, same_width
 
 from . import flow
 from . import plan as rp
@@ -37,8 +40,8 @@ if TYPE_CHECKING:
 COLUMNS = ("Release", "Now", "New version", "Why", "Notes")
 SEMVER_TIP = ("Breaking. (an entry that starts with it) -> major, Added. -> minor, Fixed. -> patch. auto: worked out "
               "when Start writes the release.")
-MARKS = {"done": ("✓", GREEN), "now": ("▶", ORANGE), "failed": ("!", RED), "later": ("", GREY),
-         "running": ("⋯", TEAL)}
+# The edge of a step's pills, by where the step stands
+EDGES = {"done": GREEN, "now": ORANGE, "failed": RED, "later": GREY, "running": TEAL}
 # The line of the step to do while a command runs (owner, 05-11-2026: Push stayed lit during its two minutes, which
 # read as "push again"): what runs, and that its output is on the Commands tab.
 RUNNING = {
@@ -53,15 +56,73 @@ RUNNING = {
 }
 RUNNING_ELSE = "A command runs. Its output is on the Commands tab; the steps go on when it ends."
 REJECTED_KEY = "release/rejected"     # "<run url>|<portal tag>" of each Not OK, the newest 20
-DEFAULT_MESSAGE = "see changelog"      # the commit message the field starts with (owner, 05-11-2026)
-PILLS_PX = 360                        # the pills column of the steps: two pills side by side, or the message field
+DEFAULT_MESSAGE = "see changelog"      # every commit's message (owner, 11-12-2026: no field for it anymore)
+PILLS_A_ROW = 5                       # the steps' pills: thirteen in three rows
+WAITS = ("ready_box",)                # the steps with nothing to press: a box, lit while it is the step
+
+
+def pill_number(place: int) -> int:
+    """The number of the pill at *place*, from 1. No pill is number 13 (owner, 11-12-2026: an unlucky number), so
+    the thirteenth is 14."""
+    return place if place < 13 else place + 1
+
+
+class StepBox(MetricBox):
+    """A step with nothing to press, among the steps' pills: a pill's look, without its click, its hover edge and
+    its place in the keyboard's order. Off, its text is muted as a pill's."""
+
+    def __init__(self, text: str, caption: str, tooltip: str = ""):
+        super().__init__(caption)
+        self.set_value(text, tooltip)
+
+    def text(self) -> str:
+        return self.value.text()
+
+    def set_colour(self, colour: str) -> None:
+        super().set_colour(colour)
+        self.setStyleSheet(self.styleSheet() + f"QLabel:disabled {{ color:{muted(current_theme())}; }}")
+
+
+def short_time(text: str) -> str:
+    """A time for a box of the header's row (owner, 11-12-2026): 7 m 03 s where a line says 7 min 03 s."""
+    return text.replace(" min", " m")
 CLOCK_KEY = "release/clock"           # "<start> <end> <worked> <since>" of the release being made (flow.Clock)
                                       # while it is made
 # "<release commit>:<seconds>" of each release timed here, the newest 20 (release/recorded held the times of before,
 # waiting included)
 RECORDED_KEY = "release/worked"
-TIME_BOX_PX = 240                     # each of the three time boxes (owner, 20-11-2026: wider; "9 min 39 s so far"
-                                      # filled its box from edge to edge)
+# The pills in their order: the attribute, the steps whose lines its tooltip gives, its name, its caption and what
+# it does. The number before a name is its place here (pill_number). Finished is a box, not a pill (WAITS).
+PILLS = (
+    ("pull_button", ("pull",), "Git pull", "Get up to date", "Bring in what GitHub has that this checkout lacks"),
+    ("commit_button", ("commit",), "Commit", "Your changes",
+     f"Stage every change and new file and commit them, after the version and manifest checks. The commit's message "
+     f"is \"{DEFAULT_MESSAGE}\""),
+    ("push_button", ("push",), "Push", "Your commits",
+     "Push your commits to GitHub. What GitHub has that this checkout lacks comes in under them first. Then CI's "
+     "jobs run here"),
+    ("rerun_ci_button", ("ci",), "Run CI again", "CI on GitHub",
+     "Start CI's failed jobs on this commit again. This is for a failure of GitHub's own. When the code is wrong, "
+     "fix it and commit"),
+    ("start_button", ("start",), "Start release", "After CI passes",
+     "Write the release, commit it, push it and start the release on GitHub"),
+    ("stop_button", ("run",), "Stop run", "The release on GitHub",
+     "Stop the release on GitHub (gh run cancel). This is safe until a portal is published, because the portals see "
+     "only portal tags"),
+    ("resume_button", ("run",), "Resume run", "The failed jobs",
+     "Start the jobs that failed or were stopped again (gh run rerun --failed). What is out already is skipped, and "
+     "the draft is made anew"),
+    ("test_button", ("test",), "Device test", "The draft portal",
+     "Install the draft portal on this device from GitHub and start it (check-release draft). Test it as a user "
+     "would"),
+    ("publish_button", ("publish",), "Publish", "The test passed",
+     "The device test passed. Publish the draft, which makes the portal tag. The portals offer it from then on"),
+    ("reject_button", ("publish",), "Not OK", "The test failed", "The device test failed. The draft stays unpublished"),
+    ("ready_box", ("ready",), "Finished", "Nothing to press",
+     "Nothing to press. This step waits until GitHub runs nothing more. Pull comes after it"),
+    ("finish_button", ("finish",), "Pull", "The pin commit", "Bring in the release's Pin ... commit"),
+    ("open_button", (), "Open run", "The last release", "Open the last release's run on GitHub"),
+)
 
 
 class ReleasePage(QWidget):
@@ -79,24 +140,21 @@ class ReleasePage(QWidget):
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(len(COLUMNS) - 1, QHeaderView.ResizeMode.Stretch)
-        self.pull_button = QPushButton("git pull")
+        for place, (attribute, _steps, name, caption, tip) in enumerate(PILLS, 1):
+            kind = StepBox if attribute in WAITS else ActionPill
+            setattr(self, attribute, kind(f"{pill_number(place)}  {name}", caption, tip))
         self.pull_button.clicked.connect(self.pull)
-        self.commit_message = QLineEdit(DEFAULT_MESSAGE)
-        self.commit_message.setPlaceholderText("What these changes do (the commit message)")
-        self.commit_message.setMinimumWidth(200)
-        self.commit_message.textChanged.connect(self.show_state)
-        self.commit_button = accent_button("Commit", "Stage every change and new file and commit them, after the "
-                                           "version and manifest checks")
         self.commit_button.clicked.connect(self.commit)
-        self.push_button = accent_button("Push", "Push your commits to GitHub: what GitHub has that this checkout "
-                                         "lacks comes in under them first, then CI's jobs run here")
         self.push_button.clicked.connect(self.release_window.push)
-        self.rerun_ci_button = accent_button("Run CI again", "Start CI's failed jobs on this commit again: for a "
-                                             "failure of GitHub's own; when the code is wrong, fix it and commit")
         self.rerun_ci_button.clicked.connect(self.rerun_ci)
-        self.start_button = accent_button("Start new release", "Write the release, commit it, push it and start the "
-                                          "release on GitHub")
         self.start_button.clicked.connect(self.start)
+        self.stop_button.clicked.connect(self.stop_run)
+        self.resume_button.clicked.connect(self.resume_run)
+        self.test_button.clicked.connect(self.device_test)
+        self.publish_button.clicked.connect(self.publish)
+        self.reject_button.clicked.connect(self.reject)
+        self.finish_button.clicked.connect(self.pull)
+        self.open_button.clicked.connect(self.open_run)
         # The portal video's banner (owner, 15-11-2026): orange while the wiki's Portal Tour is older than the portal
         self.video_banner = QFrame()
         self.video_banner.setStyleSheet(f"QFrame {{ background:{ORANGE}; border-radius:6px; }}")
@@ -114,18 +172,14 @@ class ReleasePage(QWidget):
         self.video_banner.hide()
         self.video_reason = ""                  # why the video must be recorded first; read with the checkout
         # How long the previous release took up to its device test, the one being made and the deviation between
-        # the two (owner, 20-11-2026); a deviation over the limit also shows in an orange banner.
+        # the two (owner, 20-11-2026); a deviation over the limit also shows in an orange banner. The window places
+        # the three in its header, after its own pills (owner, 11-12-2026).
         self.time_before = MetricBox("Previous release")
         self.time_now = MetricBox("Current release")
         self.time_deviation = MetricBox("Deviation")
-        self.times_row = QWidget()
-        boxes = QHBoxLayout(self.times_row)
-        boxes.setContentsMargins(0, 0, 0, 0)
-        for box in (self.time_before, self.time_now, self.time_deviation):
-            box.setMinimumWidth(TIME_BOX_PX)
-            boxes.addWidget(box)
-        boxes.addStretch(1)
-        self.times_row.hide()
+        self.time_boxes = [self.time_before, self.time_now, self.time_deviation]
+        for box in self.time_boxes:
+            box.hide()
         self.slow_banner = QFrame()
         self.slow_banner.setStyleSheet(f"QFrame {{ background:{ORANGE}; border-radius:6px; }}")
         slow = QHBoxLayout(self.slow_banner)
@@ -144,32 +198,10 @@ class ReleasePage(QWidget):
         self.why_not = QLabel()                 # why Start cannot go yet
         self.why_not.setWordWrap(True)
         self.why_not.setStyleSheet(f"color:{ORANGE}; font-weight:600;")
-        self.state = QLabel()                   # where the release on GitHub stands
-        self.state.setWordWrap(True)
-        self.state.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
-        self.state.setOpenExternalLinks(True)
-        self.stop_button = QPushButton("Stop run")
-        self.stop_button.setToolTip("Stop the release on GitHub (gh run cancel). Safe until a portal is published: "
-                                    "the portals see only portal tags")
-        self.stop_button.clicked.connect(self.stop_run)
-        self.resume_button = accent_button("Resume run", "Start the jobs that failed or were stopped again (gh run "
-                                           "rerun --failed): what is out already is skipped, the draft made anew")
-        self.resume_button.clicked.connect(self.resume_run)
         self.portal_choice = QComboBox()        # the run's portal draft waiting for its device test
         # Room before the tag (owner, 04-11-2026: this field only, not the theme every app shares)
         self.portal_choice.setStyleSheet("QComboBox { padding-left: 8px; }")
         self.portal_choice.currentIndexChanged.connect(self.show_state)     # Device test follows the draft picked
-        self.test_button = accent_button("Device test", "Install the draft portal on this device from GitHub and "
-                                         "start it (check-release draft): test it as a user would")
-        self.test_button.clicked.connect(self.device_test)
-        self.publish_button = accent_button("Publish", "The device test passed: publish the draft, which makes the "
-                                            "portal tag; the portals offer it from then on")
-        self.publish_button.clicked.connect(self.publish)
-        self.reject_button = QPushButton("Not OK")
-        self.reject_button.setToolTip("The device test failed: the draft stays unpublished")
-        self.reject_button.clicked.connect(self.reject)
-        self.finish_button = accent_button("git pull", "Bring in the release's Pin ... commit")
-        self.finish_button.clicked.connect(self.pull)
         self.output = StepLog(self, "Nexus release", window.step_wrote)     # shows in Commands
         self.picks: list[flow.Pick] = []
         self.rows: list[tuple[flow.Pick, QComboBox, QLineEdit]] = []
@@ -177,35 +209,18 @@ class ReleasePage(QWidget):
         self.head = ""                          # the checkout's HEAD when the steps were read last
         self.ci_waited = ""                     # the HEAD that CI passes was the step to do on: Start follows by itself
 
-        pills = {"pull": [self.pull_button], "commit": [self.commit_message, self.commit_button],
-                 "push": [self.push_button], "ci": [self.rerun_ci_button], "start": [self.start_button],
-                 "run": [self.stop_button, self.resume_button], "test": [self.portal_choice, self.test_button],
-                 "publish": [self.publish_button, self.reject_button], "finish": [self.finish_button],
-                 "ready": []}
+        self.pills: list[MetricBox] = [getattr(self, attribute) for attribute, *_rest in PILLS]
+        self.states: dict[str, str] = {}        # where each step stands, as shown: flow.step_states and "running"
+        self.lines: dict[str, str] = {}         # each step's line, which its pills' tooltips give
+        self.edges: dict[MetricBox, str] = {}   # the edge each pill has
+        same_width(self.pills)
         steps = QGridLayout()
-        steps.setColumnStretch(2, 1)            # the step's line gets the width; the pills keep theirs
-        self.marks: dict[str, QLabel] = {}
-        self.titles: dict[str, QLabel] = {}
-        self.details: dict[str, QLabel] = {}
-        for row, (key, title, what) in enumerate(flow.STEPS):
-            mark = QLabel()
-            mark.setFixedWidth(22)
-            name = QLabel(f"{row + 1}. {title}")
-            detail = QLabel(what)
-            detail.setWordWrap(True)
-            detail.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
-            detail.setOpenExternalLinks(True)
-            holder = QWidget()                  # the step's pills, as wide as every step's (owner, 01-11-2026: the
-            holder.setFixedWidth(PILLS_PX)      # pills took the width and the lines beside them were cut)
-            box = QHBoxLayout(holder)
-            box.setContentsMargins(0, 0, 0, 0)
-            for widget in pills[key]:
-                box.addWidget(widget, 1 if isinstance(widget, QLineEdit) else 0)
-            steps.addWidget(mark, row, 0)
-            steps.addWidget(name, row, 1)
-            steps.addWidget(detail, row, 2)
-            steps.addWidget(holder, row, 3)
-            self.marks[key], self.titles[key], self.details[key] = mark, name, detail
+        for place, pill in enumerate(self.pills):
+            # As wide as each other, and together as wide as the page
+            pill.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            steps.addWidget(pill, place // PILLS_A_ROW, place % PILLS_A_ROW)
+        for column in range(PILLS_A_ROW):
+            steps.setColumnStretch(column, 1)
         # What the release holds is a tab of its own, Contents (owner, 01-11-2026: with the steps on one tab the
         # table was squeezed); the steps have this tab, each with its pill.
         self.contents = QWidget()
@@ -219,34 +234,53 @@ class ReleasePage(QWidget):
             "is worked out when the release is written, at least what the app releases need, and can be typed "
             "too. Notes become the release notes on GitHub."))
         contents.addWidget(self.table, 1)
+        # The steps' explanation, behind the round "i" the window puts at the right end of its header (owner,
+        # 11-12-2026: no line of text above the pills).
+        self.info = InfoButton(
+            "The release's steps in their order, as numbered pills. The current step's pill is lit.<br>"
+            "<b>1.</b> Git pull gets this checkout up to date.<br>"
+            "<b>2.</b> Commit commits your changes.<br>"
+            "<b>3.</b> Push sends them to GitHub.<br>"
+            "<b>4.</b> Run CI again is for a CI failure of GitHub's own.<br>"
+            "<b>5.</b> Start release starts the new release. What it holds is on the Contents tab.<br>"
+            "<b>6.</b> Stop run stops the release on GitHub.<br>"
+            "<b>7.</b> Resume run starts its failed jobs again.<br>"
+            "<b>8.</b> Device test installs the draft portal here.<br>"
+            "<b>9.</b> Publish publishes the portal after a good test.<br>"
+            "<b>10.</b> Not OK leaves it a draft.<br>"
+            "<b>11.</b> Finished has nothing to press. It waits until GitHub runs nothing more.<br>"
+            "<b>12.</b> Pull brings in the pin commit. This is the last step.<br>"
+            "<b>14.</b> Open run opens the last release on GitHub. No pill is number 13.<br>"
+            "The edge of a pill says where its step stands. Orange is the step to do now. Green is done. Red "
+            "failed. Teal runs. Hover over a pill to read what it does and what there is to do. Only a lit pill "
+            "does anything, so you never need a command or another tab. The new release starts by itself when CI "
+            "passes while this window is open. CI must pass before the release starts, and there is nothing to press "
+            "for it. The box under the pills shows GitHub's runs on "
+            "the newest push, each with its jobs.", "What the release tab does")
+        # The banners' place is kept while none shows (owner, 11-12-2026: the pills must not move up and down
+        # with a banner): one banner high, and higher only while more than one shows.
+        self.banners = QWidget()
+        banners = QVBoxLayout(self.banners)
+        banners.setContentsMargins(0, 0, 0, 0)
+        banners.addWidget(self.video_banner)
+        banners.addWidget(self.slow_banner)
+        banners.addWidget(self.why_not)
+        banners.addStretch(1)
+        self.banners.setMinimumHeight(self.video_banner.sizeHint().height())
+        # Never higher than its banners: until GitHub's runs are in, the ticker is hidden, and this place took half
+        # of its height, so the pills jumped up when the window opened (owner, 11-12-2026).
+        self.banners.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         lay = QVBoxLayout(self)
-        lay.addLayout(info_row(
-            "The release's steps in their order: the one to do now has its pill lit and an orange ▶.",
-            "The release, step by step: Get up to date, Commit your changes, Push them, CI passes, Start new "
-            "release (what it holds is on the Contents tab), the release on GitHub (Stop or Resume), Device "
-            "test, Publish (or Not OK), Bring in the pin commit and All runs finished. Only the step to do now has "
-            "its pill lit and an orange ▶; a step done has a green ✓, one that failed a red !, and the line beside "
-            "each says what there is to do. Only the lit pill does anything, so you never need a command or another "
-            "tab. Start new release starts by itself when CI passes while this window is open; the last step has "
-            "its check when GitHub runs nothing more."))
-        lay.addWidget(self.video_banner)
-        lay.addWidget(self.slow_banner)
-        lay.addWidget(self.times_row)
-        lay.addWidget(self.why_not)
-        # The steps scroll when the window is lower than they are (owner, 01-11-2026: on a small screen the lines
-        # beside the pills were cut off), never sideways: the pills' width is fixed, the lines wrap.
-        inside = QWidget()
-        column = QVBoxLayout(inside)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.addLayout(steps)
-        column.addWidget(self.state)
-        column.addStretch(1)
-        scroll = QScrollArea()
-        scroll.setWidget(inside)
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        lay.addWidget(scroll, 1)
+        lay.addWidget(self.banners)
+        lay.addLayout(steps)
+        choice = QHBoxLayout()                  # the draft to test, shown only when more than one waits
+        choice.addWidget(self.portal_choice)
+        choice.addStretch(1)
+        lay.addLayout(choice)
+        # GitHub's runs on the newest push with their jobs, in a box over the page's width under the pills (owner,
+        # 11-12-2026: it was a line under the header). The box takes the height that is left.
+        lay.addWidget(window.ticker, 1)
+        lay.addStretch(0)                       # holds the pills at the top while the ticker is hidden
 
     # --- how long the release takes -------------------------------------------------------------------------------
 
@@ -331,7 +365,8 @@ class ReleasePage(QWidget):
         than the limit longer; while it is made a deviation says nothing yet unless it is over the limit already."""
         times, limit = self.times, self.deviation_limit()
         start, end = self.clock[:2]
-        self.times_row.setVisible(bool(times) or bool(start))
+        for box in self.time_boxes:
+            box.setVisible(bool(times) or bool(start))
         self.slow_banner.hide()
         if bool(start and not end) != self.ticking.isActive():
             self.ticking.start() if start and not end else self.ticking.stop()
@@ -345,7 +380,7 @@ class ReleasePage(QWidget):
             measured = self.recorded().get(before.sha)
             previous = measured if measured is not None else before.total
             self.time_before.set_value(
-                flow.duration_text(previous), f"Release commit {before.sha[:7]}. " + (
+                short_time(flow.duration_text(previous)), f"Release commit {before.sha[:7]}. " + (
                     "Measured here: the time its steps worked, up to the device test."
                     if measured is not None else
                     f"Not timed by this tool, so GitHub's own time: its CI before Start "
@@ -355,22 +390,24 @@ class ReleasePage(QWidget):
         current, counting = None, False
         if start:
             current, counting = flow.clock_time(self.clock, time.time()), not end
-            self.time_now.set_value(flow.duration_text(current) + (" so far" if counting else ""),
+            self.time_now.set_value(short_time(flow.duration_text(current)),
                                     "The time the steps of this release worked, added up, from the first step "
                                     "pressed to the device test: the commands on this computer, GitHub's CI and "
                                     "the release run. The time the tool waited for you is not counted.")
         elif times and times[0].running:        # started elsewhere, or before this window: GitHub's time so far
             current, counting = times[0].total, True
-            self.time_now.set_value(flow.duration_text(current) + " so far",
+            self.time_now.set_value(short_time(flow.duration_text(current)),
                                     f"Release commit {times[0].sha[:7]}, not started from this window: GitHub's own "
                                     "time, its CI before Start and its release run so far.")
         else:
             self.time_now.set_value("—", "No release is being made. The time starts with the first step you press "
                                          "(Get up to date, Commit, Push or Start new release).")
+        # "so far" while it counts, in the caption: in the value it made the box wider than the header's pills
+        self.time_now.caption.setText("Current release so far" if counting else "Current release")
         more = flow.deviation(current, previous)
         over = more is not None and round(more) > limit
         known = more is not None and (over or not counting)
-        self.time_deviation.set_value(flow.deviation_text(more) if known else "—",
+        self.time_deviation.set_value(short_time(flow.deviation_text(more)) if known else "—",
                                       f"The current release against the previous one. Over "
                                       f"{flow.duration_text(limit)} longer shows an orange banner.")
         self.time_deviation.set_colour(ORANGE if over else GREY)
@@ -484,7 +521,8 @@ class ReleasePage(QWidget):
         return [mark.split("|", 1)[1] for mark in marks if mark.startswith(f"{run.url}|")]
 
     def show_state(self) -> None:
-        """Each step's mark and line, and only the pills of the step to do now lit (none while a command runs)."""
+        """Each step's state and line, shown by its pills (their edge and their tooltip), and only the pills of the
+        step to do now lit (none while a command runs)."""
         window = self.release_window
         idle = not window.commands.is_running() and bool(window.commands.bash)
         facts = self.facts = self.read_facts()
@@ -495,41 +533,55 @@ class ReleasePage(QWidget):
         if running and now:
             states[now] = "running"
         self.run_clock(now, running, facts)
-        for key, _title, what in flow.STEPS:
-            sign, color = MARKS[states[key]]
-            self.marks[key].setText(sign)
-            self.marks[key].setStyleSheet(f"color:{color}; font-weight:800;")
-            lit = states[key] in ("now", "failed", "running")
-            self.titles[key].setStyleSheet(f"font-weight:800; color:{color};" if lit else
-                                           "font-weight:600;" if states[key] == "done" else f"color:{GREY};")
-            self.details[key].setText(self.detail(key, states[key], facts) or what)
+        self.states = states
+        titles = {}
+        for key, title, what in flow.STEPS:
+            titles[key] = title
+            self.lines[key] = self.detail(key, states[key], facts) or what
+        for pill, (_attribute, keys, _name, _caption, tip) in zip(self.pills, PILLS):
+            state = states[keys[0]] if keys else "later"
+            if self.edges.get(pill) != EDGES[state]:
+                self.edges[pill] = EDGES[state]
+                pill.set_colour(EDGES[state])
+            pill.setToolTip("\n\n".join([*(f"{titles[key]}: {self.lines[key]}" for key in keys), tip]))
         reasons = flow.ready(window.root, window.base()) if self.picks and not facts.unpushed else []
         self.why_not.setText("Nothing to release: no app changed since its last release." if not self.picks and not now
                              else "")
         self.why_not.setVisible(bool(self.why_not.text()))
         self.pull_button.setEnabled(idle and now == "pull")
-        self.commit_button.setEnabled(idle and now == "commit" and bool(self.commit_message.text().strip()))
-        self.commit_message.setEnabled(now == "commit")
+        self.commit_button.setEnabled(idle and now == "commit")
+        files = len(flow.dirty_paths(window.root)) if now == "commit" else 0
+        self.commit_button.caption.setText(f"{files} file{'s' if files != 1 else ''} changed" if files else
+                                           "Your changes")
         self.push_button.setEnabled(idle and now == "push")
         self.rerun_ci_button.setEnabled(idle and now == "ci" and facts.ci == "failed" and bool(self.rerunnable()))
-        self.start_button.setText("Push and start" if facts.unpushed else "Start new release")
+        # A pill keeps its name. What it does now is its caption (owner, 11-12-2026: the pills' names).
+        self.start_button.caption.setText("Push and start" if facts.unpushed else "After CI passes")
         self.start_button.setEnabled(idle and now == "start" and not self.video_reason
                                      and (bool(facts.unpushed) or not reasons))
         self.record_button.setEnabled(idle)
         run = facts.run
         self.stop_button.setEnabled(idle and now == "run" and run is not None and not run.done)
         self.resume_button.setEnabled(idle and now == "run" and run is not None and run.done and not run.passed)
-        self.resume_button.setText("Start again on this commit" if facts.restart else "Resume run")
+        self.resume_button.caption.setText("Start again on this commit" if facts.restart else "The failed jobs")
         self.portal_choice.setVisible(self.portal_choice.count() > 1)
         self.test_button.setEnabled(idle and now == "test" and bool(facts.drafts))
-        self.test_button.setToolTip("Install the draft portal on this device and start it")
         self.publish_button.setEnabled(idle and now == "test")
         self.reject_button.setEnabled(now == "test")
         self.finish_button.setEnabled(idle and now == "finish")
+        # Finished: lit while GitHub's runs are what the release waits for. Its caption counts them, its tooltip
+        # names them.
+        self.ready_box.setEnabled(now == "ready")
+        runs = len(facts.building)
+        self.ready_box.caption.setText(f"Waiting for {runs} run{'s' if runs != 1 else ''}" if now == "ready" else
+                                       "All runs finished" if now in ("finish", "") and facts.run is not None
+                                       else "Nothing to press")
         last = flow.release_run(window.build.runs)
-        self.state.setText(f'Last {flow.WORKFLOW_NAME}: {last.outcome} on {last.sha[:7]}. <a href="{last.url}">Open '
-                           "the run</a>" if last is not None else "")
-        self.state.setStyleSheet(f"color:{GREY};")
+        self.open_button.setEnabled(last is not None)
+        self.open_button.caption.setText(f"Last {flow.WORKFLOW_NAME}: {last.outcome}" if last is not None else
+                                         "The last release")
+        self.open_button.setToolTip(f"Last {flow.WORKFLOW_NAME}: {last.outcome} on {last.sha[:7]}. Click to open the "
+                                    "run on GitHub." if last is not None else "GitHub shows no release run yet.")
         # CI passed on the commit this window waited for: Start new release follows by itself (owner, 20-11-2026),
         # once nothing holds it (a command that runs, the portal video, a tree not ready). After the steps are
         # drawn, never from inside them.
@@ -584,7 +636,7 @@ class ReleasePage(QWidget):
             return f"{facts.behind} commit{'s' if facts.behind != 1 else ''} on GitHub that this checkout lacks."
         if key == "commit":
             files = len(flow.dirty_paths(window.root))
-            return f"{files} file{'s' if files != 1 else ''} changed. Keep the message or type your own, then Commit."
+            return f"{files} file{'s' if files != 1 else ''} changed. Press Commit."
         if key == "push":
             return f"{facts.ahead} commit{'s' if facts.ahead != 1 else ''} to push."
         if key == "ci":
@@ -603,7 +655,7 @@ class ReleasePage(QWidget):
             return (f"The release commit is not pushed yet ({facts.unpushed}): Push and start." if facts.unpushed
                     else "Check the versions on the Contents tab, then Start new release.")
         if key == "run" and facts.run is not None:
-            link = f' <a href="{facts.run.url}">Open the run</a>'
+            link = " Open run shows it on GitHub."     # the last pill; a tooltip has no link to click
             if not facts.run.done:
                 return (f"{flow.WORKFLOW_NAME} is {facts.run.outcome} on {facts.run.sha[:7]}. Its first job waits until "
                         f"CI passed on that commit, then it builds; Device test and Publish come after it. Wait, or "
@@ -662,18 +714,14 @@ class ReleasePage(QWidget):
         self.release_window.run_git(rp.pull_command())
 
     def commit(self) -> None:
-        message = self.commit_message.text().strip()
-        if not message:
-            return
         window = self.release_window
         try:
             if not self.offer_portal_bumps():
                 return
-            window.run_git(flow.commit_work_command(window.root, message, window.base(), shlex.quote(sys.executable)))
+            window.run_git(flow.commit_work_command(window.root, DEFAULT_MESSAGE, window.base(),
+                                                    shlex.quote(sys.executable)))
         except Exception as exc:                # NRT keeps running: the Commands tab says the commit failed
             self.output.set_text(f"Commit failed: {exc}")
-            return
-        self.commit_message.setText(DEFAULT_MESSAGE)
 
     def offer_portal_bumps(self) -> bool:
         """An apps.toml that changed since the last portal release needs a portal bump, or the commit's
@@ -763,6 +811,11 @@ class ReleasePage(QWidget):
 
     def run(self) -> rp.BuildRun | None:
         return flow.release_run(self.release_window.build.runs)
+
+    def open_run(self) -> None:
+        run = self.run()
+        if run is not None:
+            QDesktopServices.openUrl(QUrl(run.url))
 
     def stop_run(self) -> None:
         run = self.run()

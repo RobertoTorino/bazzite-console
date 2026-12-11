@@ -951,7 +951,7 @@ Characters of the font that the apps use as icons in labels and buttons.
 | Nexus Dependencies for PS5 | ✓ ✗ |
 | Nexus Improvements for PS5 | ● |
 | Nexus Installer Tests | ✓ ✗ |
-| Nexus Release Tool | ✓ ▶ ● ↓ ↑ |
+| Nexus Release Tool | ● ↓ ↑ |
 | PS5 Board Test | ✔ ✖ ✕ ⚠ ▶ ■ ↓ ↑ › 💡 🎮 |
 | PS5 CU Unlock | ■ |
 | PS5 Controller Manager | ✓ ✕ › △ ○ □ |
