@@ -87,7 +87,6 @@ The other tiles work on the suite:
 | **Portal video tour** | Records the portal's tour ([below](#video-tours)). |
 | **Apps video tour** | Records a short tour of each app you check ([below](#video-tours)). |
 | **Convert icons** | Makes a category's icons from your images ([below](#convert-icons)). |
-| **Close issues** | Closes the open issues on GitHub you check ([below](#close-issues)). |
 
 ## Test local apps
 
@@ -112,13 +111,6 @@ which has no button that stops it. A wiki started before the checkout changed (a
 With **Wiki on the network** checked, the icon serves the wiki on every address of the computer, at port 8795, so a
 handheld, a laptop or the TV opens it too: the addresses for those devices show below once the wiki started. The
 computer's firewall has to let them in.
-
-## Close issues
-
-**Close issues** lists the open issues on GitHub, each with a checkbox. **Run**
-closes the checked ones with `gh issue close`, one after the other, with a comment when you write one; their output
-shows below, and when one fails the ones after it stay open. It needs the GitHub CLI with a login
-(`gh auth login`). A double click opens an issue on GitHub.
 
 ## Video tours
 

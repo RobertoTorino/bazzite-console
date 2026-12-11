@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 14:36:44
+
+Breaking. The Close issues tile is gone, with its dialog (issues.py) and its tests (owner, 11-12-2026: it is no
+longer used). The window no longer runs gh issue close, and MainWindow takes no issues_source. The wiki's Dashboard
+chapter and the About text no longer name it.
+
 Changelog: 11-12-2026 14:13:50
 
 Fixed. test_bigview.py failed in CI on Python 3.12. It loaded the portal's design.py without putting it in

@@ -16,7 +16,7 @@ requests are left (green, orange under a tenth, red at none), GitHub status: gre
 GitHub up, red while it reports a problem; a click opens that page, and Claude tokens today: what Claude Code on
 this machine used, from its transcripts; a click opens Claude's usage page. Under the pills, the ticker says where
 the newest push's workflow runs stand: the job that runs and its step (owner, 28-10-2026). The launchers that are no
-release steps (the local apps and the wikis, the installer tests, the portal tour, Close issues) are Nexus
+release steps (the local apps and the wikis, the installer tests, the portal tour) are Nexus
 Dashboard's since 04-11-2026 (owner: the release tool is the release, the dashboard the place for working on a
 suite).
 The Commands tab is a command line in the checkout (command_line.py), where the steps' pills run their commands and

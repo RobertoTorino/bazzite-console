@@ -39,9 +39,9 @@ def test_the_window_lists_the_apps_then_the_suites_tools(qapp):
     names = [tile.text() for tile in window.tiles]       # without Nexus and for PS5: the icon says Nexus
     assert names == ["Release Tool", "Dependencies", "Flight Recorder", "Garbage Remover", "Improvements",
                      "Installer Tests", "Remix Studio", "Sound Lab", "TTS", "Text Check", "Website",
-                     "Portal video tour", "Apps video tour", "Convert icons", "Close issues"]
+                     "Portal video tour", "Apps video tour", "Convert icons"]
     assert window.tiles[1].data.name == "Nexus Dependencies for PS5"         # the messages keep the full name
-    assert [tile.isEnabled() for tile in window.tiles] == [True] * 15
+    assert [tile.isEnabled() for tile in window.tiles] == [True] * 14
     window.close()
 
 
@@ -88,11 +88,9 @@ def test_a_checkout_without_tools_or_apps(qapp, tmp_path):
     (tmp_path / "dev").mkdir()
     window = MainWindow(tmp_path)
     assert window.apps == []
-    assert [tile.text() for tile in window.tiles] == ["Portal video tour", "Apps video tour", "Convert icons",
-                                                      "Close issues"]
-    assert not any(tile.isEnabled() for tile in window.tiles[:3])             # gray, with why in the tooltip
+    assert [tile.text() for tile in window.tiles] == ["Portal video tour", "Apps video tour", "Convert icons"]
+    assert not any(tile.isEnabled() for tile in window.tiles)             # gray, with why in the tooltip
     assert window.tiles[0].toolTip().startswith("This checkout has no ")
-    assert window.tiles[3].isEnabled()                                        # the repository's
     assert window.local_apps == []
     window.close()
 

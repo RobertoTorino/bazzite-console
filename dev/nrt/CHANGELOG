@@ -1,3 +1,8 @@
+Changelog: 11-12-2026 14:36:44
+
+Fixed. The docstring of main_window.py no longer names Close issues among the dashboard's launchers. The dashboard
+no longer has it.
+
 Changelog: 06-12-2026 08:49:48
 
 Fixed. The header has no icon anymore, and a failure stays red, from core's nexus.py. The owner asked for this on

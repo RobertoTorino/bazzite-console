@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The dashboard's window, in the portal's Big Picture design (bigview.py): two tabs, Development (the development
-apps of the checkout, then the suite's tours and icons and Close issues) and Test local apps (the suite's portal and
-apps from the checkout, and its wiki), and what happened below. A click on an app's tile starts it with its run.sh,
+apps of the checkout, then the suite's tours and icons) and Test local apps (the suite's portal and apps from the
+checkout, and its wiki), and what happened below. A click on an app's tile starts it with its run.sh,
 in its own session, and says where its log is; a click on a tool's tile opens its dialog on the checkout. A tile is
 greyed out where it does not run here: an app without its run.sh, the tours without their scripts, the icons without
-icons/categories.toml. Test local apps and Close issues
-came from Nexus Release Tool's Test on this board (owner, 04-11-2026: the release tool is the release, the dashboard
-the place for working on the suite)."""
+icons/categories.toml. Test local apps came from Nexus Release Tool's Test on this board (owner, 04-11-2026: the
+release tool is the release, the dashboard the place for working on the suite)."""
 
 from __future__ import annotations
 
@@ -15,10 +14,10 @@ import socket
 import subprocess
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QProcess, Qt, QTimer, QUrl
+from PyQt6.QtCore import QEvent, Qt, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QPixmap
 from PyQt6.QtNetwork import QLocalSocket
-from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow,
+from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow,
                              QMessageBox, QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
 from bazzite_console_core.exit_keys import ExitKeys
@@ -34,7 +33,6 @@ from .bigview import (GAP, HEADER_GAP, HINT_FONT, KEYS_FONT, MARGIN, MARGIN_BOTT
                       tab_style)
 from .checkout import DevApp, dev_apps, start
 from .icons import IconsDialog, has_category_icons
-from .issues import IssuesDialog, close_commands, fetch_open_issues, gh_program
 from .tours import RECORD_APP_TOUR, RECORD_TOUR, AppsTourDialog, PortalTourDialog
 
 # Each local app's output, a log per app (the Nexus apps' logs are in checkout.LOG_DIR)
@@ -56,8 +54,7 @@ ABOUT = ("<p>One place for the tools for working on the suite.</p>"
          "<p>The other tiles work on this checkout.</p><ul>"
          "<li><b>Portal video tour</b> and <b>Apps video tour</b> record the suite's tours with "
          "tools/record-tour.sh and record-app-tour.sh.</li>"
-         "<li><b>Convert icons</b> makes a category's icons from your images with tools/sync_icons.py.</li>"
-         "<li><b>Close issues</b> lists the repository's open issues on GitHub and closes the ones you check.</li></ul>"
+         "<li><b>Convert icons</b> makes a category's icons from your images with tools/sync_icons.py.</li></ul>"
          "<p>A tile turns gray where it does not run here.</p>"
          "<p>The <b>Test local apps</b> tab starts the suite's portal and apps as they are in this "
          "checkout, so you can try them before their release. Its last icon serves the suite's wiki from the "
@@ -137,16 +134,13 @@ class Tile:
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, root: Path = CHECKOUT, starter=start, open_file=None, start_local=start_local,
-                 issues_source=fetch_open_issues):
+    def __init__(self, root: Path = CHECKOUT, starter=start, open_file=None, start_local=start_local):
         """*root*: the checkout, which is the suite; *starter* starts a dev app (checkout.start); *open_file* opens a
-        video (the system's player); *start_local* starts an app or a wiki under Test local apps; *issues_source*
-        reads the open GitHub issues for Close issues."""
+        video (the system's player); *start_local* starts an app or a wiki under Test local apps."""
         super().__init__()
         self.root = root
         self.starter = starter
         self.start_local = start_local
-        self.issues_source = issues_source
         self.open_file = open_file or (lambda path: QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))))
         self.setWindowTitle(APP_NAME)
         self.resize(1280, 800)
@@ -229,8 +223,6 @@ class MainWindow(QMainWindow):
         self.waiting: list[str] = []            # servers started, whose page opens once they answer
         self.timer = QTimer(self, interval=1000)
         self.timer.timeout.connect(self.poll)
-        self.closing: list[list[str]] = []      # the gh issue close commands still to run
-        self.closer: QProcess | None = None
 
         self.output = Terminal()
         self.output.setMaximumBlockCount(2000)
@@ -362,8 +354,6 @@ class MainWindow(QMainWindow):
                      f"This checkout has no {RECORD_APP_TOUR.as_posix()}.")),
             Tile("icons", "Convert icons", LOGO_ICON, "Make a category's icons from new images, and their copies "
                  "in the suite's apps", off=off_icons),
-            Tile("issues", "Close issues", LOGO_ICON, "The open issues on GitHub. Check the ones you have handled, "
-                 "and Run closes them (gh issue close)"),
         ]
         return found
 
@@ -416,10 +406,6 @@ class MainWindow(QMainWindow):
             AppsTourDialog(self.root, self.open_file, self).exec()
         elif tile.key == "icons":
             IconsDialog(self.root, self).exec()
-        elif tile.key == "issues":
-            dialog = IssuesDialog(self, self.issues_source)
-            if dialog.exec() == QDialog.DialogCode.Accepted:
-                self.close_issues(dialog.numbers(), dialog.comment.text())
 
     def run(self, app: DevApp) -> None:
         """Starts *app* in a window of its own."""
@@ -486,55 +472,3 @@ class MainWindow(QMainWindow):
                                             (f"; the end of {log}:\n{tail}" if tail else "."))
         if not self.running:
             self.timer.stop()
-
-    # --- Close issues -----------------------------------------------------------------------------------------
-    def close_issues(self, numbers: list[int], comment: str) -> None:
-        """gh issue close for each ticked issue, one after the other, their output below."""
-        if not numbers:
-            return
-        if self.closer is not None:
-            self.output.appendPlainText("Close issues: the issues checked before are still being closed.")
-            return
-        gh = gh_program()
-        if not gh:
-            self.output.appendPlainText("Close issues: gh (the GitHub CLI) is not installed; nothing was closed.")
-            return
-        self.closing = close_commands(numbers, comment, gh)
-        self._close_next()
-
-    def _close_next(self) -> None:
-        if not self.closing:
-            self.closer = None
-            return
-        command = self.closing.pop(0)
-        self.output.appendPlainText("$ " + " ".join(["gh", *command[1:]]))
-        self.closer = QProcess(self)
-        self.closer.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
-        self.closer.readyReadStandardOutput.connect(self._closer_output)
-        self.closer.finished.connect(self._closed)
-        self.closer.errorOccurred.connect(       # gh did not start: no finished signal follows
-            lambda error: error == QProcess.ProcessError.FailedToStart and self._closed(-1, None))
-        self.closer.start(command[0], command[1:])
-
-    def _closer_output(self) -> None:
-        if self.closer is not None:
-            text = bytes(self.closer.readAllStandardOutput()).decode(errors="replace").rstrip("\n")
-            if text:
-                self.output.appendPlainText(text)
-
-    def _closed(self, code: int, _status) -> None:
-        if self.closer is None:
-            return
-        self._closer_output()
-        closer, self.closer = self.closer, None
-        closer.deleteLater()
-        if code != 0:
-            self.output.appendPlainText(f"gh stopped with exit code {code}; the issues after it stay open.")
-            self.closing = []
-            return
-        self._close_next()
-
-    def closeEvent(self, event) -> None:
-        if self.closer is not None:                     # a close under way: finished, not cut off
-            self.closer.waitForFinished(10000)
-        super().closeEvent(event)
