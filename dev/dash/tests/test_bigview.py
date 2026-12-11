@@ -5,6 +5,7 @@ development app imports core only."""
 from __future__ import annotations
 
 import importlib.util
+import sys
 
 from nexus_dashboard import CHECKOUT, bigview
 
@@ -18,7 +19,12 @@ def portal_design():
     path = CHECKOUT / "portal" / "bazzite_console_portal" / "design.py"
     spec = importlib.util.spec_from_file_location("portal_design", path)
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # In sys.modules while it runs: its dataclass looks its module up there (Python 3.12 fails without it)
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        del sys.modules[spec.name]
     return module
 
 
