@@ -1,3 +1,7 @@
+Changelog: 11-12-2026 17:11:02
+
+Version 6.0.0.
+
 Changelog: 11-12-2026 15:52:32
 
 Breaking. The package is ps5_core (owner, 11-12-2026: the suite's name is PS5 Bazzite Suite). Every import names it.

@@ -3,7 +3,7 @@
 
 APP_NAME = "PS5 SSD Check"
 APP_ID = "ps5-ssd-check"
-__version__ = "2.0.0"
+__version__ = "3.0.0"
 
 from pathlib import Path
 
