@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3765 test functions (4135 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3771 test functions (4141 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -39,7 +39,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [apps/webcam](#appswebcam) | 12 | 114 | 2.5 s |
 | [apps/xenia](#appsxenia) | 9 | 90 | 4.2 s |
 | [core](#core) | 33 | 263 | 3.5 s |
-| [dev/dash](#devdash) | 6 | 49 | 2.3 s |
+| [dev/dash](#devdash) | 7 | 55 | 2.3 s |
 | [dev/deps](#devdeps) | 7 | 132 | 2.1 s |
 | [dev/flight](#devflight) | 3 | 22 |  |
 | [dev/garbage](#devgarbage) | 1 | 9 |  |
@@ -53,7 +53,7 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
 | [tools](#tools) | 46 | 265 | 10.2 s |
-| **All** | | **3765** | **153 s** |
+| **All** | | **3771** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -2998,10 +2998,12 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## dev/dash
 
-49 tests in 6 files, 2.3 s in a local run.
+55 tests in 7 files, 2.3 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
+| `test_bigview.py` | `test_the_sizes_are_the_portals` |  |  | The sizes are the portals. |
+| `test_bigview.py` | `test_the_scale_follows_the_height_as_the_portals` |  |  | The scale follows the height as the portals. |
 | `test_icons.py` | `test_a_suite_with_category_icons_is_told_apart` |  |  | A suite with category icons is told apart. |
 | `test_icons.py` | `test_whole_set_runs_first_then_each_size_in_order` |  |  | Whole set runs first then each size in order. |
 | `test_icons.py` | `test_icon_names_match_the_nexus_tool` |  |  | Icon names match the nexus tool. |
@@ -3039,6 +3041,10 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_main_window.py` | `test_a_checkout_without_tools_or_apps` |  |  | A checkout without tools or apps. |
 | `test_main_window.py` | `test_start_runs_the_apps_script_in_its_folder_with_a_log` |  |  | Start runs the apps script in its folder with a log. |
 | `test_main_window.py` | `test_a_second_launch_opens_no_window` |  |  | A double-click on the Desktop icon starts the app twice: the second launch hands over to the first. |
+| `test_main_window.py` | `test_the_view_is_the_portals_big_picture` |  |  | The view is the portals big picture. |
+| `test_main_window.py` | `test_the_keys_move_the_focus_and_change_the_tab` |  |  | The keys move the focus and change the tab. |
+| `test_main_window.py` | `test_minimize_and_close_are_the_portals_symbols` |  |  | Minimize and close are the portals symbols. |
+| `test_main_window.py` | `test_a_short_name_drops_what_the_icon_says` |  |  | A short name drops what the icon says. |
 | `test_replace.py` | `test_nobody_open` |  |  | Nobody open. |
 | `test_replace.py` | `test_the_open_window_closes_when_asked_and_only_then` |  |  | The open window closes when asked and only then. |
 | `test_replace.py` | `test_a_dashboard_that_does_not_answer_is_ended` |  | 0.9 s | A dashboard that does not answer is ended. |

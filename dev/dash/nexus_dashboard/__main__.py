@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
+from bazzite_console_core import __version__ as CORE_VERSION, exit_keys, instance
 from bazzite_console_core.app import create_app, exec_app
 from bazzite_console_core.nexus import NEXUS, checkout_stamp
 from bazzite_console_core.platform import data_home
@@ -27,9 +27,10 @@ def main() -> int:
         return 0
     if not (data_home() / "applications" / f"{APP_ID}.desktop").is_file():
         app.setDesktopFileName("")              # no menu entry: no desktop file name for Qt to look up
+    exit_keys.install(app)                  # Escape and a controller's B close the window, the controller works it
     from .main_window import MainWindow
     window = MainWindow()
-    window.show()
+    window.showFullScreen()                 # as the portal's Big Picture (owner, 11-12-2026)
     server = instance.serve(INFO.app_id, window)
     replace.serve(server, window)
     return exec_app(app)

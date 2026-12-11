@@ -4,8 +4,8 @@ does."""
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QImage
+from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtGui import QImage, QKeyEvent
 
 from nexus_dashboard import APP_NAME, CHECKOUT, LOGO_PATH, checkout, main_window
 from nexus_dashboard.main_window import MainWindow
@@ -36,25 +36,23 @@ def test_the_window_lists_the_apps_then_the_suites_tools(qapp):
     window = MainWindow()
 
     assert window.windowTitle() == APP_NAME
-    names = [window.tiles.item(i).text() for i in range(window.tiles.count())]
-    assert names == ["Nexus Release Tool", "Nexus Dependencies for PS5", "Nexus Flight Recorder",
-                     "Nexus Garbage Remover", "Nexus Improvements for PS5", "Nexus Installer Tests",
-                     "Nexus Remix Studio",
-                     "Nexus Sound Lab", "Nexus TTS", "Nexus Text Check for PS5", "Nexus Website for PS5",
+    names = [tile.text() for tile in window.tiles]       # without Nexus and for PS5: the icon says Nexus
+    assert names == ["Release Tool", "Dependencies", "Flight Recorder", "Garbage Remover", "Improvements",
+                     "Installer Tests", "Remix Studio", "Sound Lab", "TTS", "Text Check", "Website",
                      "Portal video tour", "Apps video tour", "Convert icons", "Close issues"]
-    enabled = [bool(window.tiles.item(i).flags() & Qt.ItemFlag.ItemIsEnabled) for i in range(window.tiles.count())]
-    assert enabled == [True] * 15
+    assert window.tiles[1].data.name == "Nexus Dependencies for PS5"         # the messages keep the full name
+    assert [tile.isEnabled() for tile in window.tiles] == [True] * 15
     window.close()
 
 
 def test_a_click_on_an_app_starts_it_and_says_so(qapp, tmp_path):
     started = []
     window = MainWindow(starter=lambda app: started.append(app.key))
-    tiles = {window.tiles.item(i).text(): window.tiles.item(i) for i in range(window.tiles.count())}
+    tiles = {tile.data.name: tile for tile in window.tiles}
 
-    window.click(tiles["Nexus Release Tool"].data(Qt.ItemDataRole.UserRole))
-    window.click(tiles["Nexus Installer Tests"].data(Qt.ItemDataRole.UserRole))
-    window.click(tiles["Nexus Dependencies for PS5"].data(Qt.ItemDataRole.UserRole))
+    tiles["Nexus Release Tool"].click()
+    tiles["Nexus Installer Tests"].click()
+    tiles["Nexus Dependencies for PS5"].click()
 
     assert started == ["nrt", "itests", "deps"]
     assert "Nexus Release Tool" in window.output.toPlainText() and "started from" in window.output.toPlainText()
@@ -62,7 +60,7 @@ def test_a_click_on_an_app_starts_it_and_says_so(qapp, tmp_path):
     def refuse(app):
         raise OSError("no bash")
     window.starter = refuse
-    window.click(tiles["Nexus Release Tool"].data(Qt.ItemDataRole.UserRole))
+    tiles["Nexus Release Tool"].click()
     assert "could not start (no bash)" in window.output.toPlainText()
     window.close()
 
@@ -73,9 +71,9 @@ def test_a_click_on_a_tool_opens_its_dialog_on_the_suite(qapp, monkeypatch):
         monkeypatch.setattr(main_window, name, lambda *args, _name=name: type(
             "Fake", (), {"exec": lambda self: opened.append((_name, args[:-1]))})())
     window = MainWindow()
-    tiles = {window.tiles.item(i).text(): window.tiles.item(i) for i in range(window.tiles.count())}
+    tiles = {tile.text(): tile for tile in window.tiles}
     for name in ("Portal video tour", "Apps video tour", "Convert icons"):
-        tile = tiles[name].data(Qt.ItemDataRole.UserRole)
+        tile = tiles[name].data
         tile.off = ""                                    # whatever the system: the dialogs are what is tested
         window.click(tile)
 
@@ -90,12 +88,12 @@ def test_a_checkout_without_tools_or_apps(qapp, tmp_path):
     (tmp_path / "dev").mkdir()
     window = MainWindow(tmp_path)
     assert window.apps == []
-    assert [window.tiles.item(i).text() for i in range(window.tiles.count())] == ["Portal video tour",
-                                                                                  "Apps video tour", "Convert icons",
-                                                                                  "Close issues"]
-    assert all(not window.tiles.item(i).flags() & Qt.ItemFlag.ItemIsEnabled for i in range(3))
-    assert window.tiles.item(3).flags() & Qt.ItemFlag.ItemIsEnabled          # the repository's
-    assert window.local_apps.count() == 0
+    assert [tile.text() for tile in window.tiles] == ["Portal video tour", "Apps video tour", "Convert icons",
+                                                      "Close issues"]
+    assert not any(tile.isEnabled() for tile in window.tiles[:3])             # gray, with why in the tooltip
+    assert window.tiles[0].toolTip().startswith("This checkout has no ")
+    assert window.tiles[3].isEnabled()                                        # the repository's
+    assert window.local_apps == []
     window.close()
 
 
@@ -121,3 +119,64 @@ def test_a_second_launch_opens_no_window(qapp, monkeypatch):
     monkeypatch.setattr(entry.instance, "already_running", lambda app_id: asked.append(app_id) or True)
     monkeypatch.setattr("sys.argv", ["nexus_dashboard"])
     assert entry.main() == 0 and asked == [entry.APP_ID]
+
+
+def test_the_view_is_the_portals_big_picture(qapp):
+    window = MainWindow()
+    window.resize(1920, 1080)
+    window.show()
+    qapp.processEvents()
+    assert window.scale == 1.0 and window.tiles[0].width() == 244             # the portal's tile, at full size
+    assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == ["Development", "Test local apps"]
+    assert window.hint.text() == main_window.TAB_HINTS[0]
+    assert window.tabs.cornerWidget().isHidden()                              # Wiki on the network: its own tab
+    assert window.tiles[0].hasFocus()                                         # the first tile, as the portal's
+    window.tabs.setCurrentIndex(main_window.LOCAL_TAB)
+    assert window.hint.text() == main_window.TAB_HINTS[1] and not window.tabs.cornerWidget().isHidden()
+    assert window.local_apps[0].hasFocus()
+    window.resize(1280, 720)                                                  # a handheld's screen: smaller
+    qapp.processEvents()
+    assert window.scale < 1.0 and window.local_apps[0].width() == round(244 * window.scale)
+    window.close()
+
+
+def test_the_keys_move_the_focus_and_change_the_tab(qapp):
+    started = []
+    window = MainWindow(starter=lambda app: started.append(app.key))
+    window.resize(1920, 1080)
+    window.show()
+    qapp.processEvents()
+
+    def press(key) -> None:
+        widget = qapp.focusWidget()
+        for kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
+            qapp.sendEvent(widget, QKeyEvent(kind, key, Qt.KeyboardModifier.NoModifier))
+
+    press(Qt.Key.Key_Right)
+    assert window.tiles[1].hasFocus()
+    press(Qt.Key.Key_Return)
+    assert started == ["deps"]
+    press(Qt.Key.Key_E)                                                       # as RB
+    assert window.tabs.currentIndex() == main_window.LOCAL_TAB
+    press(Qt.Key.Key_PageUp)
+    assert window.tabs.currentIndex() == 0
+    window.tiles[5].setFocus()
+    press(Qt.Key.Key_Up)                                                      # up to the header's symbols
+    assert qapp.focusWidget() in (window.minimize_button, window.close_button, window.info)
+    window.close()
+
+
+def test_minimize_and_close_are_the_portals_symbols(qapp):
+    window = MainWindow()
+    window.resize(1920, 1080)                                                 # full size
+    window.show()
+    qapp.processEvents()
+    assert window.minimize_button.width() == window.close_button.width() == 78
+    window.close_button.click()
+    assert not window.isVisible()
+
+
+def test_a_short_name_drops_what_the_icon_says():
+    assert main_window.short_name("Nexus Website for PS5") == "Website"
+    assert main_window.short_name("Nexus TTS") == "TTS"
+    assert main_window.short_name("Portal video tour") == "Portal video tour"

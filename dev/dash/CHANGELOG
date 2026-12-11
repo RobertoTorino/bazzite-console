@@ -1,3 +1,14 @@
+Changelog: 11-12-2026 14:05:26
+
+Added. The dashboard has the portal's Big Picture design in Nexus's colors and opens fullscreen (owner, 11-12-2026,
+as Nexus Dashboard for BC-250). The title, the tiles and their icons have the portal's sizes, copied from its
+design.py into bigview.py. A test fails when the two differ. Minimize and close are the portal's symbols at the top
+right. Test local apps is a tab of its own beside Development, with its "i" and Wiki on the network in the tab's
+corner. A local app's version shows under its name. A development app's tile leaves out Nexus and for PS5, so Nexus
+Website for PS5 shows as Website. The arrow keys, Enter, Page Up and Page Down, Q and E, and Esc work the view as in
+the portal, and so does a controller through core's exit_keys. A line at the bottom names the keys. What a click
+does is unchanged.
+
 Changelog: 06-12-2026 08:49:48
 
 Breaking. The header has no icon anymore, so the title starts at the left edge. A click on the icon opened the suite's

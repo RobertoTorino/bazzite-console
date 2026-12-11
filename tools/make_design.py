@@ -521,6 +521,15 @@ def section(title, intro, text_rows, block_rows):
 
 
 PORTAL_DESIGN = "portal/bazzite_console_portal/design.py"     # the portal's sizes and fonts (owner, 05-12-2026)
+# Nexus Dashboard: the portal's Big Picture layout in Nexus's colors (owner, 11-12-2026)
+DASHBOARD = """The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
+`design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
+differ. Its tiles are the portal's 244 x 294 px, with the icon at 184 px. The title is 44 px. Minimize and close are
+the portal's 78 px symbols.
+
+- `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
+- `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.
+- The output box under the tabs is 170 px high, the dashboard's own size."""
 THEME_FILE = "core/bazzite_console_core/theme.py"             # PortalColors: the portal's own colors in PORTAL_THEMES
 _COLOR = re.compile(r'^    ([a-z_]+): str = "([^"]+)"\s+# (.*)$')
 _VALUE = re.compile(r"^([A-Z][A-Z_0-9]*(?:, [A-Z][A-Z_0-9]*)*) = (.+?)(?:\s+# (.*))?$")
@@ -600,6 +609,7 @@ Gunmetal, Silver and Warm.
                        "widgets. It sets them with `create_app(theme=NEXUS)`. Its style is in "
                        "`dev/nrt/nexus_release_tool/style.py`. Its states are the apps' state family.",
                        NEXUS_APP_TEXT, NEXUS_APP_BLOCKS))
+    out.append(section("Nexus Dashboard for PS5", DASHBOARD, [], []))
     out.append("## The apps' own colors\n\nThese colors come on top of the theme. They are in each app's "
                "`style.py` or in the code that uses them.\n")
     out.append(section("Gaming apps", "PS Remote Play, XB Remote Play, PS5 Controller Manager, "

@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 14:05:26
+
+Added. DESIGN.md describes Nexus Dashboard for PS5 under The development apps: the portal's Big Picture layout in
+Nexus's colors, the sizes it copies from the portal's design.py and its own output box. tools/make_design.py writes
+the section.
+
 Changelog: 06-12-2026 08:49:48
 
 Added. The changes of 04-12-2026 to 06-12-2026 in bc250-bazzite, ported (owner, 06-12-2026). The apps and the portal

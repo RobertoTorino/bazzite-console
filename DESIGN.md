@@ -364,6 +364,17 @@ Background colors:
 | ![#17b6a7](design/colors/block-17b6a7.svg) | `#17b6a7` | Teal: the accent: the selection, the outline of a selected cell or a focused field, a button or pill under the pointer, the main action (Commit, Start new release, Retract), the progress bar. |
 | ![#80808066](design/colors/block-80808066.svg) | `#80808066` | Dimmed silver (40 %): the borders of the fields, boxes, tabs and buttons, and a box's neutral edge. |
 
+### Nexus Dashboard for PS5
+
+The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
+`design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
+differ. Its tiles are the portal's 244 x 294 px, with the icon at 184 px. The title is 44 px. Minimize and close are
+the portal's 78 px symbols.
+
+- `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
+- `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.
+- The output box under the tabs is 170 px high, the dashboard's own size.
+
 ## The apps' own colors
 
 These colors come on top of the theme. They are in each app's `style.py` or in the code that uses them.

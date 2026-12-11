@@ -5,8 +5,8 @@
 # Dashboard
 
 The **Nexus Dashboard for PS5** (`dev/dash/` in the repository) is the one door to the tools for working on the suite.
-Its tiles start the development apps of the checkout, each in a window of its own, and open the suite's tools;
-below them, Test local apps starts the suite's own apps and its wiki from the checkout. Like every development app
+Its tiles start the development apps of the checkout, each in a window of its own, and open the suite's tools.
+The Test local apps tab starts the suite's own apps and its wiki from the checkout. Like every development app
 it runs from the checkout it lives in, takes Nexus's design and icon, and has no releases of its own: nothing of it
 is in the portal.
 
@@ -40,12 +40,30 @@ ended.
 
 ## The window
 
-The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no
-version. Below the header are the tiles, then
-[Test local apps](#test-local-apps). Under them, a line answers each click. It says which app started and where its
-log is, or why a tile is off.
+The dashboard opens fullscreen and looks like the portal. Its colors stay Nexus's teal and silver. The tiles, their
+icons and the title have the portal's sizes. A lower screen shows the same view smaller, as the portal does.
 
-The first tiles are the development apps of the checkout. A click starts the app with its run script, in a window
+The header holds the name and the checkout's last commit with its time. It has no icon. A development app has no
+version. The line under the title says what the open tab is for. Minimize and close sit at the top right.
+
+Two tabs sit under the header:
+
+- **Development** holds the tiles below
+- **Test local apps** holds the suite's apps from the checkout ([below](#test-local-apps))
+
+Under the tabs, a box answers each click. It says which app started and where its log is, or why a tile is off.
+
+The keyboard and a controller work the dashboard as they work the portal. The line at the bottom names the keys.
+
+| Key | Controller | What it does |
+|---|---|---|
+| Arrow keys | D-pad or left stick | Move to the nearest tile or button |
+| Enter | A | Open the tile with the focus |
+| Page Up and Page Down, or Q and E | LB and RB | Open the other tab |
+| Esc | B | Close the dashboard |
+
+The first tiles are the development apps of the checkout. A tile leaves out Nexus and for PS5, because its icon says
+Nexus already. Nexus Website for PS5 shows as Website. A click starts the app with its run script, in a window
 of its own that keeps running when the dashboard closes.
 
 | Tile | What it opens |
@@ -73,14 +91,15 @@ The other tiles work on the suite:
 
 ## Test local apps
 
-Under **Test local apps** are the suite's portal and every app window of it in the checkout, as an icon (the portal
-first). A click starts that app from the checkout, to try a change before its release. They start as
+Under **Test local apps** are the suite's portal and every app window of it in the checkout, each as a tile with its
+version under the name. The portal comes first. A click starts that app from the checkout, to try a change before its release. They start as
 `python -m <package>` with the checkout's venv and its `core`, as `run.sh` starts a development app. When the
 portal is already open, its icon warns instead of starting: a second portal never opens (starting it only brings
 the open window to the front), so close it first. An app that changes how the board runs (an orange **!**
 on its icon) asks first, as in the portal; started from the checkout it uses the scripts in the checkout. Each app
 writes its output to `~/.cache/nexus-dashboard-ps5/local/<package>.log`. When an app stops with an error, the end of its log
-shows below. The apps keep running when you close the dashboard. The round **i** beside the title says the same.
+shows below. The apps keep running when you close the dashboard. The round **i** beside **Wiki on the network** says the
+same.
 
 The last icon is the wiki: **Bazzite Console Suite wiki (local)** serves it from the checkout with `mkdocs serve`
 (the development venv has MkDocs) and opens it in the browser at `http://127.0.0.1:8775/bazzite-console/`, with its

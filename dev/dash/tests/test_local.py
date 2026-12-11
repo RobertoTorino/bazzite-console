@@ -12,7 +12,8 @@ from unittest import mock
 import pytest
 from PyQt6.QtGui import QColor
 
-from nexus_dashboard import CHECKOUT, local, main_window
+from bazzite_console_core.theme import ORANGE
+from nexus_dashboard import CHECKOUT, bigview, local, main_window
 from nexus_dashboard.main_window import MainWindow
 
 
@@ -128,14 +129,15 @@ def window_on(root: Path, **kwargs) -> MainWindow:
 
 
 def items(window: MainWindow) -> dict:
-    return {window.local_apps.item(i).text(): window.local_apps.item(i) for i in range(window.local_apps.count())}
+    """The Test local apps tab's tiles by their launch's label: the name, the version under it."""
+    return {tile.data.label: tile for tile in window.local_apps}
 
 
 def test_the_portal_is_the_first_icon_then_the_apps_then_the_wiki(qapp, suite):
     write(suite / "portal/bazzite_console_portal/__main__.py", "print('portal')\n")
     write(suite / "portal/bazzite_console_portal/__init__.py", '__version__ = "3.0.0"\n')
     window = window_on(suite)
-    labels = [window.local_apps.item(i).text() for i in range(window.local_apps.count())]
+    labels = list(items(window))
     assert labels == ["bazzite_console_portal 3.0.0", "Alpha App 0.1.0", "beta 0.1.0", "tool 0.1.0", "BC wiki (local)"]
     window.close()
 
@@ -149,21 +151,24 @@ def test_a_click_runs_an_app_from_the_checkout(qapp, suite, tmp_path, monkeypatc
     found = items(window)
     alpha, beta = found["Alpha App 0.1.0"], found["beta 0.1.0"]
     assert "Changes how the board runs" in beta.toolTip() and "Changes how the board runs" not in alpha.toolTip()
-    assert "\n" not in beta.text()                                            # the warning is on the icon
+    assert (alpha.text(), alpha.status) == ("Alpha App", "0.1.0")             # the version under the name
+    assert beta.badge and not alpha.badge                                     # the warning is on the icon
 
-    def corner(item) -> str:                                                  # the badge's orange, low right
-        image = item.icon().pixmap(main_window.ICON_PX, main_window.ICON_PX).toImage()
-        edge = main_window.ICON_PX - main_window.BADGE_PX // 2
-        return QColor(image.pixel(edge - 6, edge)).name()
+    def corner(tile) -> str:                                                  # the badge's orange, low right
+        image = tile.grab().toImage()
+        side, badge = bigview.ICON_PX, bigview.REINSTALL_BADGE
+        x = (bigview.TILE_W - side) // 2 + side - badge // 2 - 2
+        y = bigview.ICON_TOP + side - badge // 2 - 2
+        return QColor(image.pixel(x - 6, y)).name()
 
-    assert corner(beta) == QColor(main_window.ORANGE).name() != corner(alpha)
-    window.local_apps.itemClicked.emit(alpha)
+    assert corner(beta) == QColor(ORANGE).name() != corner(alpha)
+    alpha.click()
     assert started == [([sys.executable, "-m", "alpha"], suite / "apps/alpha", tmp_path / "logs/alpha.log")]
     with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No) as asked:
-        window.local_apps.itemClicked.emit(beta)                              # an app that changes the board asks first
+        beta.click()                              # an app that changes the board asks first
     assert asked.called and len(started) == 1
     with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
-        window.local_apps.itemClicked.emit(beta)
+        beta.click()
     assert len(started) == 2 and window.timer.isActive()
     # alpha stops with an error: the end of its log shows; beta closes normally
     (tmp_path / "logs").mkdir()
@@ -177,7 +182,7 @@ def test_a_click_runs_an_app_from_the_checkout(qapp, suite, tmp_path, monkeypatc
     def refuse(*args):
         raise OSError("no python")
     window.start_local = refuse
-    window.local_apps.itemClicked.emit(alpha)
+    alpha.click()
     assert "could not start (no python)" in window.output.toPlainText()
     window.close()
 
@@ -191,12 +196,12 @@ def test_an_open_portal_is_warned_about_and_not_started_again(qapp, suite, tmp_p
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: asked.append(args[2]))
     monkeypatch.setattr(main_window, "instance_running", lambda app_id: seen.append(app_id) or True)
     window = window_on(suite, start_local=lambda command, env, cwd, log: started.append(command) or FakeProcess())
-    portal = window.local_apps.item(0)
-    window.local_apps.itemClicked.emit(portal)
+    portal = window.local_apps[0]
+    portal.click()
     assert seen == ["suite-portal"] and started == []                          # open: warned, not started
     assert len(asked) == 1 and "already open" in asked[0] and "Close Suite Portal first" in asked[0]
     monkeypatch.setattr(main_window, "instance_running", lambda app_id: False)
-    window.local_apps.itemClicked.emit(portal)
+    portal.click()
     assert len(started) == 1 and len(asked) == 1
     window.close()
 
@@ -209,7 +214,7 @@ def test_a_wiki_is_served_and_opens_once_it_is_up(qapp, suite, tmp_path, monkeyp
     window = window_on(suite, start_local=lambda command, env, cwd, log: started.append((command, cwd))
                        or FakeProcess())
     docs = items(window)["BC wiki (local)"]
-    window.local_apps.itemClicked.emit(docs)
+    docs.click()
     assert started == [([sys.executable, "-m", "mkdocs", "serve", "-f", "mkdocs.yml",
                          "--dev-addr", f"127.0.0.1:{local.DOCS_PORT}"], suite)]
     window.poll()
@@ -218,7 +223,7 @@ def test_a_wiki_is_served_and_opens_once_it_is_up(qapp, suite, tmp_path, monkeyp
     window.poll()
     window.poll()
     assert opened == [f"http://127.0.0.1:{local.DOCS_PORT}/bc/?design"]       # once
-    window.local_apps.itemClicked.emit(docs)                                  # already up: only the page again
+    docs.click()                                  # already up: only the page again
     assert len(started) == 1 and len(opened) == 2
     window.close()
 
@@ -232,7 +237,7 @@ def test_the_wiki_on_the_network(qapp, suite, tmp_path, monkeypatch):
                        or FakeProcess())
     window.network_box.setChecked(True)                                       # the icons follow
     docs = items(window)["BC wiki (network)"]
-    window.local_apps.itemClicked.emit(docs)
+    docs.click()
     assert started[0][0][-1] == f"0.0.0.0:{local.NETWORK_PORT}"
     assert started[0][1].name == "mkdocs-root-network.log"
     assert f"http://192.0.2.7:{local.NETWORK_PORT}/bc/" in window.output.toPlainText()

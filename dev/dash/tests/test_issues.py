@@ -73,8 +73,7 @@ def test_the_tile_opens_the_dialog_and_closes_the_ticked(qapp, monkeypatch):
     monkeypatch.setattr(main_window, "IssuesDialog", Fake)
     window = MainWindow(issues_source=lambda: ISSUES)
     window.close_issues = lambda numbers, comment: closed.append((numbers, comment))
-    tile = next(window.tiles.item(i).data(Qt.ItemDataRole.UserRole) for i in range(window.tiles.count())
-                if window.tiles.item(i).text() == "Close issues")
+    tile = next(tile.data for tile in window.tiles if tile.text() == "Close issues")
     window.click(tile)
     assert closed == [([12], "done")]
     window.close()
