@@ -1,3 +1,7 @@
+Changelog: 11-12-2026 21:22:20
+
+Fixed. The tests import PyQt6's QtTest before a widget exists, as conftest.py does for QtNetwork. The test of the runs box clicks with QTest, and `tools/tests/test_qt_imports.py` failed on that late import.
+
 Changelog: 11-12-2026 20:57:43
 
 Added. The step CI passes has a box of its own among the pills, number 4, with nothing to press. It is lit with an
