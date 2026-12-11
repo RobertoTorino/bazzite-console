@@ -18,8 +18,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bazzite_console_core.platform import config_home
-from bazzite_console_core.steam import find_steam
+from ps5_core.platform import config_home
+from ps5_core.steam import find_steam
 
 DUMPS = Path("/var/lib/systemd/coredump")
 NOTIFY_FROM = 1 << 30                   # the hourly check says so from this much garbage on

@@ -14,8 +14,8 @@ import argparse
 import subprocess
 import sys
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
-from bazzite_console_core.nexus import checkout_stamp
+from ps5_core import __version__ as CORE_VERSION, instance
+from ps5_core.nexus import checkout_stamp
 
 from . import APP_ID, APP_NAME, CATALOG, CHECKOUT, INFO, LOGO_PATH, ROOT
 from .bazzite import read_state
@@ -65,9 +65,9 @@ def main() -> int:
         print(f"{APP_NAME}: upstreams.json " + ("updated." if write() else "was in sync."))
         return 0
 
-    from bazzite_console_core.app import create_app, exec_app
-    from bazzite_console_core.nexus import NEXUS
-    from bazzite_console_core.platform import data_home
+    from ps5_core.app import create_app, exec_app
+    from ps5_core.nexus import NEXUS
+    from ps5_core.platform import data_home
     from PyQt6.QtWidgets import QMessageBox
 
     app = create_app(INFO, qt_args, theme=NEXUS)           # Nexus's design, not a suite's theme

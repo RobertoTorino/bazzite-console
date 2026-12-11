@@ -20,12 +20,12 @@ from PyQt6.QtWidgets import (
     QScrollArea, QSizePolicy, QStyle, QToolButton, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.text import window_title
-from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE, header_font, surface_style
-from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.widgets import (
+from ps5_core import SUITE_MANUAL_URL
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.text import window_title
+from ps5_core.theme import BLUE, GREEN, GREY, ORANGE, header_font, surface_style
+from ps5_core.updates import UpdateChecker
+from ps5_core.widgets import (
     InfoButton, MetricBox, StatusPill, Terminal, accent, current_theme, hint_label, outline,
 )
 

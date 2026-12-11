@@ -10,7 +10,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
-from bazzite_console_core.platform import data_home
+from ps5_core.platform import data_home
 
 from . import APP_ID
 from .quiz import Result

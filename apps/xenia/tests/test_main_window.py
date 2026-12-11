@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 
 from conftest import make_iso, make_package
 
-from bazzite_console_core import processes, steam
+from ps5_core import processes, steam
 from xenia_manager import APP_NAME, __version__, emulator, shortcuts, style, xenia_settings
 from xenia_manager.games import Game
 from xenia_manager.main_window import RUNNING_SETTINGS, MainWindow
@@ -311,7 +311,7 @@ def test_the_blue_look(qapp, folders):
 
 
 def test_a_newer_build_is_mentioned(qapp, folders):
-    from bazzite_console_core.updates import ReleaseInfo
+    from ps5_core.updates import ReleaseInfo
     _install(folders["home"])
     release = ReleaseInfo("0a1b2c3", "0a1b2c3", "https://github.com/xenia-canary/xenia-canary/releases/tag/0a1b2c3",
                           "2026-11-30")
@@ -450,7 +450,7 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked
     deletes the rows still ticked off the window's thread and says what went and what stayed."""
     from PyQt6.QtWidgets import QDialog
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     _install(folders["home"])
     window = _window(folders)
     assert not window.remove_game_pill.isEnabled()                            # nothing chosen yet
@@ -485,7 +485,7 @@ def test_more_settings(qapp, folders, tmp_path, monkeypatch):
     """More settings (owner, 29-11-2026: the Settings tab became a button beside Xenia settings) opens the settings
     Xenia's own window does not have, in core's SettingsDialog: Xenia's defaults while there is no file, a change
     written into Xenia's own folder at once, and nothing while Xenia runs."""
-    from bazzite_console_core.settings_page import SettingsDialog
+    from ps5_core.settings_page import SettingsDialog
     xenia_home = tmp_path / "Xenia"
     running = [False]
     window = _window(folders, xenia_home=xenia_home, xenia_running=lambda: running[0])
@@ -635,7 +635,7 @@ def test_the_controller_state_beside_the_title(qapp, folders, tmp_path):
 def test_the_version_pill(qapp, folders, monkeypatch):
     """The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and
     puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder."""
-    from bazzite_console_core import builds_dialog
+    from ps5_core import builds_dialog
     home = folders["home"]
     for folder in (emulator.VERSION, "other"):
         (home / folder).mkdir(parents=True, exist_ok=True)

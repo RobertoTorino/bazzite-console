@@ -7,8 +7,8 @@ from __future__ import annotations
 import json
 import struct
 
-from bazzite_console_portal import kwin, pointer
-from bazzite_console_portal.gamepad import TOUCH_ASPECT, TOUCH_SPEED, Gamepad
+from ps5_portal import kwin, pointer
+from ps5_portal.gamepad import TOUCH_ASPECT, TOUCH_SPEED, Gamepad
 
 
 class FakePad:
@@ -93,7 +93,7 @@ def test_pygame_ces_touch_events_are_read_with_their_finger_id(qapp):
     reader at the first touch); the touchpad's press is SDL's button 20."""
     from types import SimpleNamespace
 
-    from bazzite_console_portal.gamepad import TOUCHPAD_BUTTON, PygameSource
+    from ps5_portal.gamepad import TOUCHPAD_BUTTON, PygameSource
     kinds = SimpleNamespace(CONTROLLERDEVICEADDED=1, CONTROLLERDEVICEREMOVED=2, CONTROLLERBUTTONDOWN=3,
                             CONTROLLERBUTTONUP=4, CONTROLLERAXISMOTION=5, CONTROLLERTOUCHPADDOWN=6,
                             CONTROLLERTOUCHPADMOTION=7, CONTROLLERTOUCHPADUP=8)
@@ -114,7 +114,7 @@ def test_the_portal_leaves_no_sdl_variables_for_the_apps_it_starts(monkeypatch):
     import os
     import pytest
     pytest.importorskip("pygame")
-    from bazzite_console_portal import gamepad
+    from ps5_portal import gamepad
     names = (*gamepad.SDL_VARIABLES, *gamepad.SDL_SET_BY_PYGAME)
     for name in names:
         monkeypatch.delenv(name, raising=False)

@@ -68,11 +68,11 @@ folder, as your own user:
 It installs:
 
 - the app in `~/.local/share/ps5-system-overlay/app`;
-- PyQt6 in the suite's shared venv `~/.local/share/bazzite-console-suite/venv`;
+- PyQt6 in the suite's shared venv `~/.local/share/ps5-bazzite-suite/venv`;
 - the launcher `~/.local/bin/ps5-system-overlay`, an app menu entry and a Desktop icon.
 
 Settings are kept in `~/.config/ps5-system-overlay/ps5-system-overlay.ini`.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/overlay/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/overlay/LICENSE).

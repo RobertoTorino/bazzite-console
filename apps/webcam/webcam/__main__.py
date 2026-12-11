@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
+from ps5_core import __version__ as CORE_VERSION, instance
 
 from . import APP_NAME, INFO, __version__, camera, controls, firmware, loader
 
@@ -74,8 +74,8 @@ def main() -> int:
     if args.load:
         return load_all(args.auto)
 
-    from bazzite_console_core.app import create_app, exec_app
-    from bazzite_console_core import exit_keys
+    from ps5_core.app import create_app, exec_app
+    from ps5_core import exit_keys
 
     from .main_window import MainWindow
     app = create_app(INFO, qt_args)

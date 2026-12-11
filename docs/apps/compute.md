@@ -766,7 +766,7 @@ with `--status`. The window remembers its position and the advanced options.
 Run it straight from a clone, on any distribution:
 
 ```bash
-cd bazzite-console/apps/compute
+cd ps5-bazzite/apps/compute
 python3 -m venv _python && _python/bin/pip install -r requirements.txt && _python/bin/python -m cu_bisect
 ```
 
@@ -794,7 +794,7 @@ ps5-bisect-gui                     # or launch it from the app menu
 ## Releases
 
 Releases have the tag `ps5-compute-v<x.y.z>` in the suite repository. You find them on its
-[releases](https://github.com/RobertoTorino/bazzite-console/releases) page as `ps5-compute-v<x.y.z>.tar.gz`, with
+[releases](https://github.com/RobertoTorino/ps5-bazzite/releases) page as `ps5-compute-v<x.y.z>.tar.gz`, with
 a `SHA256SUMS` file. The tarball holds the whole set of tools:
 
 - `ps5-cu-bisect.sh`
@@ -816,7 +816,7 @@ masks from the same registers, read-only.
 
 ## License
 
-GNU GPLv3, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/compute/LICENSE). This
+GNU GPLv3, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/compute/LICENSE). This
 keeps the project free and open source, with any forks or redistributions of it. Anyone can use, study and
 change it. A closed-source or proprietary fork isn't allowed. Derivatives must stay under the same license and
 keep their source available too.

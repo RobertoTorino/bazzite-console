@@ -21,8 +21,8 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 
 from conftest import make_game
 
-from bazzite_console_core import processes, steam
-from bazzite_console_core.theme import GREEN
+from ps5_core import processes, steam
+from ps5_core.theme import GREEN
 from shadps4_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, shortcuts, style, userdata
 from shadps4_manager.games import Game
 from shadps4_manager.main_window import RUNNING, SOUND_MUTED, STEAM_URL, MainWindow
@@ -614,7 +614,7 @@ def test_the_blue_look(qapp, folders):
 
 def test_a_newer_shadps4_is_mentioned(qapp, folders):
     """GitHub's newest nightly, when it is not the build in use: in the tip and the log, and Install puts it in."""
-    from bazzite_console_core.updates import ReleaseInfo
+    from ps5_core.updates import ReleaseInfo
     _install(folders["home"])
     release = ReleaseInfo("2026-11-29-abcdef0", "Pre-release-shadPS4-2026-11-29-abcdef0",
                           "https://github.com/shadps4-emu/shadPS4/releases/tag/abcdef0", "2026-11-29")
@@ -842,7 +842,7 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path):
     assert not page.unmute_button.isVisible()
 
     def refused(name, path):
-        from bazzite_console_core import sound
+        from ps5_core import sound
         raise sound.SoundError("pactl is not installed: Unmute needs PipeWire's PulseAudio tools (pactl and paplay).")
     state.write_text('[stream-properties]\nOutput/Audio:application.name:shadPS4={"volume":1.000000, "mute":true}\n')
     window.refresh()
@@ -862,7 +862,7 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked
     deletes the rows still ticked off the window's thread and says what went and what stayed."""
     from PyQt6.QtWidgets import QDialog
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     _install(folders["home"])
     window = _window(folders)
     assert not window.remove_game_pill.isEnabled()                            # nothing chosen yet
@@ -898,7 +898,7 @@ def test_remove_game_on_a_package_row_offers_the_package(qapp, folders, built_pk
     """Remove game… on a PKG row (owner, 11-11-2026: a package that cannot be unpacked stayed a row with no way
     out): the keep window offers the .pkg file; Cancel keeps it, Delete marked deletes it and the row goes."""
     from PyQt6.QtWidgets import QDialog
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     games = tmp_path / "Games" / "PS4"
     broken = games / "broken.pkg"
     broken.write_bytes(built_pkg.path.read_bytes()[:-1])       # cut off, a broken download: cannot be unpacked
@@ -931,7 +931,7 @@ def test_packages_in_a_game_folder_wait_as_rows_and_unpack_all_takes_the_game_fi
     update beside it, then the keep window offers the packages: kept ones are no longer rows, deleted ones are gone."""
     import shutil
     from PyQt6.QtWidgets import QDialog
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     from pkg_builder import build_pkg, default_tree
     games = tmp_path / "Games" / "PS4"
     shutil.copy(built_pkg.path, games / "game.pkg")
@@ -1114,7 +1114,7 @@ def test_start_in_steam_waits_for_a_steam_that_does_not_run(qapp, folders, monke
 def test_the_version_pill(qapp, folders, monkeypatch):
     """The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and
     puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder."""
-    from bazzite_console_core import builds_dialog
+    from ps5_core import builds_dialog
     home = folders["home"]
     for folder in (emulator.VERSION, "other"):
         (home / folder).mkdir(parents=True, exist_ok=True)

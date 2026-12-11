@@ -7,8 +7,8 @@ import re
 import tokenize
 from pathlib import Path
 
-from bazzite_console_portal import bigpicture, design
-from bazzite_console_portal.design import Size
+from ps5_portal import bigpicture, design
+from ps5_portal.design import Size
 
 PACKAGE = Path(design.__file__).parent
 

@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_portal.manifest import AppEntry
-from bazzite_console_portal.sources import (
+from ps5_portal.manifest import AppEntry
+from ps5_portal.sources import (
     Records, SourceError, Sources, expected_sha256, fetch_portal, is_installed, safe_extract,
 )
 from conftest import SUITE
@@ -150,8 +150,8 @@ def test_checkout_stages_app_with_core(tmp_path):
     folder = sources.prepare(bt)
     assert folder.name == "local-board"
     assert (folder / "install.sh").is_file() and (folder / "board_test" / "__init__.py").is_file()
-    assert (folder / "bazzite_console_core" / "widgets.py").is_file()                 # bundled: Board Test uses core
-    assert not (folder / "bazzite_console_core" / "__pycache__").exists()
+    assert (folder / "ps5_core" / "widgets.py").is_file()                 # bundled: Board Test uses core
+    assert not (folder / "ps5_core" / "__pycache__").exists()
 
 
 def test_prune_keeps_only_the_installed_release(tmp_path):
@@ -166,16 +166,16 @@ def test_prune_keeps_only_the_installed_release(tmp_path):
 
 
 def test_suite_checkout(tmp_path, monkeypatch):
-    import bazzite_console_portal
-    assert bazzite_console_portal.suite_checkout() == CHECKOUT                        # running from the checkout
-    installed = tmp_path / "opt" / "bazzite-console-suite"
+    import ps5_portal
+    assert ps5_portal.suite_checkout() == CHECKOUT                        # running from the checkout
+    installed = tmp_path / "opt" / "ps5-bazzite-suite"
     installed.mkdir(parents=True)
-    monkeypatch.setattr(bazzite_console_portal, "ROOT", installed)
-    assert bazzite_console_portal.suite_checkout() is None                            # a release install
-    (installed / bazzite_console_portal.CHECKOUT_FILE).write_text(f"{CHECKOUT}\n")
-    assert bazzite_console_portal.suite_checkout() == CHECKOUT                        # installed from the checkout
-    (installed / bazzite_console_portal.CHECKOUT_FILE).write_text(f"{tmp_path}\n")
-    assert bazzite_console_portal.suite_checkout() is None                            # a moved or deleted checkout
+    monkeypatch.setattr(ps5_portal, "ROOT", installed)
+    assert ps5_portal.suite_checkout() is None                            # a release install
+    (installed / ps5_portal.CHECKOUT_FILE).write_text(f"{CHECKOUT}\n")
+    assert ps5_portal.suite_checkout() == CHECKOUT                        # installed from the checkout
+    (installed / ps5_portal.CHECKOUT_FILE).write_text(f"{tmp_path}\n")
+    assert ps5_portal.suite_checkout() is None                            # a moved or deleted checkout
 
 
 def test_is_installed(home):
@@ -213,7 +213,7 @@ def test_records_follow_an_app_renamed_in_the_suite(tmp_path):
 
 
 def test_the_record_of_a_checkout_install(tmp_path):
-    from bazzite_console_portal.sources import installed_from, is_local, local_record, local_version
+    from ps5_portal.sources import installed_from, is_local, local_record, local_version
     assert local_record("1.2.3") == "local-v1.2.3" and local_record() == "local" and local_record("dev") == "local"
     assert is_local("local") and is_local("local-v1.2.3")
     assert not is_local("local-v1") and not is_local("gpu-v1.0.0") and not is_local("")

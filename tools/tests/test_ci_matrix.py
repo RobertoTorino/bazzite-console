@@ -99,7 +99,7 @@ def test_everything_when_the_change_is_not_known_or_every_job_stands_on_it(tmp_p
     everything = cm.plan(None, folder)
     assert everything["full"] and everything["dirs"] == cm.pytest_dirs(folder) and everything["native"]
     assert everything["installers"] == "fan.sh gpu.sh not-installed.sh portal.sh release.sh"   # the tarballs last
-    for path in ("core/bazzite_console_core/theme.py", ".github/workflows/ci.yml", "tools/ci_matrix.py",
+    for path in ("core/ps5_core/theme.py", ".github/workflows/ci.yml", "tools/ci_matrix.py",
                  "requirements-dev.txt", "tools/installer-tests/shims.sh"):
         assert cm.plan([path], folder) == everything, path
     for path in ("tools/ci-apt.sh", "tools/ci-qt-libs.sh", "tools/ci-font.sh",        # the jobs on GitHub run these

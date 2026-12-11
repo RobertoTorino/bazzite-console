@@ -11,7 +11,7 @@ from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QMessageBox
 
-from bazzite_console_core import steam
+from ps5_core import steam
 
 from datstation import news
 from datstation.front_page import COLUMNS, FEATURES, KEYS, ROWS

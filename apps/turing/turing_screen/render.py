@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QImage, QPainter, QPainterPath, QPen, QPolygonF, QTransform
 
-from bazzite_console_core.sensors import Reading
+from ps5_core.sensors import Reading
 
 from .weather import Weather
 

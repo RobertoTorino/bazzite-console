@@ -9,8 +9,8 @@ APP_ID = "nexus-release-tool"
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKOUT = ROOT.parents[1]                  # the checkout it edits: the repository, dev/nrt/ in it

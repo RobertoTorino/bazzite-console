@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Synthesise the portal's sound into portal/bazzite_console_portal/sounds/, from nothing but arithmetic (the file is
+"""Synthesise the portal's sound into portal/ps5_portal/sounds/, from nothing but arithmetic (the file is
 original work; replace it with any WAV of the same name to change the sound):
 
     python3 tools/make_portal_sounds.py            # write bigpicture.wav
@@ -17,7 +17,7 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "portal" / "bazzite_console_portal" / "sounds"
+OUT = ROOT / "portal" / "ps5_portal" / "sounds"
 RATE = 44100
 PEAK = 0.8                       # of full scale: no clipping on any device
 

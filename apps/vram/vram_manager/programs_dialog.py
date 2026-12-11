@@ -18,9 +18,9 @@ from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QHBoxLayout, QHeaderView, QLabel, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.theme import BLUE, ORANGE, RED
-from bazzite_console_core.widgets import InfoButton, hint_label
+from ps5_core import window_title
+from ps5_core.theme import BLUE, ORANGE, RED
+from ps5_core.widgets import InfoButton, hint_label
 
 from . import profiles, system, watch
 

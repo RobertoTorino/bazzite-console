@@ -6,8 +6,8 @@ from __future__ import annotations
 from PyQt6.QtWidgets import QTextBrowser, QWidget
 
 from . import APP_NAME, HELIXSR_URL, __version__
-from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core.platform import private
+from ps5_core import SUITE_MANUAL_URL
+from ps5_core.platform import private
 
 
 def help_html(payload_dir: str, deployments_file: str,

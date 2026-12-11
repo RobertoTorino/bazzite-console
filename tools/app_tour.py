@@ -112,7 +112,7 @@ class AppTour(Recorder):
                  seconds: float = SECONDS):
         from PyQt6.QtWidgets import QApplication
 
-        from bazzite_console_core import appinfo
+        from ps5_core import appinfo
         app = QApplication.instance()
         info = appinfo.current()
         version = folder / "VERSION"
@@ -244,7 +244,7 @@ class AppTour(Recorder):
 
     # --- the tour -------------------------------------------------------------------------------------------
     def run(self) -> None:
-        from bazzite_console_core.appinfo import SUITE_MANUAL_URL
+        from ps5_core.appinfo import SUITE_MANUAL_URL
 
         title = self.card(self.name, ["A tour of the app", f"Version {self.version}"])
         self.overlay = title

@@ -10,7 +10,7 @@ import tempfile
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-from bazzite_console_core.platform import config_home, data_home
+from ps5_core.platform import config_home, data_home
 
 from . import APP_ID
 

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 WINDOW_ICON_PATH = LOGO_PATH
 DISPLAY_NAME = f"{APP_NAME} {__version__}"
-REPO_URL = "https://github.com/RobertoTorino/bazzite-console/tree/main/apps/gpu"
+REPO_URL = "https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/gpu"
 GOVERNOR_URL = "https://github.com/filippor/cyan-skillfish-governor/tree/smu"
 
 

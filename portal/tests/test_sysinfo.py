@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bazzite_console_portal import sysinfo
+from ps5_portal import sysinfo
 
 PCI_IDS = """\
 # a comment

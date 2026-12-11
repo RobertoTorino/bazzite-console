@@ -21,7 +21,7 @@ Every row is open work, in the order to do it. A finished row is removed.
 | 23 | Find out what the BIOS's Mode Config clocks do | BIOS P5.00 has a menu AMD CBS > SMU Debug > Mode Config. A switch **GfxCLKFreq Control** (Auto or Manual) shows seven GPU clocks in MHz, one for each of these modes: Native, Native Split GL, Native Split PVL, Multimedia 4K, Multimedia 2K, Navigation 4K and Navigation 2K. Nothing public explains the modes. Find out which code reads these settings, what it sends to the SMU, and what changes on the board. Then decide whether an app can use them. | BC-250 | Owner, 02-12-2026. Known facts: the values sit in `AmdSetup` at bytes 1825 (the switch, 255 = Auto) and 1826 to 1839 (seven 2-byte clocks). On board 1 the switch is Auto and every clock is 0. The menu "SMU Debug Options" is linked from no other menu, so the stock setup screen never shows it. `AmdSetup` has the attributes NV, BS and RT, so a running Linux can read it and could write it. Linux's interface files for this chip (`smu11_driver_if_cyan_skillfish.h`, `smu_v11_8_ppsmc.h`) name no modes. They name a table `TABLE_BIOS_IF` without its contents. Steps: (1) read the BIOS image only, with a flash dump from BC-250 BIOS Reader, and find the module that reads bytes 1825 to 1839 and where the values go, for example an SMU message or the BIOS interface table; (2) find out how a wrong value is undone before anything is written, for example whether Load defaults or a CMOS clear resets `AmdSetup`; (3) only then, with the owner's approval, set Manual and one clock on one board, and watch the GPU clock under Linux and on Windows, where no clock governor of ours runs. |
 | 24 | PlayStation Quiz, a better design | Built 02-12-2026 in both suites, not released: the quiz moved out of DatStation into PS5 PlayStation Quiz and BC-250 PlayStation Quiz (key `quiz`). Iteration 2 built the same evening in both suites: no icon, name or Steam state at the top, a big PlayStation Quiz heading with a line under it, four tiles (Quick Quiz, Scores & Trophies, Music On/Off, Menu), black with the gaming blue, no mention of DatStation. More improvements come later. | BC-250, PS5 | Owner, 02-12-2026: iteration 2 approved from a picture, "drop Not in Steam". One quiz at a time: Quick Quiz is off during a round and its results. Not tried on a board. The portal shows a new tile, so the wiki's Portal Tour needs a new recording or a stamp. |
 
-## Bazzite Console: new work
+## PS5 Bazzite: new work
 
 | # | Item | What it means | Suite | Note |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ release.
 
 | # | Item | What it means | Suite | Note |
 |---|---|---|---|---|
-| 11 | Rewrite the text of bazzite-console | Wiki, READMEs and window text. Its text was never rewritten. | PS5 | 28-11-2026: the text check's spelling and language findings in the wiki, READMEs and portal texts were corrected in both suites. Code, its comments and window text, generated files and DatStation stayed out (owner). The style findings are this row's work. |
+| 11 | Rewrite the text of ps5-bazzite | Wiki, READMEs and window text. Its text was never rewritten. | PS5 | 28-11-2026: the text check's spelling and language findings in the wiki, READMEs and portal texts were corrected in both suites. Code, its comments and window text, generated files and DatStation stayed out (owner). The style findings are this row's work. |
 | 12 | Rewrite the text of Nexus and Windows Portable | The same. | Nexus |  |
 
 ## Later

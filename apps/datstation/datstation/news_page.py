@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from PyQt6.QtCore import QThread, QUrl, pyqtSignal
 from PyQt6.QtWidgets import QWidget
 
-from bazzite_console_core.platform import xdg_open
+from ps5_core.platform import xdg_open
 
 from . import INFO
 from . import news

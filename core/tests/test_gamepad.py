@@ -4,7 +4,7 @@ dead zone, every control as it is for a controller test, and no controller at al
 
 from __future__ import annotations
 
-from bazzite_console_core.gamepad import DEADZONE, FIRST_REPEAT, REPEAT, Gamepad, stick_direction
+from ps5_core.gamepad import DEADZONE, FIRST_REPEAT, REPEAT, Gamepad, stick_direction
 
 
 class Clock:
@@ -156,7 +156,7 @@ def test_the_gamepad_leaves_no_sdl_variables_behind(monkeypatch):
     import os
     import pytest
     pytest.importorskip("pygame")
-    from bazzite_console_core import gamepad
+    from ps5_core import gamepad
     names = (*gamepad.SDL_VARIABLES, *gamepad.SDL_SET_BY_PYGAME)
     for name in names:
         monkeypatch.delenv(name, raising=False)

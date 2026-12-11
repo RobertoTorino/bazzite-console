@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 
-from bazzite_console_core.settings import SettingsStore
+from ps5_core.settings import SettingsStore
 
 
 class ControlSettings(SettingsStore):

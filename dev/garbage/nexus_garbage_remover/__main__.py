@@ -11,8 +11,8 @@ import subprocess
 import sys
 import time
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
-from bazzite_console_core.nexus import checkout_stamp
+from ps5_core import __version__ as CORE_VERSION, instance
+from ps5_core.nexus import checkout_stamp
 
 from . import APP_ID, APP_NAME, CHECKOUT, INFO, LOGO_PATH, ROOT
 from .garbage import find, notify_text, read_state, should_notify, write_state
@@ -54,9 +54,9 @@ def main() -> int:
     if args.remind:
         return remind()
 
-    from bazzite_console_core.app import create_app, exec_app
-    from bazzite_console_core.nexus import NEXUS
-    from bazzite_console_core.platform import data_home
+    from ps5_core.app import create_app, exec_app
+    from ps5_core.nexus import NEXUS
+    from ps5_core.platform import data_home
 
     app = create_app(INFO, qt_args, theme=NEXUS)           # Nexus's design, not a suite's theme
     if instance.already_running(INFO.app_id):              # a second launch brings the running window to the front

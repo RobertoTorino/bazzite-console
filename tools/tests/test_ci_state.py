@@ -77,7 +77,7 @@ def test_unreachable_and_the_stub(monkeypatch):
 
 
 def test_a_suite_of_its_own_asks_for_its_own_workflow(monkeypatch):
-    """ci.yml by default (Nexus and the Bazzite Console Suite); --workflow another suite's CI (owner, 27-10-2026: one
+    """ci.yml by default (Nexus and the PS5 Bazzite Suite); --workflow another suite's CI (owner, 27-10-2026: one
     suite's CI never holds another suite's releases)."""
     monkeypatch.delenv("PS5_CI_STATE", raising=False)
     asked = []

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The steps of a release of the Bazzite Console Suite that its release workflow (release.yml) runs besides the build,
+"""The steps of a release of the PS5 Bazzite Suite that its release workflow (release.yml) runs besides the build,
 from the checkout of the release commit:
 
     python3 tools/suite_release.py plan [--tag TAG]   # what the run releases, for $GITHUB_OUTPUT

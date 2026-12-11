@@ -35,7 +35,7 @@ def suite(tmp_path) -> Path:
     write(root / "TAG_PREFIX", "ps5-\n")
     write(root / "core/VERSION", "0.1.0\n")
     write(root / "core/CHANGELOG", "Changelog: 01-01-2026 00:00:00\n\nVersion 0.1.0.\n")
-    write(root / "core/bazzite_console_core/__init__.py", '__version__ = "0.1.0"\n')
+    write(root / "core/ps5_core/__init__.py", '__version__ = "0.1.0"\n')
     write(root / "portal/VERSION", "1.0.0\n")
     write(root / "portal/CHANGELOG", "Changelog: 01-01-2026 00:00:00\n\nRelease 1.0.0.\n")
     write(root / "apps/test/VERSION", "0.1.0\n")
@@ -704,7 +704,7 @@ def test_why_a_push_ended_badly():
     assert flow.push_failure("", None).startswith("The push was stopped")
     assert "exit code 1" in flow.push_failure("! [rejected] main -> main (fetch first)\n", 1)
     # 25-11-2026: GitHub's own fault, while githubstatus.com still said all was well
-    broken = ("7 of 7 jobs passed; logs in ~/.cache/bazzite-console-ci-local/logs\nremote: fatal error in commit_refs_rules\n"
+    broken = ("7 of 7 jobs passed; logs in ~/.cache/ps5-bazzite-ci-local/logs\nremote: fatal error in commit_refs_rules\n"
               "To https://github.com/o/r.git\n ! [remote rejected] main -> main (fatal error in commit_refs_rules\n)\n"
               "error: failed to push some refs to 'https://github.com/o/r.git'\n")
     assert flow.push_failure(broken, 1).startswith("GitHub's servers failed during the push, so nothing was pushed.")

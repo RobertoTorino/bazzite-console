@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent       # the app's folder: t
 SCRIPT = "ps5-gpu-sweep.sh"
 LOGO_PATH = ROOT / "images" / "ps5-governor-manager.webp"
 WINDOW_ICON_PATH = LOGO_PATH
-WIKI_URL = "https://robertotorino.github.io/bazzite-console/apps/gpu/"
+WIKI_URL = "https://robertotorino.github.io/ps5-bazzite/apps/gpu/"
 
 __all__ = ["APP_ID", "APP_NAME", "LOGO_PATH", "ROOT", "SCRIPT", "WIKI_URL", "WINDOW_ICON_PATH", "__version__",
            "window_title"]

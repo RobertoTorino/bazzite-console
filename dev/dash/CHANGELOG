@@ -1,3 +1,8 @@
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names.
+
 Changelog: 11-12-2026 14:36:44
 
 Breaking. The Close issues tile is gone, with its dialog (issues.py) and its tests (owner, 11-12-2026: it is no
@@ -105,7 +110,7 @@ Breaking. No VERSION: a development app is never released, so its header names t
 last commit and its time ("5fb1aa8 · 15-11-2026 07:20", core's nexus.header()) where it showed a version, and
 --version prints the same.
 
-Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
+Fixed. The app imports ps5_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
 
 Fixed. A tour video's name starts with the suite's TAG_PREFIX (ps5-), no longer with nexus- when it has none. The
 About text names every tile, and a click on the header's icon opens the suite's wiki.

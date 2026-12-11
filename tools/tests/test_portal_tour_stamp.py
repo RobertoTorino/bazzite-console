@@ -59,7 +59,7 @@ def test_the_fingerprint_follows_the_tiles_but_not_the_pins(tmp_path, monkeypatc
 def test_the_fingerprint_follows_cores_colors(tmp_path, monkeypatch):
     """The portal draws core's colors (owner, 06-12-2026: red became orange in core's theme.py, and the video that
     said "a red dot" stayed current)."""
-    assert portal_tour.SUITE / "core" / "bazzite_console_core" / "theme.py" in portal_tour.SHOWN
+    assert portal_tour.SUITE / "core" / "ps5_core" / "theme.py" in portal_tour.SHOWN
     theme, script = tmp_path / "core" / "theme.py", tmp_path / "tour.py"
     theme.parent.mkdir()
     theme.write_text('RED = "#c62828"\n', encoding="utf-8")

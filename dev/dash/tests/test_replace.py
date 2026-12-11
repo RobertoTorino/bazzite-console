@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from bazzite_console_core import instance
+from ps5_core import instance
 from PyQt6.QtCore import QCoreApplication, QLockFile
 from PyQt6.QtWidgets import QWidget
 

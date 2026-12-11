@@ -30,7 +30,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.theme import muted
+from ps5_core.theme import muted
 
 from .app_logging import ErrorCallbackHandler, get_logger
 from .connection import UnknownHostKeyError, save_trusted_host_key, validate_password_requirements

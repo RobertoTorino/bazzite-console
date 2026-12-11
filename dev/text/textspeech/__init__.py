@@ -6,8 +6,8 @@ Nexus app (dev/), run from the checkout and never released (owner, 18-11-2026: g
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus TTS"
 APP_ID = "nexus-text-to-speech"

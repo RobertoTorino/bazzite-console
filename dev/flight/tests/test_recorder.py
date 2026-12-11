@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 import pytest
-from bazzite_console_core.sensors import Fan, Reading
+from ps5_core.sensors import Fan, Reading
 
 from nexus_flight_recorder import helper, recorder
 
@@ -124,4 +124,4 @@ def test_the_helper_says_why_it_failed(monkeypatch, capsys):
 def test_the_recorder_and_the_helper_need_only_the_standard_library():
     for module in (recorder, helper):
         text = Path(module.__file__).read_text()
-        assert "bazzite_console_core" not in text and "PyQt6" not in text and text.startswith("#!/usr/bin/python3 -I\n")
+        assert "ps5_core" not in text and "PyQt6" not in text and text.startswith("#!/usr/bin/python3 -I\n")

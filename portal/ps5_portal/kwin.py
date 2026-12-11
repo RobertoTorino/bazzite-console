@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """An app's window brought to the front when its tile is pressed while it runs (owner, 05-11-2026: an app moved
 behind the portal had no way back). Pressing the tile starts the app again, and that second start asks the running
-one to show its window (bazzite_console_core.instance); but on Wayland a window may only take the focus with an activation
+one to show its window (ps5_core.instance); but on Wayland a window may only take the focus with an activation
 token, which a program the portal starts has none of, so KWin leaves it behind the portal. KWin itself may do it: the
 portal hands it a short script over the session bus (org.kde.KWin, /Scripting) that unminimizes the app's window
 and makes it the active one. The window is found by its app id (each app sets it to its launcher's name,
@@ -19,7 +19,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 SERVICE, SCRIPTING, INTERFACE = "org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting"
-PLUGIN = "bazzite-console-suite-raise"
+PLUGIN = "ps5-bazzite-suite-raise"
 # KWin 6 names the windows windowList() and activeWindow; KWin 5 clientList() and activeClient.
 SCRIPT = """const ids = %s, pids = %s;
 const windows = workspace.windowList ? workspace.windowList() : workspace.clientList();

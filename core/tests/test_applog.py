@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 import sys
 
-from bazzite_console_core import applog
+from ps5_core import applog
 
 
 def test_the_file_and_its_lines(tmp_path, monkeypatch):

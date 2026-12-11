@@ -14,14 +14,14 @@ import re
 from pathlib import Path
 
 SUITE = Path(__file__).resolve().parents[2]
-THEME = SUITE / "core" / "bazzite_console_core" / "theme.py"
+THEME = SUITE / "core" / "ps5_core" / "theme.py"
 WORDS = {"red": "RED", "orange": "ORANGE", "yellow": "YELLOW", "green": "GREEN", "blue": "BLUE", "purple": "PURPLE"}
 HUES = (("red", 15), ("orange", 45), ("yellow", 70), ("green", 170), ("blue", 260), ("purple", 345), ("red", 360))
 # Read whole, comments and all
-TEXTS = ("tools/portal_tour.py", "tools/app_tour.py", "tools/tour_frames.py", "portal/bazzite_console_portal/**/*.py",
+TEXTS = ("tools/portal_tour.py", "tools/app_tour.py", "tools/tour_frames.py", "portal/ps5_portal/**/*.py",
          "portal/apps.toml", "dev/website/nexus_website/copy.md", "docs/*.md", "docs/apps/*.md")
 # Only the texts in the code are read: what a window shows. Comments and docstrings are not.
-SHOWN = ("apps/*/*/**/*.py", "core/bazzite_console_core/**/*.py")
+SHOWN = ("apps/*/*/**/*.py", "core/ps5_core/**/*.py")
 NOT_SHOWN = {"tests", "development"}
 FACTS = {                                           # a file with a red that is a fact, and what is red
     "apps/cec/cec_manager/cec.py": "the remote's red key",

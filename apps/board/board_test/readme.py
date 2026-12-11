@@ -14,8 +14,8 @@ from PyQt6.QtCore import QPoint, Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QPalette, QTextCursor, QTextDocument
 from PyQt6.QtWidgets import QHBoxLayout, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout, QWidget
 
-from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core.widgets import ActionPill, same_width
+from ps5_core import SUITE_MANUAL_URL
+from ps5_core.widgets import ActionPill, same_width
 
 from . import LOGO_PATH
 

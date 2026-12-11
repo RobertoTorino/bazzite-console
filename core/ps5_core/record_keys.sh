@@ -15,7 +15,7 @@
 
 RECORD_KEYS_COMMAND="$HOME/.local/bin/ps5-record"
 RECORD_KEYS_USERS="$SUITE_DIR/recorders"
-RECORD_KEYS_SUITE="Bazzite Console Suite"
+RECORD_KEYS_SUITE="PS5 Bazzite Suite"
 RECORD_KEYS_OLD="ps5-kytyps5-record-start.desktop ps5-kytyps5-record-start-60.desktop
 ps5-kytyps5-record-stop.desktop ps5-kytyps5-record-screenshot.desktop"
 # Each key: its entry, what it does, the command's words, the key and Qt's number for it (Qt::Key_F8), which KDE takes

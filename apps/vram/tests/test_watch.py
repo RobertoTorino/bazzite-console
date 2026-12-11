@@ -346,7 +346,7 @@ def test_no_stall_without_a_game(tmp_path, sys_root, proc_root):
 
 def test_a_crash_names_the_process_and_where_it_ran(tmp_path, sys_root, proc_root):
     """The owner's board, 27-11-2026: Steam, started from the suite, crashed in the suite's unit. The notification
-    said "Bazzite Console Suite crashed ... then the game closes"; it names the process and the program it ran under."""
+    said "PS5 Bazzite Suite crashed ... then the game closes"; it names the process and the program it ran under."""
     suite = "app-bazzite\\x2dconsole\\x2dsuite@eefe894827b648518dec67d3a5ca20b4.service"
     journal = Journal(coredump="Process 194263 (steam) of user 1000 dumped core.\n\nModule …", signal="SIGSEGV\n",
                       unit=suite)

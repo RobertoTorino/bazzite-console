@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 import subprocess
 
-from bazzite_console_core import nexus
+from ps5_core import nexus
 
 
 def test_amsterdam_time_is_cet_in_winter_and_cest_in_summer():

@@ -8,10 +8,10 @@
 #   ./install.sh --uninstall --purge     # also remove its settings, covers and log
 #
 # Run it as your own user; installing needs no root. Vita3K itself is downloaded by the app (Install), not here.
-#  * ~/.local/share/ps5-vita3k-manager/app: the app, with bazzite_console_core (bundled in the
+#  * ~/.local/share/ps5-vita3k-manager/app: the app, with ps5_core (bundled in the
 #    release; taken from the suite checkout when run from there).
 #  * ~/.local/share/ps5-vita3k-manager/emulator: the Vita3K the app installs.
-#  * ~/.local/share/bazzite-console-suite/venv, the Bazzite Console Suite's shared venv with PyQt6 (the wheels bundle
+#  * ~/.local/share/ps5-bazzite-suite/venv, the PS5 Bazzite Suite's shared venv with PyQt6 (the wheels bundle
 #    Qt; nothing is layered). It is removed with the last suite app that uses it.
 #  * ~/.local/bin/ps5-vita3k-manager to start it from a terminal, plus an app menu entry and a Desktop icon.
 #  * ~/.local/bin/ps5-vita3k-run, which starts Vita3K: the Steam shortcuts run it.
@@ -31,7 +31,7 @@ DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 APP_DIR="$DATA_DIR/$APP_ID/app"
 EMULATOR_DIR="$DATA_DIR/$APP_ID/emulator"
-SUITE_DIR="$DATA_DIR/bazzite-console-suite"
+SUITE_DIR="$DATA_DIR/ps5-bazzite-suite"
 VENV="$SUITE_DIR/venv"                       # shared by the suite's apps
 VENV_USERS="$SUITE_DIR/venv-users"           # one file per app that uses it
 LAUNCHER="$HOME/.local/bin/$APP_ID"
@@ -42,8 +42,8 @@ DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# bazzite_console_core: bundled next to vita3k_manager in a release; in the suite checkout it lives in core/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to vita3k_manager in a release; in the suite checkout it lives in core/.
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../../core/ps5_core"; fi
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
@@ -51,8 +51,8 @@ die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
 usage() { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; }
 
 [ -f "$CORE_SRC/record_keys.sh" ] ||
-    die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
-# shellcheck source=core/bazzite_console_core/record_keys.sh
+    die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
+# shellcheck source=core/ps5_core/record_keys.sh
 . "$CORE_SRC/record_keys.sh"            # the suite's recording keys, shared by the emulator managers
 
 DESKTOP_SHORTCUT=true
@@ -119,7 +119,7 @@ for f in requirements.txt VERSION vita3k_manager/__main__.py "$RUN_NAME" \
          "images/$APP_ID.webp" "images/$APP_ID-128.png"; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from a clone or the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
 CORE_SRC=$(cd "$CORE_SRC" && pwd -P)
 VERSION=$(tr -d '[:space:]' <"$SRC/VERSION")
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed."
@@ -128,15 +128,15 @@ python3 -c 'import venv, ensurepip' 2>/dev/null || die "python3 has no venv/ensu
 
 info "Installing $APP_NAME $VERSION"
 
-# --- 1. The app and its bazzite_console_core --------------------------------------------------------------
+# --- 1. The app and its ps5_core --------------------------------------------------------------
 info "Copying the app to $APP_DIR"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 (cd "$SRC" && tar --exclude='./.git' --exclude='./.idea' --exclude='./tests' --exclude='__pycache__' -cf - .) |
     tar -xf - -C "$APP_DIR"
-if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then         # from the checkout: bundle core like a release
-    mkdir -p "$APP_DIR/bazzite_console_core"
-    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/bazzite_console_core"
+if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then         # from the checkout: bundle core like a release
+    mkdir -p "$APP_DIR/ps5_core"
+    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/ps5_core"
 fi
 
 # --- 2. Shared suite venv with PyQt6 ------------------------------------------------------------
@@ -162,7 +162,7 @@ mkdir -p "$(dirname "$LAUNCHER")"
 cat >"$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 # $APP_NAME launcher, written by install.sh. Starts from the app folder, so python -m never picks up a
-# vita3k_manager folder from the current directory, and imports the bazzite_console_core bundled there.
+# vita3k_manager folder from the current directory, and imports the ps5_core bundled there.
 cd "$APP_DIR" || { echo "$APP_NAME is not installed in $APP_DIR; run install.sh again." >&2; exit 1; }
 exec "$VENV/bin/python" -m vita3k_manager "\$@"
 EOF

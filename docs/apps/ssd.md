@@ -207,4 +207,4 @@ The launcher is `~/.local/bin/ps5-ssd-check`; the app runs on the suite's shared
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/ssd/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/ssd/LICENSE).

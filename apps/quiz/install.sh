@@ -8,7 +8,7 @@
 #   ./install.sh --uninstall --purge     # also remove its settings and scores
 #
 # Run it as your own user; installing needs no root and nothing is layered with rpm-ostree.
-#  * ~/.local/share/ps5-playstation-quiz/app: the app, with bazzite_console_core (bundled in the
+#  * ~/.local/share/ps5-playstation-quiz/app: the app, with ps5_core (bundled in the
 #    release; taken from the suite checkout when run from there).
 #  * ~/.local/share/ps5-playstation-quiz/venv: the app's own Python venv with PyQt6 (the wheel bundles Qt).
 #  * ~/.local/share/ps5-playstation-quiz/scores.json: the quiz scores and trophies.
@@ -30,8 +30,8 @@ DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# bazzite_console_core: bundled next to playstation_quiz in a release; in the suite checkout it lives in core/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to playstation_quiz in a release; in the suite checkout it lives in core/.
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../../core/ps5_core"; fi
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
@@ -92,7 +92,7 @@ fi
 for f in requirements.txt VERSION "$PACKAGE/__main__.py" "images/$APP_ID.webp" "images/$APP_ID-128.png"; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from a clone or the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
 CORE_SRC=$(cd "$CORE_SRC" && pwd -P)
 VERSION=$(tr -d '[:space:]' <"$SRC/VERSION")
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed."
@@ -101,16 +101,16 @@ python3 -c 'import venv, ensurepip' 2>/dev/null || die "python3 has no venv/ensu
 
 info "Installing $APP_NAME $VERSION"
 
-# --- 1. The app and its bazzite_console_core ---------------------------------------------------------------
+# --- 1. The app and its ps5_core ---------------------------------------------------------------
 info "Copying the app to $APP_DIR"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 (cd "$SRC" && tar --exclude='./.git' --exclude='./.github' --exclude='./.idea' --exclude='./.venv*' \
     --exclude='./tests' --exclude='./tools' --exclude='__pycache__' --exclude='.pytest_cache' -cf - .) \
     | tar -xf - -C "$APP_DIR"
-if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then         # from the suite checkout: bundle core like a release
-    mkdir -p "$APP_DIR/bazzite_console_core"
-    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/bazzite_console_core"
+if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then         # from the suite checkout: bundle core like a release
+    mkdir -p "$APP_DIR/ps5_core"
+    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/ps5_core"
 fi
 
 # --- 2. The venv with PyQt6 ------------------------------------------------------------------------
@@ -129,14 +129,14 @@ info "Installing PyQt6 into the venv (downloads ~100 MB the first time)"
 
 # --- 3. Launcher, menu entry, Desktop icon ----------------------------------------------------------
 # The launcher runs python in the folder it is started from. python -m would put that folder first on sys.path;
-# this puts the app folder there instead, so $PACKAGE and the bazzite_console_core bundled with it always come from the app.
+# this puts the app folder there instead, so $PACKAGE and the ps5_core bundled with it always come from the app.
 RUN_MODULE='import runpy, sys; sys.path[0] = sys.argv.pop(1); runpy.run_module(sys.argv.pop(1), run_name="__main__", alter_sys=True)'
 info "Creating the launcher $LAUNCHER"
 mkdir -p "$(dirname "$LAUNCHER")"
 cat >"$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 # $APP_NAME launcher, written by install.sh: python runs $PACKAGE from the app folder, with the
-# bazzite_console_core bundled there.
+# ps5_core bundled there.
 #   $APP_ID
 [ -d "$APP_DIR" ] || { echo "$APP_NAME is not installed in $APP_DIR; run install.sh again." >&2; exit 1; }
 exec "$VENV/bin/python" -c '$RUN_MODULE' "$APP_DIR" $PACKAGE "\$@"

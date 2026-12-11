@@ -5,7 +5,7 @@ on the dark themes (owner, the same day: white, at half strength so the 1 px lin
 
 from __future__ import annotations
 
-from bazzite_console_core.theme import THEME
+from ps5_core.theme import THEME
 
 BLUE = "#0A55B0"
 BLUE_LIGHT = "#5B93DA"                  # #0A55B0 is too dark to read on a dark window: lit parts, the chosen card

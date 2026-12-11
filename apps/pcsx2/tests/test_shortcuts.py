@@ -9,7 +9,7 @@ from pathlib import Path
 
 from conftest import make_disc
 
-from bazzite_console_core import steam
+from ps5_core import steam
 from pcsx2_manager import LOGO_PATH, shortcuts
 from pcsx2_manager.games import Game, read_disc
 
@@ -93,7 +93,7 @@ def test_the_drawn_artwork(tmp_path, qapp):
 def test_pictures_from_steamgriddb_in_place_of_the_drawn_ones(tmp_path, qapp):
     """All four from SteamGridDB: a PS2 disc brings none. The title is the file's name, whose tags are left out
     when SteamGridDB is asked."""
-    from bazzite_console_core import covers
+    from ps5_core import covers
     game = read_disc(make_disc(tmp_path / "Gran Turismo 4 (USA) (v2.00).iso", "SCUS_973.28"))
     assert game.title == "Gran Turismo 4 (USA) (v2.00)" and covers.search_title(game.title) == "Gran Turismo 4"
     assert shortcuts.COVERS == ("p", "", "_hero", "_logo") and shortcuts.cover_name(game) == "SCUS-97328"

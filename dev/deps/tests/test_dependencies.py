@@ -106,7 +106,7 @@ def test_app_has_the_standard_layout():
     """A Nexus app in dev/deps, its catalog per suite (owner, 07-11-2026: the suite's Dependency Checker moved here)."""
     app = SUITE / "dev" / "deps"
     assert (app / "nexus_deps" / "__main__.py").is_file() and (app / ".checkout-only").is_file()
-    assert CATALOG == app / "nexus_deps" / "catalogs" / "bazzite-console.toml"
+    assert CATALOG == app / "nexus_deps" / "catalogs" / "ps5-bazzite.toml"
     assert not (SUITE / "apps" / "package").exists()
 
 
@@ -140,7 +140,7 @@ def test_catalog_apps_match_the_portal_manifest():
         assert apps[key].name == entry["name"], key
         assert apps[key].launchers == tuple(entry["detect"]), key
     assert set(apps) == set(manifest) | {"portal", "core"}
-    assert "bazzite-console-suite" in apps["portal"].launchers[0]
+    assert "ps5-bazzite-suite" in apps["portal"].launchers[0]
 
 
 def test_every_tool_names_its_need_and_root():

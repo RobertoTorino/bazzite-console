@@ -662,7 +662,7 @@ def test_the_log_tab_lists_the_sessions_with_the_crash_report(qapp, sys_root, pr
     suite = "app-bazzite\\x2dconsole\\x2dsuite@eefe.service"
     for session in (watch.Session("app-code-1.scope", "Visual Studio Code", 1000.0, "b", ram_mib=6716, swap_mib=1482,
                                   pressure=4.79, end=1100.0, ended=watch.CLOSED),
-                    watch.Session(suite, "Bazzite Console Suite", 1200.0, "b", ram_mib=4247, swap_mib=944, end=1300.0,
+                    watch.Session(suite, "PS5 Bazzite Suite", 1200.0, "b", ram_mib=4247, swap_mib=944, end=1300.0,
                                   ended=watch.CRASHED),
                     watch.Session("app-steam@1.service", "Steam", 1400.0, "b", end=1500.0, ended=watch.CRASHED,
                                   crash="steam, SIGSEGV")):
@@ -681,10 +681,10 @@ def test_the_log_tab_lists_the_sessions_with_the_crash_report(qapp, sys_root, pr
     assert w.tabs.tabText(2) == "Log"
     table = w.log_table
     rows = [[table.item(r, c).text() for c in range(table.columnCount())] for r in range(table.rowCount())]
-    assert [r[1] for r in rows] == ["Steam", "Bazzite Console Suite", "Visual Studio Code"]
+    assert [r[1] for r in rows] == ["Steam", "PS5 Bazzite Suite", "Visual Studio Code"]
     assert rows[0][4] == "steam, SIGSEGV"
     assert rows[1][2:] == ["Crashed", "RAM 4.1 GiB · swap 944 MiB · waited 0%",
-                           "steam, SIGSEGV. Bazzite Console Suite started it."]
+                           "steam, SIGSEGV. PS5 Bazzite Suite started it."]
     assert rows[2][4] == ""
     calls = len(asked)
     w.log_only_wrong.setChecked(True)

@@ -13,8 +13,8 @@ from PyQt6.QtCore import QMimeData, Qt, QTimer
 from PyQt6.QtGui import QGuiApplication
 from PyQt6.QtWidgets import QLabel, QMainWindow, QVBoxLayout, QWidget
 
-from bazzite_console_core.theme import GREEN, GREY, surface_style
-from bazzite_console_core.widgets import (ActionPill, AppHeader, MetricBox, StatusText, current_theme,
+from ps5_core.theme import GREEN, GREY, surface_style
+from ps5_core.widgets import (ActionPill, AppHeader, MetricBox, StatusText, current_theme,
                                           hint_label, same_width)
 
 from . import APP_NAME, __version__

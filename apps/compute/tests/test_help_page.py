@@ -24,7 +24,7 @@ def test_the_scripts_help_becomes_a_page():
     # a continued line belongs to the option above it
     assert "(default: the live masks of a clean boot = the stock driver state)</td>" in page
     assert page.count("<td class='name'><code>-") == 14                       # every option of Usage
-    assert "<a href='https://github.com/RobertoTorino/bazzite-console/tree/main/apps/compute'>" in page
+    assert "<a href='https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/compute'>" in page
 
 
 def test_what_the_window_does_is_the_first_paragraph():

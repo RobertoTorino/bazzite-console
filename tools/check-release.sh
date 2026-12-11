@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The portal checks of a release of the Bazzite Console Suite, as the Nexus Release Tool's buttons run them (Linux),
+# The portal checks of a release of the PS5 Bazzite Suite, as the Nexus Release Tool's buttons run them (Linux),
 # and what they leave on the machine:
 #
 #   check-release.sh local             # before the push: install the portal from this checkout and start it
@@ -25,7 +25,7 @@
 # when that portal closes puts the saved ones back with the saved portal's own installer and removes the apps
 # installed during the test. An app updated during the test stays updated. --keep makes the tested portal the
 # machine's own; restore does the putting back by hand, after --no-start or a test that was cut short.
-# The release is downloaded into ~/.cache/bazzite-console-release-check/, emptied first; run ./install.sh in the
+# The release is downloaded into ~/.cache/ps5-bazzite-release-check/, emptied first; run ./install.sh in the
 # checkout to go back to the portal from the checkout. PS5_RELEASE_URL overrides the download address (tests).
 set -euo pipefail
 # Homebrew's own folder (gh), which the terminal NRT opens lacks: a login shell does not read .bashrc, where brew
@@ -33,17 +33,17 @@ set -euo pipefail
 export PATH="$PATH:${HOMEBREW_PREFIX:-/home/linuxbrew/.linuxbrew}/bin"
 cd "$(dirname "$0")/.."                 # the suite's folder: its install.sh and portal/VERSION
 REPO=$PWD
-URL=${PS5_RELEASE_URL:-https://github.com/RobertoTorino/bazzite-console/releases/download}
-GH_REPO_NAME=RobertoTorino/bazzite-console
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/bazzite-console-release-check"
-PORTAL="$HOME/.local/bin/bazzite-console-suite"
-SUITE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/bazzite-console-suite"
+URL=${PS5_RELEASE_URL:-https://github.com/RobertoTorino/ps5-bazzite/releases/download}
+GH_REPO_NAME=RobertoTorino/ps5-bazzite
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ps5-bazzite-release-check"
+PORTAL="$HOME/.local/bin/ps5-bazzite-suite"
+SUITE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-bazzite-suite"
 PORTAL_DIR="$SUITE_DIR/portal"          # the installed portal (portal/install.sh)
 STATE_DIR="$SUITE_DIR/state"            # what the portal remembers
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 OPT_DIR="${PS5_BOARD_TEST_OPT_DIR:-/opt}"            # where Board Test is installed (portal/install.sh)
 SAVED="$SUITE_DIR/before-test"          # the machine's own install, while a test's portal stands in its place
-DESKTOP_ICON="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")/bazzite-console-suite.desktop"
+DESKTOP_ICON="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")/ps5-bazzite-suite.desktop"
 MARK="$SUITE_DIR/TEST-INSTALL"          # where the test came from, and the time of the launcher it installed
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
@@ -229,7 +229,7 @@ remove_suite() {
     info "The suite is removed."
 }
 
-portal_runs() { pgrep -u "$(id -u)" -f 'python.* -m bazzite_console_portal' >/dev/null; }
+portal_runs() { pgrep -u "$(id -u)" -f 'python.* -m ps5_portal' >/dev/null; }
 
 # After the install ($1: where it came from; the rest: the portal's arguments): mark a test's install, start the
 # portal and remove the test's install again when the portal is closed.

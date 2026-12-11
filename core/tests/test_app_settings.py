@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QSettings
 
-from bazzite_console_core import app as app_module
-from bazzite_console_core import appinfo
-from bazzite_console_core.appinfo import AppInfo
+from ps5_core import app as app_module
+from ps5_core import appinfo
+from ps5_core.appinfo import AppInfo
 
 
 def test_an_ini_app_leaves_the_default_format_alone(qapp):

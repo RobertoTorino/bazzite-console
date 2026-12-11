@@ -3,7 +3,7 @@
 the game full screen with an Exit game entry in PPSSPP's pause menu
 (ps5-ppsspp-run --fullscreen --pause-menu-exit "<game>").
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the AppImage, so its
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the AppImage, so its
 Steam number (from the program and the name) stays the same when the app brings another PPSSPP. The artwork comes
 from inside the game's own image or PBP: ICON0.PNG (144 × 80) on the portrait and the wide picture and as the logo
 on the banner (Steam's Properties > Customization > Logo), PIC1.PNG (480 × 272, its background) on the banner and
@@ -16,7 +16,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam
+from ps5_core import covers, steam
 
 from .games import Game
 

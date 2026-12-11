@@ -15,8 +15,8 @@ from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
-from bazzite_console_core import exit_keys
-from bazzite_console_core.theme import apply_theme
+from ps5_core import exit_keys
+from ps5_core.theme import apply_theme
 
 from . import APP_ID, APP_NAME, DISPLAY_NAME, WINDOW_ICON_PATH, __version__
 from .backends import BACKENDS, detect_backend

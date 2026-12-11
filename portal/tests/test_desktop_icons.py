@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-from bazzite_console_portal import desktop_icons
+from ps5_portal import desktop_icons
 
 APPS = Path(__file__).resolve().parents[2] / "apps"
 
@@ -16,16 +16,16 @@ def menu_with(tmp_path, *names):
 
 
 def test_add_and_remove_only_the_apps_icons(tmp_path, desktop):
-    menu = menu_with(tmp_path, "bazzite-console-suite.desktop", "ps5-hdmi-cec.desktop", "ps5-cu-unlock.desktop",
+    menu = menu_with(tmp_path, "ps5-bazzite-suite.desktop", "ps5-hdmi-cec.desktop", "ps5-cu-unlock.desktop",
                      "firefox.desktop")
-    (desktop / "bazzite-console-suite.desktop").write_text("portal")
+    (desktop / "ps5-bazzite-suite.desktop").write_text("portal")
     (desktop / "notes.desktop").write_text("mine")
     assert desktop_icons.add(desktop, menu) == ["ps5-cu-unlock.desktop", "ps5-hdmi-cec.desktop"]
     icon = desktop / "ps5-hdmi-cec.desktop"
     assert icon.read_text() == (menu / "ps5-hdmi-cec.desktop").read_text() and icon.stat().st_mode & 0o111
     assert desktop_icons.add(desktop, menu) == []                                   # already there
     assert desktop_icons.remove(desktop, menu) == ["ps5-cu-unlock.desktop", "ps5-hdmi-cec.desktop"]
-    assert sorted(p.name for p in desktop.iterdir()) == ["bazzite-console-suite.desktop", "notes.desktop"]
+    assert sorted(p.name for p in desktop.iterdir()) == ["notes.desktop", "ps5-bazzite-suite.desktop"]
 
 
 def test_an_icon_without_a_menu_entry_is_not_the_suites(tmp_path, desktop):

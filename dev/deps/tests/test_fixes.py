@@ -17,7 +17,7 @@ from nexus_deps.fixes import Plan, Step, cap_step, dnf_step, notify, plan, probl
 from nexus_deps.main_window import package_advice
 from nexus_deps.system import Source, Update
 
-VENV = "/home/u/.local/share/bazzite-console-suite/venv"
+VENV = "/home/u/.local/share/ps5-bazzite-suite/venv"
 OWN = "/home/u/.local/share/ps5-sftp-tools/venv"
 # A tool Homebrew has: this suite's catalog names none (cec-ctl comes with Fedora's v4l-utils alone).
 BREWED = ExternalTool("stress-ng", ("stress-ng",), (ToolSource("cec", "A load test.", need="required"),),

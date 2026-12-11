@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""bazzite_console_core from the checkout, as run.sh puts it on the path, and the app's package."""
+"""ps5_core from the checkout, as run.sh puts it on the path, and the app's package."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ for path in (CORE, APP):
 @pytest.fixture(scope="session", autouse=True)
 def nexus_theme():
     """The widgets draw with Nexus's theme, as create_app() sets it for this app (style.py)."""
-    from bazzite_console_core import widgets
+    from ps5_core import widgets
     from nexus_release_tool.style import NEXUS
     widgets.set_theme(NEXUS)
 

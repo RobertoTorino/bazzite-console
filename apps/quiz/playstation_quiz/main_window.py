@@ -14,9 +14,9 @@ from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QMainWindow, QMenu, QMessageBox, QStackedWidget, QVBoxLayout,
                              QWidget)
 
-from bazzite_console_core import steam, theme
-from bazzite_console_core.platform import xdg_open
-from bazzite_console_core.settings import open_settings, restore_geometry, save_geometry
+from ps5_core import steam, theme
+from ps5_core.platform import xdg_open
+from ps5_core.settings import open_settings, restore_geometry, save_geometry
 
 from . import APP_NAME, INFO, LOGO_PATH, REPO_URL, __version__
 from . import steam_shortcut

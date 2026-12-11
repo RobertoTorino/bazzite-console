@@ -23,8 +23,8 @@ from PyQt6.QtWidgets import (
     QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
-from bazzite_console_core.widgets import InfoButton, Pill, accent, current_theme
+from ps5_core.theme import BLUE, GREEN, ORANGE, RED, YELLOW, header_font, muted, outline
+from ps5_core.widgets import InfoButton, Pill, accent, current_theme
 
 from . import APP_ICONS, APP_NAME, CATEGORY_ICONS, INTRO_LOGO, LOGO_PATH, NEXUS_ICON, glyphs
 from .batteries import LOW, Device

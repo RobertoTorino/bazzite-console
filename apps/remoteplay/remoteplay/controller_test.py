@@ -15,7 +15,7 @@ from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import (QComboBox, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QProgressBar,
                              QPushButton, QVBoxLayout, QWidget)
 
-from bazzite_console_core.widgets import hint_label
+from ps5_core.widgets import hint_label
 
 from . import APP_NAME, gamepad, genuine, style
 from .gamepad import PadInfo, Reading

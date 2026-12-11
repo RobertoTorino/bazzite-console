@@ -1,3 +1,16 @@
+Changelog: 11-12-2026 16:16:38
+
+Fixed. The website the portal opens is https://robertotorino.github.io/ps5-suite/ (owner, 11-12-2026: the website's
+repository is ps5-suite).
+
+Changelog: 11-12-2026 15:52:32
+
+Breaking. The portal is the PS5 Bazzite Suite (owner, 11-12-2026). It installs in ~/.local/share/ps5-bazzite-suite,
+keeps its settings in ~/.config/ps5-bazzite-suite/ps5-bazzite-suite-portal.ini and starts with ps5-bazzite-suite. Its
+package is ps5_portal, its pictures are images/ps5-bazzite-suite* and its KWin script is ps5-bazzite-suite-raise. An
+install made before this change is not found or moved: remove it with its own uninstaller first, then install the
+portal again. The portal's own Desktop icon now fits ps5-*.desktop and is left out by its name, as before.
+
 Changelog: 06-12-2026 09:31:54
 
 Release 11.0.0. Pins ps5-board-v1.0.0, ps5-quickfix-v1.0.0, ps5-upscaler-v1.0.0, ps5-rpcs3-v3.0.0, ps5-remoteplay-v2.0.0, ps5-clb-v2.0.0, ps5-shadps4-v4.0.0, ps5-datstation-v3.0.0, ps5-quiz-v1.0.0, ps5-ppsspp-v4.0.0, ps5-pcsx2-v4.0.0, ps5-vita3k-v4.0.0, ps5-xenia-v4.0.0, ps5-sftp-v2.0.0, ps5-webcam-v2.0.0, ps5-controller-v2.0.0, ps5-ssd-v2.0.0, ps5-overlay-v2.0.0, ps5-fan-v4.0.0, ps5-compute-v2.0.0, ps5-cores-v2.0.0, ps5-gpu-v1.0.0, ps5-cec-v4.0.0, ps5-bluetooth-v1.0.0, ps5-password-v1.0.0, ps5-turing-v1.0.0, ps5-kytyps5-v1.0.0, ps5-vram-v1.0.0.
@@ -604,7 +617,7 @@ the suite's own apps.
 Changelog: 15-11-2026 10:16:55
 
 Breaking. The portal is as its twin's: install.sh installs Board Test
-first, then the portal's copy in ~/.local/share/bazzite-console-suite/portal; a portal installed from a checkout names
+first, then the portal's copy in ~/.local/share/ps5-bazzite-suite/portal; a portal installed from a checkout names
 it (suite-checkout) and installs the apps from there; the release tarball's sha256 goes beside the program
 (build.sha256), so a new build of the same version is offered; a portal installed while one runs offers a restart.
 installed_copy() named no folder in this layout, so neither was offered. The move of the state of a portal up to
@@ -722,7 +735,7 @@ Release 1.1.0. Pins ps5-bazzite-v1.0.1, ps5-rpcs3-v1.0.1, ps5-remoteplay-v1.0.1,
 Changelog: 14-11-2026 13:09:26
 
 Fixed. Uninstalling the portal removes its state folder when the portal remembered nothing, so removing the whole
-suite leaves no empty bazzite-console-suite folder behind. A state folder with something in it stays, as before,
+suite leaves no empty ps5-bazzite-suite folder behind. A state folder with something in it stays, as before,
 until --purge.
 
 Changelog: 14-11-2026 12:36:09
@@ -742,7 +755,7 @@ release inside its own folder and runs its installer from there, and the install
 included, before it copied the new portal. The installer now copies the new portal beside the installed one first
 and lets it take its place only then. What the portal remembers (the apps it installed and their releases, the
 wallpaper and the ones used before, a downloaded update) is in a folder of its own,
-~/.local/share/bazzite-console-suite/state, no longer in the program's folder, where every install and update
+~/.local/share/ps5-bazzite-suite/state, no longer in the program's folder, where every install and update
 removed it; an install moves what an earlier portal kept there, once. --uninstall keeps that folder and --purge
 removes it. Sys info's first section is Console, with the Mainboard and the Product. The portal's text says the
 console where it said the board.
@@ -799,7 +812,7 @@ Changelog: 13-11-2026 22:48:09
 
 Fixed. The example wallpaper is in the portal again (images/wallpaper-example.webp): the file was missing, so
 Example wallpaper in the Wallpaper pill's menu stayed grayed out. The tile pictures and the category pictures are the
-categories' current ones. The portal's name reads Bazzite Console Suite portal where a replace had garbled it
+categories' current ones. The portal's name reads PS5 Bazzite Suite portal where a replace had garbled it
 (install.sh --help, the wiki's Install page).
 
 Changelog: 13-11-2026 22:03:17
@@ -810,10 +823,10 @@ Changelog: 13-11-2026 21:05:30
 
 Fixed. Installing an app from a checkout looks for this repository again (its apps, tools/stage_app.py and core at
 the root), not for a Nexus checkout around it: the repository is standalone. The wiki's address
-is robertotorino.github.io/bazzite-console/.
+is robertotorino.github.io/ps5-bazzite/.
 
 Changelog: 13-11-2026 20:18:54
 
 Fixed. Desktop icons knows Fan Control, System Overlay and HDMI CEC Manager: their icons were not added to or removed
 from the Desktop with the others. Installing an app from a checkout works in the Nexus checkout the suite is cloned
-into (the Nexus tools at its root, the suite in bazzite-console/); the suite no longer carries a copy of the tools.
+into (the Nexus tools at its root, the suite in ps5-bazzite/); the suite no longer carries a copy of the tools.

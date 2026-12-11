@@ -109,7 +109,7 @@ SHORT = (GUARD_SWAP, GUARD_PRESSURE, KILLED_SWAP, KILLED_GPU, KILLED_RAM, STALLE
 
 
 def data_dir() -> Path:
-    from bazzite_console_core.platform import data_home
+    from ps5_core.platform import data_home
     return data_home() / APP_ID
 
 
@@ -310,7 +310,7 @@ def steam_name(number: int, steam_dir: Path | None) -> str:
     if steam_dir is None:
         return ""
     try:
-        from bazzite_console_core import steam
+        from ps5_core import steam
         for item in steam.shortcuts(steam_dir):
             if int(steam.field(item, "appid", 0)) & 0xFFFFFFFF == number:
                 return str(steam.field(item, "AppName"))
@@ -772,7 +772,7 @@ def _pending_mb() -> int:
     """The split the window wrote to vram.txt for the next boot, from its settings file; 0 for none. Read as text: the
     watcher needs no Qt."""
     import configparser
-    from bazzite_console_core.platform import config_home
+    from ps5_core.platform import config_home
     from . import INFO
     parser = configparser.ConfigParser(interpolation=None)
     try:
@@ -788,7 +788,7 @@ def _board():
 
 
 def main() -> int:
-    from bazzite_console_core import steam
+    from ps5_core import steam
     watcher = Watcher(folder=app_slice(), steam_dir=steam.find_steam())
     running = True
 

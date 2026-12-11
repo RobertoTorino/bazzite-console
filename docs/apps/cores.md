@@ -555,4 +555,4 @@ method, crash-safe multi-boot state, and reversible persistence.
 
 ## License
 
-GNU GPLv3, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/cores/LICENSE).
+GNU GPLv3, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/cores/LICENSE).

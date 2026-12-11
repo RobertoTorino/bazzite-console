@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QGridLayout, QMainWindow, QVBoxLayout, QWidget
 
-from bazzite_console_core.theme import ORANGE
-from bazzite_console_core.widgets import ActionPill, AppHeader, StatusText, hint_label, same_width
+from ps5_core.theme import ORANGE
+from ps5_core.widgets import ActionPill, AppHeader, StatusText, hint_label, same_width
 
 from . import APP_NAME, __version__
 from .catalog import QUICKFIXES

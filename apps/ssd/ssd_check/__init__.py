@@ -7,7 +7,7 @@ __version__ = "2.0.0"
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
+from ps5_core import AppInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"

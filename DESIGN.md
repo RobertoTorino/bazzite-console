@@ -21,12 +21,12 @@ A design is recognizable by a few colors used the same way everywhere. A palette
 make it recognizable. The suite and the development apps each have their own design. Neither is carried over to the
 other.
 
-### Bazzite Console Suite
+### PS5 Bazzite Suite
 
 - **The identity** is the purple of the board icon and the wiki, `#5835ce` with `#8a2be2`. The logo's purple is
   `#6a1b9a`. The apps' Gunmetal theme is part of it too, steel gray with the steel-blue accent `#7e97ad`. The font
   is Inter, with heavy titles. Every app has the icon of its category.
-- **One theme for every app** comes from `core/bazzite_console_core/theme.py`. The user chooses Gunmetal, Silver or Warm. The
+- **One theme for every app** comes from `core/ps5_core/theme.py`. The user chooses Gunmetal, Silver or Warm. The
   theme gives the surfaces, text and accent below. A border that shows under the mouse, with the focus or on what is
   chosen is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is silver too (owner,
   07-11-2026). An app adds no surface or text color of its own.
@@ -80,7 +80,7 @@ other.
 
 ## Color families
 
-Every tint of each hue in the Bazzite Console Suite, and why it is there. *The family* is the suite's state color, *text tint* its lighter tint for text on a dark surface, *brand or icon* a color that belongs to something else (PlayStation, a tool ported, an icon), *hardware* a color the device shows, and *deviation* a second color for a job the family already has one for: there is none (the last were unified 26-10-2026).
+Every tint of each hue in the PS5 Bazzite Suite, and why it is there. *The family* is the suite's state color, *text tint* its lighter tint for text on a dark surface, *brand or icon* a color that belongs to something else (PlayStation, a tool ported, an icon), *hardware* a color the device shows, and *deviation* a second color for a job the family already has one for: there is none (the last were unified 26-10-2026).
 
 ### Red
 
@@ -141,7 +141,7 @@ Every tint of each hue in the Bazzite Console Suite, and why it is there. *The f
 
 ## The apps
 
-The theme, the state colors and the style sheets are in `core/bazzite_console_core/theme.py`. Core is bundled per app, and
+The theme, the state colors and the style sheets are in `core/ps5_core/theme.py`. Core is bundled per app, and
 every app takes them from there. The user picks one theme, and it holds for every app. The themes are
 Gunmetal, Silver and Warm.
 
@@ -381,7 +381,7 @@ These colors come on top of the theme. They are in each app's `style.py` or in t
 
 ### Gaming apps
 
-PS Remote Play, XB Remote Play, PS5 Controller Manager, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia. The emulator managers take their look from `core/bazzite_console_core/gaming.py`. It is a black design of their own, whatever the theme, in five colors: black, the blue, green, orange and silver.
+PS Remote Play, XB Remote Play, PS5 Controller Manager, PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia. The emulator managers take their look from `core/ps5_core/gaming.py`. It is a black design of their own, whatever the theme, in five colors: black, the blue, green, orange and silver.
 
 Text colors:
 
@@ -680,11 +680,11 @@ Background colors:
 
 ## The portal's colors, sizes and fonts
 
-The portal's default design is `portal/bazzite_console_portal/design.py`, beside its colors in `PORTAL_THEMES`. A size is in pixels on a window 1000 pixels high or higher. A lower window draws the view smaller. `Size(full, least)` is a size at full scale and the least it shrinks to. A share is a part of the screen.
+The portal's default design is `portal/ps5_portal/design.py`, beside its colors in `PORTAL_THEMES`. A size is in pixels on a window 1000 pixels high or higher. A lower window draws the view smaller. `Size(full, least)` is a size at full scale and the least it shrinks to. A share is a part of the screen.
 
 ### The portal's own colors
 
-Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, a `PortalColors` in `core/bazzite_console_core/theme.py`, the same in each of its themes. The rest come from the theme.
+Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLORS`, a `PortalColors` in `core/ps5_core/theme.py`, the same in each of its themes. The rest come from the theme.
 
 | Name | Color | What it is |
 |---|---|---|
@@ -845,9 +845,9 @@ Every icon of the suite and where it is used. `tools/design_icons.py` reads most
 
 | Icon | File | Used for |
 | --- | --- | --- |
-| <img src="portal/images/bazzite-console-suite.webp" width="48" alt=""> | `portal/images/bazzite-console-suite.webp` | The portal's window icon and its tray icon. |
-| <img src="portal/images/bazzite-console-suite-1024.webp" width="48" alt=""> | `portal/images/bazzite-console-suite-1024.webp` | The portal's intro. |
-| <img src="portal/images/bazzite-console-suite-128.png" width="48" alt=""> | `portal/images/bazzite-console-suite-128.png` | The portal's menu entry and Desktop icon. |
+| <img src="portal/images/ps5-bazzite-suite.webp" width="48" alt=""> | `portal/images/ps5-bazzite-suite.webp` | The portal's window icon and its tray icon. |
+| <img src="portal/images/ps5-bazzite-suite-1024.webp" width="48" alt=""> | `portal/images/ps5-bazzite-suite-1024.webp` | The portal's intro. |
+| <img src="portal/images/ps5-bazzite-suite-128.png" width="48" alt=""> | `portal/images/ps5-bazzite-suite-128.png` | The portal's menu entry and Desktop icon. |
 | <img src="portal/images/apps/portal.webp" width="48" alt=""> | `portal/images/apps/portal.webp` | The portal's own tile. |
 | <img src="docs/images/wiki-icon.webp" width="48" alt=""> | `docs/images/wiki-icon.webp` | The wiki's header logo, its home page's footer and its favicon (with the .png). |
 | <img src="dev/nrt/images/nexus-release-tool.webp" width="48" alt=""> | `dev/nrt/images/nexus-release-tool.webp` | Every development app's icon in dev/<name>/images/: the Nexus drawing, as Nexus's apps have it. |
@@ -915,26 +915,26 @@ Drawn by MkDocs Material in the wiki's colors.
 | --- | --- | --- |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/chip.svg" width="24" alt=""> | `material-chip` | What is the PlayStation 5? |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/code-braces.svg" width="24" alt=""> | `material-code-braces` | Development |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/download.svg" width="24" alt=""> | `material-download` | Bazzite Console Suite { .home-hero__lead } |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/expansion-card.svg" width="24" alt=""> | `material-expansion-card` | Bazzite Console Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/download.svg" width="24" alt=""> | `material-download` | PS5 Bazzite Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/expansion-card.svg" width="24" alt=""> | `material-expansion-card` | PS5 Bazzite Suite { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/eye-off-outline.svg" width="24" alt=""> | `material-eye-off-outline` | Privacy |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/fan.svg" width="24" alt=""> | `material-fan` | Bazzite Console Suite { .home-hero__lead } |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/gamepad-variant.svg" width="24" alt=""> | `material-gamepad-variant` | Bazzite Console Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/fan.svg" width="24" alt=""> | `material-fan` | PS5 Bazzite Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/gamepad-variant.svg" width="24" alt=""> | `material-gamepad-variant` | PS5 Bazzite Suite { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/github.svg" width="24" alt=""> | `material-github` | GitHub settings |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/harddisk.svg" width="24" alt=""> | `material-harddisk` | PS5 Linux boot partition |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/image-multiple-outline.svg" width="24" alt=""> | `material-image-multiple-outline` | Covers from SteamGridDB |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/linux.svg" width="24" alt=""> | `material-linux` | What is Bazzite? |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/lock-open-variant.svg" width="24" alt=""> | `material-lock-open-variant` | Bazzite Console Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/lock-open-variant.svg" width="24" alt=""> | `material-lock-open-variant` | PS5 Bazzite Suite { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/play-circle-outline.svg" width="24" alt=""> | `material-play-circle-outline` | Portal Tour |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/record-rec.svg" width="24" alt=""> | `material-record-rec` | Recording and screenshots |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shape-outline.svg" width="24" alt=""> | `material-shape-outline` | App categories |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/shield-lock-outline.svg" width="24" alt=""> | `material-shield-lock-outline` | Security |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/sitemap-outline.svg" width="24" alt=""> | `material-sitemap-outline` | Architecture and consistency |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/speedometer.svg" width="24" alt=""> | `material-speedometer` | Bazzite Console Suite { .home-hero__lead } |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/stethoscope.svg" width="24" alt=""> | `material-stethoscope` | Bazzite Console Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/speedometer.svg" width="24" alt=""> | `material-speedometer` | PS5 Bazzite Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/stethoscope.svg" width="24" alt=""> | `material-stethoscope` | PS5 Bazzite Suite { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tag-outline.svg" width="24" alt=""> | `material-tag-outline` | Releases |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/television.svg" width="24" alt=""> | `material-television` | Bazzite Console Suite { .home-hero__lead } |
-| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/television-play.svg" width="24" alt=""> | `material-television-play` | Bazzite Console Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/television.svg" width="24" alt=""> | `material-television` | PS5 Bazzite Suite { .home-hero__lead } |
+| <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/television-play.svg" width="24" alt=""> | `material-television-play` | PS5 Bazzite Suite { .home-hero__lead } |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/tray-arrow-down.svg" width="24" alt=""> | `material-tray-arrow-down` | Install |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/video-wireless-outline.svg" width="24" alt=""> | `material-video-wireless-outline` | Remote Play: the stream's threads |
 | <img src="https://cdn.jsdelivr.net/npm/@mdi/svg@7.4.47/svg/view-dashboard-outline.svg" width="24" alt=""> | `material-view-dashboard-outline` | Dashboard |

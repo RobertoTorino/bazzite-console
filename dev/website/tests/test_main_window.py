@@ -37,9 +37,9 @@ def test_current_stills_cannot_be_taken_again():
 def test_export_never_takes_a_folder_that_is_there(tmp_path):
     now = datetime.datetime(2026, 11, 25, 21, 30, 5)
     first = export_folder(tmp_path, now)
-    assert first.name == "bazzite-console-suite-article-2026-11-25-213005"
+    assert first.name == "ps5-bazzite-suite-article-2026-11-25-213005"
     first.mkdir()
-    assert export_folder(tmp_path, now).name == "bazzite-console-suite-article-2026-11-25-213005-2"
+    assert export_folder(tmp_path, now).name == "ps5-bazzite-suite-article-2026-11-25-213005-2"
 
 
 def test_export_writes_into_a_git_checkout_itself(tmp_path):
@@ -67,12 +67,12 @@ def test_website_url_from_the_remote_or_the_cname(tmp_path):
     site = tmp_path / "site"
     (site / ".git").mkdir(parents=True)
     assert website_url(None) is None and website_url(site) is None
-    for remote in ("https://github.com/RobertoTorino/bazzite-console-suite.git",
-                   "git@github.com:RobertoTorino/bazzite-console-suite.git"):
+    for remote in ("https://github.com/RobertoTorino/ps5-bazzite-suite.git",
+                   "git@github.com:RobertoTorino/ps5-bazzite-suite.git"):
         (site / ".git" / "config").write_text(f'[remote "origin"]\n\turl = {remote}\n')
-        assert website_url(site) == "https://robertotorino.github.io/bazzite-console-suite/"
-    (site / "CNAME").write_text("bazziteconsole.com\n")
-    assert website_url(site) == "https://bazziteconsole.com/"
+        assert website_url(site) == "https://robertotorino.github.io/ps5-bazzite-suite/"
+    (site / "CNAME").write_text("ps5-bazzite.example\n")
+    assert website_url(site) == "https://ps5-bazzite.example/"
 
 
 def test_the_globe_is_on_with_a_website(tmp_path):
@@ -82,7 +82,7 @@ def test_the_globe_is_on_with_a_website(tmp_path):
     window.settings.setValue(window.key("website_folder"), str(site))
     window.refresh()
     assert window.globe_button.isEnabled()
-    assert "robertotorino.github.io/console-suite/" in window.globe_button.toolTip()
+    assert "robertotorino.github.io/ps5-suite/" in window.globe_button.toolTip()
     window.close()
 
 
@@ -90,7 +90,7 @@ def test_only_this_suites_website_and_its_own_settings(tmp_path, monkeypatch):
     """The twin publishes only to its own suite's website, and keeps its folders under its own name in the settings
     file both twins share (owner, 26-11-2026: the PS5 article was pushed to the BC-250 website)."""
     from nexus_website import main_window
-    assert WEBSITE_REPO == "RobertoTorino/console-suite"
+    assert WEBSITE_REPO == "RobertoTorino/ps5-suite"
     window = MainWindow(stills=lambda: True)
     assert window.key("website_folder") == f"{main_window.suite_slug()}/website_folder"
     other = checkout(tmp_path / "other", "RobertoTorino/bc250-suite")

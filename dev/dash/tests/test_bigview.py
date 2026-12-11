@@ -16,7 +16,7 @@ SAME = ("FULL_HEIGHT", "SMALLEST", "MARGIN", "MARGIN_TOP", "MARGIN_BOTTOM", "ROW
 
 
 def portal_design():
-    path = CHECKOUT / "portal" / "bazzite_console_portal" / "design.py"
+    path = CHECKOUT / "portal" / "ps5_portal" / "design.py"
     spec = importlib.util.spec_from_file_location("portal_design", path)
     module = importlib.util.module_from_spec(spec)
     # In sys.modules while it runs: its dataclass looks its module up there (Python 3.12 fails without it)

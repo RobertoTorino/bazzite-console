@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The Bazzite Console Suite portal: installs, opens and removes the suite's apps, one tile per app."""
+"""The PS5 Bazzite Suite portal: installs, opens and removes the suite's apps, one tile per app."""
 
-APP_NAME = "Bazzite Console Suite"
-APP_ID = "bazzite-console-suite"
+APP_NAME = "PS5 Bazzite Suite"
+APP_ID = "ps5-bazzite-suite"
 __version__ = "11.0.0"
 # The suite's stage, shown beside the version in the header and in a portal release's notes; "" when it leaves
 # active development. The README's badge and the wiki's home page say the same (tools/tests/test_stage.py).
@@ -12,8 +12,8 @@ STAGE_BADGE = "In active development" if STAGE else ""    # the header's orange 
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.platform import data_home
+from ps5_core import AppInfo
+from ps5_core.platform import data_home
 
 ROOT = Path(__file__).resolve().parent.parent           # portal/ in the checkout and in the installed copy
 CHECKOUT_FILE = "suite-checkout"                        # in ROOT, written by install.sh when installed from a checkout
@@ -28,7 +28,7 @@ INFO = AppInfo(app_id=APP_ID, name=APP_NAME, version=__version__, logo=LOGO_PATH
 
 
 def installed_copy() -> Path | None:
-    """The installed portal's folder (~/.local/share/bazzite-console-suite/portal, install.sh's copy)
+    """The installed portal's folder (~/.local/share/ps5-bazzite-suite/portal, install.sh's copy)
     when this portal runs from it; None from a checkout. A portal installed while this one runs replaces the files
     there, its VERSION with them."""
     return ROOT if ROOT.name == "portal" and ROOT.parent.name == APP_ID else None

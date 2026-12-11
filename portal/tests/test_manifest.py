@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from bazzite_console_portal import MANIFEST
-from bazzite_console_portal.manifest import CATEGORIES, LEGACY_CATEGORIES, ManifestError, load, parse
+from ps5_portal import MANIFEST
+from ps5_portal.manifest import CATEGORIES, LEGACY_CATEGORIES, ManifestError, load, parse
 from conftest import SUITE
 
 MINIMAL = """

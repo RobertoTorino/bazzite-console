@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_core import steam
+from ps5_core import steam
 
 from datstation import APP_ID, APP_NAME, LOGO_PATH, steam_shortcut
 

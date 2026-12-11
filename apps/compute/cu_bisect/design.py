@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QApplication
 
-from bazzite_console_core import theme
-from bazzite_console_core.theme import (  # noqa: F401 (the state colors and the font, as theme.py has them)
+from ps5_core import theme
+from ps5_core.theme import (  # noqa: F401 (the state colors and the font, as theme.py has them)
     BLUE, GREEN, GREY, ORANGE, PURPLE, RED, YELLOW, Theme, header_font,
 )
 

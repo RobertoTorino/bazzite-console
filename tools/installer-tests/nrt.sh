@@ -7,7 +7,7 @@ set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 NEXUS=$SUITE                        # the repository: the Nexus tools (stage_app.py) and core/
 A=$NEXUS/dev/nrt
-T=/tmp/bazzite-console-nexus-release-tool-test
+T=/tmp/ps5-bazzite-nexus-release-tool-test
 # shellcheck source=tools/installer-tests/shims.sh
 source "$(dirname "${BASH_SOURCE[0]}")/shims.sh" "$T"; set +e
 fail=0

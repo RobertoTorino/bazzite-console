@@ -9,7 +9,7 @@ import time
 import pytest
 from PyQt6.QtGui import QColor, QImage
 
-from bazzite_console_core.sensors import Fan, Reading
+from ps5_core.sensors import Fan, Reading
 from turing_screen import render, weather
 
 BOARD = Reading(cpu_load=12.4, cpu_mhz=3200, cpu_temp=72.1, gpu_load=None, gpu_mhz=2000,

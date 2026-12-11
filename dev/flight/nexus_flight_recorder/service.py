@@ -9,7 +9,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core import sensors
+from ps5_core import sensors
 
 from .helper import LIB, UNIT
 

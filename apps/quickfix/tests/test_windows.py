@@ -213,7 +213,7 @@ def test_boot_command_line_shows_every_argument_with_what_it_does(qapp, root, sa
         window.settings_button)}
     assert captions == {"Read": "With password", "Save": "Your changes", "Add": "New row", "Remove": "Selected row",
                         "Revert": "Revert changes", "Settings": "Explain"}
-    assert windows.BOOT_PARTITION_URL.endswith("/bazzite-console/boot-partition/")
+    assert windows.BOOT_PARTITION_URL.endswith("/ps5-bazzite/boot-partition/")
 
 
 def test_boot_command_line_edits_adds_moves_and_removes_rows(qapp, root, saving, monkeypatch):

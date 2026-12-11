@@ -2,7 +2,7 @@
 """A Steam shortcut per registered console, for Game Mode: a non-Steam game that runs the app's direct start
 (ps5-remoteplay --stream <the console's host id>), with artwork of its own.
 
-The file, the shortcut's number and where its artwork goes are core's (bazzite_console_core.steam). The artwork is drawn here
+The file, the shortcut's number and where its artwork goes are core's (ps5_core.steam). The artwork is drawn here
 from the app's icon by core's steam_art (owner, 16-10-2026): a background in the icon's color, the icon, the
 console's name and its model, not the console maker's images; the icon is the logo Steam lays over the banner.
 
@@ -13,9 +13,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bazzite_console_core import steam as core_steam
-from bazzite_console_core import steam_art
-from bazzite_console_core.steam import ART, ShortcutError, appid, as_int32, read_vdf, user_folders, write_vdf  # noqa: F401
+from ps5_core import steam as core_steam
+from ps5_core import steam_art
+from ps5_core.steam import ART, ShortcutError, appid, as_int32, read_vdf, user_folders, write_vdf  # noqa: F401
 
 from . import APP_NAME
 from .consoles import RegisteredConsole

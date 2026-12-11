@@ -145,7 +145,7 @@ in.
 
 ## Install
 
-Install it from the Bazzite Console Suite portal, or from a clone or release folder, as your own user:
+Install it from the PS5 Bazzite Suite portal, or from a clone or release folder, as your own user:
 
 ```bash
 ./install.sh                         # app menu entry and Desktop icon
@@ -156,8 +156,8 @@ Install it from the Bazzite Console Suite portal, or from a clone or release fol
 
 It installs:
 
-- the app in `~/.local/share/ps5-turing-screen/app`, with the `bazzite_console_core` it was tested with;
-- PyQt6 in the suite's shared venv `~/.local/share/bazzite-console-suite/venv`;
+- the app in `~/.local/share/ps5-turing-screen/app`, with the `ps5_core` it was tested with;
+- PyQt6 in the suite's shared venv `~/.local/share/ps5-bazzite-suite/venv`;
 - the launcher `~/.local/bin/ps5-turing-screen`, an app menu entry and a Desktop icon.
 
 `ps5-turing-screen --minimized` starts it minimized, as Start with the desktop does. Settings are kept in
@@ -165,4 +165,4 @@ It installs:
 
 ## License
 
-GPL-3.0-or-later — see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/turing/LICENSE).
+GPL-3.0-or-later — see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/turing/LICENSE).

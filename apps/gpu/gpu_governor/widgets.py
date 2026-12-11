@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
 
 # The suite's theme and colors (core's theme.py): result colors, the logo's purple, the theme's accent, and the
 # bundled Inter font for the title and metric boxes.
-from bazzite_console_core.theme import (
+from ps5_core.theme import (
     ACCENT, BLUE, GREEN, GREY, ORANGE, OUTLINE, PURPLE, RED, STATE_COLORS, header_font, surface_style,
 )
 

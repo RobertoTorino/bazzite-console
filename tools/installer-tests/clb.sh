@@ -24,7 +24,7 @@ bash "$SUITE/apps/clb/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
 check "app copied" "[ -f $A/console_linkb/__main__.py ] && find $A/images -maxdepth 1 -name '*.webp' | grep -q . && find $A/images -maxdepth 1 -name '*-128.png' | grep -q ."
-check "core bundled from checkout" "[ -f $A/bazzite_console_core/theme.py ] && [ -f $A/bazzite_console_core/widgets.py ]"
+check "core bundled from checkout" "[ -f $A/ps5_core/theme.py ] && [ -f $A/ps5_core/widgets.py ]"
 check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycache__ | grep -q ."
 check "app venv" "[ -x $V/bin/python ]"
 check "launcher uses app venv" "grep -qF '$APP/venv/bin/python\" -m console_linkb' $HOME/.local/bin/$APP"
@@ -32,14 +32,14 @@ check "launcher cds into the app" "grep -qF 'cd \"$A\"' $HOME/.local/bin/$APP"
 check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP' $D/applications/$APP.desktop"
 check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
 check "other app data and settings preserved" "[ -f $D/other-app/keep ] && [ -f $XDG_CONFIG_HOME/other-app/keep ]"
-check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"bazzite_console_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
+check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"ps5_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
 
 echo "== 2. install a staged release without the Desktop icon"
 rm -rf "$T/stage"; /usr/bin/python3 "$REPO/tools/stage_app.py" clb "$T/stage" > /dev/null
-echo "# release marker" >> "$T/stage/bazzite_console_core/__init__.py"
+echo "# release marker" >> "$T/stage/ps5_core/__init__.py"
 bash "$T/stage/install.sh" --no-desktop-shortcut > "$T/log2" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "the release's own core used" "grep -q 'release marker' $A/bazzite_console_core/__init__.py"
+check "the release's own core used" "grep -q 'release marker' $A/ps5_core/__init__.py"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 
 echo "== 3. refuses to run as root"

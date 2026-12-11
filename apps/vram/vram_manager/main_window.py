@@ -33,12 +33,12 @@ from PyQt6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboB
                              QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSpinBox, QTableWidget,
                              QTabWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bazzite_console_core import SUITE_MANUAL_URL, window_title
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core.platform import config_home, data_home
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, PURPLE, RED, muted
-from bazzite_console_core.widgets import (ActionPill, AppHeader, InfoButton, MetricBox, RefreshButton, StatusText, TextDialog,
+from ps5_core import SUITE_MANUAL_URL, window_title
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core.platform import config_home, data_home
+from ps5_core.settings import SettingsStore
+from ps5_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, PURPLE, RED, muted
+from ps5_core.widgets import (ActionPill, AppHeader, InfoButton, MetricBox, RefreshButton, StatusText, TextDialog,
                                 accent_button, hint_label, same_width)
 
 from . import APP_ID, APP_NAME, INFO, ROOT, __version__
@@ -540,7 +540,7 @@ class MainWindow(QMainWindow):
 
     def game_managers(self) -> dict[str, str]:
         """The emulator managers on this machine, by key with their names (profiles.managers)."""
-        from bazzite_console_core import steam
+        from ps5_core import steam
         try:
             steam_dir = steam.find_steam()
         except Exception:  # noqa: BLE001  (no Steam: the run scripts alone)

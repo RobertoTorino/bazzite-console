@@ -13,7 +13,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 APP_ROOT = Path(__file__).resolve().parents[1]
 CORE = Path(__file__).resolve().parents[3] / "core"
-for folder in (CORE, APP_ROOT):                 # bazzite_console_core from the checkout, as the installer bundles it
+for folder in (CORE, APP_ROOT):                 # ps5_core from the checkout, as the installer bundles it
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -44,7 +44,7 @@ def no_real_steam(tmp_path, monkeypatch):
     imported, so patching steam.steam_running alone does not reach them."""
     import time
 
-    from bazzite_console_core import steam
+    from ps5_core import steam
 
     def no_command(command):
         pytest.fail(f"a test started a Steam command: {command}")

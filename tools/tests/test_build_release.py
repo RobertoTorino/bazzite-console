@@ -80,7 +80,7 @@ def test_bazzite_test_layout(bt_release):
     names = members(archive)
     top = BT_TAG
     assert {f"{top}/install.sh", f"{top}/test-board.sh", f"{top}/board_test/__main__.py",
-            f"{top}/bazzite_console_core/widgets.py", f"{top}/board_test/_build_info.py"} <= set(names)
+            f"{top}/ps5_core/widgets.py", f"{top}/board_test/_build_info.py"} <= set(names)
     assert all(n == top or n.startswith(top + "/") for n in names)
     assert not any("/tests/" in n or "__pycache__" in n or n.endswith(".pyc") for n in names)
     engine = read(archive, f"{top}/test-board.sh")
@@ -109,11 +109,11 @@ def test_sums_and_notes(bt_release):
     notes = (bt_release / "notes.md").read_text()
     assert f"cd {BT_TAG} && ./install.sh" in notes and digest in notes
     core = (br.ROOT / "core" / "VERSION").read_text().strip()
-    assert f"Bundles the suite core `bazzite_console_core` {core}." in notes
+    assert f"Bundles the suite core `ps5_core` {core}." in notes
     assert notes.index("use the portal, not this file") < notes.index("### Install")   # an app: the portal first
     assert br.INDEX_URL in notes
     version = BT_TAG.split("-v")[1]
-    assert (bt_release / "title.txt").read_text() == f"Bazzite Console Suite: PS5 Board Test {version}\n"
+    assert (bt_release / "title.txt").read_text() == f"PS5 Bazzite Suite: PS5 Board Test {version}\n"
 
 
 def test_reproducible(bt_release, tmp_path):
@@ -198,11 +198,11 @@ def test_portal_needs_and_verifies_bundle(bt_release, quickfix_release, pinned, 
     assert f"{PORTAL_TAG}/bundled/{BT_TAG}/board_test/_build_info.py" in names
     assert f"{PORTAL_TAG}/bundled/{QUICKFIX_TAG}/install.sh" in names
     assert f"{PORTAL_TAG}/bundled/{QUICKFIX_TAG}/quickfix/system.py" in names
-    assert f"{PORTAL_TAG}/bazzite_console_core/platform.py" in names and f"{PORTAL_TAG}/apps.toml" in names
+    assert f"{PORTAL_TAG}/ps5_core/platform.py" in names and f"{PORTAL_TAG}/apps.toml" in names
     notes = (tmp_path / "b" / "notes.md").read_text()
     assert f"`{BT_TAG}` and `{QUICKFIX_TAG}` are included" in notes and "use the portal, not this file" not in notes
     version = PORTAL_TAG.split("-v")[1]
-    assert (tmp_path / "b" / "title.txt").read_text() == f"Bazzite Console Suite: Portal {version}\n"
+    assert (tmp_path / "b" / "title.txt").read_text() == f"PS5 Bazzite Suite: Portal {version}\n"
     stage, note = br.portal_stage()
     assert (f"> **{stage}:** {note}" in notes) == bool(stage)            # the suite's stage, at the top
 

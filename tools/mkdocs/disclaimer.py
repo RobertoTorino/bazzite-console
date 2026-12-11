@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""MkDocs hook: the disclaimer shown in the Bazzite Console manual.
+"""MkDocs hook: the disclaimer shown in the PS5 Bazzite manual.
 
 It sets config.extra.disclaimer, which a template shows with {{ config.extra.disclaimer }} (the footer of each
 home page), and puts the text in place of a line that is only MARKER in a page's Markdown."""
@@ -7,7 +7,7 @@ home page), and puts the text in place of a line that is only MARKER in a page's
 from __future__ import annotations
 
 DISCLAIMER = (
-    "Bazzite Console is an independent community project, not affiliated with or endorsed by AMD, ASRock, the "
+    "PS5 Bazzite is an independent community project, not affiliated with or endorsed by AMD, ASRock, the "
     "Bazzite / Universal Blue project, Sony, Microsoft, Valve, or the makers of the emulators and the other "
     "programs the apps work with. Bazzite is developed by the Universal Blue project. "
     "PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX "

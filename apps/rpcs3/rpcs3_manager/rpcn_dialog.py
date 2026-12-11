@@ -10,9 +10,9 @@ from pathlib import Path
 from PyQt6.QtWidgets import (QCheckBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
                              QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import hint_label
+from ps5_core import window_title
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import hint_label
 
 from . import rpcn, style, userdata
 

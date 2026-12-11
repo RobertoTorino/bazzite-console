@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-# All tests (Bazzite Console Suite)
+# All tests (PS5 Bazzite Suite)
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
@@ -3983,7 +3983,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_state.py` | `test_gives_up_after_the_wait_and_reports_failure_at_once` |  |  | Gives up after the wait and reports failure at once. |
 | `test_ci_state.py` | `test_a_commit_without_a_run_is_answered_within_minutes` |  |  | A suite's CI runs only when a push changes its paths (29-10-2026): a commit that has no run after the grace gets "none" then, with the reason, not after the whole wait; a run that appears in time is waited for. |
 | `test_ci_state.py` | `test_unreachable_and_the_stub` |  |  | Unreachable and the stub. |
-| `test_ci_state.py` | `test_a_suite_of_its_own_asks_for_its_own_workflow` |  |  | ci.yml by default (Nexus and the Bazzite Console Suite); --workflow another suite's CI (owner, 27-10-2026: one suite's CI never holds another suite's releases). |
+| `test_ci_state.py` | `test_a_suite_of_its_own_asks_for_its_own_workflow` |  |  | ci.yml by default (Nexus and the PS5 Bazzite Suite); --workflow another suite's CI (owner, 27-10-2026: one suite's CI never holds another suite's releases). |
 | `test_ci_state.py` | `test_a_release_commit_is_answered_by_its_work_commit` |  |  | --release-commit (owner, 30-10-2026): a commit that only writes a release takes the CI of its parent, the work commit; one that changes more, or whose work commit has no run of the workflow, takes its own. |
 | `test_ci_state.py` | `test_a_run_the_search_by_commit_misses_is_found_among_the_newest` |  |  | GitHub's search by commit can miss a run for a while (owner, 02-12-2026: two releases stopped at "none"): when it finds none, the workflow's newest runs are matched to the commit; when it finds some, nothing more. |
 | `test_clean_caches.py` | `test_a_venv_goes_a_week_after_its_last_run` |  |  | A venv goes a week after its last run. |

@@ -50,7 +50,7 @@
 #   -V, --version        show the version
 #   -h, --help           show this help
 #
-# https://github.com/RobertoTorino/bazzite-console/tree/main/apps/gpu
+# https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/gpu
 
 set -u
 if (( BASH_VERSINFO[0] < 4 )); then echo "This script needs bash 4 or newer." >&2; exit 1; fi

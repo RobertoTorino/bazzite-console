@@ -16,7 +16,7 @@ import os
 import sys
 from pathlib import Path
 
-from bazzite_console_core import processes, recorder
+from ps5_core import processes, recorder
 
 from . import APP_ID, APP_NAME
 from .games import read_param, title_of

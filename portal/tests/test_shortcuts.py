@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_portal import shortcuts
+from ps5_portal import shortcuts
 
 
 def has(*programs):

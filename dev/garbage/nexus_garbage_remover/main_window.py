@@ -21,15 +21,15 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.theme import GREEN, GREY
-from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label, same_width
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.theme import GREEN, GREY
+from ps5_core.updates import UpdateChecker
+from ps5_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label, same_width
 
 from . import APP_NAME, CHECKOUT
 from .garbage import Garbage, find, remove, size_text
 
-WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#garbage-remover"
+WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#garbage-remover"
 ABOUT = ("Nexus Garbage Remover finds the files on this machine that nobody needs again. They are crash dumps, "
          "Steam's crash reports, the Trash and caches that fill up. It shows each place with its size and the command that "
          "empties it. Uncheck what you keep, then <b>Delete</b> empties the checked places after it asks. Crash "

@@ -88,13 +88,13 @@ def launch_targets(root: Path) -> list[Launch]:
 
 
 def wiki_icon(root: Path) -> Path | None:
-    """The icon of the suite's wiki: its portal's icon (portal/images/bazzite-console-suite.webp); None without one."""
+    """The icon of the suite's wiki: its portal's icon (portal/images/ps5-bazzite-suite.webp); None without one."""
     portal = sorted((root / "portal" / "images").glob("*-suite.webp"))
     return portal[0] if len(portal) == 1 else None
 
 
 def portal_target(root: Path) -> Launch | None:
-    """The suite's portal, started from the checkout as `python -m <its package>` in portal/ (bazzite_console_portal): it takes its apps from the checkout, as it does when it runs from
+    """The suite's portal, started from the checkout as `python -m <its package>` in portal/ (ps5_portal): it takes its apps from the checkout, as it does when it runs from
     one. None when the suite has no portal window."""
     folder = root / "portal"
     mains = sorted(p for p in folder.glob("*/__main__.py") if p.parent.name != "tests")

@@ -1,15 +1,15 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-![Bazzite Console Suite](assets/portal/bazzite-console-suite.webp){ .app-logo }
+![PS5 Bazzite Suite](assets/portal/ps5-bazzite-suite.webp){ .app-logo }
 
 # Portal
 
-The Bazzite Console Suite's front door: one fullscreen view that installs, opens, updates and removes the suite's
+The PS5 Bazzite Suite's front door: one fullscreen view that installs, opens, updates and removes the suite's
 apps, for a TV and a controller as much as for a desk, as Steam's Big Picture is for Steam. It works with the
 keyboard, the mouse or a controller alike. The [Portal Tour](portal-tour.md) shows it in a video.
 
 The portal opens with a short animated intro, about three seconds, with its own sound: the suite's icon and its
-name, **BAZZITE CONSOLE SUITE**, before the view appears. Press any key, click, or press any button on the controller
+name, **PS5 BAZZITE SUITE**, before the view appears. Press any key, click, or press any button on the controller
 to skip it. When the intro has played to its end, a short welcome sound follows. A skipped intro gets none.
 
 **The header**: the suite's name at the left edge with the stage, two white boxes and the orange notice of updates
@@ -151,7 +151,7 @@ portal's terminals is the only exception. Without a controller, the keyboard and
 pointer, as Steam does for the Steam Controller: slide a finger to move it, press the pad to click, and press it
 with two fingers on it for a right click. **Touchpad** on the Settings page sets how fast the pointer goes. Like the
 rest of the controller it works while the portal has the focus, in its menus and questions too. In an app the portal opened, the app's own touchpad mouse takes over, at the same speed. The portal makes a
-mouse of its own for it (Wayland lets no program move the pointer), which the desktop lists as **Bazzite Console Suite
+mouse of its own for it (Wayland lets no program move the pointer), which the desktop lists as **PS5 Bazzite Suite
 touchpad** while the portal runs; Bazzite gives you the access it needs. A controller Steam Input owns has the
 touchpad of Steam's desktop layout instead.
 
@@ -162,7 +162,7 @@ d-pad the arrow keys, A Enter and B Escape, but LB, RB, R3, the back buttons and
 nothing in the portal. There are two ways to get every button:
 
 - **Start the portal from Steam.** In Steam, choose **Games**, **Add a Non-Steam Game to My Library**, and pick
-  **Bazzite Console Suite** (or browse to `~/.local/bin/bazzite-console-suite`). Started from Steam, the portal reads
+  **PS5 Bazzite Suite** (or browse to `~/.local/bin/ps5-bazzite-suite`). Started from Steam, the portal reads
   the controller as an XBOX controller, with the buttons in the table above. Steam's controller settings for that
   entry can give the back buttons, the touchpads and the other extras any button or key you like.
 - **Give the buttons keys in the desktop layout.** In Steam, open **Settings**, **Controller**, **Desktop Layout**
@@ -193,7 +193,7 @@ Development tab's tile opens it too.
 - Apps that change how the board's system runs (for example Fan Controller's thermal guard, Webcam Manager's camera
   rule, the SSH server of SFTP Manager) are marked **changes the board**. The portal warns before installing or opening them,
   and the tile's popup says what each one changes and how that is undone.
-- Each portal release pins one tested release of every app in [`apps.toml`](https://github.com/RobertoTorino/bazzite-console/blob/main/portal/apps.toml). The portal downloads
+- Each portal release pins one tested release of every app in [`apps.toml`](https://github.com/RobertoTorino/ps5-bazzite/blob/main/portal/apps.toml). The portal downloads
   exactly those tarballs from the suite's GitHub releases and checks each against the SHA-256 pinned there, or
   against the release's `SHA256SUMS` until one is pinned. Then it unpacks the tarball without ever writing
   outside its folder.
@@ -219,7 +219,7 @@ Development tab's tile opens it too.
   of the tarball it installed from (`build.sha256` beside the program, when the tarball is next to the unpacked
   folder, as the install steps and the portal's own update leave it), and the portal compares it with the newest
   release's. A portal installed from a checkout is not offered the release of its own version (it would replace
-  the checkout's portal); a newer version still is. The unpacked release is kept in `~/.local/share/bazzite-console-suite/state/portal-update/` until the next one; its tarball and `SHA256SUMS` are removed once it is installed.
+  the checkout's portal); a newer version still is. The unpacked release is kept in `~/.local/share/ps5-bazzite-suite/state/portal-update/` until the next one; its tarball and `SHA256SUMS` are removed once it is installed.
 - **Outside the suite:** a tile says in orange under the name when a program outside the suite has a newer
   release, for example **HelixSR 1.9.3 is out**. Each is a program that an installed app installs in its newest
   version, so the app can install it now. This covers HelixSR, in the PS5 Upscaler Manager. The portal shows
@@ -311,11 +311,11 @@ Development tab's tile opens it too.
 - **Music track**, on the Settings page: which track the music plays. **Built-in** is the portal's own. Click the
   pill, then **Choose a track…** for one of your own (**Custom**): an Ogg, Opus, MP3, FLAC, WAV or M4A sound file,
   which plays at once, from its start; the portal refuses another file and says why. **The portal's track** brings
-  the portal's own back. The portal keeps a copy of your track in `~/.local/share/bazzite-console-suite/state/`, so the
+  the portal's own back. The portal keeps a copy of your track in `~/.local/share/ps5-bazzite-suite/state/`, so the
   original may be moved or deleted; the portal's `--purge` removes it.
 - **Theme switcher**, on the Settings page, showing the theme; click it for the next one: the look of every app in the
   suite. **Gunmetal** (dark, cool blue-gray on a black window, the default), **Silver** (light) or **Warm** (dark warm
-  gray with a bronze accent, on a black window). CU Unlock and the emulator managers keep their own black design. It is one choice for all the apps, kept in `~/.config/bazzite-console/theme`: the portal shows it at
+  gray with a bronze accent, on a black window). CU Unlock and the emulator managers keep their own black design. It is one choice for all the apps, kept in `~/.config/ps5-bazzite/theme`: the portal shows it at
   once and stays open, and each app takes it the next time it starts.
 - **Wallpaper**, on the Settings page: a picture behind the portal, seen through the pills that are not active. The
   portal starts without a wallpaper, on the theme's window color. Click the pill, then
@@ -325,7 +325,7 @@ Development tab's tile opens it too.
   theme's color so the text stays readable. **Transparency**, a slider in the same menu, sets that veil from 0 to
   90 % (60 % at first): move it up for a dark or busy picture, so the icons stand out, down to see more of the
   picture. The window changes while you move it, and the portal remembers it. The portal keeps a copy in
-  `~/.local/share/bazzite-console-suite/state/`, so the original may be moved or deleted; the portal's `--purge`
+  `~/.local/share/ps5-bazzite-suite/state/`, so the original may be moved or deleted; the portal's `--purge`
   removes it. The menu also lists the last 10 wallpapers you chose, newest first, under **Used before**: click one to
   use it again. The portal remembers only where each picture was (in `wallpapers.json` in the same folder), so one
   moved or deleted since shows as not found until it is back.
@@ -369,14 +369,14 @@ What it installs:
 
 | What | Where | Why there |
 |---|---|---|
-| The portal, its `apps.toml` and the shared code it was tested with | `~/.local/share/bazzite-console-suite/portal` | In your home folder: the portal needs no root |
-| What the portal remembers: the apps it installed and their releases, the wallpaper, a downloaded portal update | `~/.local/share/bazzite-console-suite/state` | Apart from the program, so an update of the portal keeps it |
+| The portal, its `apps.toml` and the shared code it was tested with | `~/.local/share/ps5-bazzite-suite/portal` | In your home folder: the portal needs no root |
+| What the portal remembers: the apps it installed and their releases, the wallpaper, a downloaded portal update | `~/.local/share/ps5-bazzite-suite/state` | Apart from the program, so an update of the portal keeps it |
 | Board Test (bundled in the portal release) | `/opt/ps5-board-test`, through its own installer, which asks for the sudo password | Its tests run as root, so its test files are root-owned |
 | PS5 Quickfix (bundled in the portal release) | `~/.local/share/ps5-quickfix/app`, through its own installer | An app of your own; a quickfix asks for your password when it changes the board |
-| The suite's shared venv with PyQt6 | `~/.local/share/bazzite-console-suite/venv` | One copy of the ~100 MB of Qt for all suite apps |
-| Launcher, menu entry, Desktop icon | `~/.local/bin/bazzite-console-suite`, `~/.local/share/applications/`, the Desktop | The portal's icon is the one way in; the apps' own icons are optional (**Icons on Desktop**) |
+| The suite's shared venv with PyQt6 | `~/.local/share/ps5-bazzite-suite/venv` | One copy of the ~100 MB of Qt for all suite apps |
+| Launcher, menu entry, Desktop icon | `~/.local/bin/ps5-bazzite-suite`, `~/.local/share/applications/`, the Desktop | The portal's icon is the one way in; the apps' own icons are optional (**Icons on Desktop**) |
 
-Uninstall: `~/.local/share/bazzite-console-suite/portal/install.sh --uninstall`. This removes the portal,
+Uninstall: `~/.local/share/ps5-bazzite-suite/portal/install.sh --uninstall`. This removes the portal,
 Board Test and Quickfix and keeps settings and the wallpaper; add `--purge` to remove those too. First it asks about each other
 suite app that is installed: `y` uninstalls it, `s` skips it (it stays installed), `c` cancels the whole uninstall
 before anything is removed. The list has every app this portal lists and the apps an earlier portal installed that

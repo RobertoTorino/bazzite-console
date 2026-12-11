@@ -5,7 +5,7 @@ dialogs too) takes the blue and the rest of the suite keeps its theme."""
 
 from __future__ import annotations
 
-from bazzite_console_core.theme import OUTLINE
+from ps5_core.theme import OUTLINE
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QLabel, QPushButton, QWidget

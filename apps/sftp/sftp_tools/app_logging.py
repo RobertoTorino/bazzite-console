@@ -8,13 +8,13 @@ import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from bazzite_console_core.platform import private
+from ps5_core.platform import private
 
 LOGGER_NAME = "ps5-sftp-tools"
 
 
 class _Private(logging.Formatter):
-    """Every line with the user's home folder written as ~ (bazzite_console_core.platform.private): no user name in the log
+    """Every line with the user's home folder written as ~ (ps5_core.platform.private): no user name in the log
     (owner, 03-11-2026: the privacy rule, as the earlier implementation's apps keep it)."""
 
     def format(self, record: logging.LogRecord) -> str:

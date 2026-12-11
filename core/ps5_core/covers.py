@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Artwork from SteamGridDB for the games the managers put in Steam, with one API key of the user's own for the
-whole suite, kept in ~/.config/bazzite-console/steamgriddb-key (only the user may read it).
+whole suite, kept in ~/.config/ps5-bazzite/steamgriddb-key (only the user may read it).
 
 A manager asks for the images steam.ART names that it lacks: the portrait alone when the game brings pictures of its
 own (PORTRAIT), all four when the app draws them from its icon (ALL). SteamGridDB knows games by name only, so a game
@@ -55,7 +55,7 @@ class CoverError(Exception):
 # --- The key ----------------------------------------------------------------------------------------------------
 
 def key_file() -> Path:
-    return config_home() / "bazzite-console" / "steamgriddb-key"
+    return config_home() / "ps5-bazzite" / "steamgriddb-key"
 
 
 def read_key(path: Path | None = None) -> str:
@@ -175,7 +175,7 @@ def _png(image) -> bytes:
 # --- SteamGridDB ------------------------------------------------------------------------------------------------
 
 def _get(url: str, headers: dict[str, str]) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": "bazzite-console", **headers})
+    request = urllib.request.Request(url, headers={"User-Agent": "ps5-bazzite", **headers})
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         return response.read()
 

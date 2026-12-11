@@ -44,7 +44,7 @@ _PORTAL_TAG = re.compile(rf"^{re.escape(PREFIX)}portal-v(\d+\.\d+\.\d+)$")
 
 
 def _manifest_module():
-    path = next(SUITE.glob("portal/*/manifest.py"))                # the portal's package: portal/bazzite_console_portal
+    path = next(SUITE.glob("portal/*/manifest.py"))                # the portal's package: portal/ps5_portal
     spec = importlib.util.spec_from_file_location("suite_manifest", path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module             # dataclasses look their module up while the class is built

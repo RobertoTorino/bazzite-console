@@ -24,8 +24,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core.appinfo import SUITE_REPO_URL
-from bazzite_console_core.platform import expand
+from ps5_core.appinfo import SUITE_REPO_URL
+from ps5_core.platform import expand
 
 from . import suite_folder
 from .manifest import RENAMED, TAG_PREFIX, AppEntry
@@ -212,7 +212,7 @@ def fetch_portal(download: Download, repo_url: str, tag: str, work: Path, want: 
 
 def _stage_module(checkout: Path):
     path = checkout / "tools" / "stage_app.py"
-    spec = importlib.util.spec_from_file_location("bazzite_console_stage_app", path)
+    spec = importlib.util.spec_from_file_location("ps5_stage_app", path)
     if spec is None or spec.loader is None:
         raise SourceError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)

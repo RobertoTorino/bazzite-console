@@ -8,7 +8,7 @@ from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QDialog, QLineEdit, QMenu, QVBoxLayout, QWidget
 
-from bazzite_console_core import exit_keys
+from ps5_core import exit_keys
 from remoteplay.stream_view import StreamWindow
 
 

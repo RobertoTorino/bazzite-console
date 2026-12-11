@@ -7,11 +7,11 @@ import pytest
 
 from PyQt6.QtWidgets import QMessageBox
 
-from bazzite_console_portal import APP_NAME, MANIFEST
-from bazzite_console_portal import desktop_icons
-from bazzite_console_portal.main_window import DESKTOP_ICONS_KEY, MainWindow, Pending
-from bazzite_console_portal.manifest import load
-from bazzite_console_portal.sources import Records, Sources
+from ps5_portal import APP_NAME, MANIFEST
+from ps5_portal import desktop_icons
+from ps5_portal.main_window import DESKTOP_ICONS_KEY, MainWindow, Pending
+from ps5_portal.manifest import load
+from ps5_portal.sources import Records, Sources
 
 
 @pytest.fixture
@@ -73,7 +73,7 @@ def test_desktop_icon_toggle_only_manages_console_apps(tmp_path):
     menu = tmp_path / "applications"
     menu.mkdir()
     (menu / "ps5-board-test.desktop").touch()
-    (menu / "bazzite-console-suite.desktop").touch()
+    (menu / "ps5-bazzite-suite.desktop").touch()
     (menu / "unrelated-app.desktop").touch()
 
     assert [path.name for path in desktop_icons.launchers(menu)] == ["ps5-board-test.desktop"]
@@ -103,7 +103,7 @@ def test_finished_install_respects_desktop_icon_setting(window, tmp_path, deskto
 def test_start_with_icons_off_removes_existing_console_shortcuts(window, tmp_path, desktop):
     menu = tmp_path / "applications"
     menu.mkdir()
-    for name in ("ps5-board-test.desktop", "ps5-sftp-tools.desktop", "bazzite-console-suite.desktop"):
+    for name in ("ps5-board-test.desktop", "ps5-sftp-tools.desktop", "ps5-bazzite-suite.desktop"):
         (menu / name).touch()
         (desktop / name).touch()
     window.menu = menu
@@ -112,7 +112,7 @@ def test_start_with_icons_off_removes_existing_console_shortcuts(window, tmp_pat
 
     window.settle_icons()
 
-    assert sorted(path.name for path in desktop.iterdir()) == ["bazzite-console-suite.desktop"]
+    assert sorted(path.name for path in desktop.iterdir()) == ["ps5-bazzite-suite.desktop"]
 
 
 def test_first_start_detects_console_shortcuts_and_toggle_restores_them(window, tmp_path, desktop, monkeypatch):
@@ -144,7 +144,7 @@ def test_the_theme_pill_shows_the_next_theme_at_once_and_the_portal_stays_open(w
     for it."""
     from PyQt6.QtGui import QPalette
 
-    from bazzite_console_core import theme, widgets
+    from ps5_core import theme, widgets
 
     before = widgets.current_theme()
     started = []
@@ -167,7 +167,7 @@ def test_the_theme_pill_shows_the_next_theme_at_once_and_the_portal_stays_open(w
             assert f"color:{now.text}; font-weight:700" in window.big.hint.styleSheet()   # owner, 24-11-2026
             assert theme.outline(now) in window.big.info.styleSheet()      # its frame (owner, 29-11-2026)
     finally:
-        from bazzite_console_core.app import switch_theme
+        from ps5_core.app import switch_theme
 
         switch_theme(before)                    # the session's QApplication, as the other tests found it
     assert seen == [("silver", "Silver"), ("warm", "Warm"), ("gunmetal", "Gunmetal")]

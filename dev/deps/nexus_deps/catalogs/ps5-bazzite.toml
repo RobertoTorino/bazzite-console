@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Bazzite Console Suite runtime packages and system tools.
+# PS5 Bazzite Suite runtime packages and system tools.
 
 [app.portal]
-name = "Bazzite Console Suite"
-launchers = ["~/.local/bin/bazzite-console-suite"]
+name = "PS5 Bazzite Suite"
+launchers = ["~/.local/bin/ps5-bazzite-suite"]
 
 [app.core]
 name = "Shared core"

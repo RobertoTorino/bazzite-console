@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-SUITE_REPO_URL = "https://github.com/RobertoTorino/bazzite-console"
-SUITE_MANUAL_URL = "https://robertotorino.github.io/bazzite-console/"     # one chapter per app: apps/<key>/
+SUITE_REPO_URL = "https://github.com/RobertoTorino/ps5-bazzite"
+SUITE_MANUAL_URL = "https://robertotorino.github.io/ps5-bazzite/"     # one chapter per app: apps/<key>/
 
 
 

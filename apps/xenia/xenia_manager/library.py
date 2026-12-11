@@ -8,8 +8,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from bazzite_console_core import keep
-from bazzite_console_core.drives import game_folders, removable_drives
+from ps5_core import keep
+from ps5_core.drives import game_folders, removable_drives
 
 from .games import PACKAGE_FOLDERS, Game
 

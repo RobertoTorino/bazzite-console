@@ -1,3 +1,8 @@
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names.
+
 Changelog: 06-12-2026 08:49:48
 
 Fixed. The header has no icon anymore, so the title starts at the left edge. The owner asked for this on 06-12-2026,

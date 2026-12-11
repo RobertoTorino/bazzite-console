@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Publishes one release of the Bazzite Console Suite from build_release.py's folder: <tag>.tar.gz, SHA256SUMS, the
+# Publishes one release of the PS5 Bazzite Suite from build_release.py's folder: <tag>.tar.gz, SHA256SUMS, the
 # title (title.txt) and the notes (notes.md). The release workflow (release.yml) runs it with gh
 # signed in (GH_TOKEN, GH_REPO).
 #

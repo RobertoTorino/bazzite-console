@@ -10,7 +10,7 @@ import pytest
 from PyQt6.QtWidgets import QHBoxLayout, QLabel
 from fakes import ENCLOSED, FWUPD_DEVICES, SAMSUNG, SETUPS, FakeBus, sysfs, v
 
-from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
+from ps5_core.theme import GREEN, GREY, ORANGE, RED
 from ssd_check import APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, smart
 from ssd_check.main_window import HIDDEN, MainWindow
 

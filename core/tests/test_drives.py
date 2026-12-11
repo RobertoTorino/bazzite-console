@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from bazzite_console_core import drives
+from ps5_core import drives
 
 
 def test_removable_drives_are_the_mount_points_under_the_media_folders(tmp_path, monkeypatch):

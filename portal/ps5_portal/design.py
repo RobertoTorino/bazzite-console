@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The portal's default design: every size and font of its view in one place (owner, 05-12-2026: one default design
 for the apps and one for the portal, so a new portal is quick to start and its design is changed and tested in one
-place). Its colors are core's PORTAL_THEMES (bazzite_console_core.theme); the apps' design is core's THEMES.
+place). Its colors are core's PORTAL_THEMES (ps5_core.theme); the apps' design is core's THEMES.
 
 A size is in px on a window FULL_HEIGHT high or higher. A lower window draws the view at its scale, down to SMALLEST.
 A font or a line that must stay readable on a handheld's screen has a least size too (Size.least). The shapes drawn

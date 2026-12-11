@@ -57,9 +57,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bazzite_console_core import processes
-from bazzite_console_core.platform import config_home
-from bazzite_console_core.theme import THEME
+from ps5_core import processes
+from ps5_core.platform import config_home
+from ps5_core.theme import THEME
 
 EMULATOR_DIR = "$(EmulatorDir)"
 # vfs.yml's keys and RPCS3's defaults for them (vfs_config.h).

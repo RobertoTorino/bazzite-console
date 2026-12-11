@@ -1,3 +1,8 @@
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite (owner, 11-12-2026). The app imports core as ps5_core, and core keeps the
+theme in ~/.config/ps5-bazzite. The app's texts and links carry the name.
+
 Changelog: 06-12-2026 09:31:54
 
 Release 2.0.0.
@@ -190,4 +195,4 @@ Fixed. The app's icon is its category's current picture.
 
 0.1.0
 
-Ported Xbox Remote Play to Bazzite Console with a private WebRTC environment.
+Ported Xbox Remote Play to PS5 Bazzite with a private WebRTC environment.

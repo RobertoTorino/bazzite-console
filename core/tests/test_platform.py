@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
-from bazzite_console_core import platform
+from ps5_core import platform
 
 
 def _working_bash() -> bool:

@@ -9,7 +9,7 @@ import html
 from PyQt6.QtCore import QUrl
 from PyQt6.QtWidgets import QWidget
 
-from bazzite_console_core.platform import xdg_open
+from ps5_core.platform import xdg_open
 
 from .history import CONSOLES, UPDATED, Console, search_url
 from .pages import HtmlPage

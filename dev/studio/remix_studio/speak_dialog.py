@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.widgets import accent_button, hint_label
+from ps5_core.widgets import accent_button, hint_label
 
 from . import CHECKOUT
 

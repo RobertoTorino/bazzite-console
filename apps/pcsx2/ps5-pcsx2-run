@@ -87,7 +87,7 @@ fi
 if [ -n "${game:-}" ] && [ "${game#-}" = "$game" ] && [ ! -e "$game" ]; then
     echo "This game is no longer there: $game. Open PS5 PCSX2 Manager, press Refresh and then Update Steam." >&2
     APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-pcsx2-manager/app"
-    PYTHON="${XDG_DATA_HOME:-$HOME/.local/share}/bazzite-console-suite/venv/bin/python"
+    PYTHON="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-bazzite-suite/venv/bin/python"
     if [ -x "$PYTHON" ] && [ -d "$APP_DIR" ]; then
         (cd "$APP_DIR" && exec "$PYTHON" -m pcsx2_manager --gone "$game") || true
     fi
@@ -96,10 +96,10 @@ fi
 # What PCSX2 prints goes to the app's emulator log (owner, 26-11-2026), which the View logs tab shows beside the
 # app's own, with what the game ran with and how it ended (owner, 28-11-2026): core's gamelog.sh, bundled with the
 # app (in the checkout, core's own).
-GAMELOG="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-pcsx2-manager/app/bazzite_console_core/gamelog.sh"
-[ -f "$GAMELOG" ] || GAMELOG="$(dirname "$(readlink -f "$0")")/../../core/bazzite_console_core/gamelog.sh"
+GAMELOG="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-pcsx2-manager/app/ps5_core/gamelog.sh"
+[ -f "$GAMELOG" ] || GAMELOG="$(dirname "$(readlink -f "$0")")/../../core/ps5_core/gamelog.sh"
 [ -f "$GAMELOG" ] || exec "$APPIMAGE" "$@"
-# shellcheck source=core/bazzite_console_core/gamelog.sh
+# shellcheck source=core/ps5_core/gamelog.sh
 . "$GAMELOG"
 GAMELOG_NAME="PCSX2"
 GAMELOG_BUILD=${APPIMAGE%/*}

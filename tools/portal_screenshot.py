@@ -52,11 +52,11 @@ def render(home: Path):
     from PyQt6.QtCore import QCoreApplication
     from PyQt6.QtGui import QImage
 
-    from bazzite_console_core.platform import expand
-    from bazzite_console_portal import MANIFEST, glyphs
-    from bazzite_console_portal import main_window as mw
-    from bazzite_console_portal.manifest import load
-    from bazzite_console_portal.sources import Records, Sources
+    from ps5_core.platform import expand
+    from ps5_portal import MANIFEST, glyphs
+    from ps5_portal import main_window as mw
+    from ps5_portal.manifest import load
+    from ps5_portal.sources import Records, Sources
 
     entries = load(MANIFEST)
     records = Records(home / "installed.json")
@@ -101,9 +101,9 @@ def main(argv: list[str]) -> int:
         os.environ["XDG_CONFIG_HOME"] = str(home / ".config")
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PyQt6 import sip
-        from bazzite_console_core.app import create_app
-        from bazzite_console_core.theme import PORTAL_THEMES, theme_name
-        from bazzite_console_portal import INFO
+        from ps5_core.app import create_app
+        from ps5_core.theme import PORTAL_THEMES, theme_name
+        from ps5_portal import INFO
         app = create_app(INFO, theme=PORTAL_THEMES[theme_name()])     # the portal's own theme, as on a board
         image = render(home)
     args.out.parent.mkdir(parents=True, exist_ok=True)

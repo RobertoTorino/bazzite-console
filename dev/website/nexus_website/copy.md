@@ -14,7 +14,7 @@ of your PlayStation 5.
 
 ## Claim
 
-Test it, tune it, unlock it and play on it. The Bazzite Console Suite brings {apps} apps running in Bazzite on your
+Test it, tune it, unlock it and play on it. The PS5 Bazzite Suite brings {apps} apps running in Bazzite on your
 PlayStation 5. One portal installs them opens them and keeps them up to date.
 
 ## Portal

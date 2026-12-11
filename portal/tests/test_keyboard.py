@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from bazzite_console_portal import keyboard
+from ps5_portal import keyboard
 
 
 class FakeKWin:

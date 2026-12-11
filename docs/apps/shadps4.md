@@ -616,6 +616,6 @@ screenshots](recording.md#how-it-works) has the details.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/shadps4/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/shadps4/LICENSE).
 shadPS4 is a separate program under its own license (GPL-2.0), downloaded from its own release. Extract PKG's
 PKG/PFS/PSF code is a port of shadPS4's (GPL-2.0-or-later).

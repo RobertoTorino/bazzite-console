@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 ![Status: Beta](https://img.shields.io/badge/status-Beta-8b4fd8)
-[![CI](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml)
+[![CI](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Platform: PS5 · Bazzite](https://img.shields.io/badge/platform-PS5%20%C2%B7%20Bazzite-8b4fd8)
 
@@ -14,7 +14,7 @@ subscription; service and device compatibility may vary.
 ## Install and use
 
 Run `./install.sh` as your normal user from this checkout (or an extracted release containing
-`bazzite_console_core`). Use `--no-desktop-shortcut` to omit the Desktop icon, `--uninstall` to remove the app
+`ps5_core`). Use `--no-desktop-shortcut` to omit the Desktop icon, `--uninstall` to remove the app
 and its private environment while retaining settings and account, or `--uninstall --purge` to remove them too.
 Launch `ps5-xbox-remoteplay` from the app menu or terminal. The app key is `clb`; its Python module is
 `console_linkb`.
@@ -30,7 +30,7 @@ window, but is passed to the game during a stream. The app communicates with Mic
 
 ## Disclaimer
 
-Bazzite Console is an independent community project, not affiliated with or endorsed by AMD, ASRock, the Bazzite / Universal Blue project, Sony, Microsoft, Valve, or the makers of the emulators and the other programs the apps work with. Bazzite is developed by the Universal Blue project. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass and Windows are Microsoft's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. The project uses their names only to say what its apps work with.
+PS5 Bazzite is an independent community project, not affiliated with or endorsed by AMD, ASRock, the Bazzite / Universal Blue project, Sony, Microsoft, Valve, or the makers of the emulators and the other programs the apps work with. Bazzite is developed by the Universal Blue project. PlayStation, PS4, PS5, PS3, PS2, PSP, PS Vita, PSN, DualSense and Remote Play are Sony's; XBOX, XBOX 360, XBOX Cloud Gaming, Game Pass and Windows are Microsoft's; Steam, Steam Deck and Big Picture are Valve's; the names of the emulators (shadPS4, KytyPS5-Native, RPCS3, PPSSPP, PCSX2, Vita3K, and Xenia) belong to their owners. The project uses their names only to say what its apps work with.
 
 ## License
 

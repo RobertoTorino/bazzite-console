@@ -4,7 +4,7 @@ none."""
 
 from __future__ import annotations
 
-from bazzite_console_portal import wallpaper
+from ps5_portal import wallpaper
 
 
 def test_the_example_is_shipped_and_meets_the_rules(qapp):

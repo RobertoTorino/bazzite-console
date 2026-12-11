@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from bazzite_console_core.platform import config_home
+from ps5_core.platform import config_home
 
 from . import APP_ID
 from .net import Client, HttpError

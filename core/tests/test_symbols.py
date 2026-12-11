@@ -8,7 +8,7 @@ import pytest
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QLabel
 
-from bazzite_console_core import gaming, symbols, theme, widgets
+from ps5_core import gaming, symbols, theme, widgets
 
 
 @pytest.fixture

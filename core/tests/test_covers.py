@@ -13,8 +13,8 @@ import urllib.error
 
 import pytest
 
-from bazzite_console_core import covers
-from bazzite_console_core.steam import ART
+from ps5_core import covers
+from ps5_core.steam import ART
 
 KEY = "0123456789abcdef"
 
@@ -57,7 +57,7 @@ class Server:
 
 def test_the_key_for_the_whole_suite(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    assert covers.key_file() == tmp_path / "bazzite-console" / "steamgriddb-key"
+    assert covers.key_file() == tmp_path / "ps5-bazzite" / "steamgriddb-key"
     assert covers.read_key() == ""
     covers.write_key(f"  {KEY}\n")
     assert covers.read_key() == KEY

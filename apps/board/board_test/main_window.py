@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.widgets import InfoButton, about
+from ps5_core.widgets import InfoButton, about
 
 from . import APP_NAME, DISPLAY_NAME, __version__, plain_tooltip
 from .bench import BASELINE_NAME, BASELINE_PATH, BenchSettings, load_history, scores_for

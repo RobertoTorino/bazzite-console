@@ -13,8 +13,8 @@ from pathlib import Path
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QApplication
 
-from bazzite_console_core.app import exec_app
-from bazzite_console_core.platform import config_home
+from ps5_core.app import exec_app
+from ps5_core.platform import config_home
 
 from . import APP_ID, APP_NAME, jobs, stream_stats
 from .consoles import ConsoleStore, RegisteredConsole

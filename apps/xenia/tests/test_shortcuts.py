@@ -9,7 +9,7 @@ from pathlib import Path
 
 from conftest import make_iso, make_package
 
-from bazzite_console_core import steam
+from ps5_core import steam
 from xenia_manager import LOGO_PATH, shortcuts
 from xenia_manager.games import Game, read_game
 
@@ -90,7 +90,7 @@ def test_the_drawn_artwork(tmp_path, qapp):
 
 
 def test_pictures_from_steamgriddb_in_place_of_the_drawn_ones(tmp_path, qapp):
-    from bazzite_console_core import covers
+    from ps5_core import covers
     title = "Halo 3 (USA, Europe) (En,Ja,Fr,De,Es,It)"                  # a disc image: named after its file
     game = Game(Path(f"/games/{title}.iso"), title, kind="iso")
     assert shortcuts.COVERS == ("p", "", "_hero", "_logo") and shortcuts.cover_name(game) == covers.name(game.title)

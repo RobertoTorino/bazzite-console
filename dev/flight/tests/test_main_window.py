@@ -129,4 +129,4 @@ def test_the_service_state_and_its_commands(tmp_path):
     assert not service.state(tmp_path, out=lambda argv: "inactive").current
     assert service.command("stop") == ["pkexec", "/usr/bin/python3", "-I", str(service.HELPER), "stop"]
     install = service.command("install")
-    assert install[4:6] == ["install", str(service.RECORDER)] and install[6].endswith("bazzite_console_core/sensors.py")
+    assert install[4:6] == ["install", str(service.RECORDER)] and install[6].endswith("ps5_core/sensors.py")

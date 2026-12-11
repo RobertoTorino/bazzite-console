@@ -7,8 +7,8 @@ import os
 import stat
 from pathlib import Path
 
-from bazzite_console_core import keep
-from bazzite_console_core.keep import Item
+from ps5_core import keep
+from ps5_core.keep import Item
 
 
 def test_every_row_starts_as_delete_and_a_turns_it_to_keep_and_back(tmp_path: Path) -> None:

@@ -21,21 +21,21 @@ echo "== 1. install from the suite checkout"
 bash "$SUITE/apps/sftp/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "app copied" "[ -f $A/sftp_tools/__main__.py ] && [ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
-check "core bundled from checkout" "[ -f $A/bazzite_console_core/theme.py ]"
+check "core bundled from checkout" "[ -f $A/ps5_core/theme.py ]"
 check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycache__ | grep -q ."
 check "launcher cds into the app" "grep -qF 'cd \"$A\"' $HOME/.local/bin/$APP"
 check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP' $D/applications/$APP.desktop"
 check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
 check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
-check "the app's own venv" "[ -x $D/$APP/venv/bin/python ] && [ ! -e $D/bazzite-console-suite/venv ]"
+check "the app's own venv" "[ -x $D/$APP/venv/bin/python ] && [ ! -e $D/ps5-bazzite-suite/venv ]"
 check "launcher uses the app's venv" "grep -qF '$APP/venv/bin/python\" -m sftp_tools' $HOME/.local/bin/$APP"
 
 echo "== 2. install a staged release (core bundled in the tarball) without the Desktop icon"
 rm -rf "$T/stage"; /usr/bin/python3 "$REPO/tools/stage_app.py" sftp "$T/stage" > /dev/null
-echo "# release marker" >> "$T/stage/bazzite_console_core/__init__.py"
+echo "# release marker" >> "$T/stage/ps5_core/__init__.py"
 bash "$T/stage/install.sh" --no-desktop-shortcut > "$T/log2" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "the release's own core used" "grep -q 'release marker' $A/bazzite_console_core/__init__.py"
+check "the release's own core used" "grep -q 'release marker' $A/ps5_core/__init__.py"
 check "manual in the staged release" "[ -f $A/MANUAL.md ]"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 

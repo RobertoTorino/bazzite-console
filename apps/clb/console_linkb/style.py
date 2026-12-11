@@ -4,7 +4,7 @@ sheet goes on the main window, so everything in it takes the blue and the rest o
 
 from __future__ import annotations
 
-from bazzite_console_core.theme import OUTLINE
+from ps5_core.theme import OUTLINE
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QLabel, QPushButton, QWidget

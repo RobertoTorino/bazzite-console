@@ -14,8 +14,8 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QFontMetrics, QPainter, QPalette, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE, PURPLE
-from bazzite_console_core.widgets import hide_tooltip, show_tooltip
+from ps5_core.theme import BLUE, GREEN, GREY, ORANGE, PURPLE
+from ps5_core.widgets import hide_tooltip, show_tooltip
 
 from .system import TOTAL_MIB, Memory, Usage, mib_text
 

@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QTextBrow
 from . import window_title
 from .catalog import TESTS
 from .runner import ERROR, INFO, WARNING
-from bazzite_console_core.platform import private
+from ps5_core.platform import private
 
 MAX_LOG_BYTES = 4 * 1024 * 1024
 

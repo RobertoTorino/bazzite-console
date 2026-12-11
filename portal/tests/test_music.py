@@ -9,10 +9,10 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
-from bazzite_console_portal import MANIFEST, music, state_dir
-from bazzite_console_portal import main_window as mw
-from bazzite_console_portal.manifest import load
-from bazzite_console_portal.sources import Records, Sources
+from ps5_portal import MANIFEST, music, state_dir
+from ps5_portal import main_window as mw
+from ps5_portal.manifest import load
+from ps5_portal.sources import Records, Sources
 
 
 class Output:

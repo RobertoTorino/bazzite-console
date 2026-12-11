@@ -194,7 +194,7 @@ def test_the_builds_on_github():
                  "assets": [{"name": f"pcsx2-{tag}-linux-flatpak-x64-Qt.flatpak", "digest": "sha256:" + "00" * 32},
                             _asset(tag)]}
                 for tag, day in (("v2.9.185", "20"), ("v2.9.184", "19"))]
-    from bazzite_console_core import builds
+    from ps5_core import builds
     found = emulator.available(fetch)
     assert [(b.version, b.kind) for b in found] == [("2.9.185", builds.PRERELEASE), ("2.9.184", builds.PRERELEASE),
                                                     ("2.8.2", builds.RELEASE)]

@@ -8,9 +8,9 @@ import urllib.error
 import pytest
 from PyQt6.QtCore import QEventLoop, QTimer
 
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, UpdateStatus, latest_release, repo_slug, version_tuple
+from ps5_core.updates import ReleaseInfo, UpdateChecker, UpdateStatus, latest_release, repo_slug, version_tuple
 
-REPO = "RobertoTorino/bazzite-console"
+REPO = "RobertoTorino/ps5-bazzite"
 
 
 def _rel(tag, *, draft=False, pre=False, date="2026-10-01", assets=()):
@@ -19,7 +19,7 @@ def _rel(tag, *, draft=False, pre=False, date="2026-10-01", assets=()):
 
 
 def test_repo_slug():
-    assert repo_slug("https://github.com/RobertoTorino/bazzite-console/") == REPO
+    assert repo_slug("https://github.com/RobertoTorino/ps5-bazzite/") == REPO
     assert repo_slug("https://github.com/a/b.git") == "a/b"
 
 
@@ -87,7 +87,7 @@ def test_prefix_stops_at_the_last_page():
 
 
 def test_prefix_gives_up_after_max_pages():
-    from bazzite_console_core.updates import MAX_PAGES
+    from ps5_core.updates import MAX_PAGES
     urls = []
 
     def fetch(url):

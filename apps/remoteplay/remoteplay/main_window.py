@@ -22,12 +22,12 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QDialog, QDialogButto
                              QHeaderView, QInputDialog, QLabel, QLineEdit, QMainWindow, QMessageBox, QPushButton,
                              QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core.platform import config_home
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, Terminal, hint_label
+from ps5_core import SUITE_MANUAL_URL
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core.platform import config_home
+from ps5_core.settings import SettingsStore
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import AppHeader, MetricBox, StatusText, Terminal, hint_label
 
 from . import (APP_ID, APP_NAME, INFO, __version__, jobs, privacy, psn, steam_settings, steam_shortcuts,
                stream_stats, style)

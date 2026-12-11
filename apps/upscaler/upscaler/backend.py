@@ -30,7 +30,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from bazzite_console_core.steam import write_atomic
+from ps5_core.steam import write_atomic
 
 
 HELIXSR_DLL = "amd_fidelityfx_dx12.dll"
@@ -843,7 +843,7 @@ def uninstall_optiscaler(folder: Path) -> list[Path]:
 # Under Proton Wine loads its own dxgi.dll, not the game's, so OptiScaler only loads with WINEDLLOVERRIDES="dxgi=n,b"
 # in the game's launch options. Steam keeps them per user in userdata/<user>/config/localconfig.vdf, under
 # UserLocalConfigStore/Software/Valve/Steam/apps/<AppID>/LaunchOptions, in the text key-value format. Steam writes
-# that file again when it exits, so the window changes it with Steam closed (bazzite_console_core.steam.with_steam_closed); the
+# that file again when it exits, so the window changes it with Steam closed (ps5_core.steam.with_steam_closed); the
 # OptiScaler record in the HelixSR folder keeps what was there before, for Remove.
 _VDF_TOKEN = re.compile(r'"((?:[^"\\]|\\.)*)"|([{}])|//[^\n]*')
 _APPS_PATH = ("userlocalconfigstore", "software", "valve", "steam", "apps")

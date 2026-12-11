@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Shared fixtures: an offscreen QApplication, bazzite_console_core from the checkout and settings in a temp folder."""
+"""Shared fixtures: an offscreen QApplication, ps5_core from the checkout and settings in a temp folder."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))           # bazzite_console_core from the checkout, as the installer bundles it
+    sys.path.insert(0, str(CORE))           # ps5_core from the checkout, as the installer bundles it
 
 
 @pytest.fixture(scope="session")

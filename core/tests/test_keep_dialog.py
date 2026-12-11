@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QDialog
 
-from bazzite_console_core import keep
-from bazzite_console_core.keep_dialog import KeepDialog
+from ps5_core import keep
+from ps5_core.keep_dialog import KeepDialog
 
 
 def test_the_rows_and_their_marks(qapp, tmp_path):

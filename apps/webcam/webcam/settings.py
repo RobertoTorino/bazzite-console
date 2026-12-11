@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 
-from bazzite_console_core.settings import SettingsStore
+from ps5_core.settings import SettingsStore
 
 # Each half of a side-by-side frame is the lens on that side as one faces the camera.
 VIEWS = {"both": "Whole frame", "left": "Left half: the lens on your left",

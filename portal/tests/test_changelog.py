@@ -10,11 +10,11 @@ from datetime import datetime
 import pytest
 from PyQt6.QtWidgets import QApplication
 
-from bazzite_console_core.theme import ORANGE
-from bazzite_console_portal import APP_NAME, MANIFEST, ROOT, changelog
-from bazzite_console_portal import main_window as mw
-from bazzite_console_portal.manifest import load
-from bazzite_console_portal.sources import Records, Sources
+from ps5_core.theme import ORANGE
+from ps5_portal import APP_NAME, MANIFEST, ROOT, changelog
+from ps5_portal import main_window as mw
+from ps5_portal.manifest import load
+from ps5_portal.sources import Records, Sources
 
 TEXT = """Changelog: 29-11-2026 18:13:20
 
@@ -107,7 +107,7 @@ def test_the_globe_opens_the_website(window, monkeypatch):
 
 def install(window, key, tag, text):
     """An app installed by the portal from release *tag*, its kept release folder with *text* as its CHANGELOG."""
-    from bazzite_console_core.platform import expand
+    from ps5_core.platform import expand
     entry = window.by_key[key]
     launcher = expand(entry.detect[0])
     launcher.parent.mkdir(parents=True, exist_ok=True)

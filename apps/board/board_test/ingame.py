@@ -24,12 +24,12 @@ from PyQt6.QtWidgets import (
     QListWidgetItem, QPushButton, QSplitter, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.steam import find_steam
+from ps5_core.steam import find_steam
 
 from . import ROOT, plain_tooltip
 from . import gamecfg, gamecheck, steamlines
 from .graph import show_graph
-from bazzite_console_core.platform import private
+from ps5_core.platform import private
 
 MUTED = "#9aa0a6"
 ACCENT = "#ce93d8"

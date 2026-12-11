@@ -37,7 +37,7 @@ def publish(tmp_path: Path, state: str, *extra: str, tag: str = TAG) -> list[str
     dist.mkdir()
     for name in (f"{tag}.tar.gz", "SHA256SUMS", "notes.md"):
         (dist / name).write_text("x", encoding="utf-8")
-    (dist / "title.txt").write_text("Bazzite Console Suite: Portal 4.1.0", encoding="utf-8")
+    (dist / "title.txt").write_text("PS5 Bazzite Suite: Portal 4.1.0", encoding="utf-8")
     calls = tmp_path / "calls"
     env = {**os.environ, "STATE": state, "CALLS": str(calls),
            "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
@@ -52,7 +52,7 @@ def test_a_new_release_is_published_with_its_tag_on_the_commit(tmp_path):
     calls = publish(tmp_path, "none")
     create = calls[-1]
     assert create.startswith(f"release create {TAG} ") and "--target abc123" in create and "--latest=true" in create
-    assert "--draft" not in create and "Bazzite Console Suite: Portal 4.1.0" in create   # a portal: GitHub's Latest
+    assert "--draft" not in create and "PS5 Bazzite Suite: Portal 4.1.0" in create   # a portal: GitHub's Latest
 
 
 def test_an_app_release_is_never_latest(tmp_path):

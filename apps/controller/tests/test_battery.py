@@ -4,7 +4,7 @@ from __future__ import annotations
 import pytest
 from PyQt6.QtGui import QColor
 
-from bazzite_console_core.theme import ALARM_RED, GREEN, ORANGE
+from ps5_core.theme import ALARM_RED, GREEN, ORANGE
 from controller import battery
 
 

@@ -19,7 +19,7 @@ from pathlib import Path
 
 SUITE = Path(__file__).resolve().parent.parent
 MANIFEST = SUITE / "portal" / "apps.toml"
-REPO_URL = "https://github.com/RobertoTorino/bazzite-console"
+REPO_URL = "https://github.com/RobertoTorino/ps5-bazzite"
 PREFIX = (SUITE / "TAG_PREFIX").read_text(encoding="utf-8").strip()     # the suite's tags start with it
 _TAG = re.compile(rf"^{re.escape(PREFIX)}(?P<app>[a-z0-9-]+)-v\d+\.\d+\.\d+$")
 

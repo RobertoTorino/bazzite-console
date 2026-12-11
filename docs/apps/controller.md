@@ -234,7 +234,7 @@ apps/controller/install.sh --uninstall --purge     # also remove its settings, f
 It installs:
 
 - the app in `~/.local/share/ps5-controller/app`;
-- PyQt6 in the suite's shared environment `~/.local/share/bazzite-console-suite/venv`;
+- PyQt6 in the suite's shared environment `~/.local/share/ps5-bazzite-suite/venv`;
 - the launcher `~/.local/bin/ps5-controller`, an app menu entry and a Desktop icon;
 - with `--enable-idle-service` only, the user service `ps5-controller-idle`
   (see [The idle-off service](#the-idle-off-service)).
@@ -250,6 +250,6 @@ layout and writing of the Edge's profiles from
 
 ## Firmware and license
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/controller/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/controller/LICENSE).
 The code that comes from the two projects above is MIT; the app's README keeps their notice. The controllers'
 firmware belongs to Sony and is not part of the app.

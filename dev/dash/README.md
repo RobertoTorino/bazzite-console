@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 ![Status: Beta](https://img.shields.io/badge/status-Beta-17b6a7)
-[![CI](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml)
+[![CI](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 # Nexus Dashboard for PS5
@@ -14,7 +14,7 @@ open the suite's tools: the portal's and the apps' video tours, and the category
 
 ## Start it
 
-From the repository's root, with the checkout's venv ([Set up and test](https://robertotorino.github.io/bazzite-console/development/#set-up-and-test)):
+From the repository's root, with the checkout's venv ([Set up and test](https://robertotorino.github.io/ps5-bazzite/development/#set-up-and-test)):
 
 | | Linux |
 |---|---|
@@ -24,7 +24,7 @@ From the repository's root, with the checkout's venv ([Set up and test](https://
 The installer takes `--no-desktop-shortcut`, `--uninstall` and `--uninstall --purge` (the settings too). Nothing is
 copied: the entry starts the app of the checkout you installed it from.
 
-How to use it: [Dashboard in the wiki](https://robertotorino.github.io/bazzite-console/development/dashboard/).
+How to use it: [Dashboard in the wiki](https://robertotorino.github.io/ps5-bazzite/development/dashboard/).
 
 ## License
 

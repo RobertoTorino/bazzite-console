@@ -34,11 +34,11 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.platform import private
-from bazzite_console_core.settings import open_settings
-from bazzite_console_core.theme import GREEN, GREY, ORANGE
-from bazzite_console_core.widgets import (ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, Terminal,
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.platform import private
+from ps5_core.settings import open_settings
+from ps5_core.theme import GREEN, GREY, ORANGE
+from ps5_core.widgets import (ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, Terminal,
                                           accent, hint_label, same_width)
 
 from . import APP_ID, APP_NAME, CHECKOUT, INFO
@@ -46,8 +46,8 @@ from . import article
 
 # The repository of this suite's website: Publish takes no other (owner, 26-11-2026: the PS5 article went to the
 # BC-250 website, as both twins shared one settings file)
-WEBSITE_REPO = "RobertoTorino/console-suite"
-WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#website"
+WEBSITE_REPO = "RobertoTorino/ps5-suite"
+WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#website"
 PREVIEW = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / APP_ID / "preview"
 SHOTS_TOOL = CHECKOUT / "tools" / "portal_shots.py"
 TEXT_CHECK = CHECKOUT / "tools" / "text_check.py"

@@ -16,9 +16,9 @@ make a new one or close the app, and then it is gone for good. The app uses no n
 Install it from the portal (the **Management** tab), or from a checkout of the repository:
 
 ```bash
-bazzite-console/apps/password/install.sh                         # the app, its launcher, a menu entry and a Desktop icon
-bazzite-console/apps/password/install.sh --no-desktop-shortcut   # without the Desktop icon
-bazzite-console/apps/password/install.sh --uninstall             # remove it
+ps5-bazzite/apps/password/install.sh                         # the app, its launcher, a menu entry and a Desktop icon
+ps5-bazzite/apps/password/install.sh --no-desktop-shortcut   # without the Desktop icon
+ps5-bazzite/apps/password/install.sh --uninstall             # remove it
 ```
 
 The launcher is `~/.local/bin/ps5-password`; the app runs on the suite's shared Python environment.

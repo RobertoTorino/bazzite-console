@@ -5,7 +5,7 @@ own style sheets on them. The states (the working tree, a build, a release) keep
 
 from pathlib import Path
 
-from bazzite_console_core.nexus import EDGE, INK, MAIN, NEXUS, SILVER, TEAL   # noqa: F401 (the window imports them from here)
+from ps5_core.nexus import EDGE, INK, MAIN, NEXUS, SILVER, TEAL   # noqa: F401 (the window imports them from here)
 
 # The checkboxes (the table's ticks): a teal box with a teal checkmark, as the selected tab's
 # edge, where the platform's own box was dark on dark (owner, 28-10-2026).

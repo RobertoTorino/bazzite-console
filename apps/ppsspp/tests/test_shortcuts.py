@@ -9,7 +9,7 @@ from pathlib import Path
 
 from conftest import make_disc, make_pbp
 
-from bazzite_console_core import steam
+from ps5_core import steam
 from ppsspp_manager import LOGO_PATH, shortcuts
 from ppsspp_manager.games import Game, read_disc, read_pbp
 

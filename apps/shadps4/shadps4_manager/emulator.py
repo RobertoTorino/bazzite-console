@@ -22,10 +22,10 @@ import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
-from bazzite_console_core import builds
-from bazzite_console_core.builds import Build
-from bazzite_console_core.platform import data_home
-from bazzite_console_core.updates import Fetch, ReleaseInfo, github_fetch
+from ps5_core import builds
+from ps5_core.builds import Build
+from ps5_core.platform import data_home
+from ps5_core.updates import Fetch, ReleaseInfo, github_fetch
 
 from . import APP_ID, __version__
 

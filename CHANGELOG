@@ -1,3 +1,20 @@
+Changelog: 11-12-2026 16:16:38
+
+Fixed. The suite's website is the repository ps5-suite, at robertotorino.github.io/ps5-suite (owner, 11-12-2026: the
+name given when it was created was a mistake). The wiki's Dashboard chapter, the portal, Nexus Website and the READMEs
+of PS5 Controller and PS5 Webcam name it so.
+
+Changelog: 11-12-2026 15:52:32
+
+Breaking. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite, everywhere (owner, 11-12-2026:
+the name given when the repository was created was a mistake, and no mention of it stays). That covers the wiki, the
+READMEs, the tools, the tests, the workflows, every CHANGELOG and the addresses github.com/RobertoTorino/ps5-bazzite
+and robertotorino.github.io/ps5-bazzite. core's package is ps5_core and the portal's is ps5_portal. The installed
+names are ps5-bazzite-suite and ps5-bazzite. An install made before this change is not found or moved: remove it with
+its own uninstaller, then install the suite again. The portal's pictures are portal/images/ps5-bazzite-suite*, Nexus
+Dependencies' catalog is catalogs/ps5-bazzite.toml, and the installer tests answer a question through PS5_INTERACTIVE.
+DESIGN.md's text samples are written again.
+
 Changelog: 11-12-2026 14:05:26
 
 Added. DESIGN.md describes Nexus Dashboard for PS5 under The development apps: the portal's Big Picture layout in
@@ -699,7 +716,7 @@ then pushes the tags; release.yml builds and publishes them (it now also runs on
 whose release is out alone). Nothing is built or published from this machine any more.
 Breaking. tools/ci-local.sh runs the jobs of ci.yml as GitHub runs them: in a podman (or docker) container with
 Python 3.12, each job with only its own requirements (tools/ci_local.py, tools/ci-local/Containerfile), the jobs read
-from ci.yml itself, six at a time, one line per job. Its logs and venvs are in ~/.cache/bazzite-console-ci-local.
+from ci.yml itself, six at a time, one line per job. Its logs and venvs are in ~/.cache/ps5-bazzite-ci-local.
 Breaking. The tools are single-suite: tools/suites.py names the repository's suite only, and no tool takes --suite
 any more; tools/check_versions.py lost --suite and --nexus and no longer checks dev/ (the development apps have no
 VERSION). The local CHANGELOG merge driver setting was removed.
@@ -735,7 +752,7 @@ Fixed. tools/ci-local.sh runs every job of ci.yml here, one line per job as it e
 icons' copies, every folder's tests, the shell scripts' syntax, the installer tests and the wiki (mkdocs build
 --strict), where it ran the checks and the tests of tools/ and dev/ only (a broken link in the wiki
 passed it and failed CI's docs job). A failed job's output follows at the end, each job's log is in
-~/.cache/bazzite-console-ci-local/logs, and one run goes at a time: a second one waits. The Board Test chapter of the
+~/.cache/ps5-bazzite-ci-local/logs, and one run goes at a time: a second one waits. The Board Test chapter of the
 wiki shows its picture again (assets/board, after the app's folder moved from apps/bazzite).
 
 Changelog: 15-11-2026 04:16:24
@@ -819,7 +836,7 @@ Changelog: 14-11-2026 13:51:12
 
 Fixed. The release test (tools/check-release.sh) removes what a test's portal remembered (its state folder: the
 installed apps, downloads, the wallpaper) with the test's install, so a test on a machine without the suite leaves no
-bazzite-console-suite folder behind. The machine's own install keeps it on remove, as before, until --purge.
+ps5-bazzite-suite folder behind. The machine's own install keeps it on remove, as before, until --purge.
 
 Changelog: 14-11-2026 12:36:09
 
@@ -918,7 +935,7 @@ Changelog: 14-11-2026 00:49:37
 
 Fixed. The suite no longer names the board it was ported from (only CROSS-REFERENCE.md does). The
 notes on where code came from are gone from core, HDMI CEC Manager, Fan Control, the tools and the tests; the
-development stand-in's variable is PS5_REPLAY, and tools/ci_state.py asks GitHub as bazzite-console-ci-state. No app
+development stand-in's variable is PS5_REPLAY, and tools/ci_state.py asks GitHub as ps5-bazzite-ci-state. No app
 works differently, except Bazzite Test (its CHANGELOG). Core loses wifi.py, the adapter reader only Bazzite Test
 used. The older CHANGELOG entries of Bazzite Test, HDMI CEC Manager, Fan Control and System Overlay are reworded.
 
@@ -995,7 +1012,7 @@ Controller were missing, and three apps that are not in the suite were still lis
 page and favicon) is the suite's current logo.
 
 Added. .github/workflows/docs.yml builds the wiki from main and publishes it on GitHub Pages, at
-robertotorino.github.io/bazzite-console/; until now nothing published it. The repository's Pages source must be
+robertotorino.github.io/ps5-bazzite/; until now nothing published it. The repository's Pages source must be
 GitHub Actions. The wiki's Development chapter says so, and has a section on the icons.
 
 Fixed. The portal tour's --wiki copy failed with "No such file or directory": docs/videos/ did not exist and
@@ -1037,8 +1054,8 @@ stage_app.py, suites.py, tag-release.sh, tour_frames.py, the design panel and th
 the CHANGELOG merge driver and check, and the development apps in dev/. ci.yml checks out this repository alone
 again, and tests Fan Control, System Overlay and HDMI CEC Manager with the other apps; release.yml and NEXUS_REF are
 gone: a release is built and published with tools/tag-release.sh, as before. The wiki builds with the repository's
-own hooks, and every address names this repository: github.com/RobertoTorino/bazzite-console for the releases, and
-robertotorino.github.io/bazzite-console/ for the wiki. The installer tests stage with the repository's own
+own hooks, and every address names this repository: github.com/RobertoTorino/ps5-bazzite for the releases, and
+robertotorino.github.io/ps5-bazzite/ for the wiki. The installer tests stage with the repository's own
 tools/stage_app.py. CLAUDE.md describes the standalone repository. What the entry below fixed stays: the addresses
 that did not exist, the three apps' wiki chapters, installer tests and lines in the lists, the Media cards out of
 the wiki and the README, Bazzite Test's installer test, the "Changes the board" comparison and Bazzite Test's pin.
@@ -1046,21 +1063,21 @@ the wiki and the README, Bazzite Test's installer test, the "Changes the board" 
 Changelog: 13-11-2026 20:18:54
 
 Breaking. The suite uses the Nexus tools from Nexus and keeps no copy of them (one repository per
-suite, the tooling in Nexus). It is worked on inside a Nexus checkout, cloned there as bazzite-console/, and every
+suite, the tooling in Nexus). It is worked on inside a Nexus checkout, cloned there as ps5-bazzite/, and every
 job of its workflows starts with Nexus's action, which checks out Nexus at the commit NEXUS_REF names and this
 repository inside it. Removed: the copies of the Nexus tools in tools/ (apply_design.py, app_tour.py,
 build_release.py, check_versions.py, ci-local.sh, ci-qt-libs.sh, git-setup.sh, stage_app.py, suites.py,
 tag-release.sh, tour_frames.py, the design panel and the disclaimer hook) with their tests, the CHANGELOG merge
 driver and check (merge_changelog.py, check_changelogs.py: Nexus has none), the copies of the Nexus apps in dev/ with
 their own core, and eight stray files at the root. The suite's own tools stay, and its core stays its own
-(core/bazzite_console_core): the Nexus tools bundle it. ci.yml is written again for the Nexus checkout, with a job for
+(core/ps5_core): the Nexus tools bundle it. ci.yml is written again for the Nexus checkout, with a job for
 the Nexus tools' tests, and release.yml is new (a release commit started by hand, or a tag); a release is built by
 GitHub, no longer by tag-release.sh on this machine. The wiki takes the Nexus tools' hooks and is published by
-Nexus's docs.yml at robertotorino.github.io/nexus/bazzite-console-suite/. New at the root: CLAUDE.md and NEXUS_REF;
+Nexus's docs.yml at robertotorino.github.io/nexus/ps5-bazzite-suite/. New at the root: CLAUDE.md and NEXUS_REF;
 .gitattributes is Nexus's.
 
 Fixed. Every address named github.com/RobertoTorino/nexus-console and robertotorino.github.io/nexus-console, which
-do not exist: the repository is RobertoTorino/bazzite-console (the core's SUITE_REPO_URL, where the apps and the
+do not exist: the repository is RobertoTorino/ps5-bazzite (the core's SUITE_REPO_URL, where the apps and the
 portal look for releases; the READMEs' badges; the wiki). Fan Control, System Overlay and HDMI CEC Manager, listed in
 portal/apps.toml, now have their wiki chapter, their installer test and their line in the README, the wiki's app list
 and its categories. The wiki and the README no longer describe Media cards: the portal has none. The installer

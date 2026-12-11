@@ -16,8 +16,8 @@ from PyQt6.QtWidgets import (
     QScrollBar, QSizePolicy, QSlider, QTextBrowser, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.theme import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
-from bazzite_console_core.widgets import RefreshButton, RoundSymbol  # noqa: F401 (the title row's)
+from ps5_core.theme import ACCENT, BLUE, GREY, OUTLINE, header_font, muted, surface_style
+from ps5_core.widgets import RefreshButton, RoundSymbol  # noqa: F401 (the title row's)
 
 from . import window_title
 from .help_page import WINDOW, help_html, page_style

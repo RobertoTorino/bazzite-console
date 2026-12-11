@@ -36,11 +36,11 @@ from PyQt6.QtGui import QDesktopServices, QIcon
 from PyQt6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
                              QPushButton, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
 
-from bazzite_console_core.platform import launch_in_terminal
-from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE
-from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.widgets import MetricBox, Pill, accent_button, same_width
+from ps5_core.platform import launch_in_terminal
+from ps5_core.theme import BLUE, GREEN, GREY, ORANGE
+from ps5_core.updates import UpdateChecker
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.widgets import MetricBox, Pill, accent_button, same_width
 
 from . import APP_NAME, CHECKOUT, HEADER_NAME, LOGO_PATH
 from . import flow

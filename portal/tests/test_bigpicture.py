@@ -12,11 +12,11 @@ from PyQt6.QtCore import QEvent, QRect, Qt
 from PyQt6.QtGui import QColor, QKeyEvent
 from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox
 
-from bazzite_console_portal import APP_NAME, MANIFEST, audio, bigpicture, glyphs
-from bazzite_console_portal import main_window as mw
-from bazzite_console_portal.gamepad import DEADZONE, FIRST_REPEAT, Gamepad, stick_direction
-from bazzite_console_portal.manifest import load
-from bazzite_console_portal.sources import Records, Sources
+from ps5_portal import APP_NAME, MANIFEST, audio, bigpicture, glyphs
+from ps5_portal import main_window as mw
+from ps5_portal.gamepad import DEADZONE, FIRST_REPEAT, Gamepad, stick_direction
+from ps5_portal.manifest import load
+from ps5_portal.sources import Records, Sources
 
 
 class FakeSounds(audio.Sounds):
@@ -154,7 +154,7 @@ def test_stick_needs_a_real_push_and_goes_along_its_stronger_axis():
 
 
 def test_steams_virtual_pad_only_when_steam_started_the_portal():
-    from bazzite_console_portal.gamepad import launched_by_steam, steam_virtual_pad
+    from ps5_portal.gamepad import launched_by_steam, steam_virtual_pad
     outside = {"HOME": "/home/x"}
     steam_virtual_pad(outside)
     assert not launched_by_steam(outside) and "SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD" not in outside
@@ -258,15 +258,15 @@ def test_the_view_is_the_window_with_the_suites_name(made):
     window, _ = made()
     big = window.big
     assert window.centralWidget() is window.big
-    assert window.big.title.text() == APP_NAME == "Bazzite Console Suite"
+    assert window.big.title.text() == APP_NAME == "PS5 Bazzite Suite"
     assert not hasattr(window.big, "version")
     assert not hasattr(big, "logo")
     assert "Portal Tour" in big.tour_button.toolTip() and "wiki" in big.wiki_button.toolTip()
     assert f"{APP_NAME} {mw.__version__}" in window.big.info.text_
-    import bazzite_console_portal
-    assert window.big.stage.text() == bazzite_console_portal.STAGE_BADGE
-    assert window.big.stage.toolTip() == bazzite_console_portal.STAGE_NOTE
-    assert window.big.stage.isVisibleTo(window) == bool(bazzite_console_portal.STAGE)
+    import ps5_portal
+    assert window.big.stage.text() == ps5_portal.STAGE_BADGE
+    assert window.big.stage.toolTip() == ps5_portal.STAGE_NOTE
+    assert window.big.stage.isVisibleTo(window) == bool(ps5_portal.STAGE)
     assert "verified using checksums" in window.big.info.text_ and mw.CORE_VERSION in window.big.info.text_
 
 
@@ -293,7 +293,7 @@ def test_the_play_symbol_plays_the_portal_tour_and_the_book_opens_the_wiki(made,
     """Owner, 14-11-2026: the play symbol beside the book (owner, 04-12-2026: in place of the icon) plays the Portal
     Tour in the portal (the wiki's video), the book opens the wiki (owner, 29-11-2026: the name itself no longer does);
     a tour that cannot be played opens the wiki's Portal Tour page in the browser."""
-    from bazzite_console_core import SUITE_MANUAL_URL
+    from ps5_core import SUITE_MANUAL_URL
     window, _ = made()
     opened = []
     FakeTour.made = []
@@ -366,7 +366,7 @@ def test_the_intro_draws_the_suites_name_in_capitals_and_the_1024_px_icon(made):
     intro.progress = 0.55
     intro.grab()
     assert intro._logo_scaled is first                          # not scaled again on the next frame
-    assert intro.title == "BAZZITE CONSOLE SUITE"
+    assert intro.title == "PS5 BAZZITE SUITE"
     intro.skip()
 
 
@@ -906,7 +906,7 @@ def test_the_weather_symbol_fits_its_place_at_every_screen_scale():
     code = ("import sys; sys.path[:0] = sys.argv[1:]\n"
             "from PyQt6.QtWidgets import QApplication\n"
             "app = QApplication([])\n"
-            "from bazzite_console_portal import bigpicture, glyphs\n"
+            "from ps5_portal import bigpicture, glyphs\n"
             "line = bigpicture.StatusLine()\n"
             "line.set_weather('Amsterdam', '8°C  Overcast', glyphs.weather('cloudy'), True, '')\n"
             "pixmap = line.symbol.pixmap()\n"
@@ -950,7 +950,7 @@ def test_r3_toggles_the_on_screen_keyboard_in_a_dialog_too(made, monkeypatch):
     monkeypatch.setattr(QApplication, "activeModalWidget", staticmethod(lambda: window))   # a dialog is open
     window._gamepad_action("keyboard")
     assert toggled == [1, 1]
-    from bazzite_console_portal import keyboard
+    from ps5_portal import keyboard
     told = []
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The suite's stage (STAGE in portal/bazzite_console_portal/__init__.py) is said the same way wherever it shows: the portal's
+"""The suite's stage (STAGE in portal/ps5_portal/__init__.py) is said the same way wherever it shows: the portal's
 header, a portal release's notes, the suite README's badge and notice, and the wiki's home page. Clearing STAGE fails
 this test until the README and the wiki drop it too."""
 

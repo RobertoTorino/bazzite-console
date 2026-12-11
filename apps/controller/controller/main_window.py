@@ -21,11 +21,11 @@ from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QColorDialog, QComboBox
                              QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QSizePolicy,
                              QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.settings import restore_geometry, save_geometry
-from bazzite_console_core.theme import GREY, STATE_COLORS
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, RoundSymbol, StatusText, hint_label, same_width
+from ps5_core import window_title
+from ps5_core.settings import restore_geometry, save_geometry
+from ps5_core.theme import GREY, STATE_COLORS
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import AppHeader, RoundSymbol, StatusText, hint_label, same_width
 
 from . import (APP_NAME, INFO, __version__, controller, feedback, firmware, hidraw, idle, inputs, profiles,
                updater)

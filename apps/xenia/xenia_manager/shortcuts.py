@@ -2,7 +2,7 @@
 """A Steam shortcut per game, for Game Mode: a non-Steam game that runs the run wrapper, which starts Xenia with the
 game full screen (ps5-xenia-run --fullscreen=true "<game>").
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the AppImage, so its Steam
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the AppImage, so its Steam
 number (from the program and the name) stays the same whatever Xenia's build. The app reads no pictures from a game,
 so the artwork is drawn from the app's icon by core's steam_art: a background in the icon's color, the icon and the
 game's title. The pictures from SteamGridDB (core's covers), when they are kept for the game, replace the drawn ones
@@ -14,7 +14,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam, steam_art
+from ps5_core import covers, steam, steam_art
 
 from .games import Game
 

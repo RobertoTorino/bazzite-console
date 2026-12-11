@@ -65,7 +65,7 @@ TOUCH_SPEED = 1000              # pixels for a finger across the touchpad's whol
 TOUCH_ASPECT = 0.49             # the pad's height over its width (DualShock 4 and DualSense alike)
 TOUCHPAD_BUTTON = 20            # SDL_CONTROLLER_BUTTON_TOUCHPAD, which pygame-ce has no name for
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)   # the portal's Touchpad steps, in % of TOUCH_SPEED
-SUITE = "bazzite-console-suite" # the portal's settings: ~/.config/<SUITE>/<SUITE>-portal.ini, [portal] touchpad_speed
+SUITE = "ps5-bazzite-suite" # the portal's settings: ~/.config/<SUITE>/<SUITE>-portal.ini, [portal] touchpad_speed
 
 
 def portal_touch_speed(path: Path | None = None) -> float:
@@ -164,7 +164,7 @@ BackButton = PadReader          # its name before the whole controller (owner, 2
 
 # The touchpad's mouse, as the portal's pointer.py: linux/uinput.h and linux/input-event-codes.h
 UINPUT = "/dev/uinput"
-MOUSE_NAME = b"Bazzite Console Suite touchpad"
+MOUSE_NAME = b"PS5 Bazzite Suite touchpad"
 UI_SET_EVBIT, UI_SET_KEYBIT, UI_SET_RELBIT = 0x40045564, 0x40045565, 0x40045566
 UI_DEV_SETUP, UI_DEV_CREATE, UI_DEV_DESTROY = 0x405C5503, 0x5501, 0x5502
 EV_SYN, EV_KEY, EV_REL = 0x00, 0x01, 0x02

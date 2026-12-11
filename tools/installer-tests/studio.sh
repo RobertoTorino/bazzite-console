@@ -7,7 +7,7 @@ set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 NEXUS=$SUITE                        # the repository: dev/ and core/
 A=$NEXUS/dev/studio
-T=/tmp/bazzite-console-nexus-remix-studio-test
+T=/tmp/ps5-bazzite-nexus-remix-studio-test
 # shellcheck source=tools/installer-tests/shims.sh
 source "$(dirname "${BASH_SOURCE[0]}")/shims.sh" "$T"; set +e
 fail=0

@@ -29,7 +29,7 @@
 #        ./ps5-cu-unlock.sh --status                    show the installed masks, service and live state
 #        ./ps5-cu-unlock.sh --help
 #
-# https://github.com/RobertoTorino/bazzite-console/tree/main/apps/compute
+# https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/compute
 
 set -u
 if (( BASH_VERSINFO[0] < 4 )); then echo "bash 4 or newer is needed." >&2; exit 1; fi

@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 WINDOW_ICON_PATH = LOGO_PATH
 DISPLAY_NAME = f"{APP_NAME} {__version__}"
-# The app lives in the Bazzite Console Suite repository; its releases are tagged ps5-upscaler-v<x.y.z> there.
-SUITE_URL = "https://github.com/RobertoTorino/bazzite-console"
+# The app lives in the PS5 Bazzite Suite repository; its releases are tagged ps5-upscaler-v<x.y.z> there.
+SUITE_URL = "https://github.com/RobertoTorino/ps5-bazzite"
 REPO_URL = f"{SUITE_URL}/tree/main/apps/upscaler"
 HELIXSR_URL = "https://github.com/lonewolf0622/HelixSR"
 HELIXSR_RELEASES_URL = f"{HELIXSR_URL}/releases"

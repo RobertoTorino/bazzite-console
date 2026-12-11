@@ -72,7 +72,7 @@ Keep these things in mind:
 ## Other keys
 
 To choose other keys, open KDE's **System Settings**, then **Keyboard**, then **Shortcuts**. Look for
-**Bazzite Console Suite**. An update of a manager keeps your keys.
+**PS5 Bazzite Suite**. An update of a manager keeps your keys.
 
 The keys stay while one of the managers is installed. They go with the last one you remove. The keys do not work in
 Game Mode or on another desktop than KDE. The commands in [How it works](#how-it-works) work there too.
@@ -162,4 +162,4 @@ installer says so. Before, PS5 KytyPS5 Manager had the keys for itself. Its own 
 | What `ffmpeg` said during the last recording | `recording.log` beside the manager's log |
 | The command the keys run | `~/.local/bin/ps5-record` |
 | The keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop` |
-| The managers that record | `~/.local/share/bazzite-console-suite/recorders`, a file for each |
+| The managers that record | `~/.local/share/ps5-bazzite-suite/recorders`, a file for each |

@@ -17,7 +17,7 @@ The repository is the suite. Paths in this wiki are written from the root of the
 ```
 portal/                       the portal: app, apps.toml (the pinned app releases), its tests and install.sh
 apps/<name>/                  one folder per app, each with its own VERSION, CHANGELOG, LICENSE and .gitignore
-core/bazzite_console_core/    the shared Python package the apps bundle at release time (see bazzite_console_core
+core/ps5_core/    the shared Python package the apps bundle at release time (see ps5_core
                               below)
 tools/                        release and CI (build_release, stage_app, check_versions, check_manifest, pin_app,
                               tag-release.sh, ci_state, ci_matrix, check-release.sh, ci-local.sh), all_tests, new_app,
@@ -130,7 +130,7 @@ tools/ci-local.sh --list                     # the jobs
 It reads the jobs from the workflow itself and runs its plan job as GitHub does, against what differs from
 `origin/main`, so it runs the same jobs the push will, and a new app needs no change. The first run builds the image from `tools/ci-local/Containerfile` (Python 3.12 and the packages GitHub's
 runner has) and Remote Play's FFmpeg; both are kept, with the venvs and the logs, in
-`~/.cache/bazzite-console-ci-local`. FFmpeg is built again when `apps/remoteplay/native/ffmpeg/build.sh` changes, as GitHub's cache
+`~/.cache/ps5-bazzite-ci-local`. FFmpeg is built again when `apps/remoteplay/native/ffmpeg/build.sh` changes, as GitHub's cache
 is keyed on that file. The build folder of the native job's cargo is kept in the cache folder too. So cargo builds only what changed since the last run. The folder starts empty again when `Cargo.lock` changes, as GitHub's cache is keyed on that file. It works on a copy of the checkout with every change staged, as the commit will
 have it. The copy is named as the checkout, as GitHub's is named after the repository. The installers job gets a copy of its own,
 made before any job starts. The other jobs write in theirs while they run, such as pytest's cache in an app's folder.
@@ -329,13 +329,13 @@ a new system or a new home folder starts without them. Check them with `git conf
 
 ## Colors
 
-[DESIGN.md](https://github.com/RobertoTorino/bazzite-console/blob/main/DESIGN.md) lists every color of the suite: the
+[DESIGN.md](https://github.com/RobertoTorino/ps5-bazzite/blob/main/DESIGN.md) lists every color of the suite: the
 rules that make its design recognizable, every tint of each hue and why it is there, and where each color is used
 (the apps' themes and state colors, the wiki, the development apps, the apps' own colors). Each color shows a sample
 from `design/colors/`. Both are written by `tools/make_design.py` from the listing in it: change the listing and run
 it, never DESIGN.md itself. DESIGN.md also lists every icon of the suite and where it is used. `tools/design_icons.py`
 reads that part from the repository. The portal's sizes and fonts come from
-`portal/bazzite_console_portal/design.py`, read with their comments: change a size in that file and run the script.
+`portal/ps5_portal/design.py`, read with their comments: change a size in that file and run the script.
 
 ```bash
 python3 tools/make_design.py            # write DESIGN.md and its samples
@@ -351,10 +351,10 @@ mkdocs.yml` writes what it changed into the wiki's stylesheet.
 ## The wiki's pictures and tours
 
 To preview the wiki locally, run `mkdocs serve` from the repository root with the development venv active,
-then open <http://127.0.0.1:8000/bazzite-console/>. Stop the server with Ctrl+C.
+then open <http://127.0.0.1:8000/ps5-bazzite/>. Stop the server with Ctrl+C.
 
 `.github/workflows/docs.yml` builds the wiki from `main` on every push and publishes it on GitHub Pages at
-<https://robertotorino.github.io/bazzite-console/>. The Install page's link to the portal's release and the archive's
+<https://robertotorino.github.io/ps5-bazzite/>. The Install page's link to the portal's release and the archive's
 name are the tag of the newest published portal release (`tools/mkdocs/hooks.py`), so publishing a portal release
 builds the wiki again. GitHub Pages deploys from `main` only, and a release's run belongs to its tag: that run starts
 the workflow on `main` and builds nothing itself, so the Actions list shows two Wiki runs for a release. By hand:
@@ -442,10 +442,10 @@ app reads from the board is real, so watch the video before you publish it.
 
 - **Root-owned `/opt`:** Board Test (`board`), whose test engine runs as root: a normal user cannot change code that
   sudo runs.
-- **Your home folder:** the portal (`~/.local/share/bazzite-console-suite/portal`, what it remembers beside it in
-  `~/.local/share/bazzite-console-suite/state`), the shared venv `~/.local/share/bazzite-console-suite/venv` (PyQt6
+- **Your home folder:** the portal (`~/.local/share/ps5-bazzite-suite/portal`, what it remembers beside it in
+  `~/.local/share/ps5-bazzite-suite/state`), the shared venv `~/.local/share/ps5-bazzite-suite/venv` (PyQt6
   and pygame-ce, used by all suite GUIs and removed with the last of them), plus each app's settings, results and launchers.
-- **`bazzite_console_core` per app:** each app's release carries the `bazzite_console_core` it was tested with, next
+- **`ps5_core` per app:** each app's release carries the `ps5_core` it was tested with, next
   to its own code. Apps with different release tags never share a core version they were not tested with.
 
 [Portal](../portal.md#install) has the full table.
@@ -614,7 +614,7 @@ The tool ends with the lines that still name the old specifier, such as sample d
 The tool changes the working tree only. Try the app on a board before the release.
 In Nexus Dependencies, **Move cap** on a package's card runs it for that package.
 
-## bazzite_console_core
+## ps5_core
 
 Code shared by the suite's apps (`core/`). Nothing in it imports an app: each app passes its constants in as an
 `AppInfo`.
@@ -646,7 +646,7 @@ Code shared by the suite's apps (`core/`). Nothing in it imports an app: each ap
 | `sensors` | `Sensors.read()`: the board's live values from `/proc` and `/sys` without root (CPU, GPU, the GPU governor's temperature limit, VRAM, RAM, temperatures, network, disk, the fan), `Reading`, `Fan` |
 | `nexus` | The development apps' design (the theme `NEXUS`, with its own `RED` and filled info and refresh symbols) and their header (`header()`: the checkout's last commit and its time in place of a version) |
 
-Core is **bundled per app**: `tools/stage_app.py` copies `bazzite_console_core/` next to the package of every app
+Core is **bundled per app**: `tools/stage_app.py` copies `ps5_core/` next to the package of every app
 that imports it, so each release runs on the core it was tested with. The development apps import it from the
 checkout.
 

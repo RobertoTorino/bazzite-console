@@ -36,8 +36,8 @@ UNLOCK_LAUNCHER="$BIN_DIR/ps5-cores-unlock-gui"
 UNLOCK_DESKTOP="ps5-cores-unlock.desktop"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# bazzite_console_core: bundled next to cores_bisect in a release; in the suite checkout it lives in core/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to cores_bisect in a release; in the suite checkout it lives in core/.
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../../core/ps5_core"; fi
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
@@ -142,7 +142,7 @@ for f in ps5-cores-bisect.sh ps5-cores-unlock.sh requirements.txt VERSION \
          cores_bisect/__main__.py "images/$APP_ID.webp" "images/$APP_ID-128.png"; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from a clone or the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
 VERSION=$(tr -d '[:space:]' <"$SRC/VERSION")
 [ -n "$VERSION" ] || die "Could not read the version from VERSION."
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed."
@@ -163,9 +163,9 @@ else
     # Plain copy, no -a: the files get /opt's default SELinux label instead of the Downloads one.
     (cd "$SRC" && tar --exclude='./.git' --exclude='./.idea' --exclude='__pycache__' -cf - .) |
         as_root tar -xf - -C "$STAGE" --no-same-owner
-    if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then     # from the checkout: bundle core like a release
-        as_root mkdir -p "$STAGE/bazzite_console_core"
-        (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | as_root tar -xf - -C "$STAGE/bazzite_console_core" --no-same-owner
+    if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then     # from the checkout: bundle core like a release
+        as_root mkdir -p "$STAGE/ps5_core"
+        (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | as_root tar -xf - -C "$STAGE/ps5_core" --no-same-owner
     fi
     as_root chown -R root:root "$STAGE"
     as_root find "$STAGE" -type d -exec chmod 755 {} +

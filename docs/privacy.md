@@ -4,18 +4,18 @@
 
 # Privacy
 
-The Bazzite Console Suite collects nothing about you. It has no accounts, no statistics, no analytics, no crash
+The PS5 Bazzite Suite collects nothing about you. It has no accounts, no statistics, no analytics, no crash
 reports and no advertising, and there is no server of ours that anything could be sent to. What the apps store
 stays on the board, in your home folder. The few things that go over the network are listed below, with when and
 to whom.
 
 Everything about the suite itself is public: the code, the plans and the issues are on
-[GitHub](https://github.com/RobertoTorino/bazzite-console). Personal data is the exception, and the apps keep
+[GitHub](https://github.com/RobertoTorino/ps5-bazzite). Personal data is the exception, and the apps keep
 it out of what they show and save where they can.
 
 ## What goes over the network
 
-Each request names the app and its version (for example `ps5-shadps4-manager/1.0.0`) and nothing about you. A request for cover art names the suite only, as `bazzite-console`.
+Each request names the app and its version (for example `ps5-shadps4-manager/1.0.0`) and nothing about you. A request for cover art names the suite only, as `ps5-bazzite`.
 The servers see your IP address, as any website you open does.
 
 **GitHub** (`github.com`, `api.github.com`, `raw.githubusercontent.com`), for releases:
@@ -78,6 +78,6 @@ search, in your browser's session storage, which stays in your browser and is go
 
 ## A privacy problem
 
-To report one, open an issue on [GitHub](https://github.com/RobertoTorino/bazzite-console/issues), or, when it
+To report one, open an issue on [GitHub](https://github.com/RobertoTorino/ps5-bazzite/issues), or, when it
 should not be public before it is fixed, use **Security → Report a vulnerability** as the
 [security policy](SECURITY.md) says. Leave personal data out of the report.

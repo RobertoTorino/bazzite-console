@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 ![Status: Beta](https://img.shields.io/badge/status-Beta-17b6a7)
-[![CI](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml)
+[![CI](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
 # Nexus Flight Recorder
@@ -23,7 +23,7 @@ Start it from [Nexus Dashboard for PS5](../dash), or with these commands:
 | Open it | `dev/flight/run.sh` |
 | Menu entry and Desktop icon | `dev/flight/install.sh` (`--no-desktop-shortcut`, `--uninstall`, `--uninstall --purge`) |
 
-How to use it: [Flight Recorder in the wiki](https://robertotorino.github.io/bazzite-console/development/dashboard/#flight-recorder).
+How to use it: [Flight Recorder in the wiki](https://robertotorino.github.io/ps5-bazzite/development/dashboard/#flight-recorder).
 
 ## License
 

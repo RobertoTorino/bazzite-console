@@ -6,8 +6,8 @@ chosen in its header. A Nexus app (dev/), run from the checkout and never releas
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Dashboard for PS5"
 APP_ID = "nexus-dashboard-ps5"            # its own per suite: both suites' dashboards can be installed side by side

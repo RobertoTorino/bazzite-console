@@ -6,8 +6,8 @@ between buttons, and saves the sound as a WAV. A Nexus app (dev/), run from the 
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Sound Lab"
 APP_ID = "nexus-sound-lab"

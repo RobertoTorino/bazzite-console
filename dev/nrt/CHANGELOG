@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names. The logs of a local CI run are read from
+~/.cache/ps5-bazzite-ci-local/logs.
+
 Changelog: 11-12-2026 14:36:44
 
 Fixed. The docstring of main_window.py no longer names Close issues among the dashboard's launchers. The dashboard
@@ -109,7 +115,7 @@ Breaking. No VERSION: a development app is never released, so its header names t
 last commit and its time ("5fb1aa8 · 15-11-2026 07:20", core's nexus.header()) where it showed a version, and
 --version prints the same.
 
-Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
+Fixed. The app imports ps5_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
 
 Fixed. An open incident on githubstatus.com counts as GitHub being down, with its stage (monitoring) in its name:
 the page's indicator goes back to none while an incident is still being monitored. Commit offers the portal bump
@@ -215,7 +221,7 @@ back), and tools/ci-local.sh runs them. The files of a suite with tools of its o
 fixtures, are back in tests/fixtures/windows-suite/. The fixtures' suites without a TAG_PREFIX are read with this
 checkout's manifest tools, which ask for ps5-: in the tests they take a tag with or without it (tests/conftest.py),
 and the fixtures' apps name a category, as this suite's apps.toml must. The fixtures hold the suite's own core
-(core/bazzite_console_core, what the tool looks at for a core change) instead of nexus_core, the test of a suite's
+(core/ps5_core, what the tool looks at for a core change) instead of nexus_core, the test of a suite's
 name and icon reads this checkout, and the tag button's test expects the hint the button gives ("Nothing to
 publish"). The tool itself is unchanged, apart from one docstring that named the wrong core folder.
 

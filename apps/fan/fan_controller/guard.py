@@ -39,7 +39,7 @@ from typing import Callable
 SYSTEM_PYTHON = "/usr/bin/python3"
 FOLDER = "ps5-fan-controller"                      # in /etc and /run
 UNIT = "ps5-fan-controller-guard.service"
-MANUAL_URL = "https://robertotorino.github.io/bazzite-console/apps/fan/"
+MANUAL_URL = "https://robertotorino.github.io/ps5-bazzite/apps/fan/"
 APP_NAME = "PS5 Fan Controller"
 STEP_S = 2.0
 REARM_C = 5

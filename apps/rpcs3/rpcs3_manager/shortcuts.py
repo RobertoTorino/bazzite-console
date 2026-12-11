@@ -3,7 +3,7 @@
 game that runs the run wrapper with RPCS3's launch line, the game alone and full screen (ps5-rpcs3-run --no-gui
 --fullscreen "<EBOOT.BIN>"), with the game's own pictures as its artwork. RPCS3's own Steam shortcuts start a game with --no-gui too; --fullscreen goes only with it.
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the AppImage, so its
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the AppImage, so its
 Steam number (from the program and the name) stays the same when the app brings another RPCS3. The artwork comes
 from the game's own folder: ICON0.PNG (320 × 176) on the portrait and the wide picture and as the logo on the banner
 (Steam's Properties > Customization > Logo), PIC1.PNG (1920 × 1080, its background) on the banner and behind the wide
@@ -16,7 +16,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam
+from ps5_core import covers, steam
 
 from .games import Game
 

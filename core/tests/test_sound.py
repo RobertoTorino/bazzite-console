@@ -4,7 +4,7 @@ board writes it (24-10-2026), the words a manager shows for it, and Unmute."""
 
 from __future__ import annotations
 
-from bazzite_console_core import sound
+from ps5_core import sound
 
 
 def test_the_volume_bazzite_remembers(tmp_path):

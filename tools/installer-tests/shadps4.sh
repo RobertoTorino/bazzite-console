@@ -27,23 +27,23 @@ bash "$SUITE/apps/shadps4/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
 check "app copied" "[ -f $A/shadps4_manager/main_window.py ] && [ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
-check "core bundled from checkout, with the choice box arrow" "[ -f $A/bazzite_console_core/theme.py ] && [ -f $A/bazzite_console_core/widgets.py ] && [ -f $A/bazzite_console_core/arrow-down.svg ]"
+check "core bundled from checkout, with the choice box arrow" "[ -f $A/ps5_core/theme.py ] && [ -f $A/ps5_core/widgets.py ] && [ -f $A/ps5_core/arrow-down.svg ]"
 check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycache__ | grep -q ."
 check "app venv" "[ -x $V/bin/python ]"
 check "launcher uses app venv" "grep -qF '$V/bin/python\" -c' $HOME/.local/bin/$APP"
 check "launcher points to the app copy" "grep -qF '\"$A\" shadps4_manager' $HOME/.local/bin/$APP"
-check "recording command from the app, with the suite's recording keys" "[ -x $HOME/.local/bin/$APP-record ] && grep -qF 'shadps4_manager.record' $HOME/.local/bin/$APP-record && [ -f $D/bazzite-console-suite/recorders/$APP ] && [ -x $HOME/.local/bin/ps5-record ] && grep -qx 'X-KDE-Shortcuts=F8' $D/applications/ps5-record-start.desktop && grep -qx 'X-KDE-Shortcuts=F11' $D/applications/ps5-record-screenshot.desktop && grep -q 'setShortcut.*ps5-record-start.desktop' $T/busctl.log"
+check "recording command from the app, with the suite's recording keys" "[ -x $HOME/.local/bin/$APP-record ] && grep -qF 'shadps4_manager.record' $HOME/.local/bin/$APP-record && [ -f $D/ps5-bazzite-suite/recorders/$APP ] && [ -x $HOME/.local/bin/ps5-record ] && grep -qx 'X-KDE-Shortcuts=F8' $D/applications/ps5-record-start.desktop && grep -qx 'X-KDE-Shortcuts=F11' $D/applications/ps5-record-screenshot.desktop && grep -q 'setShortcut.*ps5-record-start.desktop' $T/busctl.log"
 check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP %F' $D/applications/$APP.desktop"
 check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
 check "standalone extractor data and launchers preserved" "[ -f $D/$OLD_APP/keep ] && [ -f $HOME/.local/bin/$OLD_APP ] && [ -f $D/applications/$OLD_APP.desktop ]"
-check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"bazzite_console_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
+check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"ps5_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
 
 echo "== 2. install a staged release (core bundled in the tarball) without the Desktop icon"
 rm -rf "$T/stage"; /usr/bin/python3 "$REPO/tools/stage_app.py" shadps4 "$T/stage" > /dev/null
-echo "# release marker" >> "$T/stage/bazzite_console_core/__init__.py"
+echo "# release marker" >> "$T/stage/ps5_core/__init__.py"
 bash "$T/stage/install.sh" --no-desktop-shortcut > "$T/log2" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "the release's own core used" "grep -q 'release marker' $A/bazzite_console_core/__init__.py"
+check "the release's own core used" "grep -q 'release marker' $A/ps5_core/__init__.py"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 
 echo "== 3. refuses to run as root"
@@ -51,20 +51,20 @@ fakeroot -- bash "$T/stage/install.sh" > "$T/log3" 2>&1; rc=$?
 check "exit non-zero" "[ $rc -ne 0 ] && grep -q 'not with sudo' $T/log3"
 
 echo "== 4. uninstall with a legacy shared venv still used by another app"
-mkdir -p "$D/bazzite-console-suite/venv/bin" "$D/bazzite-console-suite/venv-users"
-touch "$D/bazzite-console-suite/venv/bin/python"
-chmod +x "$D/bazzite-console-suite/venv/bin/python"
-touch "$D/bazzite-console-suite/venv-users/$APP" \
-      "$D/bazzite-console-suite/venv-users/bazzite-console-suite-test"
+mkdir -p "$D/ps5-bazzite-suite/venv/bin" "$D/ps5-bazzite-suite/venv-users"
+touch "$D/ps5-bazzite-suite/venv/bin/python"
+chmod +x "$D/ps5-bazzite-suite/venv/bin/python"
+touch "$D/ps5-bazzite-suite/venv-users/$APP" \
+      "$D/ps5-bazzite-suite/venv-users/ps5-bazzite-suite-test"
 bash "$T/stage/install.sh" --uninstall > "$T/log4" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "app gone" "[ ! -e $D/$APP ]"
 check "app venv removed" "[ ! -e $V ]"
-check "legacy shared venv kept" "[ -x $D/bazzite-console-suite/venv/bin/python ]"
-check "legacy app marker removed" "[ ! -e $D/bazzite-console-suite/venv-users/$APP ]"
-check "other app marker preserved" "[ -f $D/bazzite-console-suite/venv-users/bazzite-console-suite-test ]"
+check "legacy shared venv kept" "[ -x $D/ps5-bazzite-suite/venv/bin/python ]"
+check "legacy app marker removed" "[ ! -e $D/ps5-bazzite-suite/venv-users/$APP ]"
+check "other app marker preserved" "[ -f $D/ps5-bazzite-suite/venv-users/ps5-bazzite-suite-test ]"
 check "launcher and menu entry gone" "[ ! -e $HOME/.local/bin/$APP ] && [ ! -e $D/applications/$APP.desktop ]"
-check "recording command and the suite's keys gone with the last recording manager" "[ ! -e $HOME/.local/bin/$APP-record ] && [ ! -e $HOME/.local/bin/ps5-record ] && [ ! -e $D/bazzite-console-suite/recorders ] && ! ls $D/applications | grep -q record"
+check "recording command and the suite's keys gone with the last recording manager" "[ ! -e $HOME/.local/bin/$APP-record ] && [ ! -e $HOME/.local/bin/ps5-record ] && [ ! -e $D/ps5-bazzite-suite/recorders ] && ! ls $D/applications | grep -q record"
 
 echo "== 5. reinstall, then uninstall --purge as the last venv user"
 mkdir -p "$XDG_CONFIG_HOME/$APP" && touch "$XDG_CONFIG_HOME/$APP/$APP.ini"
@@ -74,7 +74,7 @@ bash "$T/stage/install.sh" > "$T/log5" 2>&1 && bash "$T/stage/install.sh" --unin
 check "exit 0" "[ $rc -eq 0 ]"
 check "app venv removed" "[ ! -e $V ]"
 check "legacy shared venv still belongs to the other app" \
-    "[ -x $D/bazzite-console-suite/venv/bin/python ] && [ -f $D/bazzite-console-suite/venv-users/bazzite-console-suite-test ]"
+    "[ -x $D/ps5-bazzite-suite/venv/bin/python ] && [ -f $D/ps5-bazzite-suite/venv-users/ps5-bazzite-suite-test ]"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 check "settings removed" "[ ! -e $XDG_CONFIG_HOME/$APP ]"
 check "standalone extractor data and launchers still preserved" "[ -f $D/$OLD_APP/keep ] && [ -f $HOME/.local/bin/$OLD_APP ] && [ -f $D/applications/$OLD_APP.desktop ]"

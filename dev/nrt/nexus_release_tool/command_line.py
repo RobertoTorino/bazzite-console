@@ -24,7 +24,7 @@ from PyQt6.QtCore import QProcess, QProcessEnvironment, QSettings, Qt, QTimer
 from PyQt6.QtGui import QTextCursor
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QToolButton, QVBoxLayout, QWidget
 
-from bazzite_console_core.widgets import Terminal
+from ps5_core.widgets import Terminal
 
 HISTORY_KEY = "command_line/history"
 HISTORY_MAX = 200

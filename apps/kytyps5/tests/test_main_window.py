@@ -17,10 +17,10 @@ from PyQt6.QtWidgets import QDialog, QMessageBox
 from conftest import make_game, make_sys
 from test_emulator import RELEASE, archive
 
-from bazzite_console_core import steam
-from bazzite_console_core.theme import GREEN
-from bazzite_console_core.updates import ReleaseInfo
-from bazzite_console_core.widgets import Pill
+from ps5_core import steam
+from ps5_core.theme import GREEN
+from ps5_core.updates import ReleaseInfo
+from ps5_core.widgets import Pill
 from kytyps5_manager import APP_ID, INFO, LOGO_PATH, ROOT, __version__, emulator, shortcuts, style
 from kytyps5_manager.main_window import HEIGHT, WIDTH, MainWindow
 
@@ -369,7 +369,7 @@ def test_the_version_pill_puts_another_build_in_use(qapp, folders):
     (other / emulator.MEMBER).write_text("")
     window = _window(folders)
     assert window.emulator_box.value.text() == emulator.VERSION[:10]
-    from bazzite_console_core.builds_dialog import fill_menu
+    from ps5_core.builds_dialog import fill_menu
     fill_menu(window.versions_menu, window.home, emulator.MEMBER, emulator.VERSION, window.use_build, lambda: None)
     texts = [a.text() for a in window.versions_menu.actions() if a.text()]
     assert any("nightly-2026-11-28-0723aa0" in t for t in texts) and texts[-1].startswith("Manage versions")
@@ -383,7 +383,7 @@ def test_the_version_pill_puts_another_build_in_use(qapp, folders):
 
 
 def test_games_uninstall_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     window = _window(folders)
     assert not window.remove_game_pill.isEnabled()                            # nothing chosen yet
     window.table.selectRow(0)

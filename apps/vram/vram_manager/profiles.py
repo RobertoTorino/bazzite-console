@@ -183,14 +183,14 @@ def _shortcuts(steam_dir: Path | None) -> list[dict]:
     if steam_dir is None:
         return []
     try:
-        from bazzite_console_core import steam
+        from ps5_core import steam
         return list(steam.shortcuts(steam_dir))
     except Exception:  # noqa: BLE001  (no Steam, or a file Steam is writing: no shortcuts this time)
         return []
 
 
 def _field(item: dict, name: str, default: object = "") -> object:
-    from bazzite_console_core import steam
+    from ps5_core import steam
     return steam.field(item, name, default)
 
 
@@ -221,7 +221,7 @@ def managers(steam_dir: Path | None, bin_dir: Path, apps_dir: Path | None = None
             if isinstance(tag, dict) and tag.get("1"):
                 tags.setdefault(key, str(tag["1"]))
     if apps_dir is None:
-        from bazzite_console_core.platform import data_home
+        from ps5_core.platform import data_home
         apps_dir = data_home() / "applications"
     return {key: _desktop_name(key, apps_dir) or tags.get(key) or key for key in found}
 

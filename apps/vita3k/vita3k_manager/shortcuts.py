@@ -5,7 +5,7 @@ game given by -r and quits with it, so Steam sees the game end; Vita3K's full wi
 after the game and needs a mouse to close. Game Mode's compositor shows the window full screen. --fullscreen is left
 out: Vita3K writes it into its config.yml as "boot apps full screen", for every later start of its own window too.
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the AppImage, so its
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the AppImage, so its
 Steam number (from the program and the name) stays the same when the app brings another Vita3K. The artwork comes
 from the game's own sce_sys folder: icon0.png (128 × 128) on the portrait and the wide picture and as the logo on the
 banner (Steam's Properties > Customization > Logo), pic0.png (960 × 544, its LiveArea picture) on the banner and behind
@@ -18,7 +18,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam
+from ps5_core import covers, steam
 
 from .games import Game
 

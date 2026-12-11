@@ -5,8 +5,8 @@ released (owner, 25-11-2026)."""
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Website for PS5"
 APP_ID = "nexus-website"

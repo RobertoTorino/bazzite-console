@@ -3,7 +3,7 @@
 launch line (ps5-kytyps5-run --game "<game folder>"), with the game's own pictures as its artwork. The wrapper
 gives the game the size and full screen set in KytyPS5-Native's own settings.
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the emulator, so its
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the emulator, so its
 Steam number (from the program and the name) stays the same when the app brings another KytyPS5-Native. The artwork
 comes from the game's sce_sys: icon0.png on the portrait and the wide picture and as the logo on the banner,
 pic1.png (its background) on the banner and behind the wide one; without them the title is drawn on a dark
@@ -15,7 +15,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam
+from ps5_core import covers, steam
 
 from .games import Game
 

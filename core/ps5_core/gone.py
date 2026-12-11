@@ -19,14 +19,14 @@ TITLE = "This game is no longer there"
 
 
 def desktop_message(app_name: str, game: Path) -> str:
-    """The Bazzite Console's wording (owner, 03-11-2026): the file, and what to do in the app's desktop window."""
+    """The PS5 Bazzite's wording (owner, 03-11-2026): the file, and what to do in the app's desktop window."""
     return (f"{private(game)}\n\nIt was renamed, moved or deleted after it was put in Steam, or it is on a drive that "
             f"is not in, so the emulator was not started. Open {app_name}: Refresh finds the game again under its new "
             "name, with its Steam mark, and Update Steam brings its shortcut in Steam up to date.")
 
 
 def show_dialog(info: AppInfo, app_name: str, game: Path, qt_args: list[str] | None = None) -> int:
-    """The Bazzite Console's desktop apps: a message box in the suite's design, closed by OK or by itself after CLOSE_MS,
+    """The PS5 Bazzite's desktop apps: a message box in the suite's design, closed by OK or by itself after CLOSE_MS,
     instead of the emulator; the run wrapper's exit code (1: the game did not run)."""
     from PyQt6.QtWidgets import QMessageBox
     app = create_app(info, qt_args or [])

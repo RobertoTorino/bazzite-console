@@ -10,7 +10,7 @@ import time
 from PyQt6.QtCore import QCoreApplication, QEvent, QObject
 from PyQt6.QtWidgets import QWidget
 
-from bazzite_console_core import instance
+from ps5_core import instance
 
 def dispose(*objects: QObject) -> None:
     """Delete Qt objects now, not when Python collects them at exit (that order can crash the interpreter)."""

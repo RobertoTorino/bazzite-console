@@ -11,9 +11,9 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QWidget
 
-from bazzite_console_core import theme
-from bazzite_console_core.app import switch_theme
-from bazzite_console_core.theme import OUTLINE
+from ps5_core import theme
+from ps5_core.app import switch_theme
+from ps5_core.theme import OUTLINE
 
 BLACK = "#000000"
 # The suite's dark themes are black (owner, 04-12-2026). The quiz keeps their gray window from before under its own

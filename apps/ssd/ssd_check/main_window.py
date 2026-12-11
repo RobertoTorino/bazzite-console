@@ -22,9 +22,9 @@ from PyQt6.QtCore import QObject, QPoint, QStandardPaths, Qt, pyqtSignal
 from PyQt6.QtWidgets import (QComboBox, QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton, QVBoxLayout,
                              QWidget)
 
-from bazzite_console_core.platform import private
-from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
-from bazzite_console_core.widgets import (AppHeader, MetricBox, Pill, RefreshButton, RoundedToolTip, StatusText,
+from ps5_core.platform import private
+from ps5_core.theme import GREEN, GREY, ORANGE, RED
+from ps5_core.widgets import (AppHeader, MetricBox, Pill, RefreshButton, RoundedToolTip, StatusText,
                                 accent, hint_label, same_width)
 
 from . import APP_NAME, __version__, smart, speedtest

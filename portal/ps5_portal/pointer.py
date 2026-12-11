@@ -15,7 +15,7 @@ import os
 import struct
 
 DEVICE = "/dev/uinput"
-NAME = b"Bazzite Console Suite touchpad"
+NAME = b"PS5 Bazzite Suite touchpad"
 
 # linux/uinput.h and linux/input-event-codes.h
 UI_SET_EVBIT, UI_SET_KEYBIT, UI_SET_RELBIT = 0x40045564, 0x40045565, 0x40045566

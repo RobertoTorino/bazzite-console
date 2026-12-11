@@ -31,19 +31,19 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout,
                              QMainWindow, QMenu, QMessageBox, QPushButton, QSizePolicy, QTableWidget,
                              QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
-from bazzite_console_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core import keep, processes, renamed
-from bazzite_console_core import builds, recorder
-from bazzite_console_core import symbols
-from bazzite_console_core.action_tab import ActionTab
-from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
-from bazzite_console_core.keep_dialog import KeepDialog
-from bazzite_console_core.log_page import LogPage
-from bazzite_console_core.platform import bin_home, notify, private, xdg_open
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, MetricBox, WrappedLabel
+from ps5_core import SUITE_MANUAL_URL, applog, covers, steam, window_title
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core import keep, processes, renamed
+from ps5_core import builds, recorder
+from ps5_core import symbols
+from ps5_core.action_tab import ActionTab
+from ps5_core.builds_dialog import BuildsDialog, fill_menu
+from ps5_core.keep_dialog import KeepDialog
+from ps5_core.log_page import LogPage
+from ps5_core.platform import bin_home, notify, private, xdg_open
+from ps5_core.settings import SettingsStore
+from ps5_core.updates import ReleaseInfo, UpdateChecker, failure_text
+from ps5_core.widgets import AppHeader, MetricBox, WrappedLabel
 
 from . import (APP_ID, APP_NAME, INFO, LOGO_PATH, ROOT, __version__, controllers, emulator, library, renamer,
                shortcuts, style, userdata)

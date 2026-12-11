@@ -16,7 +16,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))           # bazzite_console_core from the checkout, as the installer bundles it
+    sys.path.insert(0, str(CORE))           # ps5_core from the checkout, as the installer bundles it
 
 NOT_AFTER = "2099-01-01T00:00:00.1234567Z"
 USER_TOKEN = {"token_type": "Bearer", "expires_in": 3600, "scope": "xboxlive.signin", "access_token": "AT-1",

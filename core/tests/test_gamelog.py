@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-GAMELOG = Path(__file__).resolve().parents[1] / "bazzite_console_core" / "gamelog.sh"
+GAMELOG = Path(__file__).resolve().parents[1] / "ps5_core" / "gamelog.sh"
 
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="a bash script for Linux")
 

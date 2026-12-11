@@ -31,7 +31,7 @@ import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core.platform import config_home
+from ps5_core.platform import config_home
 
 MAX_DEPTH = 5
 TEXT, TEXT_SPECIAL, NUMBER = 0x0204, 0x0004, 0x0404

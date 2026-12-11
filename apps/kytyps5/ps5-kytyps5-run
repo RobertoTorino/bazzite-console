@@ -167,7 +167,7 @@ fi
 if [ -n "${game:-}" ] && [ "${game#-}" = "$game" ] && [ ! -e "$game" ]; then
     echo "This game is no longer there: $game. Open PS5 KytyPS5 Manager, press Refresh and then Update Steam." >&2
     APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-kytyps5/app"
-    PYTHON="${XDG_DATA_HOME:-$HOME/.local/share}/bazzite-console-suite/venv/bin/python"
+    PYTHON="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-bazzite-suite/venv/bin/python"
     if [ -x "$PYTHON" ] && [ -d "$APP_DIR" ]; then
         (cd "$APP_DIR" && exec "$PYTHON" -m kytyps5_manager --gone "$game") || true
     fi
@@ -175,10 +175,10 @@ if [ -n "${game:-}" ] && [ "${game#-}" = "$game" ] && [ ! -e "$game" ]; then
 fi
 # What KytyPS5-Native prints goes to the app's emulator log, which the View logs tab shows beside the app's own, with
 # what the game ran with and how it ended: core's gamelog.sh, bundled with the app (in the checkout, core's own).
-GAMELOG="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-kytyps5/app/bazzite_console_core/gamelog.sh"
-[ -f "$GAMELOG" ] || GAMELOG="$(dirname "$(readlink -f "$0")")/../../core/bazzite_console_core/gamelog.sh"
+GAMELOG="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-kytyps5/app/ps5_core/gamelog.sh"
+[ -f "$GAMELOG" ] || GAMELOG="$(dirname "$(readlink -f "$0")")/../../core/ps5_core/gamelog.sh"
 [ -f "$GAMELOG" ] || exec "$PROGRAM" "$@"
-# shellcheck source=core/bazzite_console_core/gamelog.sh
+# shellcheck source=core/ps5_core/gamelog.sh
 . "$GAMELOG"
 GAMELOG_NAME="KytyPS5-Native"
 GAMELOG_BUILD=$BUILD
@@ -187,7 +187,7 @@ EMULATOR_LOG="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-kytyps5/emulator.log"
 # suite's Python); the folder's name when the app is not installed or the game has no param.json.
 if [ -n "$game" ]; then
     APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-kytyps5/app"
-    PYTHON="${XDG_DATA_HOME:-$HOME/.local/share}/bazzite-console-suite/venv/bin/python"
+    PYTHON="${XDG_DATA_HOME:-$HOME/.local/share}/ps5-bazzite-suite/venv/bin/python"
     if [ -x "$PYTHON" ] && [ -d "$APP_DIR" ]; then
         GAMELOG_TITLE=$("$PYTHON" -I -c 'import sys
 sys.path.insert(0, sys.argv[1])

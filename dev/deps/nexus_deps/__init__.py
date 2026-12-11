@@ -4,8 +4,8 @@ outdated, and a fix for it; and Bazzite's update state. A Nexus app (dev/), run 
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Dependencies for PS5"
 APP_ID = "nexus-deps"
@@ -14,8 +14,8 @@ PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
 CHECKOUT = ROOT.parents[1]                  # the repository, dev/deps/ in it
 CATALOGS = PACKAGE / "catalogs"
-SUITE = "bazzite-console"                   # the suite the repository is: its catalog, catalogs/<suite>.toml
-SUITE_NAME = "Bazzite Console Suite"
+SUITE = "ps5-bazzite"                   # the suite the repository is: its catalog, catalogs/<suite>.toml
+SUITE_NAME = "PS5 Bazzite Suite"
 CATALOG = CATALOGS / f"{SUITE}.toml"
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
 

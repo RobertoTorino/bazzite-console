@@ -7,9 +7,9 @@ __version__ = "1.0.0"
 
 from pathlib import Path
 
-from bazzite_console_core import SUITE_REPO_URL, AppInfo
-from bazzite_console_core.text import plain_tooltip
-from bazzite_console_core.text import window_title as _window_title
+from ps5_core import SUITE_REPO_URL, AppInfo
+from ps5_core.text import plain_tooltip
+from ps5_core.text import window_title as _window_title
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"

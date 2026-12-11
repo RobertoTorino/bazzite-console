@@ -5,11 +5,11 @@
     python3 tools/stage_app.py <app|portal> <dest-dir>
 
 <dest-dir> gets the app's own files without development leftovers (tests, venvs, caches) and, when the app imports
-bazzite_console_core, a copy of core/bazzite_console_core beside its package: each app ships the core it was tested with, and its
+ps5_core, a copy of core/ps5_core beside its package: each app ships the core it was tested with, and its
 launcher starts from that folder so this copy is the one Python imports. An app also gets its chapter of the
 manual (docs/apps/<app>.md) as MANUAL.md, so it can be read without a network.
 
-The app comes from apps/<app> (or portal/), core from core/bazzite_console_core.
+The app comes from apps/<app> (or portal/), core from core/ps5_core.
 The release workflow tars this tree; the portal uses the same function to install from a local checkout."""
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ SUITE = ROOT                                # the repository is the suite; the f
 SKIP_DIRS = {"tests", "python", "_python", "__pycache__", ".pytest_cache", ".idea", ".venv",
              "target"}                          # cargo's build output (consoles/native)
 SKIP_FILES = {"requirements-dev.txt", ".gitignore", ".gitattributes", ".standalone"}
-_USES_CORE = re.compile(r"^\s*(from|import)\s+bazzite_console_core\b", re.M)
+_USES_CORE = re.compile(r"^\s*(from|import)\s+ps5_core\b", re.M)
 
 
 def _ignore(folder: str, names: list[str]) -> set[str]:
@@ -36,7 +36,7 @@ def _ignore(folder: str, names: list[str]) -> set[str]:
 
 
 def uses_core(src: Path) -> bool:
-    """Whether a Python file of *src* imports bazzite_console_core. The skipped folders are not entered: cargo's
+    """Whether a Python file of *src* imports ps5_core. The skipped folders are not entered: cargo's
     target holds thousands of folders that come and go while it builds, and a walk through them failed on one that
     was gone again (FileNotFoundError in tools/nrt.sh --list while CI's native job built beside it, 17-11-2026)."""
     for folder, dirs, files in os.walk(src):
@@ -61,17 +61,17 @@ def manual_chapter(name: str, suite: Path = SUITE) -> Path | None:
 
 
 def core_dir(suite: Path = SUITE) -> Path:
-    """core/bazzite_console_core of the suite."""
-    return suite / "core" / "bazzite_console_core"
+    """core/ps5_core of the suite."""
+    return suite / "core" / "ps5_core"
 
 
 def stage(name: str, dest: Path, suite: Path = SUITE) -> Path:
-    """Copy app *name* of *suite* into *dest* (created; must not exist yet), bundle bazzite_console_core when the app uses
+    """Copy app *name* of *suite* into *dest* (created; must not exist yet), bundle ps5_core when the app uses
     it and add the app's chapter of the manual as MANUAL.md."""
     src = source_dir(name, suite)
     shutil.copytree(src, dest, ignore=_ignore)
     if uses_core(src):
-        shutil.copytree(core_dir(suite), dest / "bazzite_console_core", ignore=_ignore)
+        shutil.copytree(core_dir(suite), dest / "ps5_core", ignore=_ignore)
     chapter = manual_chapter(name, suite)
     if chapter is not None:
         shutil.copyfile(chapter, dest / "MANUAL.md")
@@ -87,7 +87,7 @@ def main(argv: list[str]) -> int:
         print(f"{args.dest} exists already", file=sys.stderr)
         return 1
     stage(args.app, args.dest)
-    print(f"staged {args.app} in {args.dest}" + (" (with bazzite_console_core)" if (args.dest / "bazzite_console_core").is_dir() else ""))
+    print(f"staged {args.app} in {args.dest}" + (" (with ps5_core)" if (args.dest / "ps5_core").is_dir() else ""))
     return 0
 
 

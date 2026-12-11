@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Callable
 
 # Steam itself (finding it, closing it for a change) is core's; named here as before.
-from bazzite_console_core.steam import (SHUTDOWN_TIMEOUT, STEAM_DIRS, Run, SteamError, _run, find_steam,  # noqa: F401
+from ps5_core.steam import (SHUTDOWN_TIMEOUT, STEAM_DIRS, Run, SteamError, _run, find_steam,  # noqa: F401
                               game_mode, start_command, steam_running, with_steam_closed)
 
 KEY = "Controller_CheckGuideButton"

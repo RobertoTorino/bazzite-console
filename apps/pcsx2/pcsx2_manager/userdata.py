@@ -23,7 +23,7 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core.platform import config_home
+from ps5_core.platform import config_home
 
 BIOS_SUFFIXES = (".bin", ".rom")
 BIOS_HELP_URL = "https://pcsx2.net/docs/setup/bios"

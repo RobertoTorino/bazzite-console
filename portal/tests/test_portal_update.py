@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from bazzite_console_core.updates import ReleaseInfo
-from bazzite_console_portal import MANIFEST
-from bazzite_console_portal import portal_update as pu
-from bazzite_console_portal.manifest import load
+from ps5_core.updates import ReleaseInfo
+from ps5_portal import MANIFEST
+from ps5_portal import portal_update as pu
+from ps5_portal.manifest import load
 
 RELEASE = ReleaseInfo(version="99.0.0", tag="ps5-portal-v99.0.0", url="https://example.invalid/r", published="2030-01-01")
 

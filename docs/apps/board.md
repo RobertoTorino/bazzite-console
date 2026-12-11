@@ -33,7 +33,7 @@ What `install.sh` does:
 
 * copies the app, with the shared code it was released with, to `/opt/ps5-board-test-v<version>` (root-owned),
   points `/opt/ps5-board-test` at it and removes older versions;
-* uses the suite's shared Python environment `~/.local/share/bazzite-console-suite/venv` with PyQt6 (created on
+* uses the suite's shared Python environment `~/.local/share/ps5-bazzite-suite/venv` with PyQt6 (created on
   first use; the wheels bundle Qt, nothing else is needed; about 100 MB of download the first time). The
   environment is removed with the last suite app that uses it;
 * adds the launcher `~/.local/bin/ps5-board-test`, an app menu entry and a Desktop icon.
@@ -64,7 +64,7 @@ own, use its installer:
 
 ## Reporting problems
 
-Open an [issue](https://github.com/RobertoTorino/bazzite-console/issues) and add the app version
+Open an [issue](https://github.com/RobertoTorino/ps5-bazzite/issues) and add the app version
 (*Settings › About*) and the full report of the run (*Show Logs*). The report contains details about your system:
 read it before you post it. Security problems: see [Security](../SECURITY.md).
 
@@ -645,7 +645,7 @@ See [Privacy](../privacy.md) for the suite as a whole.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/board/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/board/LICENSE).
 It is distributed in the hope that it will be useful, but **without any warranty**.
 
 Third-party components: Qt 6 (LGPL v3), PyQt6 (GPL v3), the Inter font (SIL Open Font License 1.1).

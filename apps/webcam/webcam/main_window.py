@@ -19,12 +19,12 @@ from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QSlider,
                              QMessageBox, QPushButton, QSizePolicy, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.platform import private
-from bazzite_console_core.settings import restore_geometry, save_geometry
-from bazzite_console_core.theme import GREY, STATE_COLORS
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
+from ps5_core import window_title
+from ps5_core.platform import private
+from ps5_core.settings import restore_geometry, save_geometry
+from ps5_core.theme import GREY, STATE_COLORS
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
 
 from . import APP_NAME, INFO, __version__, access, camera, controls, firmware, loader, modes, record, runner
 from . import preview as picture_look

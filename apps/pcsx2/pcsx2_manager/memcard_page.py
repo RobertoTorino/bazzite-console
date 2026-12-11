@@ -20,9 +20,9 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog,
                              QHeaderView, QInputDialog, QLabel, QLineEdit, QMessageBox, QPushButton, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import hint_label
+from ps5_core import window_title
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import hint_label
 
 from . import memcard_icon, memcards, pcsx2_settings, style
 from .memcards import Card, CardError, Save

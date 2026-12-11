@@ -9,9 +9,9 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
                              QLineEdit, QSlider, QSpinBox, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.theme import muted
-from bazzite_console_core.widgets import accent_button
+from ps5_core import window_title
+from ps5_core.theme import muted
+from ps5_core.widgets import accent_button
 
 from . import profiles
 

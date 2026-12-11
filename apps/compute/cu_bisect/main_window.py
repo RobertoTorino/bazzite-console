@@ -38,7 +38,7 @@ from PyQt6.QtWidgets import (
     QSpinBox, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.widgets import about as about_text
+from ps5_core.widgets import about as about_text
 
 from . import APP_NAME, __version__, notify, progress, results, resume, share
 from .cu_map import LEGEND, CuMap
@@ -57,12 +57,12 @@ STEPS = ("Scan", "Safety check", "Test each WGP", "Choose and install")
 RESTART_SECS = 15                       # the countdown before the window restarts the board
 GO_ON_SECS = 20                         # the countdown after a login before the next attempt
 
-WHY_EVEN = "https://robertotorino.github.io/bazzite-console/apps/compute/#cu-levels"
+WHY_EVEN = "https://robertotorino.github.io/ps5-bazzite/apps/compute/#cu-levels"
 ABOUT = ("CU Unlock finds out how many of your GPU's 40 CUs work, and turns on the healthy ones. A CU is a compute "
          "unit. Two CUs make a WGP.<br><br>The steps:<br>1. The scan reads which CUs are on now.<br>2. The safety "
          "check tests the unlock method itself.<br>3. Each locked WGP is tested on its own.<br>4. You choose how "
          "many CUs to turn on, and the app installs it.<br><br>"
-         "<a href='https://robertotorino.github.io/bazzite-console/apps/compute/'>CU Unlock in the wiki</a>")
+         "<a href='https://robertotorino.github.io/ps5-bazzite/apps/compute/'>CU Unlock in the wiki</a>")
 
 OUTCOMES = {
     "PASS": "passed",

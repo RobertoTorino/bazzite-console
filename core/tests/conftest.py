@@ -23,7 +23,7 @@ def qapp():
     # create_app() installs the tooltip filter on this app, and no aboutToQuit takes it off without an event loop:
     # left on, it saw the events of the widgets pytest's final garbage collection destroyed, and crashed it now and
     # then (CI, 06-11-2026). Off before that collection, and the leftover widgets collected while the app is whole.
-    from bazzite_console_core.widgets import RoundedToolTip, WheelGuard
+    from ps5_core.widgets import RoundedToolTip, WheelGuard
     RoundedToolTip.uninstall()
     WheelGuard.uninstall()
     gc.collect()
@@ -41,6 +41,6 @@ def settings_dir(tmp_path, qapp, monkeypatch):
 @pytest.fixture
 def info(tmp_path):
     """A test AppInfo with a unique id, so no test sees another's settings."""
-    from bazzite_console_core.appinfo import AppInfo
+    from ps5_core.appinfo import AppInfo
     return AppInfo(app_id=f"ps5-test-app-{uuid.uuid4().hex[:8]}", name="PS5 Test App", version="1.2.3",
                    tag_prefix="test-app-v")

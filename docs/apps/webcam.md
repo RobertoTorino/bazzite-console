@@ -233,7 +233,7 @@ Installing needs no root and changes no system permissions; only **Allow accessâ
 It installs:
 
 - the app in `~/.local/share/ps5-webcam/app`;
-- PyQt6 in the suite's shared environment `~/.local/share/bazzite-console-suite/venv`;
+- PyQt6 in the suite's shared environment `~/.local/share/ps5-bazzite-suite/venv`;
 - the launcher `~/.local/bin/ps5-webcam`, an app menu entry and a Desktop icon;
 - the load service `~/.config/systemd/user/ps5-webcam-load.service`, enabled for your login.
 
@@ -249,5 +249,5 @@ firmware file and the camera's USB description come from
 
 ## Firmware and license
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/webcam/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/webcam/LICENSE).
 The camera's firmware belongs to Sony and is not part of the app.

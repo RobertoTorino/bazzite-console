@@ -29,17 +29,17 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.platform import private
-from bazzite_console_core.theme import GREEN, GREY, ORANGE
-from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.widgets import (ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label,
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.platform import private
+from ps5_core.theme import GREEN, GREY, ORANGE
+from ps5_core.updates import UpdateChecker
+from ps5_core.widgets import (ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label,
                                           same_width)
 
 from . import APP_ID, APP_NAME, CHECKOUT, TEXT_CHECK
 from .results import CHECKS, FileResult, Server, last_lines, probe, read_problems, results, summary
 
-WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#text-check"
+WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#text-check"
 ABOUT = ("Nexus Text Check runs the suite's text check, tools/text_check.py, and shows what it finds. The check "
          "reads the wiki, the READMEs and the text in the apps' windows. Three checks read it. The rules come from "
          "the suite's writing guide. LanguageTool checks spelling and grammar. Vale checks style and readability. "

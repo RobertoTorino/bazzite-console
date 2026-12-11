@@ -27,8 +27,8 @@ from PyQt6.QtGui import (QCloseEvent, QContextMenuEvent, QDesktopServices, QDrag
 from PyQt6.QtWidgets import (QApplication, QCheckBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMenu,
                              QMessageBox, QProgressBar, QPushButton, QTextEdit, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.platform import data_home
+from ps5_core import window_title
+from ps5_core.platform import data_home
 
 from . import APP_ID, LOGO_PATH, style
 from .pkgxtractor.compare import run_compare

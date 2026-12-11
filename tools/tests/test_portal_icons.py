@@ -21,7 +21,7 @@ def test_the_portal_tile_is_the_suites_icon():
     from PIL import ImageChops, ImageStat
 
     tile, icon = (small(SUITE / "portal" / "images" / name)
-                  for name in ("apps/portal.webp", "bazzite-console-suite-128.png"))
+                  for name in ("apps/portal.webp", "ps5-bazzite-suite-128.png"))
     assert sum(ImageStat.Stat(ImageChops.difference(tile, icon)).mean) / 4 <= 4
 
 
@@ -30,7 +30,7 @@ def test_the_wiki_icon_is_the_portals():
     compared by their pixels at 32 px: they lagged once after the icon changed (seen 16-10-2026)."""
     from PIL import ImageChops, ImageStat
 
-    portal = small(SUITE / "portal" / "images" / "bazzite-console-suite.webp")
+    portal = small(SUITE / "portal" / "images" / "ps5-bazzite-suite.webp")
     off = {name: sum(ImageStat.Stat(ImageChops.difference(portal, small(SUITE / "docs" / "images" / name))).mean) / 4
            for name in ("wiki-icon.png", "wiki-icon.webp")}
     stale = [name for name, mean in off.items() if mean > 4]

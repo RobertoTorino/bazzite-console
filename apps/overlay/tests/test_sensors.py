@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""bazzite_console_core.sensors against a fake PS5 /proc and /sys: each value, the values measured over two
+"""ps5_core.sensors against a fake PS5 /proc and /sys: each value, the values measured over two
 readings, a kernel without the GPU sensors, and missing sources."""
 
 from __future__ import annotations
 
 import shutil
 
-from bazzite_console_core.sensors import Fan, Sensors
+from ps5_core.sensors import Fan, Sensors
 from conftest import Clock, diskstats, net_dev, proc_stat, write
 
 

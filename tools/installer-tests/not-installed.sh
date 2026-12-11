@@ -4,7 +4,7 @@
 # of them is installed: each says so in one line, exits 0, removes nothing and asks for no sudo password.
 set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-T=/tmp/bazzite-console-not-installed-test
+T=/tmp/ps5-bazzite-not-installed-test
 rm -rf "${T:?}"; mkdir -p "$T/home/Desktop" "$T/opt" "$T/log" "$T/system" "$T/shims"
 printf '#!/bin/sh\necho "sudo $*" >> %s/sudo-calls\nexit 1\n' "$T" > "$T/shims/sudo"
 chmod +x "$T/shims/sudo"

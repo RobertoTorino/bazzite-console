@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_core import builds
+from ps5_core import builds
 from shadps4_manager import emulator
 
 

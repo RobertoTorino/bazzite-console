@@ -8,7 +8,7 @@ import zoneinfo
 
 import pytest
 
-from bazzite_console_portal import status
+from ps5_portal import status
 
 AMSTERDAM = zoneinfo.ZoneInfo("Europe/Amsterdam")
 

@@ -10,9 +10,9 @@
 # Run it as your own user, not with sudo: only the copy to /opt asks for the sudo password.
 #  * /opt/ps5-board-test-v<version>, root-owned (the release build refuses a test engine anyone
 #    but root can change), with /opt/ps5-board-test pointing at it; older versions are removed.
-#    The copy includes the bazzite_console_core it was tested with (bundled in the release; taken from the
+#    The copy includes the ps5_core it was tested with (bundled in the release; taken from the
 #    suite checkout when run from there).
-#  * ~/.local/share/bazzite-console-suite/venv, the Bazzite Console Suite's shared venv with PyQt6 (the
+#  * ~/.local/share/ps5-bazzite-suite/venv, the PS5 Bazzite Suite's shared venv with PyQt6 (the
 #    wheels bundle Qt; nothing is layered). It is removed with the last suite app that uses it.
 #  * ~/.local/bin/ps5-board-test to start it from a terminal, plus an app menu entry and a
 #    Desktop icon.
@@ -24,7 +24,7 @@ OPT_DIR="${PS5_BOARD_TEST_OPT_DIR:-/opt}"            # override only for testing
 LOG_DIR="${PS5_BOARD_TEST_LOG_DIR:-/var/log}"        # override only for testing
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
-SUITE_DIR="$DATA_DIR/bazzite-console-suite"
+SUITE_DIR="$DATA_DIR/ps5-bazzite-suite"
 VENV="$SUITE_DIR/venv"                       # shared by the suite's apps
 VENV_USERS="$SUITE_DIR/venv-users"           # one file per app that uses it
 OLD_VENV="$DATA_DIR/$APP_ID/venv"            # this app's own venv before the suite
@@ -35,8 +35,8 @@ DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
 LINK="$OPT_DIR/$APP_ID"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# bazzite_console_core: bundled next to board_test in a release; in the suite checkout it lives in core/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to board_test in a release; in the suite checkout it lives in core/.
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../../core/ps5_core"; fi
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
@@ -115,7 +115,7 @@ fi
 for f in test-board.sh requirements.txt board_test/__init__.py "images/$APP_ID.webp" "images/$APP_ID-128.png"; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from the extracted release folder."
 CORE_SRC=$(cd "$CORE_SRC" && pwd -P)
 VERSION=$(sed -n 's/^__version__ = "\([0-9.]*\)"$/\1/p' "$SRC/board_test/__init__.py")
 [ -n "$VERSION" ] || die "Could not read the version from board_test/__init__.py."
@@ -139,10 +139,10 @@ else
     # Plain copy, no -a: the files get /opt's default SELinux label instead of the Downloads one.
     (cd "$SRC" && tar --exclude='./python' --exclude='./_python' --exclude='./.git' \
         --exclude='__pycache__' -cf - .) | as_root tar -xf - -C "$STAGE" --no-same-owner
-    if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then         # from the checkout: bundle core like a release
-        as_root mkdir -p "$STAGE/bazzite_console_core"
+    if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then         # from the checkout: bundle core like a release
+        as_root mkdir -p "$STAGE/ps5_core"
         (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) |
-            as_root tar -xf - -C "$STAGE/bazzite_console_core" --no-same-owner
+            as_root tar -xf - -C "$STAGE/ps5_core" --no-same-owner
     fi
     if [ ! -f "$SRC/MANUAL.md" ] && [ -f "$SRC/../../docs/apps/board.md" ]; then   # likewise its manual
         as_root cp "$SRC/../../docs/apps/board.md" "$STAGE/MANUAL.md"
@@ -188,7 +188,7 @@ mkdir -p "$(dirname "$LAUNCHER")"
 cat >"$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 # $APP_NAME launcher, written by install.sh. Starts from the root-owned app folder, so python -m
-# never picks up a board_test folder from the current directory, and imports the bazzite_console_core bundled there.
+# never picks up a board_test folder from the current directory, and imports the ps5_core bundled there.
 cd "$LINK" || { echo "$APP_NAME is not installed in $LINK; run install.sh again." >&2; exit 1; }
 exec "$VENV/bin/python" -m board_test "\$@"
 EOF

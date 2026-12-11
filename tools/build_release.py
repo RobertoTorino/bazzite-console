@@ -39,7 +39,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # GitHub's "Latest" release is the newest portal (publish_release.sh, and Nexus Release Tool's Publish for a draft).
-INDEX_URL = "https://github.com/RobertoTorino/bazzite-console/releases/latest"
+INDEX_URL = "https://github.com/RobertoTorino/ps5-bazzite/releases/latest"
 _TAG = re.compile(r"^(?P<app>[a-z0-9-]+)-v(?P<version>\d+\.\d+\.\d+)$")
 # The app's folder for the wheel of its native core (Rust with FFmpeg inside), which release.yml builds before this
 # runs: users install it with pip and need no compiler. Its version is the app's. NATIVE_WHEEL_DIR, when set, is the
@@ -57,7 +57,7 @@ def _load(name: str, path: Path):
 
 
 suites = _load("nexus_suites", ROOT / "tools" / "suites.py")
-stage_app = _load("bazzite_console_stage_app", ROOT / "tools" / "stage_app.py")
+stage_app = _load("ps5_stage_app", ROOT / "tools" / "stage_app.py")
 SUITE = stage_app.SUITE                     # the repository; the tests set another
 MANIFEST = SUITE / "portal" / "apps.toml"
 
@@ -87,7 +87,7 @@ def portal_stage() -> tuple[str, str]:
 
 def release_title(app: str, version: str) -> str:
     """The GitHub release's title: the suite's name (the portal's APP_NAME), then the app's name in apps.toml, so a
-    release names what it is among every suite's releases ("Bazzite Console Suite: PS5 Xenia Manager 0.11.0")."""
+    release names what it is among every suite's releases ("PS5 Bazzite Suite: PS5 Xenia Manager 0.11.0")."""
     text = (portal_package() / "__init__.py").read_text(encoding="utf-8")
     found = re.search(r'^APP_NAME = "(.*)"$', text, re.M)
     suite_name = found[1] if found else SUITE.name
@@ -241,9 +241,9 @@ def build(tag: str, out: Path, bundle: Path | list[Path] | None = None) -> Path:
         if wheel is not None:
             notes += [f"Includes its native core as `{wheel}`, built for Linux x86-64 with FFmpeg linked in "
                       "(LGPL, from its own sources).", ""]
-        if (stage_dir / "bazzite_console_core").is_dir():
+        if (stage_dir / "ps5_core").is_dir():
             core = (ROOT / "core" / "VERSION").read_text(encoding="utf-8").strip()
-            notes += [f"Bundles the suite core `bazzite_console_core` {core}.", ""]
+            notes += [f"Bundles the suite core `ps5_core` {core}.", ""]
         archive = out / f"{tag}.tar.gz"
         write_tarball(stage_dir, tag, archive, epoch)
     digest = sha256_of(archive)

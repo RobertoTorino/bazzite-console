@@ -72,7 +72,7 @@ def _release(data: dict, version: str, page_url: str) -> ReleaseInfo:
 
 
 def latest_release(repo: str, tag_prefix: str = "", *, fetch: Fetch | None = None,
-                   user_agent: str = "bazzite-console", page_url: str = "") -> ReleaseInfo:
+                   user_agent: str = "ps5-bazzite", page_url: str = "") -> ReleaseInfo:
     """The newest release of *repo* ("owner/name"); with *tag_prefix*, the newest whose tag starts with it.
     Drafts and pre-releases are skipped. Never raises: errors land in .error."""
     fetch = fetch or github_fetch(user_agent)

@@ -10,9 +10,9 @@ from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon, QPixmap
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-# The suite palette and the bundled Inter font (header_font) come from bazzite_console_core; ACCENT is the brighter purple
+# The suite palette and the bundled Inter font (header_font) come from ps5_core; ACCENT is the brighter purple
 # of the logo's circuit lines, PURPLE the logo's own.
-from bazzite_console_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, OUTLINE, PURPLE, RED, THEME, header_font, surface_style
+from ps5_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, OUTLINE, PURPLE, RED, THEME, header_font, surface_style
 
 from . import plain_tooltip
 from .runner import ERROR, INFO, SUCCESS, WARNING

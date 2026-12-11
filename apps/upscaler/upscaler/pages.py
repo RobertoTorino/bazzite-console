@@ -23,7 +23,7 @@ from .backend import (
 )
 from .style import accent_button
 from .widgets import STATE_COLORS, StatusPill, Terminal, hint_label, page_header
-from bazzite_console_core.platform import private
+from ps5_core.platform import private
 
 POLL_MS = 5000
 

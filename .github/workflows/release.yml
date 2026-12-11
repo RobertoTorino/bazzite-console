@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: Release
 
-# The releases of the Bazzite Console Suite, in one of two ways:
+# The releases of the PS5 Bazzite Suite, in one of two ways:
 #
 # * A release of the suite: Nexus Release Tool's Start new release starts this workflow with the release commit it
 #   pushed (the versions, the CHANGELOG entries, the new tags in apps.toml, portal/VERSION). One run

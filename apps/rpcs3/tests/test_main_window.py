@@ -20,7 +20,7 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 
 from conftest import make_disc_game, make_hdd_game, write_rpcs3_files
 
-from bazzite_console_core import processes, steam
+from ps5_core import processes, steam
 from rpcs3_manager import APP_NAME, __version__, library, LOGO_PATH, emulator, shortcuts, style, userdata
 from rpcs3_manager.games import Game
 from rpcs3_manager.main_window import RUNNING, RUNNING_INSTALL, SOUND_MUTED, STEAM_URL, MainWindow, install_message
@@ -692,7 +692,7 @@ def test_the_blue_look(qapp, folders):
 
 
 def test_a_newer_rpcs3_is_mentioned(qapp, folders):
-    from bazzite_console_core.updates import ReleaseInfo
+    from ps5_core.updates import ReleaseInfo
     _install(folders["home"])
     release = ReleaseInfo("0.0.44", "v0.0.44", "https://github.com/RPCS3/rpcs3/releases/tag/v0.0.44", "2026-11-30")
     window = _window(folders, newer_release=lambda: release)
@@ -943,7 +943,7 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path, monkeypatch):
     assert not window.unmute_button.isVisible()
 
     def refused(name, path):
-        from bazzite_console_core import sound
+        from ps5_core import sound
         raise sound.SoundError("pactl is not installed: Unmute needs PipeWire's PulseAudio tools (pactl and paplay).")
     state.write_text('[stream-properties]\nOutput/Audio:application.name:RPCS3={"volume":1.000000, "mute":true}\n')
     window.refresh()
@@ -976,7 +976,7 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked
     deletes the rows still ticked off the window's thread and says what went and what stayed."""
     from PyQt6.QtWidgets import QDialog
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     _install(folders["home"])
     window = _window(folders)
     assert not window.remove_game_pill.isEnabled()                            # nothing chosen yet
@@ -1050,7 +1050,7 @@ def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monk
 def test_the_version_pill(qapp, folders, monkeypatch):
     """The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and
     puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder."""
-    from bazzite_console_core import builds_dialog
+    from ps5_core import builds_dialog
     home = folders["home"]
     for folder in (emulator.VERSION, "other"):
         (home / folder).mkdir(parents=True, exist_ok=True)

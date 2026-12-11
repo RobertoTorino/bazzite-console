@@ -15,9 +15,9 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QAbstractItemView, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QMessageBox,
                              QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.platform import private
-from bazzite_console_core.widgets import hint_label
+from ps5_core import window_title
+from ps5_core.platform import private
+from ps5_core.widgets import hint_label
 
 from . import saves, style
 from .saves import Save, SaveError

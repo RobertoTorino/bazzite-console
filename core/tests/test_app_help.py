@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from bazzite_console_core import appinfo, theme
-from bazzite_console_core.app import create_app
-from bazzite_console_core.appinfo import AppInfo
-from bazzite_console_core.help import HelpView
-from bazzite_console_core.text import fill
+from ps5_core import appinfo, theme
+from ps5_core.app import create_app
+from ps5_core.appinfo import AppInfo
+from ps5_core.help import HelpView
+from ps5_core.text import fill
 
 
 def test_create_app_sets_names_and_current(qapp, info):

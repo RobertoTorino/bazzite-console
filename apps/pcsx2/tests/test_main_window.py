@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QLabel, QMessageBox
 
 from conftest import make_bios, make_disc
 
-from bazzite_console_core import processes, steam
+from ps5_core import processes, steam
 from pcsx2_manager import APP_NAME, __version__, library, LOGO_PATH, catalogue, emulator, pcsx2_settings, shortcuts, style
 from pcsx2_manager import memcards
 from pcsx2_manager.games import Game
@@ -529,7 +529,7 @@ def test_the_blue_look(qapp, folders):
 
 
 def test_a_newer_pcsx2_is_mentioned(qapp, folders):
-    from bazzite_console_core.updates import ReleaseInfo
+    from ps5_core.updates import ReleaseInfo
     _install(folders["home"])
     release = ReleaseInfo("2.9.0", "v2.9.0", "https://github.com/PCSX2/pcsx2/releases/tag/v2.9.0", "2026-11-30")
     window = _window(folders, newer_release=lambda: release)
@@ -542,7 +542,7 @@ def test_a_newer_pcsx2_is_mentioned(qapp, folders):
     assert "PCSX2 2.9.0 is out (2026-11-30)" in tip and "releases/tag/v2.9.0" in tip
     assert "PCSX2 2.9.0 is out (2026-11-30)" in window.output.toPlainText()
     assert window.install_pill.isEnabled() is False                                # it never installs that one
-    from bazzite_console_core import upstream
+    from ps5_core import upstream
     assert upstream.read_all() == {}                    # the release is pinned: the portal has nothing to announce
     window.close()
 
@@ -841,7 +841,7 @@ def test_unmute_bazzites_volume(qapp, folders, tmp_path):
     assert not window.unmute_button.isVisible()
 
     def refused(name, path):
-        from bazzite_console_core import sound
+        from ps5_core import sound
         raise sound.SoundError("pactl is not installed: Unmute needs PipeWire's PulseAudio tools (pactl and paplay).")
     state.write_text('[stream-properties]\nOutput/Audio:application.name:PCSX2={"volume":1.000000, "mute":true}\n')
     window.refresh()
@@ -861,7 +861,7 @@ def test_remove_game_asks_what_to_keep(qapp, folders, monkeypatch, tmp_path):
     """Games Uninstall (Remove game… until 20-11-2026; owner, 03-11-2026): the keep window lists what would go; Cancel deletes nothing, Delete marked
     deletes the rows still ticked off the window's thread and says what went and what stayed."""
     from PyQt6.QtWidgets import QDialog
-    from bazzite_console_core.keep_dialog import KeepDialog
+    from ps5_core.keep_dialog import KeepDialog
     _install(folders["home"])
     window = _window(folders)
     assert not window.remove_game_pill.isEnabled()                            # nothing chosen yet
@@ -965,7 +965,7 @@ def test_start_in_steam_starts_the_chosen_game_through_steam(qapp, folders, monk
 def test_the_version_pill(qapp, folders, monkeypatch):
     """The version is a pill (owner, 20-11-2026, as shadPS4's own launcher): its menu lists the builds installed and
     puts another in use; Manage versions… opens the version manager (core's BuildsDialog) on the same folder."""
-    from bazzite_console_core import builds_dialog
+    from ps5_core import builds_dialog
     home = folders["home"]
     for folder in (emulator.VERSION, "other"):
         (home / folder).mkdir(parents=True, exist_ok=True)

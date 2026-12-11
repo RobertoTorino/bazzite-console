@@ -67,7 +67,7 @@ HLX DLSS (see below).
   Switching builds the network files for that version and replaces the payload; deploy again per game
   afterward.
 - **Update checks** – at start (can be turned off) or with **Check now**: the payload against the latest HelixSR release
-  on GitHub. The check at start is one small request. The app itself is updated through the Bazzite Console Suite portal. A newer HelixSR is flagged on the Overview; building again
+  on GitHub. The check at start is one small request. The app itself is updated through the PS5 Bazzite Suite portal. A newer HelixSR is flagged on the Overview; building again
   updates the payload and deployed games show *Older build* (*Newer build* after switching back to 1.8.1). After
   a build the app offers to update them; *Update older games* on the Overview does the same, for older builds and
   for games whose own DLL is back, keeping their `helixsr.ini`. *Download and build* needs about 1.5 GB free where
@@ -186,9 +186,9 @@ in Direct3D 12 games. DirectX 11 and Vulkan games use HelixSR Scaler, from Helix
 
 ## Install on Bazzite
 
-Install it from the Bazzite Console Suite portal, where it is under Graphics. Or download
+Install it from the PS5 Bazzite Suite portal, where it is under Graphics. Or download
 `ps5-upscaler-v<version>.tar.gz` from the suite's
-[releases](https://github.com/RobertoTorino/bazzite-console/releases), unpack it and run the installer:
+[releases](https://github.com/RobertoTorino/ps5-bazzite/releases), unpack it and run the installer:
 
 ```shell
 tar -xzf ps5-upscaler-v*.tar.gz
@@ -208,8 +208,8 @@ a reinstalled app can still restore them.
 ## Run from the repository
 
 ```shell
-git clone https://github.com/RobertoTorino/bazzite-console.git
-cd bazzite-console/apps/upscaler
+git clone https://github.com/RobertoTorino/ps5-bazzite.git
+cd ps5-bazzite/apps/upscaler
 python3 -m venv python && python/bin/pip install -r requirements.txt
 PYTHONPATH=../../core python/bin/python -m upscaler
 ```
@@ -269,7 +269,7 @@ upscaler/
   pages.py          Overview, Deploy and helixsr.ini pages
   help.py           Help page
   widgets.py        status pills, metric boxes, rounded tooltip
-bazzite_console_core/         the suite's shared code (its steam.py closes and starts Steam), bundled by install.sh and
+ps5_core/         the suite's shared code (its steam.py closes and starts Steam), bundled by install.sh and
                     the release
   fonts/            Inter (SIL OFL), used for the header on Linux
 install.sh          per-user installer (venv, launcher, desktop entry, icon); --uninstall removes it, keeps the payload
@@ -292,8 +292,8 @@ The backend has no Qt dependency so it can be exercised from the command line or
 ## License
 
 The source and the issues are in the
-[suite repository](https://github.com/RobertoTorino/bazzite-console/tree/main/apps/upscaler).
+[suite repository](https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/upscaler).
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/upscaler/LICENSE). The bundled Inter font is under the SIL Open Font License
-(`bazzite_console_core/fonts/Inter-LICENSE.txt`). HelixSR is a separate project under its own license, the HelixSR
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/upscaler/LICENSE). The bundled Inter font is under the SIL Open Font License
+(`ps5_core/fonts/Inter-LICENSE.txt`). HelixSR is a separate project under its own license, the HelixSR
 Freeware License. This app ships none of it. Its network files are derived from NVIDIA's DLSS and are never distributed by this app.

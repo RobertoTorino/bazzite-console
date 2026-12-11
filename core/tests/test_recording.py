@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_core import recording
+from ps5_core import recording
 
 # xwininfo -root -tree on the owner's board (01-12-2026) with ASTRO's PLAYROOM in KytyPS5-Native, shortened
 TREE = """

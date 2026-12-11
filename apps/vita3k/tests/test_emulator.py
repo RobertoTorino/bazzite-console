@@ -105,7 +105,7 @@ def test_the_builds_on_github():
 def test_another_build_beside_the_pinned_one(tmp_path, pinned):
     """A build from the version manager: checked against GitHub's SHA-256, not in use until Use; replaced() goes
     by its own size once it is in use."""
-    from bazzite_console_core import builds
+    from ps5_core import builds
     home = tmp_path / "emulator"
     emulator.install(home, _fetch(pinned))
     newer = b"#!/bin/sh\necho Vita3K 4500, a longer file\n"

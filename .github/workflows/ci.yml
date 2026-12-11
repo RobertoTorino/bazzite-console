@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: CI
 
-# The checks of the Bazzite Console Suite on every push and pull request: the portal, the apps, core
-# (bazzite_console_core, bundled in every app), the tools, the development apps (dev/), the wiki and the
+# The checks of the PS5 Bazzite Suite on every push and pull request: the portal, the apps, core
+# (ps5_core, bundled in every app), the tools, the development apps (dev/), the wiki and the
 # repository's rules. A push runs the jobs of what it changed (the plan job, tools/ci_matrix.py plan: a change to one
 # app ran every job, and in the twin suite one job stalled in its checkout held the release for minutes; owner,
 # 17-11-2026); every job runs once a week, from the Actions page (Run workflow), and when core, a workflow or the CI

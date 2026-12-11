@@ -9,9 +9,9 @@ from pathlib import Path
 
 from PyQt6.QtWidgets import QMessageBox
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
-from bazzite_console_core.app import create_app, exec_app
-from bazzite_console_core import exit_keys
+from ps5_core import __version__ as CORE_VERSION, instance
+from ps5_core.app import create_app, exec_app
+from ps5_core import exit_keys
 
 from . import APP_NAME, INFO, ROOT, __version__
 from .main_window import MainWindow
@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__} (core {CORE_VERSION})")
     args, qt_args = parser.parse_known_args()
 
-    # Names, Fusion style, rounded tooltips and the window icon, as before the move to bazzite_console_core.
+    # Names, Fusion style, rounded tooltips and the window icon, as before the move to ps5_core.
     app = create_app(INFO, qt_args)
     exit_keys.install(app)                  # Escape and a controller's B close the window
 

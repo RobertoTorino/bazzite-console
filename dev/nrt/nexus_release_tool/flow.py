@@ -440,7 +440,7 @@ class Facts:
 _CI_TOTAL = re.compile(r"^(\d+) jobs? from ci\.yml", re.M)
 _CI_JOB = re.compile(r"^\s+(ok|FAIL|skip)\s+(\S+)", re.M)
 CI_WAITING = "waiting until it ends"    # tools/ci-local.sh: another run goes on; this one waits for it
-CI_LOGS = "~/.cache/bazzite-console-ci-local/logs"
+CI_LOGS = "~/.cache/ps5-bazzite-ci-local/logs"
 # git push: GitHub turned the push down ("! [remote rejected] main -> main (reason"), or its servers failed (owner,
 # 25-11-2026: "fatal error in commit_refs_rules" twice, while githubstatus.com still said all was well)
 _REMOTE_REJECTED = re.compile(r"^\s*! \[remote rejected\] \S+ -> \S+ \(([^)\n]*)", re.M)

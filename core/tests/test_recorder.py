@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_core import recorder, recording
+from ps5_core import recorder, recording
 
 APP_ID, APP_NAME = "ps5-test", "PS5 Test Manager"
 GAME = (20, "ASTRO's PLAYROOM")

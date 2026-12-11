@@ -9,9 +9,9 @@
 #
 # Run it as your own user; installing needs no root. The app asks for your password only when you explicitly choose
 # Allow access in the app; it then installs a system-wide udev permission rule. --uninstall removes that rule with sudo.
-#  * ~/.local/share/ps5-webcam/app: the app, with the bazzite_console_core it was tested with (bundled in the
+#  * ~/.local/share/ps5-webcam/app: the app, with the ps5_core it was tested with (bundled in the
 #    release; taken from the suite checkout when run from there).
-#  * ~/.local/share/bazzite-console-suite/venv, the Bazzite Console Suite's shared venv with PyQt6 (the wheels bundle
+#  * ~/.local/share/ps5-bazzite-suite/venv, the PS5 Bazzite Suite's shared venv with PyQt6 (the wheels bundle
 #    Qt; nothing is layered). It is removed with the last suite app that uses it.
 #  * ~/.local/bin/ps5-webcam to start it from a terminal, plus an app menu entry and a Desktop icon.
 #  * ~/.config/systemd/user/ps5-webcam-load.service, enabled for your login: it sends the firmware when the
@@ -26,7 +26,7 @@ APP_NAME="PS5 Webcam Manager"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 APP_DIR="$DATA_DIR/$APP_ID/app"
-SUITE_DIR="$DATA_DIR/bazzite-console-suite"
+SUITE_DIR="$DATA_DIR/ps5-bazzite-suite"
 VENV="$SUITE_DIR/venv"                       # shared by the suite's apps
 VENV_USERS="$SUITE_DIR/venv-users"           # one file per app that uses it
 LAUNCHER="$HOME/.local/bin/$APP_ID"
@@ -39,8 +39,8 @@ SYSTEM_ROOT="${WEBCAM_SYSTEM_ROOT:-}"         # override only for testing
 UDEV_RULE="$SYSTEM_ROOT/etc/udev/rules.d/70-$APP_ID.rules"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# bazzite_console_core: bundled next to webcam in a release; in the suite checkout it lives in core/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to webcam in a release; in the suite checkout it lives in core/.
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../../core/ps5_core"; fi
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
@@ -120,7 +120,7 @@ fi
 for f in requirements.txt VERSION webcam/__main__.py "images/$APP_ID.webp" "images/$APP_ID-128.png"; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from a clone or the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
 CORE_SRC=$(cd "$CORE_SRC" && pwd -P)
 VERSION=$(tr -d '[:space:]' <"$SRC/VERSION")
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed."
@@ -129,15 +129,15 @@ python3 -c 'import venv, ensurepip' 2>/dev/null || die "python3 has no venv/ensu
 
 info "Installing $APP_NAME $VERSION"
 
-# --- 1. The app and its bazzite_console_core --------------------------------------------------------------
+# --- 1. The app and its ps5_core --------------------------------------------------------------
 info "Copying the app to $APP_DIR"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 (cd "$SRC" && tar --exclude='./.git' --exclude='./.idea' --exclude='./tests' --exclude='__pycache__' -cf - .) |
     tar -xf - -C "$APP_DIR"
-if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then         # from the checkout: bundle core like a release
-    mkdir -p "$APP_DIR/bazzite_console_core"
-    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/bazzite_console_core"
+if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then         # from the checkout: bundle core like a release
+    mkdir -p "$APP_DIR/ps5_core"
+    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/ps5_core"
 fi
 
 # --- 2. Shared suite venv with PyQt6 ------------------------------------------------------------
@@ -163,7 +163,7 @@ mkdir -p "$(dirname "$LAUNCHER")"
 cat >"$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 # $APP_NAME launcher, written by install.sh. Starts from the app folder, so python -m never picks up a
-# webcam folder from the current directory, and imports the bazzite_console_core bundled there.
+# webcam folder from the current directory, and imports the ps5_core bundled there.
 cd "$APP_DIR" || { echo "$APP_NAME is not installed in $APP_DIR; run install.sh again." >&2; exit 1; }
 exec "$VENV/bin/python" -m webcam "\$@"
 EOF

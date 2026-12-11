@@ -18,7 +18,7 @@ The jobs come from the workflows themselves, so a new app in the matrix or a new
 changing this; a matrix a plan job reads from the repository's folders (tools/ci_matrix.py, fromJSON(needs.plan.outputs.x))
 is read the same way here, by running that job's steps.
 What cannot run here is reported, not hidden: a job for another system (windows-latest), apt-get steps (the image
-has those packages) and actions/cache (its folder is kept in ~/.cache/bazzite-console-ci-local instead). The work happens on a
+has those packages) and actions/cache (its folder is kept in ~/.cache/ps5-bazzite-ci-local instead). The work happens on a
 copy of the checkout with every change staged, as a commit would have it; logs go to the cache folder."""
 
 from __future__ import annotations
@@ -330,7 +330,7 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
             if "uses" in step:
                 if "cache" in step["uses"]:
                     keep_in_cache(step, job, base, root)
-                    result.notes.append(f"{label}: kept in ~/.cache/bazzite-console-ci-local")
+                    result.notes.append(f"{label}: kept in ~/.cache/ps5-bazzite-ci-local")
                 continue                            # checkout: the copy; setup-python: the image's 3.12
             condition = str(step.get("if", ""))
             hit = re.search(r"steps\.(\S+?)\.outputs\.cache-hit\s*!=\s*'true'", condition)

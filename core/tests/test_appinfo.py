@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from bazzite_console_core.appinfo import SUITE_REPO_URL, AppInfo
+from ps5_core.appinfo import SUITE_REPO_URL, AppInfo
 
 
 def test_defaults(info):

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The file edits of a release, for the window in main_window.py (and on their own: tools/nrt.sh --list lists
 the apps). Nothing here commits, tags or pushes; it prints the git commands for that instead. It needs no PyQt6 and
-no bazzite_console_core, so it also runs with the system python3.
+no ps5_core, so it also runs with the system python3.
 
 A release is one action of the window, Start new release (flow.py writes it with the edits here): each part's new
 VERSION, every copy tools/check_versions.py checks and a "Release x.y.z." CHANGELOG entry, the new tags in
@@ -298,7 +298,7 @@ def shipped_sources(root: Path, key: str, path: str) -> list[str]:
     """The source paths a release of *key* is made from, as tools/stage_app.py stages it."""
     paths = [path]
     if key != "core" and stage_app.uses_core(root / path):
-        paths.append("core/bazzite_console_core")
+        paths.append("core/ps5_core")
     if key not in ("core", "portal") and (root / "docs" / "apps" / f"{key}.md").is_file():
         paths.append(f"docs/apps/{key}.md")
     return paths
@@ -455,13 +455,13 @@ _RELEASE = re.compile(r"^Release (\d+\.\d+\.\d+)\.")
 
 
 def core_is_current(root: Path, new_files: list[str] | None = None) -> bool:
-    """Whether core's VERSION already covers what it ships: nothing under core/bazzite_console_core changed since the commit
+    """Whether core's VERSION already covers what it ships: nothing under core/ps5_core changed since the commit
     that last changed core/VERSION, or that VERSION is changed and not committed yet (a bump in progress). Then an
     app release carries core as it is, and core needs no new version. *new_files*: untracked(), read already."""
     if git(root, "diff", "--quiet", "HEAD", "--", "core/VERSION") is None:
         return True
     bump = (git(root, "log", "-1", "--format=%H", "--", "core/VERSION") or "").strip()
-    return bool(bump) and not changed_since(root, bump, ["core/bazzite_console_core"], new_files)
+    return bool(bump) and not changed_since(root, bump, ["core/ps5_core"], new_files)
 
 
 # --- Edits -----------------------------------------------------------------------------------------------------
@@ -807,7 +807,7 @@ _CONSTANT = re.compile(r'^(APP_NAME|APP_ID)\s*=\s*"([^"]+)"', re.M)
 
 
 def suite_name(root: Path) -> str:
-    """The suite's name, as its portal calls itself (APP_NAME in portal/<package>/__init__.py: Bazzite Console Suite);
+    """The suite's name, as its portal calls itself (APP_NAME in portal/<package>/__init__.py: PS5 Bazzite Suite);
     the checkout folder's name without one."""
     for init in sorted((root / "portal").glob("*/__init__.py")):
         found = _CONSTANT.search(init.read_text(encoding="utf-8"))
@@ -819,7 +819,7 @@ def suite_name(root: Path) -> str:
 
 
 def suite_icon(root: Path) -> Path | None:
-    """The suite's icon: its portal's (portal/images/bazzite-console-suite.webp); None without one."""
+    """The suite's icon: its portal's (portal/images/ps5-bazzite-suite.webp); None without one."""
     portal = sorted((root / "portal" / "images").glob("*-suite.webp"))
     return portal[0] if len(portal) == 1 else None
 

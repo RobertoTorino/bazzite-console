@@ -3,7 +3,7 @@
 title and the line under it from the left edge, minimize and close at the top right, a white line, a strip of tabs
 and big tiles. Nexus's colors stay (theme NEXUS): the portal's own colors are a suite's design, not Nexus's.
 
-The sizes are the portal's default design (portal/bazzite_console_portal/design.py), copied here: a development app imports
+The sizes are the portal's default design (portal/ps5_portal/design.py), copied here: a development app imports
 core only. tests/test_bigview.py fails when the two part."""
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from PyQt6.QtCore import QPointF, QRect, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QFont, QFontMetrics, QIcon, QImage, QPainter, QPen, QPixmap
 from PyQt6.QtWidgets import QAbstractButton
 
-from bazzite_console_core.theme import ORANGE, muted, outline
-from bazzite_console_core.widgets import current_theme
+from ps5_core.theme import ORANGE, muted, outline
+from ps5_core.widgets import current_theme
 
 
 @dataclass(frozen=True)

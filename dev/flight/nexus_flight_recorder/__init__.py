@@ -6,8 +6,8 @@ crashes that no later test brought back)."""
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Flight Recorder"
 APP_ID = "nexus-flight-recorder"

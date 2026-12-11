@@ -15,8 +15,8 @@ from PyQt6.QtWidgets import (
 )
 
 # The logo and the rounded tooltip (Wayland-safe) are shared with the other suite apps.
-from bazzite_console_core.theme import OUTLINE
-from bazzite_console_core.widgets import RoundedToolTip, hide_tooltip, show_tooltip  # noqa: F401
+from ps5_core.theme import OUTLINE
+from ps5_core.widgets import RoundedToolTip, hide_tooltip, show_tooltip  # noqa: F401
 
 from . import plain_tooltip, window_title
 from .catalog import TestDef

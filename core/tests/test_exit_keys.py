@@ -11,8 +11,8 @@ from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import QApplication, QDialog, QLineEdit, QMainWindow, QMenu, QVBoxLayout, QWidget
 
-from bazzite_console_core import exit_keys
-from bazzite_console_core.exit_keys import GRACE_S, BackButton, ExitKeys
+from ps5_core import exit_keys
+from ps5_core.exit_keys import GRACE_S, BackButton, ExitKeys
 
 
 class Window(QMainWindow):
@@ -369,7 +369,7 @@ def test_the_dpad_moves_the_focus_to_the_nearest_control(ctl, monkeypatch):
 
 
 def test_a_held_direction_repeats_and_the_stick_moves_too(ctl, monkeypatch):
-    from bazzite_console_core.exit_keys import FIRST_REPEAT, REPEAT
+    from ps5_core.exit_keys import FIRST_REPEAT, REPEAT
     grid = Grid()
     grid.show()
     _active(monkeypatch, ctl, grid)
@@ -418,7 +418,7 @@ def test_a_presses_a_button_and_checks_a_box(ctl, monkeypatch):
 def test_lb_and_rb_change_the_tab_and_pass_over_a_tab_that_acts(ctl, monkeypatch):
     from PyQt6.QtWidgets import QTabWidget
 
-    from bazzite_console_core.action_tab import ActionTab
+    from ps5_core.action_tab import ActionTab
     window = QWidget()
     tabs = QTabWidget(window)
     for name in ("one", "two"):
@@ -440,7 +440,7 @@ def test_lb_and_rb_change_the_tab_and_pass_over_a_tab_that_acts(ctl, monkeypatch
 
 
 def test_the_touchpad_moves_the_pointer_and_clicks(ctl, monkeypatch):
-    from bazzite_console_core.exit_keys import BTN_LEFT, BTN_RIGHT, TOUCH_ASPECT
+    from ps5_core.exit_keys import BTN_LEFT, BTN_RIGHT, TOUCH_ASPECT
     window = Window()
     window.show()
     _active(monkeypatch, ctl, window)
@@ -477,7 +477,7 @@ def test_the_controller_does_nothing_without_the_focus_or_right_after_it_came(ct
 
 
 def test_the_portals_touchpad_speed_is_read_from_its_settings(tmp_path):
-    from bazzite_console_core.exit_keys import TOUCH_SPEED, portal_touch_speed
+    from ps5_core.exit_keys import TOUCH_SPEED, portal_touch_speed
     ini = tmp_path / "portal.ini"
     assert portal_touch_speed(ini) == TOUCH_SPEED
     ini.write_text("[portal]\ntouchpad_speed=150\n")

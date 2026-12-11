@@ -12,7 +12,7 @@ from PyQt6.QtCore import QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPen
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from bazzite_console_core.theme import ALARM_RED, GREEN, ORANGE, THEME, header_font, muted
+from ps5_core.theme import ALARM_RED, GREEN, ORANGE, THEME, header_font, muted
 
 MODULES = 5
 STEP_MS = 450                       # one more module lit while charging

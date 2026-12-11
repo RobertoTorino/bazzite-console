@@ -21,8 +21,8 @@ set -euo pipefail
 
 APP_ID="ps5-governor-manager"
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# bazzite_console_core: bundled next to gpu_governor in a release; in the suite checkout it lives in core/.
-if [[ -d "$SRC_DIR/bazzite_console_core" ]]; then CORE_SRC="$SRC_DIR/bazzite_console_core"; else CORE_SRC="$SRC_DIR/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to gpu_governor in a release; in the suite checkout it lives in core/.
+if [[ -d "$SRC_DIR/ps5_core" ]]; then CORE_SRC="$SRC_DIR/ps5_core"; else CORE_SRC="$SRC_DIR/../../core/ps5_core"; fi
 
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN_DIR="$HOME/.local/bin"
@@ -114,16 +114,16 @@ $PURGE && ! $UNINSTALL && fail "--purge only goes with --uninstall"
 if $UNINSTALL; then uninstall; exit 0; fi
 
 [[ -f "$SRC_DIR/gpu_governor/__main__.py" ]] || fail "run this script from the unpacked release directory"
-[[ -f "$CORE_SRC/__init__.py" ]] || fail "bazzite_console_core is missing: run this script from a clone or the unpacked release directory"
+[[ -f "$CORE_SRC/__init__.py" ]] || fail "ps5_core is missing: run this script from a clone or the unpacked release directory"
 command -v python3 >/dev/null || fail "python3 is required"
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || fail "Python 3.11 or newer is required"
 python3 -c 'import venv, ensurepip' 2>/dev/null || fail "python3 venv/ensurepip modules are missing"
 
 say "Installing the app to $APP_DIR"
 mkdir -p "$APP_DIR" "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
-rm -rf "$APP_DIR/gpu_governor" "$APP_DIR/ps5_governor" "$APP_DIR/images" "$APP_DIR/bazzite_console_core"   # and the package before its rename
+rm -rf "$APP_DIR/gpu_governor" "$APP_DIR/ps5_governor" "$APP_DIR/images" "$APP_DIR/ps5_core"   # and the package before its rename
 cp -R "$SRC_DIR/gpu_governor" "$SRC_DIR/images" "$APP_DIR/"
-cp -R "$CORE_SRC" "$APP_DIR/bazzite_console_core"
+cp -R "$CORE_SRC" "$APP_DIR/ps5_core"
 install -m 755 "$SRC_DIR/$SWEEP_ID.sh" "$APP_DIR/$SWEEP_ID.sh"
 cp "$SRC_DIR/requirements.txt" "$SRC_DIR/LICENSE" "$SRC_DIR/README.md" "$APP_DIR/" 2>/dev/null || true
 find "$APP_DIR" -name '__pycache__' -type d -prune -exec rm -rf {} +

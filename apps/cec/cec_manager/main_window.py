@@ -26,12 +26,12 @@ from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, Q
                              QMessageBox, QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout,
                              QWidget)
 
-from bazzite_console_core import SUITE_MANUAL_URL, window_title
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core.platform import config_home, launch_in_terminal
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.theme import ORANGE, PURPLE
-from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, TextDialog, hint_label
+from ps5_core import SUITE_MANUAL_URL, window_title
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core.platform import config_home, launch_in_terminal
+from ps5_core.settings import SettingsStore
+from ps5_core.theme import ORANGE, PURPLE
+from ps5_core.widgets import AppHeader, MetricBox, StatusText, TextDialog, hint_label
 
 from . import APP_NAME, INFO, ROOT, __version__
 from . import bazzite, button, cec, keys, runner, service, system, tvinfo

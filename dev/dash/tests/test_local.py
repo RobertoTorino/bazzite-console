@@ -12,7 +12,7 @@ from unittest import mock
 import pytest
 from PyQt6.QtGui import QColor
 
-from bazzite_console_core.theme import ORANGE
+from ps5_core.theme import ORANGE
 from nexus_dashboard import CHECKOUT, bigview, local, main_window
 from nexus_dashboard.main_window import MainWindow
 
@@ -84,19 +84,19 @@ def test_changes_board_follows_the_manifest(suite):
 
 def test_portal_target(suite):
     assert local.portal_target(suite) is None                                 # no portal window
-    write(suite / "portal/bazzite_console_portal/__main__.py", "print('portal')\n")
-    write(suite / "portal/bazzite_console_portal/__init__.py", 'APP_NAME = "Suite Portal"\nAPP_ID = "suite-portal"\n')
-    write(suite / "portal/images/bazzite-console-suite.webp", "webp")
+    write(suite / "portal/ps5_portal/__main__.py", "print('portal')\n")
+    write(suite / "portal/ps5_portal/__init__.py", 'APP_NAME = "Suite Portal"\nAPP_ID = "suite-portal"\n')
+    write(suite / "portal/images/ps5-bazzite-suite.webp", "webp")
     portal = local.portal_target(suite)
     assert (portal.key, portal.module, portal.folder, portal.label, portal.app_id) == (
-        "portal", "bazzite_console_portal", suite / "portal", "Suite Portal 3.0.0", "suite-portal")
-    assert portal.icon == suite / "portal/images/bazzite-console-suite.webp" and not portal.changes_board
+        "portal", "ps5_portal", suite / "portal", "Suite Portal 3.0.0", "suite-portal")
+    assert portal.icon == suite / "portal/images/ps5-bazzite-suite.webp" and not portal.changes_board
     command, env = local.launch_command(suite, portal, python="/venv/python")
-    assert command == ["/venv/python", "-m", "bazzite_console_portal"]                  # --source auto: from the checkout
+    assert command == ["/venv/python", "-m", "ps5_portal"]                  # --source auto: from the checkout
 
 
 def test_this_checkouts_portal():
-    assert local.portal_target(CHECKOUT).module == "bazzite_console_portal"
+    assert local.portal_target(CHECKOUT).module == "ps5_portal"
 
 
 def test_docs_target(suite, tmp_path):
@@ -134,11 +134,11 @@ def items(window: MainWindow) -> dict:
 
 
 def test_the_portal_is_the_first_icon_then_the_apps_then_the_wiki(qapp, suite):
-    write(suite / "portal/bazzite_console_portal/__main__.py", "print('portal')\n")
-    write(suite / "portal/bazzite_console_portal/__init__.py", '__version__ = "3.0.0"\n')
+    write(suite / "portal/ps5_portal/__main__.py", "print('portal')\n")
+    write(suite / "portal/ps5_portal/__init__.py", '__version__ = "3.0.0"\n')
     window = window_on(suite)
     labels = list(items(window))
-    assert labels == ["bazzite_console_portal 3.0.0", "Alpha App 0.1.0", "beta 0.1.0", "tool 0.1.0", "BC wiki (local)"]
+    assert labels == ["ps5_portal 3.0.0", "Alpha App 0.1.0", "beta 0.1.0", "tool 0.1.0", "BC wiki (local)"]
     window.close()
 
 
@@ -189,8 +189,8 @@ def test_a_click_runs_an_app_from_the_checkout(qapp, suite, tmp_path, monkeypatc
 
 def test_an_open_portal_is_warned_about_and_not_started_again(qapp, suite, tmp_path, monkeypatch):
     from PyQt6.QtWidgets import QMessageBox
-    write(suite / "portal/bazzite_console_portal/__main__.py", "print('portal')\n")
-    write(suite / "portal/bazzite_console_portal/__init__.py", 'APP_NAME = "Suite Portal"\nAPP_ID = "suite-portal"\n')
+    write(suite / "portal/ps5_portal/__main__.py", "print('portal')\n")
+    write(suite / "portal/ps5_portal/__init__.py", 'APP_NAME = "Suite Portal"\nAPP_ID = "suite-portal"\n')
     monkeypatch.setattr(main_window, "LOCAL_LOG_DIR", tmp_path / "logs")
     started, asked, seen = [], [], []
     monkeypatch.setattr(QMessageBox, "warning", lambda *args: asked.append(args[2]))
@@ -254,7 +254,7 @@ def test_start_local_keeps_the_output_in_a_log(tmp_path):
 
 def test_instance_running_sees_a_listening_app_and_does_not_disturb_it(qapp):
     from PyQt6.QtNetwork import QLocalServer
-    from bazzite_console_core.instance import server_name
+    from ps5_core.instance import server_name
     name = server_name("nexus-dashboard-test-instance")
     QLocalServer.removeServer(name)
     assert not main_window.instance_running("nexus-dashboard-test-instance")
@@ -270,6 +270,6 @@ def test_instance_running_sees_a_listening_app_and_does_not_disturb_it(qapp):
 def test_this_checkouts_suite_has_its_apps_and_wiki(qapp):
     window = MainWindow()
     labels = list(items(window))
-    assert labels[0].startswith("Bazzite Console Suite ")                        # the portal first
-    assert labels[-1:] == ["Bazzite Console Suite wiki (local)"]
+    assert labels[0].startswith("PS5 Bazzite Suite ")                        # the portal first
+    assert labels[-1:] == ["PS5 Bazzite Suite wiki (local)"]
     window.close()

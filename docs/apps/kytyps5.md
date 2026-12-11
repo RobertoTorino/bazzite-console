@@ -364,5 +364,5 @@ Removing the app does not remove the GPU helper. Uninstall the helper in the app
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/kytyps5/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/kytyps5/LICENSE).
 KytyPS5-Native is a separate program under its own license (GPL-2.0-only), downloaded from its own release.

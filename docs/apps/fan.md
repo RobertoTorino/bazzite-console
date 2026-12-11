@@ -110,7 +110,7 @@ folder, as your own user:
 It installs:
 
 - the app in `~/.local/share/ps5-fan-controller/app`;
-- PyQt6 in the suite's shared venv `~/.local/share/bazzite-console-suite/venv`;
+- PyQt6 in the suite's shared venv `~/.local/share/ps5-bazzite-suite/venv`;
 - the launcher `~/.local/bin/ps5-fan-controller`, an app menu entry and a Desktop icon.
 
 Turning the guard on and off needs `pkexec` and the system `python3`. Bazzite has both. Uninstalling the app also
@@ -118,4 +118,4 @@ stops and removes the guard, which needs `sudo`.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/fan/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/fan/LICENSE).

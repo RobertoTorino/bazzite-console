@@ -490,8 +490,8 @@ def test_the_game_is_named_as_the_app_names_it(tmp_path):
     app = data / "ps5-kytyps5" / "app"
     app.mkdir(parents=True)
     (app / "kytyps5_manager").symlink_to(Path(__file__).resolve().parents[1] / "kytyps5_manager")
-    (app / "bazzite_console_core").symlink_to(Path(__file__).resolve().parents[3] / "core" / "bazzite_console_core")
-    python = data / "bazzite-console-suite" / "venv" / "bin" / "python"
+    (app / "ps5_core").symlink_to(Path(__file__).resolve().parents[3] / "core" / "ps5_core")
+    python = data / "ps5-bazzite-suite" / "venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
     python.symlink_to(sys.executable)
     game = tmp_path / "Games" / "PPSA21567"

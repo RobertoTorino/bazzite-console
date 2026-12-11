@@ -220,7 +220,7 @@ def fallback_release() -> ReleaseInfo:
 
 
 def check_updates(payload_version: str) -> dict[str, UpdateStatus]:
-    # This app itself is updated through the Bazzite Console Suite portal.
+    # This app itself is updated through the PS5 Bazzite Suite portal.
     latest, unsupported = supported_release()
     return {"helixsr": UpdateStatus("HelixSR", payload_version, latest, unsupported)}
 

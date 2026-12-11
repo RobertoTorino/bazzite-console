@@ -20,7 +20,7 @@ from pathlib import Path
 
 import design_icons                    # DESIGN.md's Icons, read from the repository
 
-S = ("The Bazzite Console Suite: tools for the PlayStation 5 running Bazzite, each one a tile in the portal, built "
+S = ("The PS5 Bazzite Suite: tools for the PlayStation 5 running Bazzite, each one a tile in the portal, built "
      "the same way, in the same colors, and released together.")
 ROOT = Path(__file__).resolve().parent.parent
 SPDX = "<!-- SPDX-License-Identifier: GPL-3.0-or-later -->\n"   # every file opens with it (tools/tests/test_spdx.py)
@@ -215,12 +215,12 @@ A design is recognizable by a few colors used the same way everywhere. A palette
 make it recognizable. The suite and the development apps each have their own design. Neither is carried over to the
 other.
 
-### Bazzite Console Suite
+### PS5 Bazzite Suite
 
 - **The identity** is the purple of the board icon and the wiki, `#5835ce` with `#8a2be2`. The logo's purple is
   `#6a1b9a`. The apps' Gunmetal theme is part of it too, steel gray with the steel-blue accent `#7e97ad`. The font
   is Inter, with heavy titles. Every app has the icon of its category.
-- **One theme for every app** comes from `core/bazzite_console_core/theme.py`. The user chooses Gunmetal, Silver or Warm. The
+- **One theme for every app** comes from `core/ps5_core/theme.py`. The user chooses Gunmetal, Silver or Warm. The
   theme gives the surfaces, text and accent below. A border that shows under the mouse, with the focus or on what is
   chosen is silver, never the accent (owner, 05-11-2026). The thin border of every tooltip is silver too (owner,
   07-11-2026). An app adds no surface or text color of its own.
@@ -273,7 +273,7 @@ other.
   filled in the teal.
 """
 
-# The hues of the Bazzite Console Suite: every tint in use, what it is and why. kind: family, tint, brand, hardware,
+# The hues of the PS5 Bazzite Suite: every tint in use, what it is and why. kind: family, tint, brand, hardware,
 # deviation. A deviation is a second color for a job the family already has a color for.
 FAMILIES = [
     ("Red", [
@@ -337,7 +337,7 @@ KINDS = {"family": "the family", "tint": "text tint", "brand": "brand or icon", 
 
 def families() -> str:
     out = ["## Color families", "",
-           "Every tint of each hue in the Bazzite Console Suite, and why it is there. *The family* is the suite's "
+           "Every tint of each hue in the PS5 Bazzite Suite, and why it is there. *The family* is the suite's "
            "state color, *text tint* its lighter tint for text on a dark surface, *brand or icon* a color that "
            "belongs to something else (PlayStation, a tool ported, an icon), *hardware* a color the device shows, "
            "and *deviation* a second color for a job the family already has one for: there is none (the last were "
@@ -520,7 +520,7 @@ def section(title, intro, text_rows, block_rows):
     return "\n".join(p for p in parts if p)
 
 
-PORTAL_DESIGN = "portal/bazzite_console_portal/design.py"     # the portal's sizes and fonts (owner, 05-12-2026)
+PORTAL_DESIGN = "portal/ps5_portal/design.py"     # the portal's sizes and fonts (owner, 05-12-2026)
 # Nexus Dashboard: the portal's Big Picture layout in Nexus's colors (owner, 11-12-2026)
 DASHBOARD = """The dashboard has the portal's Big Picture layout in Nexus's colors. It opens fullscreen. Its sizes are the portal's
 `design.py`, copied in `dev/dash/nexus_dashboard/bigview.py`. `dev/dash/tests/test_bigview.py` fails when the two
@@ -530,7 +530,7 @@ the portal's 78 px symbols.
 - `#c0c0c0` Silver: the open tab's frame and the line under the header, where the portal has white.
 - `#17b6a7` Teal: a tile's or a symbol's frame with the focus, and its fill under the mouse.
 - The output box under the tabs is 170 px high, the dashboard's own size."""
-THEME_FILE = "core/bazzite_console_core/theme.py"             # PortalColors: the portal's own colors in PORTAL_THEMES
+THEME_FILE = "core/ps5_core/theme.py"             # PortalColors: the portal's own colors in PORTAL_THEMES
 _COLOR = re.compile(r'^    ([a-z_]+): str = "([^"]+)"\s+# (.*)$')
 _VALUE = re.compile(r"^([A-Z][A-Z_0-9]*(?:, [A-Z][A-Z_0-9]*)*) = (.+?)(?:\s+# (.*))?$")
 
@@ -594,7 +594,7 @@ The page has three parts:
 - The portal's colors, sizes and fonts come last but one, before the icons.
 """, RULES, families(), """## The apps
 
-The theme, the state colors and the style sheets are in `core/bazzite_console_core/theme.py`. Core is bundled per app, and
+The theme, the state colors and the style sheets are in `core/ps5_core/theme.py`. Core is bundled per app, and
 every app takes them from there. The user picks one theme, and it holds for every app. The themes are
 Gunmetal, Silver and Warm.
 """]
@@ -614,7 +614,7 @@ Gunmetal, Silver and Warm.
                "`style.py` or in the code that uses them.\n")
     out.append(section("Gaming apps", "PS Remote Play, XB Remote Play, PS5 Controller Manager, "
                        "PCSX2, PPSSPP, RPCS3, shadPS4, Vita3K and Xenia. The emulator managers take their look from "
-                       "`core/bazzite_console_core/gaming.py`. It is a black design of their own, whatever the theme, in five "
+                       "`core/ps5_core/gaming.py`. It is a black design of their own, whatever the theme, in five "
                        "colors: black, the blue, green, orange and silver.", GAMING_TEXT, GAMING_BLOCKS))
     out.append(section("DatStation", "", DAT_TEXT, DAT_BLOCKS))
     out.append(section("PS5 PlayStation Quiz", "A black window with the gaming blue of the emulator managers.",

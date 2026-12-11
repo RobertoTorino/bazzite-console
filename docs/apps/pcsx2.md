@@ -448,7 +448,7 @@ screenshots](recording.md#how-it-works) has the details.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/pcsx2/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/pcsx2/LICENSE).
 PCSX2 is a separate program under its own license (GPL-3.0), downloaded from its own release. The memory card code
 is from [mymc++](https://github.com/Adubbz/mymcplusplus) (GPL-3.0-or-later) by Adubbz, based on mymc+ by Florian
 Märkl and mymc by Ross Ridge.

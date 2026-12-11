@@ -15,9 +15,9 @@ from PyQt6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core import steam, upstream
-from bazzite_console_core.theme import OUTLINE
-from bazzite_console_core.widgets import InfoButton, about
+from ps5_core import steam, upstream
+from ps5_core.theme import OUTLINE
+from ps5_core.widgets import InfoButton, about
 
 from . import APP_ID, APP_NAME, DEPLOYMENTS_FILE, DISPLAY_NAME, PAYLOAD_DIR, __version__, plain_tooltip
 from . import backend

@@ -12,7 +12,7 @@ in place.
 ## Principles
 
 - **One layout.** Every app folder looks the same; nothing is wrapped in an extra folder.
-- **One way to do a thing.** Shared code lives in `bazzite_console_core`. An app adds only what is its own.
+- **One way to do a thing.** Shared code lives in `ps5_core`. An app adds only what is its own.
 - **Our tools, not Bazzite.** The suite answers for the portal and its apps. A Bazzite system package is in scope
   only where one of our apps uses it; its updates are Bazzite's.
 - **Not limited to one setup.** Apps read what the hardware reports and offer every option it supports. The
@@ -84,7 +84,7 @@ __version__ = "0.1.0"                     # equal to VERSION; tools/check_versio
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
+from ps5_core import AppInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / f"{APP_ID}.webp"
@@ -134,7 +134,7 @@ PS5 Example   ● Ready                              (↻) (i)
 Apps on core build it with `AppHeader`:
 
 ```python
-from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText
+from ps5_core.widgets import AppHeader, MetricBox, StatusText
 
 header = AppHeader(APP_NAME, __version__, ABOUT)   # the info symbol: the version, then ABOUT
 self.badge = StatusText()
@@ -168,7 +168,7 @@ the page: what the card holds
 - **Hover texts:** a box or pill takes its tooltip when its value is set.
 
 ```python
-from bazzite_console_core.card import CardWindow
+from ps5_core.card import CardWindow
 
 class Window(CardWindow):
     def __init__(self):
@@ -211,7 +211,7 @@ has the rest. An action that is applied already is not offered again. Its button
 value. Secondary windows get their title from `window_title()`.
 
 Every app has the suite's theme. The theme is gunmetal (the default), silver or warm. You make one choice for all
-the apps, in the portal. The portal keeps it in `~/.config/bazzite-console/theme`. `create_app()` applies it.
+the apps, in the portal. The portal keeps it in `~/.config/ps5-bazzite/theme`. `create_app()` applies it.
 An app that makes its own application calls core's `apply_theme()`. CU Unlock and the emulator managers are the
 exceptions. CU Unlock's own `design.py` gives it a black theme with silver text, built on core's `theme.py`. The
 emulator managers take the same design from core's `gaming.py`. The window is black
@@ -232,7 +232,7 @@ Every color of the portal is in `PORTAL_THEMES`. Its own colors are `PORTAL_COLO
 themes. They hold the white boxes, the tab strip's frame, the marks on a tile and the intro's and the tour's colors.
 The portal reads them with `colors()` in its `looks.py`. No color is written into the portal's code.
 
-The portal's sizes and fonts sit in one file, `portal/bazzite_console_portal/design.py`. That file is the portal's default
+The portal's sizes and fonts sit in one file, `portal/ps5_portal/design.py`. That file is the portal's default
 design, beside its colors in `PORTAL_THEMES`. It holds the tiles, the symbols, the tabs, the pills, the margins and
 every font size. Each size is in pixels on a window 1000 pixels high or higher. A lower window draws the view smaller.
 A font never shrinks below its own minimum, so it stays readable on a handheld. Change a size there, and the whole
@@ -312,13 +312,13 @@ In the wiki, every page starts with an icon above its heading: an app's chapter 
 (`<span class="page-icon">:material-<name>:</span>`); the Home page starts with its pictures.
 `tools/tests/test_mkdocs_hooks.py` fails on a page without one.
 
-## Shared code: bazzite_console_core
+## Shared code: ps5_core
 
-`core/bazzite_console_core` holds what more than one app needs: theme, widgets, start-up, settings, help, update
+`core/ps5_core` holds what more than one app needs: theme, widgets, start-up, settings, help, update
 checks and platform helpers. Nothing in it imports an app; each app passes its constants in as `AppInfo`. The
-module table is in [Development](index.md#bazzite_console_core).
+module table is in [Development](index.md#ps5_core).
 
-Core is **bundled per app**. `tools/stage_app.py` copies `bazzite_console_core/` next to the package of every app
+Core is **bundled per app**. `tools/stage_app.py` copies `ps5_core/` next to the package of every app
 that imports it, so each release runs on the core it was tested with. From a checkout, the installer bundles the
 checkout's core the same way. The shared venv holds only PyQt6 and pygame-ce (the portal's controller reader).
 
@@ -433,7 +433,7 @@ It installs:
 - **The app** under `~/.local/share/<app-id>/`, or root-owned under `/opt/<app-id>-v<version>` (with a link
   `/opt/<app-id>`) when the app runs scripts as root (Board Test), so a normal user cannot change code that sudo
   runs.
-- **Python:** PyQt6 in the suite's shared venv `~/.local/share/bazzite-console-suite/venv`. An app with its own
+- **Python:** PyQt6 in the suite's shared venv `~/.local/share/ps5-bazzite-suite/venv`. An app with its own
   packages has its own venv. The shared venv goes when the last app that uses it is removed. pip runs with
   `--upgrade`, so installing again brings every package to the newest version the requirements allow, a security
   fix within that range included.
@@ -528,7 +528,7 @@ for an app that does not fit the template (the owner's decision):
    its `windows.py`, an entry in its `catalog.py` and a table in `apps.toml`, kept the same by its tests.
 7. Add the app to Nexus Dependencies' catalog of the suite (`[app.<name>]` with its launchers), its Python packages and
    the external tools it runs, with the Homebrew formula (`brew`) or Fedora package (`rpm`) that installs a tool
-   (`dev/deps/nexus_deps/catalogs/bazzite-console.toml`).
+   (`dev/deps/nexus_deps/catalogs/ps5-bazzite.toml`).
 8. Write its wiki chapter, `docs/apps/<name>.md`, add it to `mkdocs.yml`, and give it a row in the apps overview,
    `docs/apps/index.md`, a link on the home page (`docs/index.md`) and an option in the bug report's App
    dropdown (`.github/ISSUE_TEMPLATE/bug_report.yml`, in the manifest's order). An app that changes the board

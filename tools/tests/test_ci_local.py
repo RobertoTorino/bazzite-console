@@ -175,7 +175,7 @@ def test_only_the_workflows_a_push_starts():
     """Without job names, the workflows GitHub starts for the push: ci.yml has no paths filter, so every push."""
     names = lambda changed: [name for name, _ in ci_local.workflows(SUITE, changed)]   # noqa: E731
     assert names(None) == [name for name, _ in ci_local.WORKFLOWS] == ["ci.yml"]
-    assert names(["portal/apps.toml"]) == names(["core/bazzite_console_core/app.py"]) == names([]) == ["ci.yml"]
+    assert names(["portal/apps.toml"]) == names(["core/ps5_core/app.py"]) == names([]) == ["ci.yml"]
     assert ci_local.glob_match("apps/**", "apps/a/b.py")
     assert not ci_local.glob_match("apps/**", "apps-x/a.py")
     assert ci_local.glob_match("test.sh", "test.sh") and not ci_local.glob_match("test.sh", "tools/test.sh")

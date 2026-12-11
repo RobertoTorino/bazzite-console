@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
-from bazzite_console_core.theme import ACCENT, OUTLINE
+from ps5_core.theme import ACCENT, OUTLINE
 from gpu_governor.widgets import RoundedToolTip
 
 

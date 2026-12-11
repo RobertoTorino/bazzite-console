@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bazzite_console_core import __version__ as CORE_VERSION, exit_keys, instance
-from bazzite_console_core.app import create_app, exec_app
-from bazzite_console_core.nexus import NEXUS, checkout_stamp
-from bazzite_console_core.platform import data_home
+from ps5_core import __version__ as CORE_VERSION, exit_keys, instance
+from ps5_core.app import create_app, exec_app
+from ps5_core.nexus import NEXUS, checkout_stamp
+from ps5_core.platform import data_home
 
 from . import APP_ID, APP_NAME, CHECKOUT, INFO, replace
 

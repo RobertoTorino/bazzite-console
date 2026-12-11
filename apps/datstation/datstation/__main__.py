@@ -8,9 +8,9 @@ import sys
 
 from PyQt6.QtCore import QTimer
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
-from bazzite_console_core.app import create_app, exec_app
-from bazzite_console_core import exit_keys
+from ps5_core import __version__ as CORE_VERSION, instance
+from ps5_core.app import create_app, exec_app
+from ps5_core import exit_keys
 
 from . import APP_ID, APP_NAME, INFO, __version__
 from .front_page import KEYS

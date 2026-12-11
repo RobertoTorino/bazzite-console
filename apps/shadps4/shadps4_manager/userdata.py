@@ -19,8 +19,8 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core import processes
-from bazzite_console_core.platform import data_home
+from ps5_core import processes
+from ps5_core.platform import data_home
 
 from .shadnet import DEFAULT_SERVER
 

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from conftest import make_game
 
-from bazzite_console_core import steam
+from ps5_core import steam
 from shadps4_manager import LOGO_PATH, shortcuts
 from shadps4_manager.games import Game, read_game
 

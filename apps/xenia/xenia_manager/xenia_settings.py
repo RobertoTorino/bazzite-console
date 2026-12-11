@@ -29,7 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core.settings_page import CHOICE, SWITCH
+from ps5_core.settings_page import CHOICE, SWITCH
 
 from . import emulator
 

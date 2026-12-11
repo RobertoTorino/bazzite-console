@@ -14,7 +14,7 @@ from PyQt6.QtCore import QSettings
 from PyQt6.QtGui import QImage
 from PyQt6.QtWidgets import QFileDialog
 
-from bazzite_console_core.gamepad import Gamepad
+from ps5_core.gamepad import Gamepad
 from sound_lab import APP_NAME, LOGO_PATH, ROOT, main_window, player as player_module
 from sound_lab.main_window import CUSTOM, KEEP_AWAKE_KEY, MainWindow
 from sound_lab.synth import PRESETS, RATE, Sound, render

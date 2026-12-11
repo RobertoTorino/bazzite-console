@@ -8,7 +8,7 @@ from __future__ import annotations
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from bazzite_console_core.theme import ACCENT, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
+from ps5_core.theme import ACCENT, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
 
 STEPS = ("Start point", "Restart", "Play and record", "Try one change", "Play and compare")
 

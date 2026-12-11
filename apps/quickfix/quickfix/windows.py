@@ -22,12 +22,12 @@ from PyQt6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QGridLayout,
                              QLineEdit, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QTableWidget,
                              QTableWidgetItem, QTextBrowser, QVBoxLayout)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.appinfo import SUITE_MANUAL_URL
-from bazzite_console_core.platform import launch_in_terminal, show_in_folder
-from bazzite_console_core.theme import GREEN, GREY, ORANGE
-from bazzite_console_core.card import CardWindow
-from bazzite_console_core.widgets import ActionPill, MetricBox, hint_label, same_width
+from ps5_core import window_title
+from ps5_core.appinfo import SUITE_MANUAL_URL
+from ps5_core.platform import launch_in_terminal, show_in_folder
+from ps5_core.theme import GREEN, GREY, ORANGE
+from ps5_core.card import CardWindow
+from ps5_core.widgets import ActionPill, MetricBox, hint_label, same_width
 
 from . import __version__, kargs, runner, state, system
 from .catalog import BY_KEY, Quickfix

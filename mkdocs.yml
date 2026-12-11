@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-site_name: Bazzite Console Suite
+site_name: PS5 Bazzite Suite
 site_description: Tools for PlayStation 5 hardware running Bazzite
-site_url: https://robertotorino.github.io/bazzite-console/
-repo_url: https://github.com/RobertoTorino/bazzite-console
-repo_name: RobertoTorino/bazzite-console
+site_url: https://robertotorino.github.io/ps5-bazzite/
+repo_url: https://github.com/RobertoTorino/ps5-bazzite
+repo_name: RobertoTorino/ps5-bazzite
 edit_uri: edit/main/docs/
 docs_dir: docs
 strict: true

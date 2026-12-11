@@ -9,9 +9,9 @@ from PyQt6.QtCore import QRectF, Qt, QTimer
 from PyQt6.QtGui import QAction, QActionGroup, QColor, QContextMenuEvent, QMouseEvent, QPainter, QPaintEvent, QPen
 from PyQt6.QtWidgets import QGridLayout, QLabel, QMenu, QWidget
 
-from bazzite_console_core.sensors import Reading, Sensors
-from bazzite_console_core.settings import SettingsStore, restore_geometry, save_geometry
-from bazzite_console_core.theme import ACCENT, ALARM_RED, ORANGE, header_font
+from ps5_core.sensors import Reading, Sensors
+from ps5_core.settings import SettingsStore, restore_geometry, save_geometry
+from ps5_core.theme import ACCENT, ALARM_RED, ORANGE, header_font
 
 from . import APP_NAME, INFO
 

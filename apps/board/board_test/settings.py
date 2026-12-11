@@ -18,9 +18,9 @@ from PyQt6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core.platform import private
-from bazzite_console_core.settings import SettingsStore
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core.platform import private
+from ps5_core.settings import SettingsStore
 
 from . import APP_NAME, INFO, LOGO_PATH, REPO_URL, ROOT, __version__
 from .dashboard import ACCENT, OUTLINE, RED, header_font
@@ -30,7 +30,7 @@ from .sysoverview import SystemOverviewPage
 
 class AppSettings(SettingsStore):
     """Preferences in ~/.config/ps5-board-test/ps5-board-test.ini. Defaults keep as little as possible.
-    get()/set()/changed and the window state come from bazzite_console_core's SettingsStore."""
+    get()/set()/changed and the window state come from ps5_core's SettingsStore."""
 
     DEFAULTS = {
         "privacy/keep_history": True,

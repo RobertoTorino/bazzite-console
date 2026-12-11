@@ -15,7 +15,7 @@
 set -u
 SUITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 NEXUS=$SUITE                        # the repository: the Nexus tools (build_release.py) and core/
-T=/tmp/bazzite-console-release-test
+T=/tmp/ps5-bazzite-release-test
 # shellcheck source=tools/installer-tests/shims.sh
 source "$(dirname "${BASH_SOURCE[0]}")/shims.sh" "$T"; set +e
 fail=0
@@ -35,7 +35,7 @@ if [ "${1:-}" = release ]; then
     check "it matches its SHA256SUMS" "(cd $T/download && sha256sum --check --quiet SHA256SUMS)"
     tar -xzf "$T/download/$TAG.tar.gz" -C "$T/unpacked"
     (cd /tmp && "$T/unpacked/$TAG/install.sh" > "$T/install.log" 2>&1); rc=$?
-    check "the portal installs, with its bundled Board Test" "[ $rc -eq 0 ] && [ -f $T/opt/ps5-board-test/board_test/main_window.py ] && [ -x $HOME/.local/bin/bazzite-console-suite ]"
+    check "the portal installs, with its bundled Board Test" "[ $rc -eq 0 ] && [ -f $T/opt/ps5-board-test/board_test/main_window.py ] && [ -x $HOME/.local/bin/ps5-bazzite-suite ]"
     check "and its bundled PS5 Quickfix" "[ -x $HOME/.local/bin/ps5-quickfix ]"
     [ $fail -eq 0 ] && echo "ALL OK" || cat "$T/install.log"
     exit $fail
@@ -66,17 +66,17 @@ check "exit 0" "[ $rc -eq 0 ]"
 check "Board Test is a release build" "[ -f $T/opt/ps5-board-test/board_test/_build_info.py ]"
 check "its engine hash matches" "grep -q \"\$(sha256sum < $T/opt/ps5-board-test/test-board.sh | cut -d' ' -f1)\" $T/opt/ps5-board-test/board_test/_build_info.py"
 check "no 'not a release build' note" "! grep -q 'not a release build' $T/install.log"
-check "records have the bundled tags" "grep -q \"\\\"board\\\": \\\"$BT\\\"\" $D/bazzite-console-suite/state/installed.json && grep -q \"\\\"quickfix\\\": \\\"$HB\\\"\" $D/bazzite-console-suite/state/installed.json"
-check "quickfix from its release" "[ -x $HOME/.local/bin/ps5-quickfix ] && [ -f $D/ps5-quickfix/app/bazzite_console_core/__init__.py ]"
-check "portal from the release" "[ -f $D/bazzite-console-suite/portal/bazzite_console_core/__init__.py ] && [ ! -d $D/bazzite-console-suite/portal/bundled ]"
+check "records have the bundled tags" "grep -q \"\\\"board\\\": \\\"$BT\\\"\" $D/ps5-bazzite-suite/state/installed.json && grep -q \"\\\"quickfix\\\": \\\"$HB\\\"\" $D/ps5-bazzite-suite/state/installed.json"
+check "quickfix from its release" "[ -x $HOME/.local/bin/ps5-quickfix ] && [ -f $D/ps5-quickfix/app/ps5_core/__init__.py ]"
+check "portal from the release" "[ -f $D/ps5-bazzite-suite/portal/ps5_core/__init__.py ] && [ ! -d $D/ps5-bazzite-suite/portal/bundled ]"
 
 echo "== 3. the installed portal fetches and verifies the SSD Check release"
 cat > "$T/fetch.py" <<'PY'
 import shutil, sys
 from pathlib import Path
-from bazzite_console_portal import MANIFEST
-from bazzite_console_portal.manifest import load
-from bazzite_console_portal.sources import Sources, SourceError
+from ps5_portal import MANIFEST
+from ps5_portal.manifest import load
+from ps5_portal.sources import Sources, SourceError
 dist = Path(sys.argv[1])
 def download(url, dest):                     # serve the "GitHub release" from the dist folder
     shutil.copy(dist / url.rsplit("/", 1)[1], dest)
@@ -94,18 +94,18 @@ except SourceError as exc:
 else:
     sys.exit("a tampered tarball was accepted")
 PY
-PYTHONPATH="$D/bazzite-console-suite/portal" /usr/bin/python3 "$T/fetch.py" "$T/dist" "$T/work" > "$T/fetch.log" 2>&1; rc=$?
+PYTHONPATH="$D/ps5-bazzite-suite/portal" /usr/bin/python3 "$T/fetch.py" "$T/dist" "$T/work" > "$T/fetch.log" 2>&1; rc=$?
 check "fetched, verified, unpacked; tampered copy refused" "[ $rc -eq 0 ] && grep -q 'refused:' $T/fetch.log"
 check "SSD Check's installer runs from the fetched folder" "(cd $T/work/$GOV && bash install.sh --help >/dev/null 2>&1)"
 
 echo "== 4. check-release.sh: the local check, then back to the release"
-R=$D/bazzite-console-suite/state/installed.json
+R=$D/ps5-bazzite-suite/state/installed.json
 bash "$S/tools/check-release.sh" local --no-start > "$T/check-local.log" 2>&1; rc=$?
 check "local: installs the portal from the checkout" "[ $rc -eq 0 ] && grep -q '\"board\": \"local\"' $R"
 mkdir -p "$T/gh/$PORTAL" && cp "$T/build-portal/$PORTAL.tar.gz" "$T/build-portal/SHA256SUMS" "$T/gh/$PORTAL/"
 PS5_RELEASE_URL="file://$T/gh" bash "$S/tools/check-release.sh" release --no-start > "$T/check-release.log" 2>&1; rc=$?
 check "release: downloads and verifies portal/VERSION's tag" "[ $rc -eq 0 ] && grep -q '$PORTAL.tar.gz: OK' $T/check-release.log"
-check "release: installed it, bundled Board Test included" "grep -q \"\\\"board\\\": \\\"$BT\\\"\" $R && [ -f $D/bazzite-console-suite/portal/bazzite_console_core/__init__.py ]"
+check "release: installed it, bundled Board Test included" "grep -q \"\\\"board\\\": \\\"$BT\\\"\" $R && [ -f $D/ps5-bazzite-suite/portal/ps5_core/__init__.py ]"
 PS5_RELEASE_URL="file://$T/gh" bash "$S/tools/check-release.sh" release ps5-portal-v9.9.9 --no-start > "$T/check-missing.log" 2>&1; rc=$?
 check "release: a tag GitHub has not built yet is reported" "[ $rc -ne 0 ] && grep -q 'finished the release workflow' $T/check-missing.log"
 # The device test of a release (check-release.sh draft): the draft's assets come through gh, stood in for

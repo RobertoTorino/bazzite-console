@@ -5,8 +5,8 @@ checkout and never released (owner, 22-11-2026, after a Steam crash loop left gi
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Garbage Remover"
 APP_ID = "nexus-garbage-remover"

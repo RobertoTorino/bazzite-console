@@ -13,8 +13,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from bazzite_console_core import processes, recorder
-from bazzite_console_core.platform import data_home
+from ps5_core import processes, recorder
+from ps5_core.platform import data_home
 
 from . import APP_ID, APP_NAME, catalogue
 from .games import read_disc

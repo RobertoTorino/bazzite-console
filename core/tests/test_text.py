@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
-from bazzite_console_core import appinfo
-from bazzite_console_core.text import fill, fmt, plain_tooltip, window_title
+from ps5_core import appinfo
+from ps5_core.text import fill, fmt, plain_tooltip, window_title
 
 
 def test_fmt_numbered_and_reordered():

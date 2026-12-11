@@ -51,7 +51,7 @@ def test_without_notify_send_the_tray_icon_notifies(window, monkeypatch):
 
 
 def test_tooltip_over_the_build_indicator(window):
-    from bazzite_console_core.widgets import RoundedToolTip
+    from ps5_core.widgets import RoundedToolTip
     w, app = window
     w.show()
     tip = RoundedToolTip(app)
@@ -64,7 +64,7 @@ def test_the_header_is_a_row_of_pills(window):
     """Refresh, GitHub's build, its API requests left and GitHub status: pills as in the apps' headers, all as wide
     as the widest (owner, 20-10-2026). No Working tree pill: step 2 of the Nexus release says it (owner,
     01-11-2026)."""
-    from bazzite_console_core.widgets import MetricBox, Pill
+    from ps5_core.widgets import MetricBox, Pill
     w, _app = window
     pills = [w.refresh_pill, w.build, w.build.rate, w.github_status]
     assert all(isinstance(p, MetricBox) for p in pills) and not hasattr(w, "status")
@@ -121,7 +121,7 @@ def test_selection_is_a_teal_outline(window):
 
 def test_a_second_launch_opens_no_window(monkeypatch):
     """A double-click on the Desktop icon starts the app twice: the second launch hands over to the first."""
-    from bazzite_console_core import instance
+    from ps5_core import instance
     import nexus_release_tool.__main__ as entry
     import nexus_release_tool.main_window as main_window
     app = QApplication.instance() or QApplication([])
@@ -256,8 +256,8 @@ def test_github_status_is_a_pill_that_opens_the_status_page(window, monkeypatch)
     """Green while GitHub is up, red while githubstatus.com reports a problem, gray while not known; a click opens
     https://www.githubstatus.com/ (owner, 19-10-2026). A pill, as the apps' status boxes (owner, 20-10-2026)."""
     from PyQt6.QtGui import QDesktopServices
-    from bazzite_console_core.nexus import RED                                 # Nexus keeps its red
-    from bazzite_console_core.theme import GREEN, GREY
+    from ps5_core.nexus import RED                                 # Nexus keeps its red
+    from ps5_core.theme import GREEN, GREY
     from nexus_release_tool import main_window
     from nexus_release_tool import plan as rp
     w, _app = window
@@ -327,7 +327,7 @@ def test_claude_usage_is_a_pill_that_opens_the_usage_page(window, monkeypatch):
     """Claude tokens today (the blue edge every neutral pill has, owner 26-10-2026), hidden without Claude Code; a
     click opens Claude's usage page."""
     from PyQt6.QtGui import QDesktopServices
-    from bazzite_console_core.theme import BLUE
+    from ps5_core.theme import BLUE
     from nexus_release_tool import main_window
     from nexus_release_tool import plan as rp
     w, _app = window
@@ -356,7 +356,7 @@ def test_the_window_has_nexus_design(window):
     """A Nexus app, not a suite's (owner, 26-10-2026): create_app() puts Nexus's theme on the application (ink,
     silver, teal: nexus/docs/stylesheets/nexus.css), the widgets draw with it, and the icon is the Nexus drawing."""
     from PyQt6.QtGui import QPalette
-    from bazzite_console_core import theme, widgets
+    from ps5_core import theme, widgets
     from nexus_release_tool import LOGO_PATH
     from nexus_release_tool.style import EDGE, INK, MAIN, NEXUS, SILVER, TEAL
     w, app = window

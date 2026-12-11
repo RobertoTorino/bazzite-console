@@ -16,8 +16,8 @@ from PyQt6.QtWidgets import (
     QSystemTrayIcon, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.theme import OUTLINE
-from bazzite_console_core.widgets import InfoButton, about
+from ps5_core.theme import OUTLINE
+from ps5_core.widgets import InfoButton, about
 
 from . import APP_ID, APP_NAME, DISPLAY_NAME, LOGO_PATH, __version__, fmt
 from .backends import CyanSkillfishBackend, GovernorConfig, PerformanceState

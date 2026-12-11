@@ -14,11 +14,11 @@ from PyQt6.QtWidgets import (QAbstractItemView, QGridLayout, QHBoxLayout, QHeade
                              QMainWindow, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QTabWidget,
                              QVBoxLayout, QWidget)
 
-from bazzite_console_core import SUITE_REPO_URL, window_title
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, MetricBox, RefreshButton, StatusText, Terminal, hint_label
+from ps5_core import SUITE_REPO_URL, window_title
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core.settings import SettingsStore
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import AppHeader, MetricBox, RefreshButton, StatusText, Terminal, hint_label
 
 from . import APP_NAME, INFO, __version__, auth, privacy, style, xbox
 from .auth import Account, AuthError, DeviceCode, SignedOut
@@ -26,7 +26,7 @@ from .net import HttpError
 from .stream import Stream
 from .stream_window import StreamWindow
 
-MANUAL_URL = f"{SUITE_REPO_URL}/blob/main/bazzite-console/apps/clb/README.md"
+MANUAL_URL = f"{SUITE_REPO_URL}/blob/main/ps5-bazzite/apps/clb/README.md"
 OFFERINGS = {auth.CLOUD: "Game Pass", auth.CLOUD_FREE: "Free to play"}
 
 

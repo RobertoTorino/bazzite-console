@@ -44,7 +44,7 @@ CORE_PROJECT = SUITE / "core" / "pyproject.toml"
 REQUIREMENT = re.compile(r"([A-Za-z0-9_.-]+)(.*)")          # as Nexus Dependencies' catalog test reads them
 CAP = re.compile(r"\s*(<=?)\s*(\d+(?:\.\d+)*)\s*")          # the upper bound: "<51", "<=6.12"
 PLAIN_RELEASE = re.compile(r"\d+(?:\.\d+)*")                 # no pre-release, no post or dev release
-CATALOG = Path("dev") / "deps" / "nexus_deps" / "catalogs" / "bazzite-console.toml"
+CATALOG = Path("dev") / "deps" / "nexus_deps" / "catalogs" / "ps5-bazzite.toml"
 LOOK_IN = ("apps", "core", "portal", "dev", "docs", "tools")    # where a line may still name an old specifier
 SKIP_DIRS = {"__pycache__", "site-packages", "node_modules", ".git"}
 VENVS = (".venv-linux/bin/python", ".venv/bin/python")           # as ./test.sh picks it

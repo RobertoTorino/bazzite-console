@@ -133,7 +133,7 @@ The [GPU sweep](#the-gpu-sweep) also needs these:
 ## Install on Bazzite
 
 Install it from the PS5 Bazzite Suite portal. Or download `ps5-gpu-v<version>.tar.gz` from the suite's
-[releases](https://github.com/RobertoTorino/bazzite-console/releases), unpack it and run the installer:
+[releases](https://github.com/RobertoTorino/ps5-bazzite/releases), unpack it and run the installer:
 
 ```shell
 tar -xzf ps5-gpu-v*.tar.gz
@@ -160,8 +160,8 @@ The installer never touches the governor's `config.toml` and its backups.
 ## Run from the repository
 
 ```shell
-git clone https://github.com/RobertoTorino/bazzite-console.git
-cd bazzite-console/apps/gpu
+git clone https://github.com/RobertoTorino/ps5-bazzite.git
+cd ps5-bazzite/apps/gpu
 python3 -m venv python && python/bin/pip install -r requirements.txt && python/bin/python -m gpu_governor
 ```
 
@@ -528,7 +528,7 @@ gpu_governor/
     gpu_metrics.py  gpu_metrics v2.1/v2.2 struct parser
     dbus.py         busctl client for com.cyanskillfish.Governor
     process.py      subprocess helper
-bazzite_console_core/         the suite's shared code, bundled by install.sh and the release
+ps5_core/         the suite's shared code, bundled by install.sh and the release
   fonts/            Inter (SIL OFL), used for the header on Linux
 ps5-gpu-sweep.sh  the GPU sweep's script
 install.sh          per-user installer (venv, launcher, desktop entry, icon); --uninstall [--purge] removes it
@@ -563,8 +563,8 @@ The backend is separate from the Qt UI. So you can add other governors behind th
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/gpu/LICENSE). The
-bundled Inter font is under the SIL Open Font License (`bazzite_console_core/fonts/Inter-LICENSE.txt`).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/gpu/LICENSE). The
+bundled Inter font is under the SIL Open Font License (`ps5_core/fonts/Inter-LICENSE.txt`).
 
 ## Hardware verification checklist
 

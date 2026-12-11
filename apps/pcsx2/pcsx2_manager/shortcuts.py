@@ -4,7 +4,7 @@ game that runs the run wrapper with PCSX2's launch line,
 the game alone and full screen (ps5-pcsx2-run -nogui -fullscreen -- "<game>"; -nogui also makes PCSX2 exit when
 the game does).
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the AppImage, so its
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the AppImage, so its
 Steam number (from the program and the name) stays the same when the app brings another PCSX2. A PS2 disc carries
 no pictures, so the artwork is drawn from the app's icon by core's steam_art (owner, 16-10-2026): a background in
 the icon's color, the icon and the game's title. The pictures from SteamGridDB (core's covers), when kept for the
@@ -16,7 +16,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam, steam_art
+from ps5_core import covers, steam, steam_art
 
 from .games import Game
 

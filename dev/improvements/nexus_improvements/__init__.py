@@ -5,8 +5,8 @@ that app's row. A Nexus app (dev/), run from the checkout and never released (ow
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Improvements for PS5"
 APP_ID = "nexus-improvements"

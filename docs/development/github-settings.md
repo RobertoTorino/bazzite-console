@@ -31,7 +31,7 @@ The ⚙ next to **About** on the repository's front page, not in Settings.
 ## Pages
 
 **Settings → Pages.** The source must be **GitHub Actions**: `.github/workflows/docs.yml` builds the wiki and
-publishes it at <https://robertotorino.github.io/bazzite-console/>.
+publishes it at <https://robertotorino.github.io/ps5-bazzite/>.
 
 ## Rulesets
 

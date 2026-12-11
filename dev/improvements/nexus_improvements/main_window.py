@@ -24,14 +24,14 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.platform import private
-from bazzite_console_core.widgets import ActionPill, InfoButton, RefreshButton, StatusText, hint_label, same_width
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.platform import private
+from ps5_core.widgets import ActionPill, InfoButton, RefreshButton, StatusText, hint_label, same_width
 
 from . import APP_NAME, CHECKOUT, TABLE
 from .table import Row, read, save
 
-WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#improvements"
+WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#improvements"
 ABOUT = ("Nexus Improvements fills in the improvements table, IMPROVEMENTS.md in the root of the checkout. "
          "Choose an app on the left. Type the improvements it needs, one per line, and choose its status. "
          "<b>Save</b> writes them into the app's row. The rest of the file stays as it is. "

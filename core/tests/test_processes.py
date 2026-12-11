@@ -6,7 +6,7 @@ from __future__ import annotations
 import signal
 from pathlib import Path
 
-from bazzite_console_core import processes
+from ps5_core import processes
 
 
 def _proc(tmp_path: Path, table: dict[int, tuple[str, str, int]]) -> Path:

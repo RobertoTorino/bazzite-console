@@ -1,6 +1,6 @@
 export const meta = {
   name: 'rewrite-text',
-  description: 'Rewrite the text of bazzite-console units to .claude/writing.md until tools/text_check.py finds nothing to fix, then check each for changed facts',
+  description: 'Rewrite the text of ps5-bazzite units to .claude/writing.md until tools/text_check.py finds nothing to fix, then check each for changed facts',
   whenToUse: 'Started by the /rewrite-text command, with args {units: ["fan", "portal", "docs/install.md", ...]}',
   phases: [
     { title: 'Rewrite', detail: 'one agent per unit: rewrite until text_check finds nothing left to fix' },
@@ -8,7 +8,7 @@ export const meta = {
   ],
 }
 
-const REPO = '/var/home/admin/Projects/bazzite-console'
+const REPO = '/var/home/admin/Projects/ps5-bazzite'
 const SITE = '/tmp/rewrite-text-site'
 
 const REWRITE = { type: 'object', properties: {
@@ -32,8 +32,8 @@ const unit = (name) => {
     paths: 'portal/apps.toml docs/apps', tests: `cd ${REPO} && python3 tools/check_manifest.py --base origin/main && (cd portal && QT_QPA_PLATFORM=offscreen ${REPO}/.venv-linux/bin/python -m pytest -q tests)`,
     changelog: 'portal/CHANGELOG (one entry for the summaries and texts), and the CHANGELOG of each app whose board_change changed' }
   if (name === 'portal') return { files: 'docs/portal.md, portal/README.md and the text in portal/ (its .py files and install.sh), but NOT portal/apps.toml',
-    paths: 'docs/portal.md portal/README.md portal/bazzite_console_portal portal/install.sh', tests: `cd ${REPO}/portal && QT_QPA_PLATFORM=offscreen ${REPO}/.venv-linux/bin/python -m pytest -q tests`, changelog: 'portal/CHANGELOG' }
-  if (name === 'core') return { files: 'core/README.md and the text in core/bazzite_console_core/*.py',
+    paths: 'docs/portal.md portal/README.md portal/ps5_portal portal/install.sh', tests: `cd ${REPO}/portal && QT_QPA_PLATFORM=offscreen ${REPO}/.venv-linux/bin/python -m pytest -q tests`, changelog: 'portal/CHANGELOG' }
+  if (name === 'core') return { files: 'core/README.md and the text in core/ps5_core/*.py',
     paths: 'core', tests: `cd ${REPO}/core && QT_QPA_PLATFORM=offscreen ${REPO}/.venv-linux/bin/python -m pytest -q tests, and the tests of each app, dev app or the portal that name a string you changed (find them with grep -rl in apps/*/tests dev/*/tests portal/tests); never the whole ./test.sh`, changelog: 'core/CHANGELOG' }
   if (name === 'design') return { files: 'DESIGN.md, whose text is in tools/make_design.py: change the text there, then regenerate with python3 tools/make_design.py (never hand-edit DESIGN.md)',
     paths: 'DESIGN.md', tests: `cd ${REPO} && python3 tools/make_design.py --check`, changelog: 'the root CHANGELOG' }
@@ -46,7 +46,7 @@ const unit = (name) => {
     tests: `cd ${REPO}/apps/${name} && QT_QPA_PLATFORM=offscreen ${REPO}/.venv-linux/bin/python -m pytest -q tests`, changelog: `apps/${name}/CHANGELOG` }
 }
 
-const rewritePrompt = (name, u = unit(name)) => `You rewrite the text of ONE unit ("${name}") of the Bazzite Console Suite, in the git checkout ${REPO}. Nothing is committed.
+const rewritePrompt = (name, u = unit(name)) => `You rewrite the text of ONE unit ("${name}") of the PS5 Bazzite Suite, in the git checkout ${REPO}. Nothing is committed.
 
 Read first, and follow exactly: ${REPO}/.claude/writing.md (the standard), ${REPO}/.claude/text-decisions.md (the owner's decisions) and the repository's CLAUDE.md naming rules.
 

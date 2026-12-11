@@ -411,7 +411,7 @@ def test_unreadable_settings(make, tmp_path):
 
 
 def test_the_firmware_check_shows_green_for_a_known_file_orange_for_an_own_one(make, monkeypatch):
-    from bazzite_console_core.theme import GREY, STATE_COLORS
+    from ps5_core.theme import GREY, STATE_COLORS
     window = make()
     colours = []
     monkeypatch.setattr(window.firmware_box, "set_colour", colours.append)

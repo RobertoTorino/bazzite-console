@@ -34,7 +34,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-CI_CACHE = "bazzite-console-ci-local"   # tools/ci-local.sh's folder in ~/.cache
+CI_CACHE = "ps5-bazzite-ci-local"   # tools/ci-local.sh's folder in ~/.cache
 USED = ".last-used"                     # in a venv: tools/ci_local.py touches it when a job takes the venv
 DAY = 24 * 3600
 VENV_AGE = 7 * DAY                      # a venv no run used this long goes

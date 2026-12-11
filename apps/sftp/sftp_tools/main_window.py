@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bazzite_console_core.theme import BLUE, GREEN, GREY, ORANGE, PURPLE, RED
-from bazzite_console_core.widgets import AppHeader, MetricBox, Pill
+from ps5_core.theme import BLUE, GREEN, GREY, ORANGE, PURPLE, RED
+from ps5_core.widgets import AppHeader, MetricBox, Pill
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QLabel, QMainWindow, QMessageBox, QTabWidget, QVBoxLayout, QWidget
 

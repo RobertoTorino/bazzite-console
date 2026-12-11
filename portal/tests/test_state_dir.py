@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import bazzite_console_portal as portal
+import ps5_portal as portal
 
 
 def test_the_state_folder_is_not_the_installed_portals_folder(monkeypatch, tmp_path):

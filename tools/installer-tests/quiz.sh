@@ -22,21 +22,21 @@ bash "$SUITE/apps/quiz/install.sh" > "$T/log1" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
 check "no sudo used" "! grep -q 'sudo called' $T/log1 && [ -z \"\$(ls -A $T/opt)\" ]"
 check "app copied" "[ -f $A/playstation_quiz/main_window.py ] && [ -f $A/images/$APP.webp ] && [ -f $A/images/$APP-128.png ]"
-check "core bundled from checkout" "[ -f $A/bazzite_console_core/theme.py ] && [ -f $A/bazzite_console_core/widgets.py ]"
+check "core bundled from checkout" "[ -f $A/ps5_core/theme.py ] && [ -f $A/ps5_core/widgets.py ]"
 check "no tests or caches copied" "[ ! -d $A/tests ] && ! find $A -name __pycache__ | grep -q ."
 check "app venv" "[ -x $V/bin/python ]"
 check "launcher uses app venv" "grep -qF '$APP/venv/bin/python' $HOME/.local/bin/$APP"
 check "launcher points to the app copy" "grep -qF '\"$A\" playstation_quiz' $HOME/.local/bin/$APP"
 check "menu entry" "grep -qx 'Exec=$HOME/.local/bin/$APP' $D/applications/$APP.desktop"
 check "desktop icon, executable" "[ -x $HOME/Desktop/$APP.desktop ]"
-check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"bazzite_console_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
+check "core imports from the app copy" "(cd $A && /usr/bin/python3 -c 'import importlib.util as u, sys; s=u.find_spec(\"ps5_core\"); sys.exit(0 if s and s.origin.startswith(\"$A\") else 1)')"
 
 echo "== 2. install a staged release (core bundled in the tarball) without the Desktop icon"
 rm -rf "$T/stage"; /usr/bin/python3 "$REPO/tools/stage_app.py" quiz "$T/stage" > /dev/null
-echo "# release marker" >> "$T/stage/bazzite_console_core/__init__.py"
+echo "# release marker" >> "$T/stage/ps5_core/__init__.py"
 bash "$T/stage/install.sh" --no-desktop-shortcut > "$T/log2" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "the release's own core used" "grep -q 'release marker' $A/bazzite_console_core/__init__.py"
+check "the release's own core used" "grep -q 'release marker' $A/ps5_core/__init__.py"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 
 echo "== 3. refuses to run as root"
@@ -56,7 +56,7 @@ bash "$T/stage/install.sh" --purge > "$T/log5" 2>&1; rc=$?
 check "--purge alone refused" "[ $rc -ne 0 ] && grep -q 'only goes with --uninstall' $T/log5"
 bash "$T/stage/install.sh" > "$T/log5" 2>&1 && bash "$T/stage/install.sh" --uninstall --purge >> "$T/log5" 2>&1; rc=$?
 check "exit 0" "[ $rc -eq 0 ]"
-check "venv removed" "[ ! -e $D/bazzite-console-suite/venv ] && [ ! -e $D/bazzite-console-suite/venv-users ]"
+check "venv removed" "[ ! -e $D/ps5-bazzite-suite/venv ] && [ ! -e $D/ps5-bazzite-suite/venv-users ]"
 check "desktop icon removed" "[ ! -e $HOME/Desktop/$APP.desktop ]"
 check "settings removed" "[ ! -e $XDG_CONFIG_HOME/$APP ]"
 

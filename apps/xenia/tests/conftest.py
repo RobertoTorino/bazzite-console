@@ -15,7 +15,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))           # bazzite_console_core from the checkout, as the installer bundles it
+    sys.path.insert(0, str(CORE))           # ps5_core from the checkout, as the installer bundles it
 
 
 def make_iso(path: Path, partition: int = 0) -> Path:
@@ -69,7 +69,7 @@ def make_package(folder: Path, name: str = "Halo 3", content_type: int = 0x00007
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
-    from bazzite_console_core.widgets import set_theme
+    from ps5_core.widgets import set_theme
     from xenia_manager import style
     app = QApplication.instance() or QApplication([])
     set_theme(style.THEME)                              # the widgets draw in the black design, as create_app() sets it

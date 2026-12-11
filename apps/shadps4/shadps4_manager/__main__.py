@@ -9,9 +9,9 @@ import sys
 
 from PyQt6.QtCore import QTimer
 
-from bazzite_console_core import __version__ as CORE_VERSION, applog, instance
-from bazzite_console_core.app import create_app, exec_app
-from bazzite_console_core import exit_keys
+from ps5_core import __version__ as CORE_VERSION, applog, instance
+from ps5_core.app import create_app, exec_app
+from ps5_core import exit_keys
 
 from . import APP_ID, APP_NAME, INFO, __version__, style
 
@@ -25,7 +25,7 @@ def main() -> int:
     args, qt_args = parser.parse_known_args()
     if args.gone:
         from pathlib import Path
-        from bazzite_console_core import gone
+        from ps5_core import gone
         return gone.show_dialog(INFO, APP_NAME, Path(args.gone), qt_args)
     # Absolute, as the folder they were given in: the open window of a second launch runs elsewhere.
     args.pkg_file = [os.path.abspath(f) for f in args.pkg_file]

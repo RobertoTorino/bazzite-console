@@ -173,4 +173,4 @@ Neither stops an `sshd` you started, nor changes the firewall.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/sftp/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/sftp/LICENSE).

@@ -100,8 +100,8 @@ writes its output to `~/.cache/nexus-dashboard-ps5/local/<package>.log`. When an
 shows below. The apps keep running when you close the dashboard. The round **i** beside **Wiki on the network** says the
 same.
 
-The last icon is the wiki: **Bazzite Console Suite wiki (local)** serves it from the checkout with `mkdocs serve`
-(the development venv has MkDocs) and opens it in the browser at `http://127.0.0.1:8775/bazzite-console/`, with its
+The last icon is the wiki: **PS5 Bazzite Suite wiki (local)** serves it from the checkout with `mkdocs serve`
+(the development venv has MkDocs) and opens it in the browser at `http://127.0.0.1:8775/ps5-bazzite/`, with its
 design panel open. It rebuilds on every save; its log is `mkdocs-root-local.log` there. When it is already
 running, a click only opens the page again. The wiki, like the apps, keeps running when you close the dashboard,
 which has no button that stops it. A wiki started before the checkout changed (after a pull, or a change to
@@ -170,7 +170,7 @@ each time a slider is let go, with **Play**, or when the focus moves between the
 between the buttons** (Tab, the arrow keys or a controller's d-pad; A plays it again), the way a window plays it
 while you navigate. Once a slider
 has left the preset the box says Custom. **Save as WAV…** writes the sound as 16-bit mono at 44.1 kHz, for the
-portal's sounds folder (`portal/bazzite_console_portal/sounds/`, where it plays a sound by its file name). The last
+portal's sounds folder (`portal/ps5_portal/sounds/`, where it plays a sound by its file name). The last
 sound, the preset and the save folder are remembered.
 
 **Keep the audio link awake**, on by default, plays a silent loop while the window is open. Without it a short
@@ -299,7 +299,7 @@ machine, which apps and features use them, and what is missing or must be update
 it shows whether a Bazzite update waits for you and every update the machine has: Bazzite's image, the Flatpaks,
 Homebrew, Rust, the development venv, Prime95's mprime when it is in `~/mprime` and Xtreme Download Manager when it
 is in `~/.local/opt/xdm-app`. It also shows when Nexus Flight Recorder's installed service is not this checkout's. It runs from the checkout, like every development app; its catalog of the
-suite is `dev/deps/nexus_deps/catalogs/bazzite-console.toml`. The catalog lists the programs that the portal, the
+suite is `dev/deps/nexus_deps/catalogs/ps5-bazzite.toml`. The catalog lists the programs that the portal, the
 apps and core run. Every app carries core, so core's programs count while any app is installed.
 
 ```bash
@@ -628,7 +628,7 @@ The pills:
 - **Publish** sends the article to the website. Its caption counts the files that GitHub doesn't have yet,
   or says **Up to date**. These are files that differ from the website's folder. Files written there but not
   committed or pushed yet count too. The first click asks for the website's folder, the checkout of its repository. The app
-  takes only a checkout of `RobertoTorino/console-suite`, this suite's website, and remembers it.
+  takes only a checkout of `RobertoTorino/ps5-suite`, this suite's website, and remembers it.
   Then Publish asks first. It writes the article into the folder and removes the pictures it no
   longer has. It commits only the article's files as "see the changelog" and pushes to GitHub. When the
   commit is there already, it only pushes. The website shows

@@ -37,8 +37,8 @@ from PyQt6.QtWidgets import (
     QSpinBox, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
-from bazzite_console_core.widgets import about as about_text
+from ps5_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
+from ps5_core.widgets import about as about_text
 
 from . import APP_NAME, __version__, notify, progress, results, resume, share
 from .core_map import LEGEND, CoreMap
@@ -64,7 +64,7 @@ ABOUT = ("Core Unlock finds out whether the 2 switched-off CPU cores of your boa
          "on.<br><br>The steps:<br>1. The scan reads which cores are on now.<br>2. The 6 stock cores run a load, as "
          "a check of the board itself.<br>3. The unlock turns on all 8 cores, and the board restarts.<br>4. Each new "
          "core runs the load on its own, then both together.<br>5. Install keeps all 8 cores on at every boot.<br>"
-         "<br><a href='https://robertotorino.github.io/bazzite-console/apps/cores/'>Core Unlock in the wiki</a>")
+         "<br><a href='https://robertotorino.github.io/ps5-bazzite/apps/cores/'>Core Unlock in the wiki</a>")
 
 OUTCOMES = {
     "PASS": "passed",

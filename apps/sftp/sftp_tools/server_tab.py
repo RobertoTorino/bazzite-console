@@ -8,7 +8,7 @@ from collections.abc import Callable
 from typing import Any
 
 import paramiko
-from bazzite_console_core.widgets import InfoButton
+from ps5_core.widgets import InfoButton
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 

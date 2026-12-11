@@ -11,7 +11,7 @@ from PyQt6.QtCore import QSettings, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QLabel, QMessageBox
 
-from bazzite_console_core import steam
+from ps5_core import steam
 
 from playstation_quiz import APP_ID, INFO, LOGO_PATH, ROOT, __version__
 from playstation_quiz.main_window import MainWindow
@@ -57,7 +57,7 @@ def test_it_opens_on_the_quiz_and_the_scores_return_to_it(window, opened):
     QTest.keyClick(window, Qt.Key.Key_Escape)
     assert window.stack.currentWidget() is quiz
     window.settings_menu.actions()[3].trigger()                         # the menu's Project page
-    assert opened == ["https://github.com/RobertoTorino/bazzite-console"]
+    assert opened == ["https://github.com/RobertoTorino/ps5-bazzite"]
 
 
 def test_escape_in_a_round_returns_to_the_categories(window, questions):
@@ -85,7 +85,7 @@ def test_the_headline_and_the_four_tiles(window):
 def test_the_beta_banner_and_the_tiles_symbols(window):
     """An orange beta banner over the headline, and the four symbols drawn alike, as high as the tiles' names
     (owner, 03-12-2026)."""
-    from bazzite_console_core import theme
+    from ps5_core import theme
     from playstation_quiz import tiles as tiles_module
     banner = window.beta_banner
     assert banner.text() == "Beta: in active development" and banner.isVisible()

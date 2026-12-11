@@ -5,8 +5,8 @@ from pathlib import Path
 
 from PyQt6.QtWidgets import QWidget
 
-from bazzite_console_core.appinfo import AppInfo
-from bazzite_console_core.settings import SettingsStore, open_settings, restore_geometry, save_geometry
+from ps5_core.appinfo import AppInfo
+from ps5_core.settings import SettingsStore, open_settings, restore_geometry, save_geometry
 
 
 def _file(settings) -> Path:

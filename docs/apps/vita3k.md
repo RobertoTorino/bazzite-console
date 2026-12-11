@@ -179,7 +179,7 @@ A PS Vita game has no cover in the shape Steam's library uses, so the app draws 
 a dark background. With a SteamGridDB API key, entered under **Steam artwork…**, **Update Steam** looks each game up
 on SteamGridDB by its title and takes a cover from there instead; the background and the logo on the game's page
 stay the game's own. The key is free with a SteamGridDB account, and it is one key for every app of the suite, kept
-in `~/.config/bazzite-console/steamgriddb-key`. Leave the field empty to look nothing up: the covers already found
+in `~/.config/ps5-bazzite/steamgriddb-key`. Leave the field empty to look nothing up: the covers already found
 stay in use.
 
 **Steam** in the info symbol's text under the table is a link: it opens Steam's library (Steam starts when it does
@@ -377,12 +377,12 @@ screenshots](recording.md#how-it-works) has the details.
 | The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop`, shared by the emulator managers |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The covers found on SteamGridDB | `~/.local/share/ps5-vita3k-manager/covers` |
-| The SteamGridDB key, one for the suite | `~/.config/bazzite-console/steamgriddb-key` |
+| The SteamGridDB key, one for the suite | `~/.config/ps5-bazzite/steamgriddb-key` |
 | Launchers | `~/.local/bin/ps5-vita3k-manager`, `~/.local/bin/ps5-vita3k-run`, `~/.local/bin/ps5-vita3k-manager-record` |
 
 Vita3K can keep its storage elsewhere (its **Settings**, the storage folder); the app reads where it is.
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/vita3k/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/vita3k/LICENSE).
 Vita3K is a separate program under its own license (GPL-2.0), downloaded from its own release.

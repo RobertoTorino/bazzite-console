@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from bazzite_console_core.updates import ReleaseInfo, latest_release
+from ps5_core.updates import ReleaseInfo, latest_release
 
 from . import CHECKOUT_FILE
 from .manifest import AppEntry, ManifestError, parse

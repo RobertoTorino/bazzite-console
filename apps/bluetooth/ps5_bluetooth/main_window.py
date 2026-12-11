@@ -19,11 +19,11 @@ from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QGroupBox, QH
                              QListWidget, QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QVBoxLayout,
                              QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.theme import GREEN, GREY, ORANGE, RED
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import (AppHeader, MetricBox, RefreshButton,
+from ps5_core import window_title
+from ps5_core.settings import SettingsStore
+from ps5_core.theme import GREEN, GREY, ORANGE, RED
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import (AppHeader, MetricBox, RefreshButton,
                                           StatusText, Terminal, hint_label, same_width)
 
 from . import APP_NAME, INFO, __version__, bluez, boot, plasma, runner

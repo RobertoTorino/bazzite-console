@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from bazzite_console_portal import batteries
-from bazzite_console_portal.batteries import Device
+from ps5_portal import batteries
+from ps5_portal.batteries import Device
 
 PATH = "/org/freedesktop/UPower/devices/"
 # As UPower answers on the owner's machine (22-11-2026), with a controller, the board's supply and line power added

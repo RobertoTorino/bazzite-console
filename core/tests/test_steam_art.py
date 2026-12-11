@@ -4,8 +4,8 @@ a long title, and no icon."""
 
 from __future__ import annotations
 
-from bazzite_console_core import steam_art
-from bazzite_console_core.steam import ART
+from ps5_core import steam_art
+from ps5_core.steam import ART
 
 
 def _icon(tmp_path, colour: str):

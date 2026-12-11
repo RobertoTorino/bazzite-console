@@ -25,7 +25,7 @@ def test_the_scripts_help_becomes_a_page():
     # a continued line belongs to the option above it
     assert "login until every item is done. This needs the autostart unit, see the wiki.</td>" in page
     assert page.count("<td class='name'><code>-") == 13                       # every option of Usage
-    assert "<a href='https://github.com/RobertoTorino/bazzite-console/tree/main/apps/cores'>" in page
+    assert "<a href='https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/cores'>" in page
 
 
 def test_a_sentence_above_a_list_of_terms_is_its_paragraph():

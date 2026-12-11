@@ -25,9 +25,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core.nexus import header as nexus_header
-from bazzite_console_core.widgets import InfoButton, StatusText, Terminal, accent_button, hint_label
+from ps5_core import SUITE_MANUAL_URL
+from ps5_core.nexus import header as nexus_header
+from ps5_core.widgets import InfoButton, StatusText, Terminal, accent_button, hint_label
 
 from . import APP_NAME, CHECKOUT, engine_setup
 from .engine import (DEFAULT_SPEED, DEFAULT_VOICE, FORMATS, NOT_ENGLISH, SPEED_RANGE, offered_voices, is_english,

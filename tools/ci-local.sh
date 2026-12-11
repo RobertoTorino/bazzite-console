@@ -9,7 +9,7 @@
 #   tools/ci-local.sh --list                               # the jobs
 #
 # Needs podman (Bazzite has it) or docker. The image is built the first time and when the Containerfile changes;
-# venvs, pip's downloads and the logs stay in ~/.cache/bazzite-console-ci-local. Linux only.
+# venvs, pip's downloads and the logs stay in ~/.cache/ps5-bazzite-ci-local. Linux only.
 set -euo pipefail
 if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
     sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
@@ -23,8 +23,8 @@ info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 ENGINE=$(command -v podman || command -v docker || true)
 [ -n "$ENGINE" ] || die "Needs podman or docker."
 CONTAINERFILE="$ROOT/tools/ci-local/Containerfile"
-IMAGE="localhost/bazzite-console-ci-local:$(sha256sum "$CONTAINERFILE" | cut -c1-12)"
-CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/bazzite-console-ci-local"
+IMAGE="localhost/ps5-bazzite-ci-local:$(sha256sum "$CONTAINERFILE" | cut -c1-12)"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/ps5-bazzite-ci-local"
 # Remote Play's FFmpeg, built in the container like CI's (the host's links its newer libva): its own cache folder.
 FFMPEG="$CACHE/remoteplay-ffmpeg"
 mkdir -p "$CACHE" "$FFMPEG"
@@ -48,7 +48,7 @@ if ! "$ENGINE" image inspect "$IMAGE" >/dev/null 2>&1; then
     "$ENGINE" build -q -t "$IMAGE" -f "$CONTAINERFILE" "$ROOT/tools/ci-local" >/dev/null 2>"$CACHE/image-build.log" ||
         die "Building the image failed: $CACHE/image-build.log"
     # earlier versions of the image: the Containerfile changed since
-    "$ENGINE" images --format '{{.Repository}}:{{.Tag}}' | grep '^localhost/bazzite-console-ci-local:' | grep -vx "$IMAGE" |
+    "$ENGINE" images --format '{{.Repository}}:{{.Tag}}' | grep '^localhost/ps5-bazzite-ci-local:' | grep -vx "$IMAGE" |
         xargs -r "$ENGINE" rmi -f >/dev/null 2>&1 || true
 fi
 

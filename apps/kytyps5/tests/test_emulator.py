@@ -11,8 +11,8 @@ import urllib.error
 
 import pytest
 
-from bazzite_console_core import builds, processes
-from bazzite_console_core.updates import ReleaseInfo
+from ps5_core import builds, processes
+from ps5_core.updates import ReleaseInfo
 from kytyps5_manager import emulator
 
 

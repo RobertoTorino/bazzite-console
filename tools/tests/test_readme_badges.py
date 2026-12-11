@@ -22,8 +22,8 @@ FAMILIES = {"GNU GENERAL PUBLIC LICENSE Version 3": ("GPL-3.0-only", "GPL-3.0-or
             "GNU GENERAL PUBLIC LICENSE Version 2": ("GPL-2.0-only", "GPL-2.0-or-later"),
             "MIT License": ("MIT",)}
 LICENSE_BADGE = re.compile(r"^\[!\[License: (\S+)\]\(https://img\.shields\.io/badge/license-(\S+)-blue\)\]\((\S+)\)$")
-CI_BADGE = re.compile(r"^\[!\[[^\]]+\]\(https://github\.com/RobertoTorino/bazzite-console/actions/workflows/([\w.-]+)/badge\.svg\)\]"
-                      r"\(https://github\.com/RobertoTorino/bazzite-console/actions/workflows/([\w.-]+)\)$")
+CI_BADGE = re.compile(r"^\[!\[[^\]]+\]\(https://github\.com/RobertoTorino/ps5-bazzite/actions/workflows/([\w.-]+)/badge\.svg\)\]"
+                      r"\(https://github\.com/RobertoTorino/ps5-bazzite/actions/workflows/([\w.-]+)\)$")
 
 
 THIRD_PARTY = ("tools/text_check/styles/",)       # the text tool's pinned Vale styles: their makers' own files

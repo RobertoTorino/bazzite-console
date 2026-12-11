@@ -20,8 +20,8 @@ set -euo pipefail
 
 APP_ID="ps5-upscaler"
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# bazzite_console_core: bundled next to upscaler in a release; in the suite checkout it lives in core/.
-if [[ -d "$SRC_DIR/bazzite_console_core" ]]; then CORE_SRC="$SRC_DIR/bazzite_console_core"; else CORE_SRC="$SRC_DIR/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to upscaler in a release; in the suite checkout it lives in core/.
+if [[ -d "$SRC_DIR/ps5_core" ]]; then CORE_SRC="$SRC_DIR/ps5_core"; else CORE_SRC="$SRC_DIR/../../core/ps5_core"; fi
 
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 BIN_DIR="$HOME/.local/bin"
@@ -56,7 +56,7 @@ uninstall() {
         exit 0
     fi
     say "Removing $APP_ID"
-    rm -rf "$APP_DIR/venv" "$APP_DIR/upscaler" "$APP_DIR/bazzite_console_core" "$APP_DIR/images"
+    rm -rf "$APP_DIR/venv" "$APP_DIR/upscaler" "$APP_DIR/ps5_core" "$APP_DIR/images"
     rm -f "$APP_DIR/requirements.txt" "$APP_DIR/LICENSE" "$APP_DIR/README.md"
     if $PURGE; then
         say "Removing the imported payload and the settings"
@@ -95,16 +95,16 @@ $PURGE && ! $UNINSTALL && fail "--purge only goes with --uninstall"
 if $UNINSTALL; then uninstall; exit 0; fi
 
 [[ -f "$SRC_DIR/upscaler/__main__.py" ]] || fail "run this script from the unpacked release directory"
-[[ -f "$CORE_SRC/__init__.py" ]] || fail "bazzite_console_core is missing: run install.sh from a clone or the unpacked release directory"
+[[ -f "$CORE_SRC/__init__.py" ]] || fail "ps5_core is missing: run install.sh from a clone or the unpacked release directory"
 command -v python3 >/dev/null || fail "python3 is required"
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || fail "Python 3.11 or newer is required"
 python3 -c 'import venv, ensurepip' 2>/dev/null || fail "python3 venv/ensurepip modules are missing"
 
 say "Installing the app to $APP_DIR"
 mkdir -p "$APP_DIR" "$BIN_DIR" "$APPS_DIR" "$ICON_DIR"
-rm -rf "$APP_DIR/upscaler" "$APP_DIR/bazzite_console_core" "$APP_DIR/images"
+rm -rf "$APP_DIR/upscaler" "$APP_DIR/ps5_core" "$APP_DIR/images"
 cp -R "$SRC_DIR/upscaler" "$SRC_DIR/images" "$APP_DIR/"
-cp -R "$CORE_SRC" "$APP_DIR/bazzite_console_core"     # the core it was tested with (from the checkout: bundled like a release)
+cp -R "$CORE_SRC" "$APP_DIR/ps5_core"     # the core it was tested with (from the checkout: bundled like a release)
 cp "$SRC_DIR/requirements.txt" "$SRC_DIR/LICENSE" "$SRC_DIR/README.md" "$APP_DIR/" 2>/dev/null || true
 find "$APP_DIR" -name '__pycache__' -type d -prune -exec rm -rf {} +
 

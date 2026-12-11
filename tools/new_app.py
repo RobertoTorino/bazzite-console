@@ -54,11 +54,11 @@ class Suite:
     """What the template takes from the suite: its folder, its name and id (the portal's), its wiki's address, its
     categories and the core package every app bundles."""
     folder: Path                        # the repository
-    name: str                           # "Bazzite Console Suite"
-    app_id: str                         # "bazzite-console-suite": the shared venv's folder
-    wiki: str                           # "https://robertotorino.github.io/bazzite-console/"
+    name: str                           # "PS5 Bazzite Suite"
+    app_id: str                         # "ps5-bazzite-suite": the shared venv's folder
+    wiki: str                           # "https://robertotorino.github.io/ps5-bazzite/"
     categories: tuple[str, ...]
-    core: str                           # "bazzite_console_core"
+    core: str                           # "ps5_core"
     tag_prefix: str = ""                # the suite's TAG_PREFIX: "ps5-"
     pyqt: str = ""                      # core's PyQt6 specifier: ">=6.11,<7", which tools/move_requirement.py moves
 
@@ -140,7 +140,7 @@ def amsterdam_now() -> str:
     return now.strftime("%d-%m-%Y %H:%M:%S")
 
 
-# --- The template of the Bazzite Console Suite -------------------------------------------------------------------
+# --- The template of the PS5 Bazzite Suite -------------------------------------------------------------------
 # Each file as the architecture chapter describes it; @WORD@ is replaced (fill()).
 
 INIT_PY = '''# SPDX-License-Identifier: GPL-3.0-or-later
@@ -567,7 +567,7 @@ The header shows the app's state beside its name and a status box under it; **Re
 README_MD = '''<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
 ![Status: Beta](https://img.shields.io/badge/status-Beta-8b4fd8)
-[![CI](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/bazzite-console/actions/workflows/ci.yml)
+[![CI](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml/badge.svg)](https://github.com/RobertoTorino/ps5-bazzite/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 ![Platform: PS5 · Bazzite](https://img.shields.io/badge/platform-PS5%20%C2%B7%20Bazzite-8b4fd8)
 

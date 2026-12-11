@@ -2,7 +2,7 @@
 
 # Analysis: PS5 Linux
 
-Every analysis for bazzite-console, so nothing is scattered. It is outside every repository. Work that is done
+Every analysis for ps5-bazzite, so nothing is scattered. It is outside every repository. Work that is done
 or settled is left out.
 
 **How to read it (owner, 21-11-2026).** What other projects report is a lead with its own conditions, not a proven

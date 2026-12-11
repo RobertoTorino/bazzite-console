@@ -486,7 +486,7 @@ The learning steps:
 
 ## Install
 
-Install it from the Bazzite Console Suite portal, or from a clone or release folder, as your own user:
+Install it from the PS5 Bazzite Suite portal, or from a clone or release folder, as your own user:
 
 ```bash
 ./install.sh                         # app menu entry and Desktop icon
@@ -500,4 +500,4 @@ Writing the loader's files needs `pkexec` and the system `python3`. Bazzite has 
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/vram/LICENSE).
+GPL-3.0-or-later. See [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/vram/LICENSE).

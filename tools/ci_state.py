@@ -33,7 +33,7 @@ import time
 import urllib.error
 import urllib.request
 
-REPO = "RobertoTorino/bazzite-console"
+REPO = "RobertoTorino/ps5-bazzite"
 RUNS_URL = "https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?head_sha={sha}&per_page=50"
 RECENT_URL = "https://api.github.com/repos/{repo}/actions/workflows/{workflow}/runs?per_page=100"
 WORKFLOW = "ci.yml"                     # the checks on every push

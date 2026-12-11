@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bazzite_console_core import applog
-from bazzite_console_core.platform import private
+from ps5_core import applog
+from ps5_core.platform import private
 from nexus_release_tool import APP_ID, __main__ as entry
 from PyQt6.QtWidgets import QMessageBox
 

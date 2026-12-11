@@ -19,12 +19,12 @@ from PyQt6.QtWidgets import (QBoxLayout, QCheckBox, QColorDialog, QComboBox, QFi
                              QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSlider, QTabWidget,
                              QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.sensors import Sensors
-from bazzite_console_core.settings import SettingsStore, restore_geometry, save_geometry
-from bazzite_console_core.theme import ACCENT
-from bazzite_console_core.updates import UpdateChecker, failure_text
-from bazzite_console_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
+from ps5_core import window_title
+from ps5_core.sensors import Sensors
+from ps5_core.settings import SettingsStore, restore_geometry, save_geometry
+from ps5_core.theme import ACCENT
+from ps5_core.updates import UpdateChecker, failure_text
+from ps5_core.widgets import AppHeader, MetricBox, Pill, StatusText, accent_button, hint_label, same_width
 
 from . import APP_NAME, INFO, __version__, access, autostart, network, render, runner, screen, weather
 from .link import Link, State

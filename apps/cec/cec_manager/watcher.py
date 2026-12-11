@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from bazzite_console_core.platform import config_home
+from ps5_core.platform import config_home
 
 from . import bazzite, button, cec, media
 from .runner import Result

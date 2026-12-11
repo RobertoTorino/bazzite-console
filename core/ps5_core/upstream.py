@@ -5,7 +5,7 @@ Some apps install a program from outside the suite in its newest version rather 
 Manager, PCSX2's nightly channel). When such an app checks for that program's newest release, it writes what it
 found here, one file per app named after its key in the portal's manifest:
 
-    ~/.local/share/bazzite-console/upstream/<key>.json
+    ~/.local/share/ps5-bazzite/upstream/<key>.json
 
 and the portal lists each update under "Outside the suite", linked to the app's tile. An app writes an empty list
 when it found nothing to install, so a done update drops out of the notice. Pinned programs are not written: a newer
@@ -27,7 +27,7 @@ MAX_AGE_S = 30 * 24 * 3600                      # older than this, a file is not
 
 def folder() -> Path:
     data = os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"      # platform.data_home()
-    return Path(data) / "bazzite-console" / "upstream"
+    return Path(data) / "ps5-bazzite" / "upstream"
 
 
 @dataclass(frozen=True)

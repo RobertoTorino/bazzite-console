@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from bazzite_console_core import sensors
+from ps5_core import sensors
 
 from . import CHECKOUT
 from .bazzite import ostree_booted, parse_status

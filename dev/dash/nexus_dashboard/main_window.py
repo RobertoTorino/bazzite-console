@@ -20,11 +20,11 @@ from PyQt6.QtNetwork import QLocalSocket
 from PyQt6.QtWidgets import (QAbstractButton, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow,
                              QMessageBox, QScrollArea, QTabWidget, QVBoxLayout, QWidget)
 
-from bazzite_console_core.exit_keys import ExitKeys
-from bazzite_console_core.instance import server_name
-from bazzite_console_core.nexus import checkout_stamp
-from bazzite_console_core.theme import header_font, muted
-from bazzite_console_core.widgets import InfoButton, Terminal, current_theme
+from ps5_core.exit_keys import ExitKeys
+from ps5_core.instance import server_name
+from ps5_core.nexus import checkout_stamp
+from ps5_core.theme import header_font, muted
+from ps5_core.widgets import InfoButton, Terminal, current_theme
 
 from . import APP_ID, APP_NAME, CHECKOUT, LOGO_PATH
 from . import local

@@ -4,15 +4,15 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bazzite-console-core"
+name = "ps5-bazzite-core"
 version = "5.0.0"                     # = VERSION; tools/check_versions.py keeps them equal
-description = "Shared code of the Bazzite Console Suite apps"
+description = "Shared code of the PS5 Bazzite Suite apps"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
 dependencies = ["PyQt6>=6.11,<7"]
 
 [tool.setuptools]
-packages = ["bazzite_console_core"]
+packages = ["ps5_core"]
 
 [tool.setuptools.package-data]
-bazzite_console_core = ["fonts/*"]
+ps5_core = ["fonts/*"]

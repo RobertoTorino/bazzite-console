@@ -27,9 +27,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.gamepad import Gamepad
-from bazzite_console_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
-from bazzite_console_core.widgets import InfoButton, accent_button, hint_label
+from ps5_core.gamepad import Gamepad
+from ps5_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
+from ps5_core.widgets import InfoButton, accent_button, hint_label
 
 from . import APP_NAME, CHECKOUT
 from .player import Player

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Code shared by the Bazzite Console apps: look (theme, widgets), bootstrap (app, settings), help shell and
+"""Code shared by the PS5 Bazzite apps: look (theme, widgets), bootstrap (app, settings), help shell and
 the update-check mechanism. Each app passes its constants in as an AppInfo; nothing here imports an app."""
 
 __version__ = "5.0.0"

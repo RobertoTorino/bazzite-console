@@ -32,7 +32,7 @@ a line says otherwise.
 ## The wiki and the READMEs
 
 - **An app's README** has a short introduction, then "How to install and use it: [<app name> in the
-  wiki](https://robertotorino.github.io/bazzite-console/apps/<key>/).", then its License section. Badges, install
+  wiki](https://robertotorino.github.io/ps5-bazzite/apps/<key>/).", then its License section. Badges, install
   blocks and license notices stay.
 - **The Development index** keeps "`launch_in_terminal()` takes an exit file the caller can watch." and "board-test's
   manual tooltips" as they are.

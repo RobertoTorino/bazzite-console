@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 15:52:32
+
+Breaking. The suite's name is PS5 Bazzite Suite (owner, 11-12-2026). The app uses the shared venv in
+~/.local/share/ps5-bazzite-suite and imports core as ps5_core. An install made before this change is not moved:
+install the app again from the portal. The app's texts and links carry the name.
+
 Changelog: 06-12-2026 09:31:54
 
 Release 3.0.0.

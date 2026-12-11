@@ -98,14 +98,14 @@ from PyQt6.QtWidgets import (
     QSystemTrayIcon, QTextBrowser, QTextEdit, QVBoxLayout, QWidget, QWidgetAction,
 )
 
-from bazzite_console_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, upstream
-from bazzite_console_core.platform import bin_home, expand, launch_in_terminal, private
-from bazzite_console_core.settings import open_settings
-from bazzite_console_core.theme import BLUE, ORANGE, RED, muted, save_theme_name, theme_name
-from bazzite_console_core.theme import PORTAL_THEMES as THEMES   # the portal's own design (owner, 05-12-2026)
-from bazzite_console_core.updates import ReleaseInfo, UpdateChecker, failure_text, version_tuple
-from bazzite_console_core.app import switch_theme
-from bazzite_console_core.widgets import Pill, current_theme
+from ps5_core import SUITE_MANUAL_URL, __version__ as CORE_VERSION, upstream
+from ps5_core.platform import bin_home, expand, launch_in_terminal, private
+from ps5_core.settings import open_settings
+from ps5_core.theme import BLUE, ORANGE, RED, muted, save_theme_name, theme_name
+from ps5_core.theme import PORTAL_THEMES as THEMES   # the portal's own design (owner, 05-12-2026)
+from ps5_core.updates import ReleaseInfo, UpdateChecker, failure_text, version_tuple
+from ps5_core.app import switch_theme
+from ps5_core.widgets import Pill, current_theme
 
 from . import audio, batteries, desktop_icons, glyphs, keyboard, kwin, music, pointer, shortcuts, status, sysinfo, tour
 from . import changelog, wallpaper, weather
@@ -165,7 +165,7 @@ MUSIC_KEY = "portal/music"
 CLOCK_KEYS = ("portal/clock_hours", "portal/clock_seconds", "portal/clock_zone")
 PLACE_KEY = "portal/weather_place"
 TOUCH_KEY = "portal/touchpad_speed"
-WEBSITE_URL = "https://robertotorino.github.io/console-suite/"     # the suite's website (owner, 29-11-2026)
+WEBSITE_URL = "https://robertotorino.github.io/ps5-suite/"     # the suite's website (owner, 29-11-2026)
 TOUCH_SPEEDS = (50, 75, 100, 125, 150)    # % of gamepad.TOUCH_SPEED: the Touchpad pill's steps, a click the next
 SYSINFO_OPACITY = 85            # % of the window color behind the Sys info text: what lies behind shows through
 LAUNCH_ICON_FILES: dict[tuple[str, str], str] = {}  # (key, label): an icon of one way to open an app; else the app's
@@ -960,7 +960,7 @@ class MainWindow(QMainWindow):
 
     def outside_updates(self) -> list[tuple[AppEntry, upstream.Outside]]:
         """Updates outside the suite that an installed app can install now, as the apps last recorded them
-        (bazzite_console_core.upstream), in the order of the tiles."""
+        (ps5_core.upstream), in the order of the tiles."""
         recorded = upstream.read_all()
         return [(entry, outside) for entry in self.entries if entry.key in recorded and is_installed(entry)
                 for outside in recorded[entry.key]]
@@ -1131,7 +1131,7 @@ class MainWindow(QMainWindow):
             self.refresh()
             return
         folder = Path(result)
-        exit_file = Path(tempfile.gettempdir()) / f"bazzite-console-portal-update-{uuid.uuid4().hex}.exit"
+        exit_file = Path(tempfile.gettempdir()) / f"ps5-bazzite-portal-update-{uuid.uuid4().hex}.exit"
         try:
             launch_in_terminal(shell_line(folder, ("./install.sh",)), exit_file=exit_file, keep_open="on_error")
         except (RuntimeError, OSError) as exc:
@@ -2173,7 +2173,7 @@ class MainWindow(QMainWindow):
         folder = Path(result)
         commands = entry.install if action == "install" else entry.uninstall
         # A fresh name; the terminal creates the file when the commands end.
-        exit_file = Path(tempfile.gettempdir()) / f"bazzite-console-portal-{entry.key}-{uuid.uuid4().hex}.exit"
+        exit_file = Path(tempfile.gettempdir()) / f"ps5-bazzite-portal-{entry.key}-{uuid.uuid4().hex}.exit"
         try:
             launch_in_terminal(shell_line(folder, commands), exit_file=exit_file, keep_open="on_error")
         except (RuntimeError, OSError) as exc:

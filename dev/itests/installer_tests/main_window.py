@@ -23,9 +23,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.theme import GREEN
-from bazzite_console_core.widgets import InfoButton, hint_label
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.theme import GREEN
+from ps5_core.widgets import InfoButton, hint_label
 
 from . import APP_NAME, CHECKOUT
 from .runner import InstallerTestRunner, discover_tests, tests_dir

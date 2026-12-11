@@ -7,8 +7,8 @@ Speech and Nexus Sound Lab)."""
 
 from pathlib import Path
 
-from bazzite_console_core import AppInfo
-from bazzite_console_core.nexus import checkout_commit
+from ps5_core import AppInfo
+from ps5_core.nexus import checkout_commit
 
 APP_NAME = "Nexus Remix Studio"
 APP_ID = "nexus-remix-studio"

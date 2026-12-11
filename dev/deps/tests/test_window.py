@@ -14,7 +14,7 @@ from nexus_deps.dependencies import (
 from nexus_deps.fixes import Plan, Step
 from nexus_deps.main_window import ConfirmDialog, DependencyWindow, FixDialog, about_text, confirm_text, tool_advice
 
-SHARED = "/home/test/.local/share/bazzite-console-suite/venv"
+SHARED = "/home/test/.local/share/ps5-bazzite-suite/venv"
 SFTP = "/home/test/.local/share/ps5-sftp-tools/venv"               # an app with a venv of its own
 # Tools made for these checks, apart from the catalog: one that works only as root, one of two commands, and a
 # flashrom that must have the internal programmer.
@@ -150,7 +150,7 @@ def test_cve_marks(qapp):
         assert "href='https://security.snyk.io/vuln/?search=CVE-2099-1234'>CVE-2099-1234</a> in 6.11.0" in \
             pyqt.vulnerabilities.text()
         assert "fixed in 6.12.1" in pyqt.vulnerabilities.text()
-        assert "Update PyQt6 6.11.0 to 6.12.1 or newer for Bazzite Console Suite" in pyqt.advice.text()
+        assert "Update PyQt6 6.11.0 to 6.12.1 or newer for PS5 Bazzite Suite" in pyqt.advice.text()
         assert "✓ CVE" in window.cards["paramiko"].cve.text()
         assert window.cards["paramiko"].advice.isHidden()
         assert "CVE ?" in window.cards["pygame-ce"].cve.text()

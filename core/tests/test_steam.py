@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Steam's files (bazzite_console_core.steam) on Steam folders made in a temp folder: the binary format, the appid, shortcuts
+"""Steam's files (ps5_core.steam) on Steam folders made in a temp folder: the binary format, the appid, shortcuts
 added, updated and removed beside others, several in one write, closing Steam for a change, and finding Steam."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from bazzite_console_core import steam
+from ps5_core import steam
 
 OTHER = {"appid": -1234, "AppName": "RetroArch", "Exe": '"/usr/bin/retroarch"', "StartDir": '"/usr/bin/"',
          "LaunchOptions": "", "LastPlayTime": 1700000000, "tags": {"0": "Emulators"}}
@@ -74,7 +74,7 @@ def test_several_shortcuts_in_one_write(tmp_path):
         assert values["shortcuts"]["0"] == OTHER                          # the other one stays as it was
         assert sorted(p.name for p in (config / "grid").iterdir()) == sorted(
             f"{first.number}{suffix}.png" for suffix in steam.ART)        # artwork only where given
-        assert not list(config.glob("*.bazzite-console-tmp"))
+        assert not list(config.glob("*.ps5-bazzite-tmp"))
     assert len(steam.shortcuts(folder)) == 6 and steam.has_shortcut(folder, second.ours)
 
 

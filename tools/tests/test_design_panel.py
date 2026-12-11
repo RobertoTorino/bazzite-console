@@ -22,7 +22,7 @@ panel = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(panel)
 
 PAGE = "<html><body><p>Page</p></body></html>"
-CONFIG = SimpleNamespace(site_name="Bazzite Console Suite", docs_dir=str(SUITE / "docs"),
+CONFIG = SimpleNamespace(site_name="PS5 Bazzite Suite", docs_dir=str(SUITE / "docs"),
                          extra_css=["stylesheets/suite.css"])
 
 
@@ -37,7 +37,7 @@ def test_only_while_serving():
         panel.on_startup("build", dirty=False)
     assert output.index("window.__designPanel") < output.index("</body>")
     assert '"endpoint": "../__design__"' in output and '"sheets": ["stylesheets/suite.css"]' in output
-    assert '"site": "Bazzite Console Suite"' in output and '"files": ["docs/stylesheets/suite.css"]' in output
+    assert '"site": "PS5 Bazzite Suite"' in output and '"files": ["docs/stylesheets/suite.css"]' in output
 
 
 def test_the_panel_names_the_files_of_each_wiki():

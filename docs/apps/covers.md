@@ -36,7 +36,7 @@ Signed in, the API page is also at
 
 In any of these managers press **Steam artwork…** and paste it. It is one key for the whole suite: the other
 managers use it too. It is kept in
-`~/.config/bazzite-console/steamgriddb-key`, which only you can read, and is sent only to SteamGridDB. Leave
+`~/.config/ps5-bazzite/steamgriddb-key`, which only you can read, and is sent only to SteamGridDB. Leave
 it empty to look nothing up.
 
 ## How a game is looked up

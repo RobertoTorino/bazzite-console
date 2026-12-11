@@ -15,9 +15,9 @@ from pathlib import Path
 import pytest
 from PyQt6.QtWidgets import QMenu, QMessageBox
 
-from bazzite_console_core import builds
-from bazzite_console_core.builds import Build
-from bazzite_console_core.builds_dialog import BuildsDialog, fill_menu
+from ps5_core import builds
+from ps5_core.builds import Build
+from ps5_core.builds_dialog import BuildsDialog, fill_menu
 
 MEMBER = "emu.AppImage"
 

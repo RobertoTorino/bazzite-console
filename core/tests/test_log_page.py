@@ -4,8 +4,8 @@ buttons, the hint naming the file shown with the home folder as ~, and Clear log
 
 from __future__ import annotations
 
-from bazzite_console_core import applog
-from bazzite_console_core.log_page import LogPage
+from ps5_core import applog
+from ps5_core.log_page import LogPage
 
 
 def _logs(tmp_path):

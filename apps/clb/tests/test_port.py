@@ -8,7 +8,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QDialog, QWidget
 
-from bazzite_console_core import exit_keys
+from ps5_core import exit_keys
 
 from console_linkb import APP_ID, INFO, ROOT, __version__, auth
 
@@ -71,7 +71,7 @@ exit 0
 
     result = run("--no-desktop-shortcut")
     data = home / "data" / APP_ID
-    assert (data / "app" / "bazzite_console_core" / "__init__.py").is_file()
+    assert (data / "app" / "ps5_core" / "__init__.py").is_file()
     assert (data / "venv" / "bin" / "python").is_file()
     assert "No XBOX Remote Play icon" not in result.stdout
     launcher = (home / ".local" / "bin" / APP_ID).read_text()

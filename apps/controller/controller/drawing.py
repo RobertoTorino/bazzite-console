@@ -17,8 +17,8 @@ from PyQt6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QTransform
 from PyQt6.QtWidgets import QSizePolicy, QWidget
 
-from bazzite_console_core.theme import THEME
-from bazzite_console_core.widgets import hide_tooltip, show_tooltip
+from ps5_core.theme import THEME
+from ps5_core.widgets import hide_tooltip, show_tooltip
 
 from . import style
 

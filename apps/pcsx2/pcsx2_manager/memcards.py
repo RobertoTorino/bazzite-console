@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from bazzite_console_core import processes
+from ps5_core import processes
 
 from . import userdata
 from .mymc import ps2iconsys, ps2mc

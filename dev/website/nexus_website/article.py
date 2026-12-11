@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from html import escape
 from pathlib import Path
 
-from bazzite_console_core import SUITE_MANUAL_URL, SUITE_REPO_URL
+from ps5_core import SUITE_MANUAL_URL, SUITE_REPO_URL
 
 from . import CHECKOUT, ROOT
 

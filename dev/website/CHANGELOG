@@ -1,3 +1,14 @@
+Changelog: 11-12-2026 16:16:38
+
+Fixed. The website's repository is RobertoTorino/ps5-suite (owner, 11-12-2026). The window takes a checkout of it, and
+the globe's tooltip names robertotorino.github.io/ps5-suite.
+
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names. The wiki link in the window is the repository's address,
+and the test's example domain is ps5-bazzite.example.
+
 Changelog: 06-12-2026 09:15:18
 
 Fixed. The portal stills in images/shots/ are written again with tools/portal_shots.py. They show the header

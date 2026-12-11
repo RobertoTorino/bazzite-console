@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from PyQt6.QtCore import Qt
 
-from bazzite_console_core.sensors import Fan, Reading, Sensors
-from bazzite_console_core.theme import ALARM_RED, ORANGE
+from ps5_core.sensors import Fan, Reading, Sensors
+from ps5_core.theme import ALARM_RED, ORANGE
 from system_overlay import overlay
 from conftest import Clock, proc_stat, write
 

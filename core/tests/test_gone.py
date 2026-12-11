@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The screen for a game that is no longer there: the Bazzite Console's desktop wording (gone.py; owner, 03-11-2026)."""
+"""The screen for a game that is no longer there: the PS5 Bazzite's desktop wording (gone.py; owner, 03-11-2026)."""
 
 from __future__ import annotations
 
 
-from bazzite_console_core import gone
+from ps5_core import gone
 
 
 def test_the_desktop_message_names_the_file_and_what_to_do(tmp_path, monkeypatch):

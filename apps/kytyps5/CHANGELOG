@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 15:52:32
+
+Breaking. The suite's name is PS5 Bazzite Suite (owner, 11-12-2026). The app uses the shared venv in
+~/.local/share/ps5-bazzite-suite and imports core as ps5_core. An install made before this change is not moved:
+install the app again from the portal. The app's texts and links carry the name.
+
 Changelog: 06-12-2026 09:31:54
 
 Release 1.0.0.
@@ -41,7 +47,7 @@ Changelog: 02-12-2026 22:22:36
 
 Added. The recording keys belong to the suite now, so every emulator manager records with F8, F9, F10 and F11. The
 installer takes out the app's own four key entries and adds the suite's. KDE's Shortcuts settings list the keys
-under Bazzite Console Suite. A key you set there by hand for the app's own entries must be set again. The recording
+under PS5 Bazzite Suite. A key you set there by hand for the app's own entries must be set again. The recording
 command is core's recorder, with the same messages. The wiki's recording text moved to the new page Recording and
 screenshots.
 

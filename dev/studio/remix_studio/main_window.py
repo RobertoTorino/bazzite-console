@@ -29,9 +29,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core import SUITE_MANUAL_URL
-from bazzite_console_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
-from bazzite_console_core.widgets import ActionPill, InfoButton, StatusText, hint_label, same_width
+from ps5_core import SUITE_MANUAL_URL
+from ps5_core.nexus import EDGE, MAIN, TEAL, header as nexus_header
+from ps5_core.widgets import ActionPill, InfoButton, StatusText, hint_label, same_width
 
 from . import APP_ID, APP_NAME, CHECKOUT, audio, mix as mixer, pad as synth
 from .audio import FORMATS, OPEN_FILTER, AudioError

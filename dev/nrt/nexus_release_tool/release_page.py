@@ -21,10 +21,10 @@ from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QComboBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox,
                              QPushButton, QScrollArea, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
-from bazzite_console_core.nexus import RED   # Nexus keeps its red
-from bazzite_console_core.theme import GREEN, GREY, ORANGE
-from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.widgets import MetricBox, accent_button
+from ps5_core.nexus import RED   # Nexus keeps its red
+from ps5_core.theme import GREEN, GREY, ORANGE
+from ps5_core.updates import UpdateChecker
+from ps5_core.widgets import MetricBox, accent_button
 
 from . import flow
 from . import plan as rp

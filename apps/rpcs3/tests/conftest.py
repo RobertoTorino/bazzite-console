@@ -15,7 +15,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))           # bazzite_console_core from the checkout, as the installer bundles it
+    sys.path.insert(0, str(CORE))           # ps5_core from the checkout, as the installer bundles it
 
 
 def make_sfo(fields: dict[str, str | int]) -> bytes:
@@ -91,7 +91,7 @@ def write_rpcs3_files(home: Path, firmware: str | None = "release:04.9200:\nbuil
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
-    from bazzite_console_core.widgets import set_theme
+    from ps5_core.widgets import set_theme
     from rpcs3_manager import style
     app = QApplication.instance() or QApplication([])
     set_theme(style.THEME)                              # the widgets draw in the black design, as create_app() sets it

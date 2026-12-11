@@ -12,10 +12,10 @@ from PyQt6.QtCore import QThread, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QFontMetrics, QKeyEvent
 from PyQt6.QtWidgets import QApplication, QMainWindow, QMenu, QMessageBox, QStackedWidget, QToolButton, QVBoxLayout, QWidget
 
-from bazzite_console_core import steam
-from bazzite_console_core.platform import xdg_open
-from bazzite_console_core.settings import open_settings, restore_geometry, save_geometry
-from bazzite_console_core.widgets import AppHeader, StatusText
+from ps5_core import steam
+from ps5_core.platform import xdg_open
+from ps5_core.settings import open_settings, restore_geometry, save_geometry
+from ps5_core.widgets import AppHeader, StatusText
 
 from . import APP_NAME, INFO, LOGO_PATH, REPO_URL, __version__
 from . import steam_shortcut

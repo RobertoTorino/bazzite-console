@@ -12,7 +12,7 @@ hide:
 ![A game controller](images/home/controller.webp){ .home-hero__controller }
 </div>
 <div class="home-hero__text" markdown>
-# Bazzite Console Suite { .home-hero__lead }
+# PS5 Bazzite Suite { .home-hero__lead }
 <p class="home-hero__claim">Control your PlayStation 5 running Bazzite.</p>
 <p class="home-hero__stage"><strong>Beta</strong> The suite is in active development. Features and layout may still change between releases.</p>
 </div>
@@ -161,7 +161,7 @@ they unpack it. See the [security policy](SECURITY.md#verifying-a-download).
 
 ### Is it open source?
 
-Yes. The code of every app is on [GitHub](https://github.com/RobertoTorino/bazzite-console), under the licenses
+Yes. The code of every app is on [GitHub](https://github.com/RobertoTorino/ps5-bazzite), under the licenses
 below.
 
 ### What does the suite know about me?
@@ -171,7 +171,7 @@ Nothing it sends anywhere: no accounts, statistics or crash reports. What goes o
 
 ### Where do I get help?
 
-Open an issue on [GitHub](https://github.com/RobertoTorino/bazzite-console/issues). For a security problem,
+Open an issue on [GitHub](https://github.com/RobertoTorino/ps5-bazzite/issues). For a security problem,
 use **Security → Report a vulnerability** instead, as the [security policy](SECURITY.md) says.
 
 ## License

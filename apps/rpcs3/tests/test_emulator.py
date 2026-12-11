@@ -151,7 +151,7 @@ def test_a_newer_rpcs3_landmark():
 def test_the_newest_build_on_github():
     """The version manager offers RPCS3's newest build beside the pinned one: GitHub lists the thousands of builds by
     their tag, not by date, so only /releases/latest says which is newest."""
-    from bazzite_console_core import builds
+    from ps5_core import builds
     name = "rpcs3-v0.0.43-20640-1808e241_linux64.AppImage"
 
     def fetch(url: str):

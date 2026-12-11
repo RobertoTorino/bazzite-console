@@ -14,11 +14,11 @@ import pytest
 from PyQt6.QtCore import QEventLoop, QTimer
 from PyQt6.QtWidgets import QMessageBox
 
-from bazzite_console_portal import MANIFEST
-from bazzite_console_portal import main_window as mw
-from bazzite_console_portal.manifest import load
-from bazzite_console_portal.sources import Records, Sources
-from bazzite_console_core.updates import ReleaseInfo
+from ps5_portal import MANIFEST
+from ps5_portal import main_window as mw
+from ps5_portal.manifest import load
+from ps5_portal.sources import Records, Sources
+from ps5_core.updates import ReleaseInfo
 
 YES, CANCEL = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.Cancel
 
@@ -483,7 +483,7 @@ def test_no_updates_no_batch(window, launched):
 
 def test_updates_outside_the_suite(window, home):
     """On the app's tile, in orange (owner, 02-12-2026: the orange notice beside the category strip is gone)."""
-    from bazzite_console_core import upstream
+    from ps5_core import upstream
     helix = upstream.Outside("HelixSR", "1.8.1", "1.9.3", "2026-10-16", "https://x/v1.9.3",
                              "Get HelixSR… on the Setup page updates it.")
     upstream.publish("upscaler", [helix])
@@ -546,9 +546,9 @@ def test_not_installed_and_withdrawn_need_no_reinstall(qapp, home, settings_dir,
 def test_local_build_banner(qapp, home, settings_dir, tmp_path, launched, window):
     assert window.big.banner.isHidden()                         # a published release: no banner
     w = mw.MainWindow(load(MANIFEST), FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"),
-                      local_build=Path("/home/me/bazzite-console-suite"))
+                      local_build=Path("/home/me/ps5-bazzite-suite"))
     assert not w.big.banner.isHidden()
-    assert "checkout /home/me/bazzite-console-suite" in w.big.banner.text()
+    assert "checkout /home/me/ps5-bazzite-suite" in w.big.banner.text()
     w.close()
 
 
@@ -582,8 +582,8 @@ def test_newer_portal_release_is_offered(qapp, home, settings_dir, tmp_path, lau
 def test_a_new_build_of_this_version_is_offered(qapp, home, settings_dir, tmp_path, launched):
     """A release built again under the portal's own version (owner, 03-11-2026): offered when its tarball's sha256
     differs from the build this portal came from; not from a checkout, not for the same build."""
-    from bazzite_console_portal import __version__
-    from bazzite_console_portal.portal_update import PortalUpdate
+    from ps5_portal import __version__
+    from ps5_portal.portal_update import PortalUpdate
     same = ReleaseInfo(version=__version__, tag=f"portal-v{__version__}", url="https://example.invalid/r")
     update = PortalUpdate(same, [], "a" * 64)
     for build, shown in ((None, False), ("a" * 64, False), ("b" * 64, True), ("", True)):
@@ -668,7 +668,7 @@ def test_a_shortcut_starts_its_program(window, monkeypatch):
     """The header's shortcuts (owner, 12-11-2026): the file manager, Steam, Discord, YouTube and Twitch in Brave
     Browser, GitHub, and the desktop's Bluetooth, network, sound and display settings, and its screenshot app (owner,
     02-12-2026). One whose program is missing says what is needed and starts nothing."""
-    from bazzite_console_portal import shortcuts
+    from ps5_portal import shortcuts
     started, raised, said = [], [], []
     window.launch = lambda argv: (started.append(argv), True)[1]
     monkeypatch.setattr(window.raiser, "bring_to_front", lambda ids, pids=(): raised.append(tuple(ids)))
@@ -878,7 +878,7 @@ def test_no_category_without_its_apps(qapp, home, settings_dir, tmp_path, launch
 
 
 def test_portal_offer_names_the_app_updates(qapp, home, settings_dir, tmp_path, launched):
-    from bazzite_console_portal.portal_update import AppChange, PortalUpdate
+    from ps5_portal.portal_update import AppChange, PortalUpdate
     release = ReleaseInfo(version="99.0.0", tag="portal-v99.0.0", url="https://example.invalid/r", published="2030-01-01")
     update = PortalUpdate(release, [AppChange("PS5 Upscaler Manager", "0.1.0", "0.1.1"),
                                     AppChange("PS5 Fan Controller", "0.1.0", "0.1.1")])
@@ -912,7 +912,7 @@ def test_y_downloads_checks_and_installs_the_portal_then_restarts(qapp, home, se
     records the build), its install.sh run in a terminal, and the new portal started when that ended well."""
     import hashlib
     import shutil
-    from bazzite_console_portal.portal_update import PortalUpdate
+    from ps5_portal.portal_update import PortalUpdate
     tag = "portal-v99.0.0"
     archive = _portal_tarball(tmp_path, tag)
     sha = hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -940,13 +940,13 @@ def test_y_downloads_checks_and_installs_the_portal_then_restarts(qapp, home, se
     assert w.big.update_banner.text() == "INSTALLING THE UPDATE…"
     exit_file.write_text("0\n")
     w._check_portal_install()
-    assert started == [["sh", "-c", 'sleep 1; exec "$0"', str(home / ".local" / "bin" / "bazzite-console-suite")]]
+    assert started == [["sh", "-c", 'sleep 1; exec "$0"', str(home / ".local" / "bin" / "ps5-bazzite-suite")]]
     w.close()
 
 
 def test_a_portal_update_that_fails_says_so(qapp, home, settings_dir, tmp_path, launched, monkeypatch):
     import shutil
-    from bazzite_console_portal.portal_update import PortalUpdate
+    from ps5_portal.portal_update import PortalUpdate
     tag = "portal-v99.0.0"
     archive = _portal_tarball(tmp_path, tag)
     w = mw.MainWindow(load(MANIFEST), FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"),
@@ -977,7 +977,7 @@ def test_a_portal_update_that_fails_says_so(qapp, home, settings_dir, tmp_path, 
 def icons_window(tmp_path, desktop, names=("ps5-cec-manager.desktop", "ps5-fan-controller.desktop")):
     menu = tmp_path / "applications"
     menu.mkdir(exist_ok=True)
-    for name in ("bazzite-console-suite.desktop", *names):
+    for name in ("ps5-bazzite-suite.desktop", *names):
         (menu / name).write_text("[Desktop Entry]\n")
         (desktop / name).write_text("[Desktop Entry]\n")
     return mw.MainWindow(load(MANIFEST), FakeSources(tmp_path / "work"), Records(tmp_path / "installed.json"),
@@ -991,7 +991,7 @@ def test_first_start_asks_about_app_icons(qapp, home, settings_dir, tmp_path, la
     w = icons_window(tmp_path, desktop)
     w.settle_icons()
     assert len(asked) == 1 and "Keep the app icons on the Desktop?" in asked[0]
-    assert sorted(p.name for p in desktop.iterdir()) == ["bazzite-console-suite.desktop"]     # the portal's stays
+    assert sorted(p.name for p in desktop.iterdir()) == ["ps5-bazzite-suite.desktop"]     # the portal's stays
     assert not w.icons_box.isChecked()
     w.settle_icons()
     assert len(asked) == 1                                                                   # asked once
@@ -1027,7 +1027,7 @@ def test_an_install_with_icons_off_removes_the_new_icon(qapp, home, settings_dir
     (desktop / "ps5-controller.desktop").write_text("[Desktop Entry]\n")                    # the installer's icon
     launched[0][1].write_text("0\n")
     w._check_pending()
-    assert not (desktop / "ps5-controller.desktop").exists() and (desktop / "bazzite-console-suite.desktop").exists()
+    assert not (desktop / "ps5-controller.desktop").exists() and (desktop / "ps5-bazzite-suite.desktop").exists()
     w.close()
 
 
@@ -1131,7 +1131,7 @@ def test_a_withdrawn_app_that_could_not_be_removed_stays_removable(qapp, home, s
 
 
 def _installed(tmp_path, version: str) -> Path:
-    link = tmp_path / "opt" / "bazzite-console-suite"
+    link = tmp_path / "opt" / "ps5-bazzite-suite"
     link.mkdir(parents=True, exist_ok=True)
     (link / "VERSION").write_text(version + "\n")
     return link
@@ -1156,7 +1156,7 @@ def test_restart_into_a_portal_installed_meanwhile(qapp, home, settings_dir, tmp
     assert started == []
     w.pending = None
     w.restart_portal()
-    assert started == [["sh", "-c", 'sleep 1; exec "$0"', str(home / ".local" / "bin" / "bazzite-console-suite")]]
+    assert started == [["sh", "-c", 'sleep 1; exec "$0"', str(home / ".local" / "bin" / "ps5-bazzite-suite")]]
     assert not w.isVisible()
 
 
@@ -1187,14 +1187,14 @@ def test_restart_that_cannot_start(qapp, home, settings_dir, tmp_path, launched,
 
 
 def test_no_restart_from_a_checkout(window):
-    from bazzite_console_portal import installed_copy
+    from ps5_portal import installed_copy
     assert installed_copy() is None and window.installed is None and window.restart_button.isHidden()
 
 
 def test_one_theme_for_every_app(window, home):
     """The theme pill shows the chosen theme; a click takes the next one, for every app; its tooltip says when it
     shows."""
-    from bazzite_console_core import theme
+    from ps5_core import theme
     pill = window.theme_pill
     assert theme.theme_name() == "gunmetal" and pill.value.text() == "Gunmetal"
     assert pill.caption.text() == "Theme switcher" and "next time it starts" in pill.toolTip()
@@ -1202,8 +1202,8 @@ def test_one_theme_for_every_app(window, home):
     # application's palette, the view's style sheets and the tiles' muted line are the new theme's.
     from PyQt6.QtGui import QPalette
     from PyQt6.QtWidgets import QApplication
-    from bazzite_console_core import widgets
-    from bazzite_console_core.app import switch_theme
+    from ps5_core import widgets
+    from ps5_core.app import switch_theme
     qapp = QApplication.instance()
     before = widgets.current_theme()
     seen = []
@@ -1287,7 +1287,7 @@ def test_the_wallpaper(window, home, tmp_path, monkeypatch):
     """A picture of at least 1920 x 1080 in 16:9 becomes the wallpaper (a copy in the portal's state folder);
     another is refused, with the rules (owner, 20-10-2026)."""
     from PyQt6.QtGui import QColor, QImage
-    from bazzite_console_portal import state_dir, wallpaper
+    from ps5_portal import state_dir, wallpaper
 
     def picture(name: str, width: int, height: int) -> Path:
         image = QImage(width, height, QImage.Format.Format_RGB32)
@@ -1323,7 +1323,7 @@ def test_the_example_wallpaper(window):
     """The portal ships an example wallpaper (owner, 20-10-2026) and starts without a wallpaper (owner, 04-12-2026).
     The example and No wallpaper are remembered. The example meets the portal's own rules."""
     from PyQt6.QtGui import QColor, QImage
-    from bazzite_console_portal import wallpaper
+    from ps5_portal import wallpaper
 
     def menu() -> dict[str, tuple[bool, bool]]:
         return {a.text(): (a.isChecked(), a.isEnabled()) for a in window.wallpaper_menu().actions()}
@@ -1363,7 +1363,7 @@ def test_the_wallpapers_used_before(window, tmp_path):
     """The portal remembers where the last 10 wallpapers came from, newest first and each once, and offers them again
     in the Wallpaper pill's menu (owner, 20-10-2026): the current one ticked, one moved or deleted grayed out."""
     from PyQt6.QtGui import QColor, QImage
-    from bazzite_console_portal import state_dir, wallpaper
+    from ps5_portal import state_dir, wallpaper
 
     def picture(n: int) -> Path:
         image = QImage(1920, 1080, QImage.Format.Format_RGB32)
@@ -1571,8 +1571,8 @@ def test_the_clock_pill_sets_the_hours_the_seconds_and_the_zone(window):
 def test_the_status_is_one_line(qapp):
     """One line (owner, 02-12-2026): the weather first with a place chosen (its symbol, the place, the temperature
     and the sky), then the loads and the date and time; without a place it starts with the loads."""
-    from bazzite_console_portal import glyphs
-    from bazzite_console_portal.bigpicture import PLACE_W, StatusLine
+    from ps5_portal import glyphs
+    from ps5_portal.bigpicture import PLACE_W, StatusLine
     status = StatusLine()
     status.show()
     status.set_parts("CPU 12% 54°C | GPU 3% 61°C", "Thursday 11/5/26 | 07:44:05 PM CEST")
@@ -1638,7 +1638,7 @@ def test_a_click_on_the_weather_opens_its_forecast(window, monkeypatch):
     from PyQt6.QtGui import QMouseEvent
     from PyQt6.QtWidgets import QApplication
 
-    from bazzite_console_portal import shortcuts
+    from ps5_portal import shortcuts
     started, said = [], []
     window.launch = lambda argv: (started.append(argv), True)[1]
     monkeypatch.setattr(window.raiser, "bring_to_front", lambda ids, pids=(): None)
@@ -1733,7 +1733,7 @@ def test_minimize_hides_the_portal_in_the_tray(window, monkeypatch):
     that icon, or a second launch, brings the portal back as it was, and the tray icon goes. A desktop without a
     system tray gets a plain minimize."""
     from PyQt6.QtWidgets import QApplication, QSystemTrayIcon
-    from bazzite_console_core import instance
+    from ps5_core import instance
     monkeypatch.setattr(QSystemTrayIcon, "isSystemTrayAvailable", staticmethod(lambda: True))
     window.show()
     QApplication.processEvents()

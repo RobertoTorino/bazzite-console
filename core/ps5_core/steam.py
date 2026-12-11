@@ -227,7 +227,7 @@ def with_steam_closed(change: Callable[[], None], run: Run = _run, running: Call
 
 def write_atomic(path: Path, data: bytes) -> None:
     """Writes through a temporary file beside it, so Steam never finds half a file; the file's mode is kept."""
-    temporary = path.with_name(path.name + ".bazzite-console-tmp")
+    temporary = path.with_name(path.name + ".ps5-bazzite-tmp")
     temporary.write_bytes(data)
     if path.exists():
         os.chmod(temporary, path.stat().st_mode & 0o7777)

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from conftest import make_disc_game, make_hdd_game
 
-from bazzite_console_core import steam
+from ps5_core import steam
 from rpcs3_manager import LOGO_PATH, shortcuts
 from rpcs3_manager.games import Game, read_game
 

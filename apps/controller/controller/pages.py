@@ -12,9 +12,9 @@ from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (QDialog, QDialogButtonBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea,
                              QVBoxLayout, QWidget)
 
-from bazzite_console_core import window_title
-from bazzite_console_core.theme import header_font, muted, surface_style
-from bazzite_console_core.widgets import MetricBox, Pill, accent_button
+from ps5_core import window_title
+from ps5_core.theme import header_font, muted, surface_style
+from ps5_core.widgets import MetricBox, Pill, accent_button
 
 from . import profiles, specs, style
 from .drawing import ControllerView

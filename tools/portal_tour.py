@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""A video tour of the Bazzite Console portal, for the wiki and YouTube: the real portal view from this checkout, driven by a
+"""A video tour of the PS5 Bazzite portal, for the wiki and YouTube: the real portal view from this checkout, driven by a
 script and rendered frame by frame into an MP4 (H.264, 1920 x 1080, 30 fps), with the portal's own intro sound and
 welcome, then music under it that fades out over the last two seconds (tools/sounds/the_quiet_engine_remix.ogg, the
 remix of the app tours' track, three minutes long so it does not loop within the tour; made with generative AI
@@ -77,7 +77,7 @@ WIKI_VIDEO = SUITE / "docs" / "videos" / "portal-tour.mp4"
 WIKI_POSTER = SUITE / "docs" / "images" / "portal" / "portal-tour-poster.webp"
 STAMP = SUITE / "tools" / "portal-tour.stamp"       # the fingerprint of the portal the wiki's video was recorded from
 # What the video shows, with this script: the portal's code and pictures, and core's colors (owner, 06-12-2026)
-SHOWN = (SUITE / "portal" / "bazzite_console_portal", SUITE / "portal" / "images", SUITE / "core" / "bazzite_console_core" / "theme.py")
+SHOWN = (SUITE / "portal" / "ps5_portal", SUITE / "portal" / "images", SUITE / "core" / "ps5_core" / "theme.py")
 MANIFEST = SUITE / "portal" / "apps.toml"            # its tiles show in the video (tiles())
 
 
@@ -91,12 +91,12 @@ class Tour(Recorder):
         from PyQt6.QtCore import QSettings
         from PyQt6.QtWidgets import QApplication
 
-        from bazzite_console_core.app import create_app
-        from bazzite_console_core.theme import PORTAL_THEMES, theme_name
-        from bazzite_console_portal import INFO, LOGO_PATH, MANIFEST, audio, music, state_dir
-        from bazzite_console_portal.gamepad import Gamepad
-        from bazzite_console_portal.manifest import load
-        from bazzite_console_portal.sources import Records, Sources
+        from ps5_core.app import create_app
+        from ps5_core.theme import PORTAL_THEMES, theme_name
+        from ps5_portal import INFO, LOGO_PATH, MANIFEST, audio, music, state_dir
+        from ps5_portal.gamepad import Gamepad
+        from ps5_portal.manifest import load
+        from ps5_portal.sources import Records, Sources
 
         self.home = home
         self.speaker = speaker
@@ -120,7 +120,7 @@ class Tour(Recorder):
                     records[entry.key] = f"{entry.key}-v{major}.{max(int(minor) - 1, 0)}.0"
         state_dir().mkdir(parents=True, exist_ok=True)
         (state_dir() / "installed.json").write_text(json.dumps(records), encoding="utf-8")
-        from bazzite_console_portal.main_window import MainWindow
+        from ps5_portal.main_window import MainWindow
 
         class Silent(audio.Sounds):                 # the Sound pill as on a board with an output, but nothing plays
             def available(self) -> bool:
@@ -145,13 +145,13 @@ class Tour(Recorder):
 
     # --- the tour -------------------------------------------------------------------------------------------
     def run(self) -> None:
-        from bazzite_console_core.appinfo import SUITE_MANUAL_URL
-        from bazzite_console_portal.bigpicture import DEVELOPMENT, DEVELOPMENT_LABEL
-        from bazzite_console_portal.main_window import CATEGORY_HINTS
-        from bazzite_console_portal.manifest import CATEGORIES
+        from ps5_core.appinfo import SUITE_MANUAL_URL
+        from ps5_portal.bigpicture import DEVELOPMENT, DEVELOPMENT_LABEL
+        from ps5_portal.main_window import CATEGORY_HINTS
+        from ps5_portal.manifest import CATEGORIES
 
         w = self.window
-        title = self.card("Bazzite Console Suite", ["A tour of the portal"])
+        title = self.card("PS5 Bazzite Suite", ["A tour of the portal"])
         self.overlay = title
         self.emit(title, round(3.5 * self.fps))
         self.overlay = None
@@ -300,7 +300,7 @@ class Tour(Recorder):
             last = still
         self.wait(last)
         self.say("")
-        end = self.card("Bazzite Console Suite", ["Everything about each app is in the wiki:",
+        end = self.card("PS5 Bazzite Suite", ["Everything about each app is in the wiki:",
                                                SUITE_MANUAL_URL.removeprefix("https://").rstrip("/")])
         self.fade(last, end, 0.8)
         self.overlay = end
@@ -313,8 +313,8 @@ class Tour(Recorder):
         frames, not the clock), ending with the focus on the first tile. Its sound plays as the animation starts and
         the welcome when it has ended, as in the portal, at the portal's volumes. The music starts after the
         welcome."""
-        from bazzite_console_portal import audio
-        from bazzite_console_portal.bigpicture import INTRO_MS
+        from ps5_portal import audio
+        from ps5_portal.bigpicture import INTRO_MS
 
         w = self.window
         w.start_up()
@@ -400,7 +400,7 @@ class Tour(Recorder):
         rounded border and padding, drawn into the frames as a menu is. It stays until hide_tip()."""
         from PyQt6.QtCore import QPoint
 
-        from bazzite_console_core.widgets import RoundedToolTip, show_tooltip
+        from ps5_core.widgets import RoundedToolTip, show_tooltip
         self.note("show", "a tip opens")
         x, y = self.pointer
         y += 30                                     # below the drawn arrow, as under a real pointer
@@ -410,7 +410,7 @@ class Tour(Recorder):
 
     def hide_tip(self) -> None:
         """The tip goes when its caption is spoken."""
-        from bazzite_console_core.widgets import hide_tooltip
+        from ps5_core.widgets import hide_tooltip
         self.wait()
         self.note("away", "the tip closes")
         hide_tooltip()
@@ -497,9 +497,9 @@ def render_still(theme: str, out: Path) -> None:
         prepare_home(home)
         import importlib
 
-        import bazzite_console_core.theme
-        bazzite_console_core.theme.save_theme_name(theme)
-        importlib.reload(bazzite_console_core.theme)
+        import ps5_core.theme
+        ps5_core.theme.save_theme_name(theme)
+        importlib.reload(ps5_core.theme)
         tour = Tour(Path(os.devnull), 1, home)
         tour.ffmpeg.kill()
         tour.window.example_wallpaper()

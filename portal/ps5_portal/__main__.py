@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Entry point: python -m bazzite_console_portal [--manifest FILE] [--source auto|release|checkout]"""
+"""Entry point: python -m ps5_portal [--manifest FILE] [--source auto|release|checkout]"""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ from pathlib import Path
 
 from PyQt6.QtWidgets import QMessageBox
 
-from bazzite_console_core import __version__ as CORE_VERSION, instance
-from bazzite_console_core.app import create_app, exec_app
-from bazzite_console_core.theme import PORTAL_THEMES, theme_name
-from bazzite_console_core.updates import repo_slug
+from ps5_core import __version__ as CORE_VERSION, instance
+from ps5_core.app import create_app, exec_app
+from ps5_core.theme import PORTAL_THEMES, theme_name
+from ps5_core.updates import repo_slug
 
 from . import APP_NAME, INFO, MANIFEST, ROOT, __version__, installed_copy, state_dir, suite_checkout
 from . import portal_update
@@ -29,7 +29,7 @@ def _show_error(kind, value, tb) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="bazzite_console_portal", description=f"{APP_NAME} {__version__}")
+    parser = argparse.ArgumentParser(prog="ps5_portal", description=f"{APP_NAME} {__version__}")
     parser.add_argument("--manifest", default=str(MANIFEST), help="apps.toml to use (default: the bundled one)")
     parser.add_argument("--source", choices=("auto", "release", "checkout"), default="auto",
                         help="where apps install from: the pinned GitHub releases, or the local suite checkout "

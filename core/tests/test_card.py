@@ -2,8 +2,8 @@
 import pytest
 from PyQt6.QtWidgets import QComboBox
 
-from bazzite_console_core.card import CardWindow
-from bazzite_console_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton
+from ps5_core.card import CardWindow
+from ps5_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton
 
 
 class Card(CardWindow):

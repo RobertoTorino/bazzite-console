@@ -32,8 +32,8 @@ from PyQt6.QtWidgets import (
     QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
-from bazzite_console_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
-from bazzite_console_core.widgets import about as about_text
+from ps5_core.theme import ACCENT, BLUE, GREEN, GREY, ORANGE, RED, header_font, muted, surface_style
+from ps5_core.widgets import about as about_text
 
 from . import APP_NAME, WIKI_URL, __version__, notify, progress, resume
 from .options import (

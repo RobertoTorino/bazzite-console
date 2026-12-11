@@ -4,7 +4,7 @@
 These values were hard-coded in every app; they live here now and nowhere else.
 
 The theme is one choice for every app of the suite (gunmetal, silver or warm; gunmetal when none is chosen), kept
-in ~/.config/bazzite-console/theme and read once when this module is imported, so ACCENT and the rest are the
+in ~/.config/ps5-bazzite/theme and read once when this module is imported, so ACCENT and the rest are the
 chosen theme's from the start. A change shows the next time an app starts. apply_theme() puts the theme's palette
 and style sheet on the application; create_app() does that for every app on core.
 
@@ -97,7 +97,7 @@ GRAY_WINDOW = {"gunmetal": "#2b2f34", "warm": "#35332f"}
 
 def theme_file() -> Path:
     """Where the chosen theme is kept, for every app of the suite."""
-    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "bazzite-console" / "theme"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "ps5-bazzite" / "theme"
 
 
 def theme_name(path: Path | None = None) -> str:

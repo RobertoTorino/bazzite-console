@@ -12,7 +12,7 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
 
-from bazzite_console_core.sensors import Reading
+from ps5_core.sensors import Reading
 from turing_screen import main_window, render, runner, screen, weather
 from turing_screen.link import State
 from conftest import interfaces, wait_until

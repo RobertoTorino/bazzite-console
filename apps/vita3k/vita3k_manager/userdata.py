@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
 
-from bazzite_console_core.platform import config_home, data_home
+from ps5_core.platform import config_home, data_home
 
 APP_NAME = "Vita3K"
 FIRMWARE_PAGE = "https://www.playstation.com/en-us/support/hardware/psvita/system-software/"

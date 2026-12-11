@@ -13,7 +13,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
-    sys.path.append(str(CORE))              # bazzite_console_core from the checkout, as the installer bundles it; last, so
+    sys.path.append(str(CORE))              # ps5_core from the checkout, as the installer bundles it; last, so
                                             # tests is still this app's
 
 FAKE_DLL = b"MZ-HelixSR 1.2.0-fake-dll"
@@ -40,7 +40,7 @@ def settings_dir(tmp_path, monkeypatch):
     """QSettings files go to tmp_path, never into the user's own settings. On Windows the native format is the
     registry, which setPath() cannot redirect, so there QSettings(org, app) becomes the same call with IniFormat."""
     from PyQt6.QtCore import QSettings
-    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))     # the portal's notice files (bazzite_console_core.upstream)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))     # the portal's notice files (ps5_core.upstream)
     for fmt in (QSettings.Format.NativeFormat, QSettings.Format.IniFormat):
         QSettings.setPath(fmt, QSettings.Scope.UserScope, str(tmp_path / "settings"))
     if sys.platform == "win32":

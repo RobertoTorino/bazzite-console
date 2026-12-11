@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from bazzite_console_core import theme
+from ps5_core import theme
 
 
 def test_the_default_is_gunmetal(tmp_path):
@@ -16,7 +16,7 @@ def test_the_default_is_gunmetal(tmp_path):
 
 
 def test_a_chosen_theme_is_kept(tmp_path):
-    path = tmp_path / "bazzite-console" / "theme"
+    path = tmp_path / "ps5-bazzite" / "theme"
     theme.save_theme_name("silver", path)
     assert path.read_text(encoding="utf-8") == "silver\n"
     assert theme.theme_name(path) == "silver"
@@ -37,7 +37,7 @@ def test_three_themes():
 
 def test_the_file_follows_xdg_config_home(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    assert theme.theme_file() == tmp_path / "bazzite-console" / "theme"
+    assert theme.theme_file() == tmp_path / "ps5-bazzite" / "theme"
     theme.save_theme_name("warm")
     assert theme.theme_name() == "warm"
 
@@ -74,7 +74,7 @@ def test_muted_lies_between_text_and_window(name):
 def test_hover_focus_and_chosen_borders_are_silver():
     """Every border under the mouse, with the focus or on the chosen tab is silver (owner, 05-11-2026), a darker
     silver on the light theme, never the accent; a theme without an outline of its own (Nexus's) keeps its accent."""
-    from bazzite_console_core.nexus import NEXUS
+    from ps5_core.nexus import NEXUS
     assert {name: t.outline for name, t in theme.THEMES.items()} == {
         "gunmetal": "#c0c4c9", "silver": "#7d8389", "warm": "#c0c4c9"}
     for t in theme.THEMES.values():

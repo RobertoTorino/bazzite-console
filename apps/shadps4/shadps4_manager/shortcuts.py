@@ -2,7 +2,7 @@
 """A Steam shortcut per game: a non-Steam game that runs the run wrapper with shadPS4's launch line,
 full screen (ps5-shadps4-run -f true -g "<eboot.bin>"), with the game's own pictures as its artwork.
 
-The file and its format are core's (bazzite_console_core.steam). The shortcut runs the wrapper, not the AppImage, so its
+The file and its format are core's (ps5_core.steam). The shortcut runs the wrapper, not the AppImage, so its
 Steam number (from the program and the name) stays the same when the app brings another shadPS4. The artwork comes
 from the game's sce_sys: icon0.png (512 × 512) on the portrait and the wide picture and as the logo on the banner
 (Steam's Properties > Customization > Logo), pic1.png (1920 × 1080, its background) on the banner and behind the wide
@@ -15,7 +15,7 @@ import shlex
 from collections.abc import Callable, Iterable
 from pathlib import Path
 
-from bazzite_console_core import covers, steam
+from ps5_core import covers, steam
 
 from .games import Game
 

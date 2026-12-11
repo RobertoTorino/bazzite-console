@@ -7,7 +7,7 @@ from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QTabWidget, QWidget
 
-from bazzite_console_core.action_tab import ActionTab
+from ps5_core.action_tab import ActionTab
 
 
 def tabs_with_action(pressed: list) -> tuple[QTabWidget, ActionTab]:

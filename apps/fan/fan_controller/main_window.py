@@ -17,11 +17,11 @@ from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import (QGroupBox, QHBoxLayout, QLabel, QMainWindow, QMessageBox, QPlainTextEdit, QPushButton,
                              QSpinBox, QVBoxLayout, QWidget)
 
-from bazzite_console_core import SUITE_MANUAL_URL, window_title
-from bazzite_console_core import __version__ as CORE_VERSION
-from bazzite_console_core.settings import SettingsStore
-from bazzite_console_core.theme import BLUE, ORANGE, RED, STATE_COLORS
-from bazzite_console_core.widgets import AppHeader, MetricBox, StatusText, accent_button, hint_label
+from ps5_core import SUITE_MANUAL_URL, window_title
+from ps5_core import __version__ as CORE_VERSION
+from ps5_core.settings import SettingsStore
+from ps5_core.theme import BLUE, ORANGE, RED, STATE_COLORS
+from ps5_core.widgets import AppHeader, MetricBox, StatusText, accent_button, hint_label
 
 from . import APP_NAME, INFO, __version__
 from . import guard, privileged

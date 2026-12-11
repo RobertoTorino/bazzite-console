@@ -19,9 +19,9 @@ with one click. The many other downloads on GitHub are those apps; you never nee
 2. Copy the block below, paste it into Konsole (**Ctrl+Shift+V**) and press **Enter**.
 
     ```bash
-    mkdir -p ~/Downloads/bazzite-console && cd ~/Downloads/bazzite-console &&
-    curl -fLO https://github.com/RobertoTorino/bazzite-console/releases/download/{{ portal_tag }}/{{ portal_tag }}.tar.gz &&
-    curl -fLO https://github.com/RobertoTorino/bazzite-console/releases/download/{{ portal_tag }}/SHA256SUMS &&
+    mkdir -p ~/Downloads/ps5-bazzite && cd ~/Downloads/ps5-bazzite &&
+    curl -fLO https://github.com/RobertoTorino/ps5-bazzite/releases/download/{{ portal_tag }}/{{ portal_tag }}.tar.gz &&
+    curl -fLO https://github.com/RobertoTorino/ps5-bazzite/releases/download/{{ portal_tag }}/SHA256SUMS &&
     sha256sum --check SHA256SUMS &&
     tar -xzf {{ portal_tag }}.tar.gz &&
     ./{{ portal_tag }}/install.sh
@@ -31,13 +31,13 @@ with one click. The many other downloads on GitHub are those apps; you never nee
     Test and Quickfix, which the suite always includes. This takes a minute or two. It ends with **Done.** Once
     installed, `install.sh` removes the downloaded archive and `SHA256SUMS`; the unpacked folder stays.
 
-3. Start **Bazzite Console Suite** from the app menu or from its icon on the Desktop.
+3. Start **PS5 Bazzite Suite** from the app menu or from its icon on the Desktop.
 
 If a line fails, nothing after it runs: read its message, fix what it names (most often the internet connection) and
 paste the block again.
 
 Prefer the browser? The same two files, `{{ portal_tag }}.tar.gz` and `SHA256SUMS`, are on the
-[portal's release page](https://github.com/RobertoTorino/bazzite-console/releases/tag/{{ portal_tag }}). Extract
+[portal's release page](https://github.com/RobertoTorino/ps5-bazzite/releases/tag/{{ portal_tag }}). Extract
 the archive and run `install.sh` in the extracted folder.
 
 ## Install the apps
@@ -56,7 +56,7 @@ an orange dot marks each tile with an update, and **Install all updates** instal
 Remove the portal in Konsole:
 
 ```bash
-~/.local/share/bazzite-console-suite/portal/install.sh --uninstall
+~/.local/share/ps5-bazzite-suite/portal/install.sh --uninstall
 ```
 
 It removes the portal, Board Test and Quickfix, and first asks about each other app that is installed: `y` uninstalls it,

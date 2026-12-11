@@ -6,8 +6,8 @@ from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QLabel, QPushButton, QTabBar, QTableWidget, QTableWidgetItem,
                              QWidget)
 
-from bazzite_console_core import theme
-from bazzite_console_core.widgets import (
+from ps5_core import theme
+from ps5_core.widgets import (
     ActionPill, AppHeader, InfoButton, MetricBox, Pill, RefreshButton, RoundedToolTip, StatusPill, StatusText, Terminal,
     TextDialog, accent_button, hide_tooltip, same_width, set_button_active, show_tooltip,
 )
@@ -198,8 +198,8 @@ def test_long_tooltip_wraps(qapp):
 def test_tooltip_border_is_the_outline(qapp):
     """Framed in the theme's outline, silver in the suite's themes, not the accent (owner, 07-11-2026); a theme
     without an outline of its own (Nexus's) keeps its accent."""
-    from bazzite_console_core.nexus import NEXUS
-    from bazzite_console_core.widgets import current_theme, set_theme
+    from ps5_core.nexus import NEXUS
+    from ps5_core.widgets import current_theme, set_theme
     before = current_theme()
     try:
         for name, look in theme.THEMES.items():
@@ -352,7 +352,7 @@ def test_app_header_layout(qapp):
 def test_app_header_title_lines_up_with_the_second_row(qapp):
     """The title's text starts where the second row's does: no padding pushes it to the right."""
     from PyQt6.QtGui import QColor
-    header = AppHeader("Bazzite Console Suite Releases", "0.1.0")
+    header = AppHeader("PS5 Bazzite Suite Releases", "0.1.0")
     second = QLabel("working tree clean")
     header.add_second(second)
     window = QWidget()
@@ -376,7 +376,7 @@ def test_app_header_title_lines_up_with_the_second_row(qapp):
 def test_a_wrapped_labels_minimum_height_follows_its_width(qapp):
     """A plain wrapped QLabel reports one line as its minimum, whatever it wraps to; a WrappedLabel reports the
     lines it needs at its width (owner, 24-10-2026: the Settings tab squeezed under a three-line introduction)."""
-    from bazzite_console_core.widgets import WrappedLabel, hint_label
+    from ps5_core.widgets import WrappedLabel, hint_label
     text = "A long explanation " * 30
     plain, wrapped = hint_label(text), hint_label(text, follow_height=True)
     assert isinstance(wrapped, WrappedLabel) and not isinstance(plain, WrappedLabel)
@@ -398,9 +398,9 @@ def test_an_apps_own_theme(qapp):
     text and the accent follow set_theme(), and create_app(theme=) sets it (owner, 26-10-2026: a Nexus app takes
     Nexus's design)."""
     from PyQt6.QtGui import QPalette
-    from bazzite_console_core import widgets
-    from bazzite_console_core.app import create_app
-    from bazzite_console_core.appinfo import AppInfo
+    from ps5_core import widgets
+    from ps5_core.app import create_app
+    from ps5_core.appinfo import AppInfo
     own = theme.Theme("Own", True, "#010101", "#0f0f0f", "#010101", "#c0c0c0", "#0f0f0f", "#010101", "#66808080",
                       "#17b6a7", "#010101")
     assert widgets.current_theme() is theme.THEME and widgets.accent() == theme.ACCENT
@@ -483,7 +483,7 @@ def test_wheel_guard_leaves_a_value_until_a_click(qapp):
     from PyQt6.QtCore import QPointF
     from PyQt6.QtGui import QWheelEvent
     from PyQt6.QtWidgets import QComboBox, QScrollBar, QSlider, QSpinBox, QVBoxLayout
-    from bazzite_console_core.widgets import WheelGuard
+    from ps5_core.widgets import WheelGuard
     guard = WheelGuard.install(qapp)
     try:
         page = QWidget()

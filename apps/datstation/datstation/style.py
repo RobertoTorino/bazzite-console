@@ -9,8 +9,8 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QApplication, QFrame, QLabel, QPushButton, QWidget
 
-from bazzite_console_core import theme
-from bazzite_console_core.theme import OUTLINE
+from ps5_core import theme
+from ps5_core.theme import OUTLINE
 
 PS_BLUE = "#003791"
 PS_LIGHT_BLUE = "#0072CE"

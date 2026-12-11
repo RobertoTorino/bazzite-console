@@ -26,7 +26,7 @@ SERVICE = "ps5-webcam-load.service"        # written by install.sh in the user's
 
 
 def rule_text() -> str:
-    return ("# Bazzite Console Suite, Webcam: the logged-in user may load supported camera firmware,\n"
+    return ("# PS5 Bazzite Suite, Webcam: the logged-in user may load supported camera firmware,\n"
             "# and the user's load service does so when the camera is plugged in.\n"
             f'SUBSYSTEM=="usb", ENV{{DEVTYPE}}=="usb_device", ATTR{{idVendor}}=="{VENDOR}", '
             f'ATTR{{idProduct}}=="{PRODUCT}", TAG+="uaccess", TAG+="systemd", '

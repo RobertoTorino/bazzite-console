@@ -1,3 +1,9 @@
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names. The suite's catalog is catalogs/ps5-bazzite.toml, and it
+names the portal's launcher ps5-bazzite-suite.
+
 Changelog: 06-12-2026 08:49:48
 
 Added. Nexus Dependencies checks the other releases the apps pin, in nexus_deps/pins.py: HelixSR, FFmpeg and libva,
@@ -118,12 +124,12 @@ Fixed. The texts name the dashboard Nexus Dashboard for PS5, its new name.
 
 Changelog: 24-11-2026 12:37:14
 
-Fixed. PS5 CPU Tools is now called PS5 Core Unlock in the bazzite-console catalog, the mprime text and two test
+Fixed. PS5 CPU Tools is now called PS5 Core Unlock in the ps5-bazzite catalog, the mprime text and two test
 comments. The app key cores stays.
 
 Changelog: 24-11-2026 12:21:30
 
-Fixed. PS5 CU Tools is now called PS5 CU Unlock in the bazzite-console catalog and in two test comments. The app
+Fixed. PS5 CU Tools is now called PS5 CU Unlock in the ps5-bazzite catalog and in two test comments. The app
 key compute stays.
 
 Changelog: 20-11-2026 15:09:02
@@ -174,14 +180,14 @@ Added. The Sony cards: DualSense firmware (with PS5 Controller), PS4 system soft
 Changelog: 15-11-2026 10:17:45
 
 Breaking. One suite: the repository is the suite, so --suite is gone, the catalog is
-catalogs/bazzite-console.toml, and catalogs/upstreams.json lists an app without its suite. An upstream's card names
+catalogs/ps5-bazzite.toml, and catalogs/upstreams.json lists an app without its suite. An upstream's card names
 the app alone.
 
 Breaking. No VERSION: a development app is never released, so its header names the checkout's
 last commit and its time ("5fb1aa8 · 15-11-2026 07:20", core's nexus.header()) where it showed a version, and
 --version prints the same. The GitHub requests say nexus-deps.
 
-Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
+Fixed. The app imports ps5_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
 
 Fixed. The code for Decky Loader is gone: the suite has no Decky app, and its loader.py glob matched the webcam's
 firmware loader. The catalog lists core and its PyQt6, as core/pyproject.toml asks. Rust's card names Remote Play's
@@ -223,12 +229,12 @@ missing in every app's venv while they were installed.
 
 Changelog: 13-11-2026 21:54:16
 
-Fixed. The catalog of the Bazzite Console Suite knows the suite's three new apps and what they need: System Overlay,
+Fixed. The catalog of the PS5 Bazzite Suite knows the suite's three new apps and what they need: System Overlay,
 Fan Control and HDMI CEC Manager with their PyQt6, pkexec, systemctl and notify-send for Fan Control's thermal guard,
 systemctl and cec-ctl (v4l-utils, which Fix can layer) for HDMI CEC Manager, and PyQt6-Charts for Bazzite Test, which
 its requirements.txt names. An installed app the catalog did not list was not checked at all. New in the catalog too:
 the FFmpeg inside Remote Play's native core. The check for it asked a module that is not this suite's
-(bazzite_console_link_core); it asks ps5_remoteplay_core, the core Remote Play imports, in the app's own venv. The
+(ps5_link_core); it asks ps5_remoteplay_core, the core Remote Play imports, in the app's own venv. The
 tests are this suite's again: 31 of them still asked for the tools, apps and names of the suite the app came from
 (stress-ng, setpci, flashrom, Decky Loader, Sony's firmware lists, "nexus-suite") and failed. They read this suite's
 catalog now, and the checks it has no tool for (a tool that needs root, one of two commands, flashrom's internal

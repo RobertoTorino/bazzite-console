@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Smoke-test fixtures: bazzite_console_core from the suite checkout (a release bundles it), an offscreen QApplication and a
+"""Smoke-test fixtures: ps5_core from the suite checkout (a release bundles it), an offscreen QApplication and a
 home folder in tmp_path, so nothing touches the real ~/.config, ~/.local/share or the Desktop."""
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 APP = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(APP.parents[1] / "core"))           # bazzite-console/core
+sys.path.insert(0, str(APP.parents[1] / "core"))           # ps5-bazzite/core
 
 
 @pytest.fixture(scope="session")

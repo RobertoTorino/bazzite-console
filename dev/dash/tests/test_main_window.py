@@ -18,7 +18,7 @@ def test_the_icons_are_nexus_at_512_and_128_px():
 
 
 def test_the_checkout_is_the_suite_with_its_development_apps():
-    assert checkout.suite_name(CHECKOUT) == "Bazzite Console Suite"
+    assert checkout.suite_name(CHECKOUT) == "PS5 Bazzite Suite"
     apps = checkout.dev_apps(CHECKOUT)
     assert [app.key for app in apps] == ["nrt", "deps", "flight", "garbage", "improvements", "itests", "studio",
                                           "sounds", "text", "textcheck", "website"]   # the release tool, then by name

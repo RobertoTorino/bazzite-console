@@ -17,7 +17,7 @@ from PyQt6.QtGui import QCloseEvent, QColor, QFont, QImage, QKeyEvent, QPainter,
 from PyQt6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
 from PyQt6.QtWidgets import QMessageBox, QWidget
 
-from bazzite_console_core import window_title
+from ps5_core import window_title
 
 from . import pads
 from .channels import Dialog

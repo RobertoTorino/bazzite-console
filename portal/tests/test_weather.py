@@ -7,7 +7,7 @@ import urllib.error
 
 import pytest
 
-from bazzite_console_portal import weather
+from ps5_portal import weather
 
 AMSTERDAM = weather.Place("Amsterdam", "North Holland", "Netherlands", 52.37, 4.89)
 

@@ -19,9 +19,9 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from bazzite_console_core.platform import data_home
+from ps5_core.platform import data_home
 
-PORTAL = "bazzite-console-suite.desktop"
+PORTAL = "ps5-bazzite-suite.desktop"
 PATTERN = "ps5-*.desktop"
 OTHERS: tuple[str, ...] = ()                    # apps not ps5-*: none in this suite
 

@@ -8,7 +8,7 @@
 #   ./install.sh --uninstall --purge     # also remove its settings, covers and logs
 #
 # Run it as your own user; installing needs no root. shadPS4 itself is downloaded by the app (Install), not here.
-#  * ~/.local/share/ps5-shadps4-manager/app: the app, with bazzite_console_core (bundled in the
+#  * ~/.local/share/ps5-shadps4-manager/app: the app, with ps5_core (bundled in the
 #    release; taken from the suite checkout when run from there).
 #  * ~/.local/share/ps5-shadps4-manager/emulator: the shadPS4 the app installs.
 #  * ~/.local/share/ps5-shadps4-manager/venv: the app's own Python venv with PyQt6 and cryptography (the wheels
@@ -37,7 +37,7 @@ APP_HOME="$DATA_DIR/$APP_ID"
 APP_DIR="$APP_HOME/app"
 EMULATOR_DIR="$APP_HOME/emulator"
 VENV="$APP_HOME/venv"                        # the app's own: cryptography is not in the suite's shared venv
-SUITE_DIR="$DATA_DIR/bazzite-console-suite"
+SUITE_DIR="$DATA_DIR/ps5-bazzite-suite"
 SHARED_VENV="$SUITE_DIR/venv"                # what an install from before the own venv used
 VENV_USERS="$SUITE_DIR/venv-users"           # one file per app that uses the shared venv
 PACKAGE="shadps4_manager"
@@ -50,8 +50,8 @@ DESKTOP_DIR=$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")
 DESKTOP_ICON="$DESKTOP_DIR/$APP_ID.desktop"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# bazzite_console_core: bundled next to shadps4_manager in a release; in the suite checkout it lives in core/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../../core/bazzite_console_core"; fi
+# ps5_core: bundled next to shadps4_manager in a release; in the suite checkout it lives in core/.
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../../core/ps5_core"; fi
 
 info() { printf '\033[1;35m==>\033[0m %s\n' "$1"; }
 die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
@@ -59,8 +59,8 @@ die()  { printf '\033[1;31mERROR:\033[0m %s\n' "$1" >&2; exit 1; }
 usage() { sed -n '3,8p' "$0" | sed 's/^# \{0,1\}//'; }
 
 [ -f "$CORE_SRC/record_keys.sh" ] ||
-    die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
-# shellcheck source=core/bazzite_console_core/record_keys.sh
+    die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
+# shellcheck source=core/ps5_core/record_keys.sh
 . "$CORE_SRC/record_keys.sh"            # the suite's recording keys, shared by the emulator managers
 
 # Off the suite's shared venv (an install from before the own venv): it goes when no other suite app uses it.
@@ -133,7 +133,7 @@ for f in requirements.txt VERSION "$PACKAGE/__main__.py" "$PACKAGE/pkgxtractor/c
          "images/$APP_ID.webp" "images/$APP_ID-128.png"; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from a clone or the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from a clone or the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from a clone or the extracted release folder."
 CORE_SRC=$(cd "$CORE_SRC" && pwd -P)
 VERSION=$(tr -d '[:space:]' <"$SRC/VERSION")
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed."
@@ -142,15 +142,15 @@ python3 -c 'import venv, ensurepip' 2>/dev/null || die "python3 has no venv/ensu
 
 info "Installing $APP_NAME $VERSION"
 
-# --- 1. The app and its bazzite_console_core --------------------------------------------------------------
+# --- 1. The app and its ps5_core --------------------------------------------------------------
 info "Copying the app to $APP_DIR"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 (cd "$SRC" && tar --exclude='./.git' --exclude='./.idea' --exclude='./tests' --exclude='__pycache__' -cf - .) |
     tar -xf - -C "$APP_DIR"
-if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then         # from the checkout: bundle core like a release
-    mkdir -p "$APP_DIR/bazzite_console_core"
-    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/bazzite_console_core"
+if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then         # from the checkout: bundle core like a release
+    mkdir -p "$APP_DIR/ps5_core"
+    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$APP_DIR/ps5_core"
 fi
 
 # --- 2. The app's own venv with PyQt6 and cryptography ------------------------------------------
@@ -171,14 +171,14 @@ leave_shared_venv
 # --- 3. Launchers, menu entry, Desktop icon -----------------------------------------------------
 # The launchers run python in the folder they are started from, so a relative path on the command line means what
 # it says. python -m would put that folder first on sys.path; this puts the app folder there instead, so $PACKAGE
-# and the bazzite_console_core bundled with it always come from the app.
+# and the ps5_core bundled with it always come from the app.
 RUN_MODULE='import runpy, sys; sys.path[0] = sys.argv.pop(1); runpy.run_module(sys.argv.pop(1), run_name="__main__", alter_sys=True)'
 info "Creating the launchers $LAUNCHER, $CLI_LAUNCHER and $RUN"
 mkdir -p "$(dirname "$LAUNCHER")"
 cat >"$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 # $APP_NAME launcher, written by install.sh: python runs $PACKAGE from the app folder, with the
-# bazzite_console_core bundled there, in the folder this is started from.
+# ps5_core bundled there, in the folder this is started from.
 #   $APP_ID [file.pkg]
 [ -d "$APP_DIR" ] || { echo "$APP_NAME is not installed in $APP_DIR; run install.sh again." >&2; exit 1; }
 exec "$VENV/bin/python" -c '$RUN_MODULE' "$APP_DIR" $PACKAGE "\$@"

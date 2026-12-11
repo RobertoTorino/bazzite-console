@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""bazzite_console_core from the checkout, as run.sh puts it on the path, the app's package, and a folder of recordings."""
+"""ps5_core from the checkout, as run.sh puts it on the path, the app's package, and a folder of recordings."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ sys.path.insert(0, str(APP.parents[1] / "core"))
 @pytest.fixture(scope="session", autouse=True)
 def qapp():
     """The application with Nexus's theme, as create_app() sets it for this app."""
-    from bazzite_console_core import widgets
-    from bazzite_console_core.nexus import NEXUS
+    from ps5_core import widgets
+    from ps5_core.nexus import NEXUS
     from PyQt6.QtWidgets import QApplication
     widgets.set_theme(NEXUS)
     return QApplication.instance() or QApplication([])
@@ -36,7 +36,7 @@ def settings_in_a_temp_folder(tmp_path):
 def no_tooltip_left():
     """The rounded tooltip lets go of the app after each test (create_app() is not called here)."""
     yield
-    from bazzite_console_core.widgets import RoundedToolTip
+    from ps5_core.widgets import RoundedToolTip
     RoundedToolTip.uninstall()
 
 

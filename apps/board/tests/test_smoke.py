@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""check on bazzite_console_core: the app starts, its settings stay in the same .ini file, and its widgets are core's.
+"""check on ps5_core: the app starts, its settings stay in the same .ini file, and its widgets are core's.
 
 No test runs: the window is built with the fake engine (development/tools/fake-test-board.sh) and closed."""
 
@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bazzite_console_core import theme
-from bazzite_console_core import widgets as core_widgets
+from ps5_core import theme
+from ps5_core import widgets as core_widgets
 
 ENGINE = Path(__file__).resolve().parents[1] / "development" / "tools" / "fake-test-board.sh"
 
@@ -34,7 +34,7 @@ def test_main_window_builds(sandbox, qapp):
 
     from PyQt6.QtCore import QCoreApplication, QEvent
 
-    from bazzite_console_core.app import create_app
+    from ps5_core.app import create_app
     from board_test import INFO
     from board_test.main_window import MainWindow
     from board_test.runner import TestRunner
@@ -138,7 +138,7 @@ def test_print_results_opens_saved_png_and_shows_preview(sandbox, qapp, tmp_path
     from PyQt6.QtGui import QDesktopServices
     from PyQt6.QtWidgets import QFileDialog
 
-    from bazzite_console_core.app import create_app
+    from ps5_core.app import create_app
     from board_test import INFO
     from board_test.main_window import MainWindow
     from board_test.runner import TestRunner

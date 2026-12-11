@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOGO_PATH = ROOT / "images" / "ps5-cu-bisect.webp"
 WINDOW_ICON_PATH = LOGO_PATH
-REPO_URL = "https://github.com/RobertoTorino/bazzite-console/tree/main/apps/compute"
+REPO_URL = "https://github.com/RobertoTorino/ps5-bazzite/tree/main/apps/compute"
 
 
 def window_title(part: str) -> str:

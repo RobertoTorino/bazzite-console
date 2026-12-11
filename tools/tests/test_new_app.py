@@ -61,7 +61,7 @@ CATEGORIES_MD = '''# App categories
 | ![](../assets/apps/mtool.webp){ .app-icon } [Media Tool](../other-tools/media-tool.md) | Development |
 '''
 
-README = '''# Bazzite Console Suite
+README = '''# PS5 Bazzite Suite
 
 **Sustainable**: the board itself.
 
@@ -74,8 +74,8 @@ README = '''# Bazzite Console Suite
 How to install and use them: the wiki.
 '''
 
-MKDOCS = '''site_name: Bazzite Console Suite
-site_url: https://example.invalid/nexus/bazzite-console-suite/
+MKDOCS = '''site_name: PS5 Bazzite Suite
+site_url: https://example.invalid/nexus/ps5-bazzite-suite/
 nav:
   - Home: index.md
   - Apps:
@@ -135,7 +135,7 @@ CATALOG = '''# Runtime dependencies. [[tool]] a tool; [[dependency]] a Python pa
 
 [app.portal]
 name = "Portal"
-launchers = ["~/.local/bin/bazzite-console-suite"]
+launchers = ["~/.local/bin/ps5-bazzite-suite"]
 
 [app.alpha]
 name = "Alpha"
@@ -201,13 +201,13 @@ def write(path: Path, text: str) -> None:
 def checkout(tmp_path) -> Path:
     """A repository laid out as this one is: the suite at the root with core and the files the generator lists an
     app in, and one category's icons (tools/sync_icons.py, the real one, writes the copies)."""
-    root = tmp_path / "bazzite-console"
+    root = tmp_path / "ps5-bazzite"
     suite = root
     write(suite / "TAG_PREFIX", "ps5-\n")
-    write(root / "core" / "bazzite_console_core" / "__init__.py", "")
+    write(root / "core" / "ps5_core" / "__init__.py", "")
     write(root / "core" / "pyproject.toml", '[project]\ndependencies = ["PyQt6>=6.11,<8"]\n')   # not the real one
     write(suite / "portal" / "apps.toml", MANIFEST)
-    write(suite / "portal" / "bazzite_console_portal" / "__init__.py", 'APP_NAME = "Bazzite Console Suite"\nAPP_ID = "bazzite-console-suite"\n')
+    write(suite / "portal" / "ps5_portal" / "__init__.py", 'APP_NAME = "PS5 Bazzite Suite"\nAPP_ID = "ps5-bazzite-suite"\n')
     write(suite / "portal" / "LICENSE", "GPL-3.0-or-later\n")
     write(suite / "mkdocs.yml", MKDOCS)
     write(suite / "docs" / "apps" / "index.md", INDEX)
@@ -232,9 +232,9 @@ def test_defaults():
     assert na.default_package("Turing Screen 3.5") == "turing_screen_3_5"
     assert na.default_package("3D Thing") == "app_3d_thing"
     suite = na.read_suite(ROOT)
-    assert (suite.name, suite.app_id, suite.prefix, suite.core) == ("Bazzite Console Suite", "bazzite-console-suite",
-                                                                   "ps5", "bazzite_console_core")
-    assert suite.wiki == "https://robertotorino.github.io/bazzite-console/"
+    assert (suite.name, suite.app_id, suite.prefix, suite.core) == ("PS5 Bazzite Suite", "ps5-bazzite-suite",
+                                                                   "ps5", "ps5_core")
+    assert suite.wiki == "https://robertotorino.github.io/ps5-bazzite/"
     assert suite.categories == ("sustainable", "graphics", "system", "management", "gaming")      # no Development tab
     assert suite.tag_prefix == "ps5-"
     assert "PyQt6" + suite.pyqt in (ROOT / "core" / "pyproject.toml").read_text()      # core's, never a copy
@@ -257,7 +257,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
     assert (app / "CHANGELOG").read_text().startswith("Changelog: ") and "\n\nAdded. PS5 Fan Two" in (app / "CHANGELOG").read_text()
     init = (app / "fan_two" / "__init__.py").read_text()
     assert 'APP_NAME = "PS5 Fan Two"' in init and 'APP_ID = "ps5-fan2"' in init and '__version__ = "0.1.0"' in init
-    assert 'tag_prefix="ps5-fan2-v"' in init and "from bazzite_console_core import AppInfo" in init
+    assert 'tag_prefix="ps5-fan2-v"' in init and "from ps5_core import AppInfo" in init
     for name in ("fan_two/__init__.py", "fan_two/__main__.py", "fan_two/main_window.py", "tests/conftest.py",
                  "tests/test_main_window.py"):
         compile((app / name).read_text(), name, "exec")                   # valid Python
@@ -269,7 +269,7 @@ def test_writes_the_app_and_lists_it_everywhere(checkout, capsys):
         assert option in installer
     assert "only goes with --uninstall" in installer and "not with sudo" in installer
     assert "--upgrade -r" in installer and 'APP_ID="ps5-fan2"' in installer and "-m fan_two" in installer
-    assert "bazzite-console-suite/venv" in installer.replace("$DATA_DIR/bazzite-console-suite", "x/bazzite-console-suite/venv")
+    assert "ps5-bazzite-suite/venv" in installer.replace("$DATA_DIR/ps5-bazzite-suite", "x/ps5-bazzite-suite/venv")
     test = suite / "tools" / "installer-tests" / "fan2.sh"
     assert (app / "install.sh").stat().st_mode & 0o111 and test.stat().st_mode & 0o111
     assert "apps/fan2/install.sh" in test.read_text()

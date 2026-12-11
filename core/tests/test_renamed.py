@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QSettings
 
-from bazzite_console_core import renamed
+from ps5_core import renamed
 
 
 def test_a_game_is_its_code_else_its_size(tmp_path):

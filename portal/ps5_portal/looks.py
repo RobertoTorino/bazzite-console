@@ -10,8 +10,8 @@ from PyQt6.QtCore import QRect, Qt
 from PyQt6.QtGui import QColor, QImage, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import QWidget
 
-from bazzite_console_core.theme import PORTAL_COLORS, PortalColors
-from bazzite_console_core.widgets import current_theme
+from ps5_core.theme import PORTAL_COLORS, PortalColors
+from ps5_core.widgets import current_theme
 
 VEIL = 60                       # % of the theme's window color over the wallpaper, so the text on it stays readable
 

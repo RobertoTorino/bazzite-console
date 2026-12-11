@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from PyQt6.QtWidgets import QCheckBox, QComboBox, QGroupBox, QSpinBox
 
-from bazzite_console_core.settings_page import CHOICE, PERCENT, SWITCH, SettingsDialog, SettingsPage, running_text
+from ps5_core.settings_page import CHOICE, PERCENT, SWITCH, SettingsDialog, SettingsPage, running_text
 
 
 @dataclass(frozen=True)

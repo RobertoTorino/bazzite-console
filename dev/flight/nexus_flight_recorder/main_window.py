@@ -24,16 +24,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bazzite_console_core.nexus import RED, header as nexus_header
-from bazzite_console_core.theme import GREEN, GREY
-from bazzite_console_core.updates import UpdateChecker
-from bazzite_console_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label, same_width
+from ps5_core.nexus import RED, header as nexus_header
+from ps5_core.theme import GREEN, GREY
+from ps5_core.updates import UpdateChecker
+from ps5_core.widgets import ActionPill, InfoButton, MetricBox, RefreshButton, StatusText, hint_label, same_width
 
 from . import APP_NAME, CHECKOUT
 from . import reader, service
 from .recorder import KEEP_DAYS, OUT
 
-WIKI = "https://robertotorino.github.io/bazzite-console/development/dashboard/#flight-recorder"
+WIKI = "https://robertotorino.github.io/ps5-bazzite/development/dashboard/#flight-recorder"
 ABOUT = ("Nexus Flight Recorder writes down what the board does, one line per second. Each line holds the load, the "
          "temperatures, the GPU clock, the fan, the memory and the busiest program. A system "
          "service does the recording, so it also runs before you log in. A line is on the disk within 2 seconds, so a "

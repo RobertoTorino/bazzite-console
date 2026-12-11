@@ -5,7 +5,7 @@ argument-hint: all | <app key> | portal | core | design | dev/<name> | <page.md>
 
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-Rewrite the text of these units of bazzite-console: $ARGUMENTS
+Rewrite the text of these units of ps5-bazzite: $ARGUMENTS
 
 The owner opted in to the workflow by running this command. Do it in this order, and do not commit.
 

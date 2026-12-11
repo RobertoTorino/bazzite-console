@@ -174,7 +174,7 @@ With a SteamGridDB API key, the app takes all four pictures from SteamGridDB ins
 wide picture, the banner and the logo. Press **Steam artwork…** to enter the key; **Update Steam** then looks each
 game up on SteamGridDB by its title. A picture SteamGridDB does not have stays drawn. The key is free with a
 SteamGridDB account, and it is one key for every app of the suite, kept in
-`~/.config/bazzite-console/steamgriddb-key`. Leave the field empty to look nothing up: the pictures already found
+`~/.config/ps5-bazzite/steamgriddb-key`. Leave the field empty to look nothing up: the pictures already found
 stay in use.
 
 **Steam** in the info symbol's text under the table is a link: it opens Steam's library (Steam starts when it does
@@ -393,11 +393,11 @@ screenshots](recording.md#how-it-works) has the details.
 | The recording and screenshot keys' menu entries | `~/.local/share/applications/ps5-record-*.desktop`, shared by the emulator managers |
 | The Steam shortcuts | Steam's `shortcuts.vdf` and `grid` folder, per Steam user |
 | The pictures found on SteamGridDB | `~/.local/share/ps5-xenia-manager/covers` |
-| The SteamGridDB key, one for the suite | `~/.config/bazzite-console/steamgriddb-key` |
+| The SteamGridDB key, one for the suite | `~/.config/ps5-bazzite/steamgriddb-key` |
 | Launchers | `~/.local/bin/ps5-xenia-manager`, `~/.local/bin/ps5-xenia-run`, `~/.local/bin/ps5-xenia-manager-record` |
 
 ## License
 
-GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/bazzite-console/blob/main/apps/xenia/LICENSE).
+GPL-3.0-or-later, see [LICENSE](https://github.com/RobertoTorino/ps5-bazzite/blob/main/apps/xenia/LICENSE).
 Xenia (BSD-3-Clause) is a separate program under its own license, downloaded from its own
 releases.

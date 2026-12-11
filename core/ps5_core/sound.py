@@ -128,7 +128,7 @@ def unmute(name: str, path: Path | None = None, run: Run = subprocess.run, start
     pactl refused); the volume is left as it is."""
     try:
         streams = _streams(name, run)
-        with tempfile.TemporaryDirectory(prefix="bazzite-console-sound-") as folder:
+        with tempfile.TemporaryDirectory(prefix="ps5-bazzite-sound-") as folder:
             player = None
             try:
                 if not streams:

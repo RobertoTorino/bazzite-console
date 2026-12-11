@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Installs the Bazzite Console Suite portal, PS5 Board Test and PS5 Quickfix, from the extracted portal release:
+# Installs the PS5 Bazzite Suite portal, PS5 Board Test and PS5 Quickfix, from the extracted portal release:
 #
 #   ./install.sh                         # install or update
 #   ./install.sh --no-desktop-shortcut   # app menu entries only, no icons on the Desktop
@@ -11,21 +11,21 @@
 #                                        # after one confirmation; with --purge their settings go as well
 #
 # Run it as your own user, not with sudo: only Board Test's copy to /opt asks for the sudo password.
-#  * ~/.local/share/bazzite-console-suite/portal: the portal, its apps.toml and the bazzite_console_core it was tested
+#  * ~/.local/share/ps5-bazzite-suite/portal: the portal, its apps.toml and the ps5_core it was tested
 #    with, a copy of your own that every install replaces. Installed from a checkout, it names the checkout
 #    (suite-checkout) and installs the other apps from there.
-#  * ~/.local/share/bazzite-console-suite/state: what the portal remembers (the apps it installed and their releases,
+#  * ~/.local/share/ps5-bazzite-suite/state: what the portal remembers (the apps it installed and their releases,
 #    the wallpaper, the music).
-#  * ~/.local/share/bazzite-console-suite/venv: the suite's shared venv with PyQt6 and pygame-ce (the portal's
+#  * ~/.local/share/ps5-bazzite-suite/venv: the suite's shared venv with PyQt6 and pygame-ce (the portal's
 #    controller reader), removed with the last suite app that uses it.
-#  * ~/.local/bin/bazzite-console-suite, an app menu entry and a Desktop icon.
+#  * ~/.local/bin/ps5-bazzite-suite, an app menu entry and a Desktop icon.
 #  * PS5 Board Test and PS5 Quickfix, which the suite always includes, through their own installers (bundled in
 #    the release).
 # The other apps are installed from the portal, each with its own installer.
 set -euo pipefail
 
-APP_ID="bazzite-console-suite"
-APP_NAME="Bazzite Console Suite"
+APP_ID="ps5-bazzite-suite"
+APP_NAME="PS5 Bazzite Suite"
 OPT_DIR="${PS5_BOARD_TEST_OPT_DIR:-/opt}"            # where Board Test is installed; override only for testing
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -44,9 +44,9 @@ QUICKFIX_KEY="quickfix"
 QUICKFIX_ID="ps5-quickfix"
 
 SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-# A release bundles bazzite_console_core and the pinned Board Test and Quickfix; in the suite checkout they live in
+# A release bundles ps5_core and the pinned Board Test and Quickfix; in the suite checkout they live in
 # core/ and apps/.
-if [ -d "$SRC/bazzite_console_core" ]; then CORE_SRC="$SRC/bazzite_console_core"; else CORE_SRC="$SRC/../core/bazzite_console_core"; fi
+if [ -d "$SRC/ps5_core" ]; then CORE_SRC="$SRC/ps5_core"; else CORE_SRC="$SRC/../core/ps5_core"; fi
 bundled_app() {     # bundled_app KEY: the bundled release folder of the app, else its folder in the checkout
     local folder=""
     if [ -d "$SRC/bundled" ]; then
@@ -164,7 +164,7 @@ def suite_installer(folder):
     except OSError:
         return False
     return ("--no-desktop-shortcut)" in text and "--uninstall)" in text and "not with sudo" in text
-            and ("bazzite-console-suite" in text or "bazzite_console_core" in text))
+            and ("ps5-bazzite-suite" in text or "ps5_core" in text))
 
 
 def kept_folder(key, record):
@@ -224,7 +224,7 @@ uninstall_other_apps() {
     local -a chosen=() failed=()
     list=$(installed_apps "$STAGING/apps") || die "Could not read the list of installed apps."
     if $ALL && [ -n "$list" ]; then
-        { [ -t 0 ] || [ -n "${BAZZITE_CONSOLE_INTERACTIVE:-}" ]; } || die "--all needs a terminal to confirm; nothing was uninstalled."
+        { [ -t 0 ] || [ -n "${PS5_INTERACTIVE:-}" ]; } || die "--all needs a terminal to confirm; nothing was uninstalled."
         names=$(cut -f2 <<<"$list" | paste -sd, - | sed 's/,/, /g')
         info "WARNING: --all removes the whole suite from this computer: $names, with the portal, Board Test and Quickfix."
         $PURGE && info "WARNING: --purge removes their settings, history and results as well."
@@ -235,7 +235,7 @@ uninstall_other_apps() {
             *) info "Canceled: nothing was uninstalled."; exit 1 ;;
         esac
         mapfile -t chosen < <(cut -f1 <<<"$list")
-    elif [ -n "$list" ] && { [ -t 0 ] || [ -n "${BAZZITE_CONSOLE_INTERACTIVE:-}" ]; }; then   # BAZZITE_CONSOLE_INTERACTIVE: tests only
+    elif [ -n "$list" ] && { [ -t 0 ] || [ -n "${PS5_INTERACTIVE:-}" ]; }; then   # PS5_INTERACTIVE: tests only
         info "Other suite apps are installed. For each: y = uninstall it, s = skip it (keep it), c = cancel."
         while IFS=$'\t' read -r key name folder commands <&3; do
             while true; do
@@ -381,15 +381,15 @@ fi
 
 # --- Checks ------------------------------------------------------------------------------------
 [ "$(uname -s)" = Linux ] || die "This suite runs on Linux (Bazzite) only."
-for f in apps.toml requirements.txt bazzite_console_portal/__init__.py bazzite_console_portal/__main__.py; do
+for f in apps.toml requirements.txt ps5_portal/__init__.py ps5_portal/__main__.py; do
     [ -f "$SRC/$f" ] || die "$f is missing: run install.sh from the extracted release folder."
 done
-[ -f "$CORE_SRC/__init__.py" ] || die "bazzite_console_core is missing: run install.sh from the extracted release folder."
+[ -f "$CORE_SRC/__init__.py" ] || die "ps5_core is missing: run install.sh from the extracted release folder."
 CORE_SRC=$(cd "$CORE_SRC" && pwd -P)
 [ -f "$BT_SRC/install.sh" ] || die "PS5 Board Test is missing: run install.sh from the extracted release folder."
 [ -f "$QUICKFIX_SRC/install.sh" ] || die "PS5 Quickfix is missing: run install.sh from the extracted release folder."
-VERSION=$(sed -n 's/^__version__ = "\([0-9.]*\)"$/\1/p' "$SRC/bazzite_console_portal/__init__.py")
-[ -n "$VERSION" ] || die "Could not read the version from bazzite_console_portal/__init__.py."
+VERSION=$(sed -n 's/^__version__ = "\([0-9.]*\)"$/\1/p' "$SRC/ps5_portal/__init__.py")
+[ -n "$VERSION" ] || die "Could not read the version from ps5_portal/__init__.py."
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed."
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' || die "Python 3.11 or newer is needed."
 python3 -c 'import venv, ensurepip' 2>/dev/null || die "python3 has no venv/ensurepip module."
@@ -433,9 +433,9 @@ rm -rf "${NEW_DIR:?}"
 mkdir -p "$NEW_DIR"
 (cd "$SRC" && tar --exclude='./bundled' --exclude='./tests' --exclude='./.git' --exclude='__pycache__' \
     --exclude='./requirements-dev.txt' -cf - .) | tar -xf - -C "$NEW_DIR"
-if [ "$CORE_SRC" != "$SRC/bazzite_console_core" ]; then         # from the checkout: bundle core like a release
-    mkdir -p "$NEW_DIR/bazzite_console_core"
-    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$NEW_DIR/bazzite_console_core"
+if [ "$CORE_SRC" != "$SRC/ps5_core" ]; then         # from the checkout: bundle core like a release
+    mkdir -p "$NEW_DIR/ps5_core"
+    (cd "$CORE_SRC" && tar --exclude='__pycache__' -cf - .) | tar -xf - -C "$NEW_DIR/ps5_core"
     # The installed portal installs the other apps from this checkout too, as when it runs from here: the
     # repository, one level up from <checkout>/portal.
     (cd "$SRC/.." && pwd -P) > "$NEW_DIR/suite-checkout"
@@ -488,9 +488,9 @@ mkdir -p "$(dirname "$LAUNCHER")"
 cat >"$LAUNCHER" <<EOF
 #!/usr/bin/env bash
 # $APP_NAME launcher, written by install.sh. Starts from the installed portal's folder, so Python imports the
-# portal and the bazzite_console_core bundled there, never a copy from the current directory.
+# portal and the ps5_core bundled there, never a copy from the current directory.
 cd "$PORTAL_DIR" || { echo "$APP_NAME is not installed in $PORTAL_DIR; run install.sh again." >&2; exit 1; }
-exec "$VENV/bin/python" -m bazzite_console_portal "\$@"
+exec "$VENV/bin/python" -m ps5_portal "\$@"
 EOF
 chmod 755 "$LAUNCHER"
 
@@ -528,6 +528,6 @@ info "Done. Start \"$APP_NAME\" from the app menu$($DESKTOP_SHORTCUT && echo ' o
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) info "Note: ~/.local/bin is not on your PATH, so the terminal command needs the full path: $LAUNCHER" ;; esac
 # A portal window that is still open keeps running the old version, and starting the portal again only brings that
 # window to the front: say so.
-if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -f -- '-m bazzite_console_portal' >/dev/null 2>&1; then
+if command -v pgrep >/dev/null 2>&1 && pgrep -u "$(id -u)" -f -- '-m ps5_portal' >/dev/null 2>&1; then
     info "A $APP_NAME window is still open with the version from before: close it, then start it again."
 fi

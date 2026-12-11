@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The suite of the repository: the repository itself, with its portal's manifest at portal/apps.toml (the Bazzite
-Console Suite). The suite names the system it is made for in its SYSTEM file (bazzite). Its release tags are
+"""The suite of the repository: the repository itself, with its portal's manifest at portal/apps.toml (the PS5
+Bazzite Suite). The suite names the system it is made for in its SYSTEM file (bazzite). Its release tags are
 <prefix><app>-v<x.y.z>, the prefix in its TAG_PREFIX file (ps5-, so ps5-portal-v2.0.0).
 
     python3 tools/suites.py                             # the suite's system and tag prefix: bazzite ps5-

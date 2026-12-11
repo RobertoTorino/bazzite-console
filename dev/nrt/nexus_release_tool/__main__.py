@@ -8,11 +8,11 @@ import shutil
 import sys
 from pathlib import Path
 
-from bazzite_console_core import __version__ as CORE_VERSION, applog, instance
-from bazzite_console_core.app import create_app, exec_app
-from bazzite_console_core.nexus import checkout_stamp
-from bazzite_console_core.platform import data_home, private
-from bazzite_console_core.settings import open_settings
+from ps5_core import __version__ as CORE_VERSION, applog, instance
+from ps5_core.app import create_app, exec_app
+from ps5_core.nexus import checkout_stamp
+from ps5_core.platform import data_home, private
+from ps5_core.settings import open_settings
 from PyQt6.QtCore import QSettings
 from PyQt6.QtWidgets import QMessageBox
 

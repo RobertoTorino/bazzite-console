@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Shared fixtures: an offscreen QApplication, bazzite_console_core from the checkout, settings and XDG folders in a temp
+"""Shared fixtures: an offscreen QApplication, ps5_core from the checkout, settings and XDG folders in a temp
 folder, PS5 game folders made here (eboot.bin and sce_sys/param.json with the fields a game has) and a /sys tree
 with the figures the board check reads."""
 
@@ -15,7 +15,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 CORE = Path(__file__).resolve().parents[3] / "core"
 if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))           # bazzite_console_core from the checkout, as the installer bundles it
+    sys.path.insert(0, str(CORE))           # ps5_core from the checkout, as the installer bundles it
 
 
 def make_game(folder: Path, title: str | None = None, title_id: str = "PPSA00001", version: str = "01.000.000",
@@ -61,7 +61,7 @@ def make_sys(root: Path, vram_mib: int | None = 512, gtt_mib: int = 14336, drive
 @pytest.fixture(scope="session")
 def qapp():
     from PyQt6.QtWidgets import QApplication
-    from bazzite_console_core.widgets import set_theme
+    from ps5_core.widgets import set_theme
     from kytyps5_manager import style
     app = QApplication.instance() or QApplication([])
     set_theme(style.THEME)                              # the widgets draw in the black design, as create_app() sets it

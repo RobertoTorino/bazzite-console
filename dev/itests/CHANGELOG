@@ -1,3 +1,8 @@
+Changelog: 11-12-2026 15:52:32
+
+Fixed. The suite's name is PS5 Bazzite Suite and its repository's is ps5-bazzite (owner, 11-12-2026). The app imports
+core as ps5_core, and its texts and tests carry the names.
+
 Changelog: 06-12-2026 08:49:48
 
 Fixed. The header has no icon anymore, so the title starts at the left edge. The owner asked for this on 06-12-2026,
@@ -21,7 +26,7 @@ Breaking. No VERSION: a development app is never released, so its header names t
 last commit and its time ("5fb1aa8 · 15-11-2026 07:20", core's nexus.header()) where it showed a version, and
 --version prints the same.
 
-Fixed. The app imports bazzite_console_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
+Fixed. The app imports ps5_core directly, with the Nexus design from core's nexus.py: the compatibility package dev/core_compat is gone, and run.sh puts only core/ on the path.
 
 Changelog: 14-11-2026 03:27:00
 

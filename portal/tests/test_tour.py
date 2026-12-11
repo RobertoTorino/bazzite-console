@@ -7,7 +7,7 @@ from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QKeyEvent
 from PyQt6.QtWidgets import QDialog
 
-from bazzite_console_portal import tour
+from ps5_portal import tour
 
 
 def test_a_tour_that_cannot_be_played_says_so_once_and_closes(qapp):
