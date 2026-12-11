@@ -1,3 +1,16 @@
+Changelog: 11-12-2026 16:40:12
+
+Fixed. The local CI (tools/ci_local.py) no longer fails a job on its Install step now and then (pytest/apps/bluetooth,
+11-12-2026: "Could not install packages due to an OSError: No such file or directory"). Jobs with the same
+requirements share a venv, and their pip installs ran at the same time, so one pip lost a file the other was writing.
+A step that installs now has the venv to itself, and the second pip finds everything installed. The tests no longer
+crash Python now and then (SIGSEGV in sip's convertPass, the portal's tests, 11-12-2026). A PyQt6 module imported for
+the first time while widgets exist is half set up when the garbage collector runs inside the import. The collector
+destroys a leftover widget, and the widget's last event reaches a Python event filter on the application, which sip
+cannot serve yet. Every tests/conftest.py now imports the PyQt6 modules its folder uses before a widget exists, the
+conftest.py of a new app (tools/new_app.py) too, and tools/tests/test_qt_imports.py names each module one misses. The
+Development chapter and the architecture page say so. The portal took its event filter off when it closed already.
+
 Changelog: 11-12-2026 16:16:38
 
 Fixed. The suite's website is the repository ps5-suite, at robertotorino.github.io/ps5-suite (owner, 11-12-2026: the

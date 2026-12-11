@@ -138,6 +138,23 @@ def test_a_job_the_plan_leaves_out_is_not_run_and_its_outputs_reach_the_steps(tm
     assert ci_local.expand(step["env"]["TESTS"], jobs["installers"], "abc") == "abc.sh fan.sh"
 
 
+def test_jobs_that_share_a_venv_install_one_after_the_other(tmp_path, monkeypatch):
+    """Two apps with the same requirements share a venv. Their install steps ran at once, and one pip lost a file
+    the other was writing (pytest/apps/bluetooth, 11-12-2026): an install step has the venv to itself."""
+    from concurrent.futures import ThreadPoolExecutor
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(ci_local, "WORK", work)
+    monkeypatch.setattr(ci_local, "CACHE", tmp_path / "cache")
+    install = "true pip install; mkdir installing && sleep 0.3 && rmdir installing"     # fails beside another
+    spec = {"runs-on": "ubuntu-latest", "steps": [{"name": "Install", "run": install}]}
+    jobs = [ci_local.Job(f"pytest/apps/{name}", spec) for name in ("bluetooth", "cec", "fan")]
+    assert len({ci_local.venv_for(job, spec["steps"], "") for job in jobs}) == 1
+    with ThreadPoolExecutor(len(jobs)) as pool:
+        results = list(pool.map(lambda job: ci_local.run_job(job, ""), jobs))
+    assert [(r.job, r.ok, r.tail) for r in results] == [(job.name, True, "") for job in jobs]
+
+
 def test_expressions_and_selection():
     jobs = ci_local.all_jobs(SUITE)
     fan = next(j for j in jobs if j.name == "pytest/apps/fan")

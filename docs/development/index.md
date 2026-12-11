@@ -137,7 +137,8 @@ made before any job starts. The other jobs write in theirs while they run, such 
 An installer copies an app's folder with tar, which stops when the folder changes during the copy. On GitHub each
 job has its own checkout as well. One run goes at a time on a
 computer: a second one, from a terminal or Nexus Release Tool's Push, says that another run is going and waits until
-it ends, as the two would share the venvs and the logs. Within a run the jobs go several at a time: half the cores, fewer when the free memory is short (one job per
+it ends, as the two would share the venvs and the logs. Jobs with the same requirements share a venv, and they
+install into it one after the other. Within a run the jobs go several at a time: half the cores, fewer when the free memory is short (one job per
 1.5 GB, at least two; `--workers N` sets the number yourself), except a job that compiles (`native`, with
 cargo): it runs after the others, alone, since its compilers need the computer's memory for themselves. The push commands Nexus Release Tool shows run it first
 (`tools/ci-local.sh && git push`): no push when a job fails.

@@ -4,7 +4,7 @@
 
 Every test of the suite, by test folder: the test file, the test, how many cases a parametrized test runs, the time it took when that was 0.1 s or more, and what it checks (its docstring's first sentence, else its name). `tools/all_tests.py` writes this page from the tests, and CI fails when it is not the list of the tests as they are. The cases and the times are of one local pytest run of each folder (`tools/all_tests.py --run`), without the container and package setup each CI job has first; a test added since has none yet.
 
-3764 test functions (4134 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
+3768 test functions (4138 cases counting the parametrized ones) in 43 test folders, and 44 installer tests.
 
 ## Summary
 
@@ -52,8 +52,8 @@ Every test of the suite, by test folder: the test file, the test, how many cases
 | [dev/textcheck](#devtextcheck) | 2 | 19 |  |
 | [dev/website](#devwebsite) | 2 | 31 |  |
 | [portal](#portal) | 20 | 257 | 30.2 s |
-| [tools](#tools) | 46 | 265 | 10.2 s |
-| **All** | | **3764** | **153 s** |
+| [tools](#tools) | 47 | 269 | 10.2 s |
+| **All** | | **3768** | **153 s** |
 
 The pytest runs together take the time above. The rest of a local CI run is the setup of each job (a container, Python 3.12 and the job's own packages, once per test folder) and the jobs that are not pytest: the installer tests, the shell checks (shellcheck), the native build (FFmpeg) and the wiki. A push runs the jobs of what it changed, not all of them.
 
@@ -3903,7 +3903,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 
 ## tools
 
-265 tests in 46 files, 10.2 s in a local run.
+269 tests in 47 files, 10.2 s in a local run.
 
 | File | Test | Cases | Time | What it checks |
 |---|---|---|---|---|
@@ -3964,6 +3964,7 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_ci_local.py` | `test_the_installer_tests_run_in_a_copy_of_their_own` |  |  | The installers copy an app's folder with tar, which stopped when the app's tests wrote in it beside them (xenia.sh, 28-11-2026). |
 | `test_ci_local.py` | `test_a_matrix_from_a_plan_job_is_read_by_running_it` |  |  | ci.yml's pytest matrix is the plan job's output (tools/ci_matrix.py, fromJSON): the plan job's steps run here and their $GITHUB_OUTPUT lines give the entries; the plan job itself is a job too. |
 | `test_ci_local.py` | `test_a_job_the_plan_leaves_out_is_not_run_and_its_outputs_reach_the_steps` |  |  | ci.yml's plan job names what a push runs (tools/ci_matrix.py plan): a job whose if compares one of its outputs is skipped when it is false, as on GitHub, and a step reads an output as its text. |
+| `test_ci_local.py` | `test_jobs_that_share_a_venv_install_one_after_the_other` |  |  | Two apps with the same requirements share a venv. |
 | `test_ci_local.py` | `test_expressions_and_selection` |  | 0.1 s | Expressions and selection. |
 | `test_ci_local.py` | `test_requirement_files_follow_includes` |  |  | Requirement files follow includes. |
 | `test_ci_local.py` | `test_ci_runs_for_every_branch_push_and_no_tag` |  |  | A push to a branch runs CI, a tag does not (tag-release.sh tags only a commit CI passed). |
@@ -4097,6 +4098,9 @@ The pytest runs together take the time above. The rest of a local CI run is the 
 | `test_publish_release.py` | `test_a_draft_there_already_is_made_anew` |  |  | A draft there already is made anew. |
 | `test_publish_release.py` | `test_a_release_out_already_is_left_alone_by_a_draft_run` |  |  | A release out already is left alone by a draft run. |
 | `test_publish_release.py` | `test_a_tag_pushed_again_uploads_the_assets_again` |  |  | A tag pushed again uploads the assets again. |
+| `test_qt_imports.py` | `test_core_is_found_and_its_instance_module_wants_qtnetwork` |  |  | The check reads something: core's single-instance module imports QtNetwork, and every app starts through it. |
+| `test_qt_imports.py` | `test_every_conftest_imports_its_folders_pyqt6_modules_first` |  |  | Every conftest imports its folders pyqt6 modules first. |
+| `test_qt_imports.py` | `test_no_conftest_imports_a_module_its_folder_never_uses` |  |  | No conftest imports a module its folder never uses. |
 | `test_readme_badges.py` | `test_every_readme_has_its_badges` |  |  | Every readme has its badges. |
 | `test_release_commit.py` | `test_a_release_commit_as_the_nexus_release_tool_writes_it` |  | 0.1 s | A release commit as the nexus release tool writes it. |
 | `test_release_commit.py` | `test_anything_more_is_not_a_release_commit` | 12 | 0.9 s | Anything more is not a release commit. |

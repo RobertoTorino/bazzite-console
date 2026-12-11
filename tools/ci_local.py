@@ -24,6 +24,7 @@ copy of the checkout with every change staged, as a commit would have it; logs g
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import hashlib
 import itertools
 import json
@@ -240,6 +241,22 @@ def requirement_files(text: str, folder: Path) -> list[Path]:
     return found
 
 
+def venv_lock(venv: Path) -> threading.Lock:
+    """The lock of a venv: held while it is made and while a step installs into it."""
+    with _locks_lock:
+        return _venv_locks.setdefault(venv.name, threading.Lock())
+
+
+def run_step(run: str, venv: Path, workdir: Path, env: dict) -> subprocess.CompletedProcess:
+    """A step's commands. A step that installs has the venv to itself: jobs with the same requirements share it,
+    and two pips writing the same files at once left one without a file it had just written (pytest/apps/bluetooth,
+    11-12-2026). The second pip then finds everything installed."""
+    lock = venv_lock(venv) if "pip install" in run else contextlib.nullcontext()
+    with lock:
+        return subprocess.run([*SHELL, run], cwd=workdir, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace")
+
+
 def venv_for(job: Job, steps: list[dict], base: str) -> Path:
     """A venv per set of requirements: reused while they stay the same, so a package dropped from them cannot
     linger and hide a missing dependency (as the full venv did)."""
@@ -254,9 +271,7 @@ def venv_for(job: Job, steps: list[dict], base: str) -> Path:
             for path in requirement_files(run, folder):
                 key.update(path.read_bytes())
     venv = CACHE / "venvs" / key.hexdigest()[:16]
-    with _locks_lock:
-        lock = _venv_locks.setdefault(venv.name, threading.Lock())
-    with lock:                              # jobs with the same requirements share it: made once
+    with venv_lock(venv):                   # jobs with the same requirements share it: made once
         if not (venv / "bin" / "python").exists():
             shutil.rmtree(venv, ignore_errors=True)
             subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True)
@@ -345,8 +360,7 @@ def run_job(job: Job, base: str, root: Path | None = None) -> Result:
             step_env = dict(env, **{k: expand(v, job, base) for k, v in (step.get("env") or {}).items()})
             log.write(f"\n===== {number}. {label} (in {workdir.relative_to(root)})\n{run}\n")
             log.flush()
-            proc = subprocess.run([*SHELL, run], cwd=workdir, env=step_env, stdout=subprocess.PIPE,
-                                  stderr=subprocess.STDOUT, text=True, errors="replace")
+            proc = run_step(run, venv, workdir, step_env)
             log.write(proc.stdout)
             if proc.returncode != 0:
                 result.ok, result.failed_step = False, label
