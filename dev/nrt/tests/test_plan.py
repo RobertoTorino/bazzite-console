@@ -591,7 +591,7 @@ def test_window_ticker_shows_the_jobs_of_the_runs(repo, tmp_path):
     ticker.text.setText("One line")
     short = ticker.text.heightForWidth(560)
     ticker.text.setText("A line far too long for one line " * 12)
-    assert ticker.hasHeightForWidth() and ticker.text.heightForWidth(560) > short * 2
+    assert ticker.text.heightForWidth(560) > short * 2
     w.close()
     assert not ticker.timer.isActive()
 

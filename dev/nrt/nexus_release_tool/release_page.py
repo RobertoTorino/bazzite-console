@@ -4,7 +4,8 @@ changes to the portal published (owner: "if I open NRT I want to see exactly wha
 sequence"): Get up to date, Commit your changes, Push them, CI passes, Start new release (with what the release holds
 on the Contents tab), the release on GitHub (Stop or Resume), Device test, Publish (or Not OK), All runs finished and
 Bring in the pin commit. The steps show as numbered pills in rows of five and nothing else (owner,
-11-12-2026: "Just pills for the steps"), with one box that has nothing to press, Finished, for All runs finished: the edge of a pill says where its step stands, only the step to do now has
+11-12-2026: "Just pills for the steps"), with a box for each step that has nothing to press, CI passes and Finished
+(All runs finished): the edge of a pill says where its step stands, only the step to do now has
 its pill lit, and the line that stood beside a step is its pill's tooltip. The logic is flow.py's (current_step,
 step_states); the window (main_window.py) holds the command line the commands run in and the GitHub runs the header
 reads. It also places this page's three time boxes and its info symbol in the header, and its ticker under the
@@ -57,13 +58,13 @@ RUNNING = {
 RUNNING_ELSE = "A command runs. Its output is on the Commands tab; the steps go on when it ends."
 REJECTED_KEY = "release/rejected"     # "<run url>|<portal tag>" of each Not OK, the newest 20
 DEFAULT_MESSAGE = "see changelog"      # every commit's message (owner, 11-12-2026: no field for it anymore)
-PILLS_A_ROW = 5                       # the steps' pills: thirteen in three rows
-WAITS = ("ready_box",)                # the steps with nothing to press: a box, lit while it is the step
+PILLS_A_ROW = 5                       # the steps' pills: fourteen in three rows
+WAITS = ("ci_box", "ready_box")       # the steps with nothing to press: a box, lit while it is the step
 
 
 def pill_number(place: int) -> int:
     """The number of the pill at *place*, from 1. No pill is number 13 (owner, 11-12-2026: an unlucky number), so
-    the thirteenth is 14."""
+    the thirteenth is 14 and the fourteenth 15."""
     return place if place < 13 else place + 1
 
 
@@ -92,7 +93,8 @@ CLOCK_KEY = "release/clock"           # "<start> <end> <worked> <since>" of the 
 # waiting included)
 RECORDED_KEY = "release/worked"
 # The pills in their order: the attribute, the steps whose lines its tooltip gives, its name, its caption and what
-# it does. The number before a name is its place here (pill_number). Finished is a box, not a pill (WAITS).
+# it does. The number before a name is its place here (pill_number). CI passes and Finished are boxes, not pills
+# (WAITS).
 PILLS = (
     ("pull_button", ("pull",), "Git pull", "Get up to date", "Bring in what GitHub has that this checkout lacks"),
     ("commit_button", ("commit",), "Commit", "Your changes",
@@ -101,6 +103,8 @@ PILLS = (
     ("push_button", ("push",), "Push", "Your commits",
      "Push your commits to GitHub. What GitHub has that this checkout lacks comes in under them first. Then CI's "
      "jobs run here"),
+    ("ci_box", ("ci",), "CI passes", "Nothing to press",
+     "Nothing to press. This step waits until GitHub's CI passed on the commit you pushed"),
     ("rerun_ci_button", ("ci",), "Run CI again", "CI on GitHub",
      "Start CI's failed jobs on this commit again. This is for a failure of GitHub's own. When the code is wrong, "
      "fix it and commit"),
@@ -241,21 +245,21 @@ class ReleasePage(QWidget):
             "<b>1.</b> Git pull gets this checkout up to date.<br>"
             "<b>2.</b> Commit commits your changes.<br>"
             "<b>3.</b> Push sends them to GitHub.<br>"
-            "<b>4.</b> Run CI again is for a CI failure of GitHub's own.<br>"
-            "<b>5.</b> Start release starts the new release. What it holds is on the Contents tab.<br>"
-            "<b>6.</b> Stop run stops the release on GitHub.<br>"
-            "<b>7.</b> Resume run starts its failed jobs again.<br>"
-            "<b>8.</b> Device test installs the draft portal here.<br>"
-            "<b>9.</b> Publish publishes the portal after a good test.<br>"
-            "<b>10.</b> Not OK leaves it a draft.<br>"
-            "<b>11.</b> Finished has nothing to press. It waits until GitHub runs nothing more.<br>"
-            "<b>12.</b> Pull brings in the pin commit. This is the last step.<br>"
-            "<b>14.</b> Open run opens the last release on GitHub. No pill is number 13.<br>"
+            "<b>4.</b> CI passes has nothing to press. It waits until GitHub's CI passed.<br>"
+            "<b>5.</b> Run CI again is for a CI failure of GitHub's own.<br>"
+            "<b>6.</b> Start release starts the new release. What it holds is on the Contents tab.<br>"
+            "<b>7.</b> Stop run stops the release on GitHub.<br>"
+            "<b>8.</b> Resume run starts its failed jobs again.<br>"
+            "<b>9.</b> Device test installs the draft portal here.<br>"
+            "<b>10.</b> Publish publishes the portal after a good test.<br>"
+            "<b>11.</b> Not OK leaves it a draft.<br>"
+            "<b>12.</b> Finished has nothing to press. It waits until GitHub runs nothing more.<br>"
+            "<b>14.</b> Pull brings in the pin commit. This is the last step. No pill is number 13.<br>"
+            "<b>15.</b> Open run opens the last release on GitHub.<br>"
             "The edge of a pill says where its step stands. Orange is the step to do now. Green is done. Red "
             "failed. Teal runs. Hover over a pill to read what it does and what there is to do. Only a lit pill "
             "does anything, so you never need a command or another tab. The new release starts by itself when CI "
-            "passes while this window is open. CI must pass before the release starts, and there is nothing to press "
-            "for it. The box under the pills shows GitHub's runs on "
+            "passes while this window is open. The box under the pills shows GitHub's runs on "
             "the newest push, each with its jobs.", "What the release tab does")
         # The banners' place is kept while none shows (owner, 11-12-2026: the pills must not move up and down
         # with a banner): one banner high, and higher only while more than one shows.
@@ -540,6 +544,8 @@ class ReleasePage(QWidget):
             self.lines[key] = self.detail(key, states[key], facts) or what
         for pill, (_attribute, keys, _name, _caption, tip) in zip(self.pills, PILLS):
             state = states[keys[0]] if keys else "later"
+            if pill is self.rerun_ci_button and state == "now":
+                state = "later"                 # the wait is the CI passes box's; this pill's turn is a failure
             if self.edges.get(pill) != EDGES[state]:
                 self.edges[pill] = EDGES[state]
                 pill.set_colour(EDGES[state])
@@ -554,6 +560,11 @@ class ReleasePage(QWidget):
         self.commit_button.caption.setText(f"{files} file{'s' if files != 1 else ''} changed" if files else
                                            "Your changes")
         self.push_button.setEnabled(idle and now == "push")
+        # CI passes: lit while GitHub's CI on the commit is what the release waits for, and its caption says where
+        # that CI stands.
+        self.ci_box.setEnabled(now == "ci")
+        self.ci_box.caption.setText({"building": "CI is running", "failed": "CI failed"}.get(facts.ci, "Waiting for CI")
+                                    if now == "ci" else "CI passed" if facts.ci == "passed" else "Nothing to press")
         self.rerun_ci_button.setEnabled(idle and now == "ci" and facts.ci == "failed" and bool(self.rerunnable()))
         # A pill keeps its name. What it does now is its caption (owner, 11-12-2026: the pills' names).
         self.start_button.caption.setText("Push and start" if facts.unpushed else "After CI passes")

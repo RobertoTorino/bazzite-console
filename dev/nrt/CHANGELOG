@@ -1,3 +1,11 @@
+Changelog: 11-12-2026 20:57:43
+
+Added. The step CI passes has a box of its own among the pills, number 4, with nothing to press. It is lit with an
+orange edge while GitHub's CI on the commit is what the release waits for, and its caption says where that CI
+stands. Run CI again is number 5 and turns red only when CI failed. The numbers after it move up by one, and with
+no number 13, Pull is 14 and Open run is 15. The lines in the box under the pills scroll inside it. Many jobs made
+the window higher before. Eight boxes on the header's row is this window's exception to five on a row at most.
+
 Changelog: 11-12-2026 20:01:22
 
 Added. The release tab is numbered pills in rows of five, and nothing else, as in the BC-250 suite's tool: Git pull,

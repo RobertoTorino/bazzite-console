@@ -36,7 +36,7 @@ from pathlib import Path
 from PyQt6.QtCore import QProcess, Qt, QTimer, QUrl
 from PyQt6.QtGui import QDesktopServices, QIcon
 from PyQt6.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                             QPushButton, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
+                             QPushButton, QScrollArea, QSizePolicy, QSystemTrayIcon, QTabWidget, QVBoxLayout, QWidget)
 
 from ps5_core.platform import launch_in_terminal
 from ps5_core.theme import BLUE, GREEN, GREY, ORANGE
@@ -443,7 +443,8 @@ class WorkflowTicker(QFrame):
     hour are the build pill's, so it shows the runs only. A click opens the job that runs (or failed), else the run.
     While a run shown has failed, Run again starts its failed jobs again (gh run rerun --failed; owner, 06-11-2026).
     Hidden until GitHub shows a run. A line wraps to as many lines as it needs, never wider than the window
-    (owner, 01-11-2026: cut off at one line, the end was not visible)."""
+    (owner, 01-11-2026: cut off at one line, the end was not visible). More lines than the box is high scroll inside
+    it."""
 
     def __init__(self, source):
         super().__init__()
@@ -467,11 +468,18 @@ class WorkflowTicker(QFrame):
         self.text.setTextFormat(Qt.TextFormat.PlainText)                        # the jobs keep their indent
         self.text.setWordWrap(True)                                             # wrapped, never wider
         self.text.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
-        self.text.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Expanding)
+        self.text.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        # The lines scroll inside the box (owner, 11-12-2026: many jobs made the window higher)
+        self.scroll = QScrollArea()
+        self.scroll.setWidget(self.text)
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.scroll.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background:transparent; }")
         lay = QHBoxLayout(self)
         lay.setContentsMargins(*TICKER_MARGINS)
         lay.addWidget(self.dot, 0, Qt.AlignmentFlag.AlignTop)
-        lay.addWidget(self.text, 1)
+        lay.addWidget(self.scroll, 1)
         self.rerun_button = accent_button("Run again")
         self.rerun_button.setCursor(Qt.CursorShape.ArrowCursor)
         self.rerun_button.clicked.connect(self.rerun)
@@ -736,7 +744,8 @@ class ReleaseWindow(QMainWindow):
         # (owner: its Bump made a portal release while the release tab's draft waited for its device test).
         self.release_page = ReleasePage(self)
         self.tabs.addTab(self.release_page, "Nexus release")
-        # One row: the window's pills, then the release's three time boxes (owner, 11-12-2026)
+        # One row: the window's pills, then the release's three time boxes (owner, 11-12-2026). Eight on a row is
+        # this window's exception to the header's five on a row at most (owner, 11-12-2026).
         pills = [self.refresh_pill, self.build, self.build.rate, self.github_status, self.claude,
                  *self.release_page.time_boxes]
         for pill in pills:

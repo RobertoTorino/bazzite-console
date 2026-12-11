@@ -49,23 +49,25 @@ override it. The portal's version says **auto**: it is worked out when the relea
 app releases need, and can be typed too.
 
 The release tab holds the release's steps as numbered pills, in rows of five. They are in the order you do them.
-No pill is number 13, so the last one is 14:
+No pill is number 13, so the last two are 14 and 15:
 
 - **1** Git pull
 - **2** Commit
 - **3** Push
-- **4** Run CI again
-- **5** Start release
-- **6** Stop run
-- **7** Resume run
-- **8** Device test
-- **9** Publish
-- **10** Not OK
-- **11** Finished
-- **12** Pull
-- **14** Open run
+- **4** CI passes
+- **5** Run CI again
+- **6** Start release
+- **7** Stop run
+- **8** Resume run
+- **9** Device test
+- **10** Publish
+- **11** Not OK
+- **12** Finished
+- **14** Pull
+- **15** Open run
 
-**Finished** is a box with nothing to press. It is lit while the release waits for GitHub's last runs.
+**CI passes** and **Finished** are boxes with nothing to press. CI passes is lit while the release waits for
+GitHub's CI. Finished is lit while the release waits for GitHub's last runs.
 
 The left edge of a pill says where its step stands:
 
@@ -80,8 +82,8 @@ when its command ends. Its output is on the Commands tab. Only a lit pill does a
 or another tab. The round **i** at the right end of the header explains the release tab. Every other tab explains
 itself behind the round **i** in its first row. Click it to read the whole explanation.
 
-The numbered list below follows the release's ten steps. The step **CI passes** has no pill of its own. Its line is in
-the tooltip of **Run CI again**. **All runs finished** is the box **Finished**.
+The numbered list below follows the release's ten steps. The step **CI passes** is the box of that name. **All runs
+finished** is the box **Finished**.
 
 1. **Get up to date** (**git pull**): only when GitHub has commits this checkout lacks, pushed from the other machine.
 2. **Commit your changes** (**Commit**): the pill's caption counts the files that changed. Every commit gets the
@@ -101,7 +103,8 @@ the tooltip of **Run CI again**. **All runs finished** is the box **Finished**.
    `! [remote rejected] main -> main (fatal error in commit_refs_rules)`. The step then says the fault is GitHub's.
    [githubstatus.com](https://www.githubstatus.com) may report it only minutes later. Wait a few minutes, then push
    again. When GitHub refuses the push for another reason, the step shows GitHub's reason.
-4. **CI passes:** the step waits until GitHub's CI (`ci.yml`) passed on that commit. When it failed, the line says
+4. **CI passes:** the box's caption says where GitHub's CI stands. The step waits until GitHub's CI (`ci.yml`)
+   passed on that commit. When it failed, the line says
    so. A test that failed: fix it, then commit and push again. GitHub's own trouble (an error of its servers, a job
    that never started; [githubstatus.com](https://www.githubstatus.com) says when Actions are degraded): **Run CI
    again** starts the failed jobs again on the same commit. Once pressed, it stays off for those runs until GitHub
@@ -240,7 +243,8 @@ that push stand, so you need not open GitHub to follow a build. It shows these t
 - for a run that passed, that it passed
 
 The dot is blue while something runs, red when a run failed and green when all
-passed. A line wraps when it is longer than the box is wide, so its end is always visible. Click to open the job that runs (or failed) on GitHub. While a run has failed, **Run again** at
+passed. A line wraps when it is longer than the box is wide, so its end is always visible. When there are more
+lines than the box is high, they scroll inside it. Click to open the job that runs (or failed) on GitHub. While a run has failed, **Run again** at
 its right starts that run's failed jobs again on the same commit (`gh run rerun <id> --failed`, in the Commands
 tab). The jobs need a gh login (`gh auth login`): it then reads them every 10 seconds while a run goes. Without one
 it shows the runs only, so the 60 requests an hour stay for the **GitHub** pill.

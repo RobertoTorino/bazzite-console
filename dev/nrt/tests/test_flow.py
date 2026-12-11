@@ -990,7 +990,7 @@ def test_the_time_boxes_are_in_the_header_as_wide_as_its_pills(release_window):
 
 def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     """Owner, 11-12-2026: "Just pills for the steps", in rows of five; no titles and no lines beside them. Finished
-    is a box with nothing to press, and no pill is number 13, so the last one is 14. A pill
+    and CI passes are boxes with nothing to press, and no pill is number 13, so the last ones are 14 and 15. A pill
     keeps its name whatever its step does now, its caption says that, and the text that stood beside a step is its
     tooltip. Open the run opens the last release's run."""
     from PyQt6.QtGui import QDesktopServices
@@ -999,12 +999,13 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     w = release_window
     page = w.release_page
     assert [pill.text() for pill in page.pills] == [
-        "1  Git pull", "2  Commit", "3  Push", "4  Run CI again", "5  Start release", "6  Stop run",
-        "7  Resume run", "8  Device test", "9  Publish", "10  Not OK", "11  Finished", "12  Pull",
-        "14  Open run"]
+        "1  Git pull", "2  Commit", "3  Push", "4  CI passes", "5  Run CI again", "6  Start release", "7  Stop run",
+        "8  Resume run", "9  Device test", "10  Publish", "11  Not OK", "12  Finished", "14  Pull",
+        "15  Open run"]
     assert [release_page.pill_number(place) for place in (1, 12, 13, 14)] == [1, 12, 14, 15]
-    assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill is not page.ready_box)
-    assert type(page.ready_box).__name__ == "StepBox" and not hasattr(page.ready_box, "clicked")
+    boxes = (page.ci_box, page.ready_box)
+    assert all(type(pill).__name__ == "ActionPill" for pill in page.pills if pill not in boxes)
+    assert all(type(box).__name__ == "StepBox" and not hasattr(box, "clicked") for box in boxes)
     grid = page.findChild(QGridLayout)
     assert grid.rowCount() == 3 and grid.columnCount() == release_page.PILLS_A_ROW == 5
     assert len({pill.minimumWidth() for pill in page.pills}) == 1
@@ -1021,10 +1022,25 @@ def test_the_steps_are_numbered_pills(release_window, monkeypatch):
     monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
     page.open_button.click()
     assert opened == [w.build.runs[0].url]
-    assert page.start_button.text() == "5  Start release" and page.resume_button.text() == "7  Resume run"
+    assert page.start_button.text() == "6  Start release" and page.resume_button.text() == "8  Resume run"
+    # CI passes: lit with an orange edge while GitHub's CI is what the release waits for. Run CI again keeps its
+    # own edge until CI failed.
+    monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", status="in_progress", conclusion="")])
+    monkeypatch.setattr(w.build, "source", object())
+    page.show_state()
+    assert flow.current_step(page.facts) == "ci" and page.ci_box.isEnabled() and ORANGE in page.ci_box.styleSheet()
+    assert page.ci_box.caption.text() == "CI is running" and page.ci_box.toolTip().startswith("CI passes: CI is running")
+    assert ORANGE not in page.rerun_ci_button.styleSheet() and not page.rerun_ci_button.isEnabled()
+    monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI", conclusion="failure")])
+    page.show_state()
+    assert page.ci_box.caption.text() == "CI failed" and page.rerun_ci_button.isEnabled()
+    assert release_page.RED in page.ci_box.styleSheet() and release_page.RED in page.rerun_ci_button.styleSheet()
+    monkeypatch.setattr(w.build, "runs", [_run(head, "ci.yml", "CI")])
+    page.show_state()
+    assert not page.ci_box.isEnabled() and page.ci_box.caption.text() == "CI passed"
 
 
-def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release_window):
+def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release_window, monkeypatch):
     """Owner, 11-12-2026: GitHub's runs at the bottom of the release tab, over its width, where they were one line
     under the header with the jobs in its tooltip. The info symbol of the tab is in the header's title row."""
     from nexus_release_tool import main_window
@@ -1053,6 +1069,19 @@ def test_the_ticker_is_a_box_under_the_pills_with_every_run_and_its_jobs(release
     w.ticker.show_runs([run], False)
     assert w.ticker.text.text() == rp.ticker_details([run], {}, 0) and w.ticker.text.text().count("\n") >= 2
     assert w.ticker.line == rp.ticker_line([run], {}, 0)
+    # Many lines scroll inside the box: the box, and so the window, is no higher for them
+    low = w.ticker.minimumSizeHint().height()
+    w.ticker.text.setText("\n".join(f"job {n}: passed" for n in range(60)))
+    QApplication.processEvents()
+    assert w.ticker.scroll.widget() is w.ticker.text and w.ticker.minimumSizeHint().height() == low
+    assert w.ticker.scroll.verticalScrollBar().maximum() > 0
+    # A click on the lines still opens the run, as a click on the box
+    from PyQt6.QtCore import QPoint, Qt
+    from PyQt6.QtTest import QTest
+    opened = []
+    monkeypatch.setattr(main_window, "open_url", opened.append)
+    QTest.mouseClick(w.ticker.scroll.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(20, 10))
+    assert opened == [run.url]
     row = w.header.title_row
     assert row.itemAt(row.count() - 1).widget() is page.info
     assert page.info.text_.startswith("The release's steps in their order")
